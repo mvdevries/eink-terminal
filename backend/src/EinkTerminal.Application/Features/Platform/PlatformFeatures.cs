@@ -4,5 +4,11 @@ namespace EinkTerminal.Application.Features.Platform;
 
 public static class PlatformFeatures
 {
-    public static IServiceCollection AddPlatformFeatures(this IServiceCollection services) => services;
+    public static IServiceCollection AddPlatformFeatures(this IServiceCollection services)
+    {
+        services.AddScoped<SystemSettingsProvider>();
+        services.AddScoped<SystemSettingsSeeder>();
+
+        return services;
+    }
 }

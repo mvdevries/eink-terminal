@@ -18,6 +18,7 @@ builder.Logging.AddEinkTerminalLogging();
 
 var app = builder.Build();
 await app.MigrateEinkTerminalDatabaseIfConfiguredAsync();
+await app.SeedEinkTerminalDefaultsIfConfiguredAsync();
 app.UseEinkTerminalApi();
 await app.RunAsync();
 

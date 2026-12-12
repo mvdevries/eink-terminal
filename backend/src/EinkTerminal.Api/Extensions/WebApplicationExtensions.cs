@@ -1,4 +1,5 @@
 using EinkTerminal.Api.Endpoints;
+using EinkTerminal.Application.Extensions;
 using EinkTerminal.Infrastructure.Database.Extensions;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
@@ -17,6 +18,16 @@ public static class WebApplicationExtensions
         }
 
         await app.Services.MigrateEinkTerminalDatabaseAsync();
+    }
+
+    public static async Task SeedEinkTerminalDefaultsIfConfiguredAsync(this WebApplication app)
+    {
+        if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(EinkTerminal.Infrastructure.Database.Extensions.ServiceCollectionExtensions.ConnectionName)))
+        {
+            return;
+        }
+
+        await app.Services.SeedEinkTerminalDefaultsAsync();
     }
 
     public static WebApplication UseEinkTerminalApi(this WebApplication app)

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EinkTerminal.Api.Endpoints;
@@ -31,6 +32,7 @@ public static class ServiceCollectionExtensions
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
             options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
+            ApplyKnownProxies(options, configuration);
         });
 
         services.AddHealthChecks().AddDbContextCheck<DatabaseContext>("database", tags: ["ready"]);
@@ -38,6 +40,25 @@ public static class ServiceCollectionExtensions
         services.AddProblemDetails();
 
         return services;
+    }
+
+    private static void ApplyKnownProxies(ForwardedHeadersOptions options, IConfiguration configuration)
+    {
+        foreach (var proxy in configuration.GetSection("EinkTerminal:KnownProxies").Get<string[]>() ?? [])
+        {
+            if (IPAddress.TryParse(proxy, out var address))
+            {
+                options.KnownProxies.Add(address);
+            }
+        }
+
+        foreach (var network in configuration.GetSection("EinkTerminal:KnownNetworks").Get<string[]>() ?? [])
+        {
+            if (System.Net.IPNetwork.TryParse(network, out var parsed))
+            {
+                options.KnownIPNetworks.Add(parsed);
+            }
+        }
     }
 
     private static void AddEndpoints(this IServiceCollection services)
