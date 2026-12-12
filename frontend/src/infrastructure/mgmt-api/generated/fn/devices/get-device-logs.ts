@@ -11,12 +11,16 @@ import { DeviceLogResponse } from '../../models/device-log-response';
 
 export interface GetDeviceLogs$Params {
   id: string;
+  level?: string;
+  limit?: number;
 }
 
 export function getDeviceLogs(http: HttpClient, rootUrl: string, params: GetDeviceLogs$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<DeviceLogResponse>>> {
   const rb = new RequestBuilder(rootUrl, getDeviceLogs.PATH, 'get');
   if (params) {
     rb.path('id', params.id, {});
+    rb.query('level', params.level, {});
+    rb.query('limit', params.limit, {});
   }
 
   return http.request(

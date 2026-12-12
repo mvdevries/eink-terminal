@@ -8,6 +8,7 @@ export interface AppSummaryResponse {
   name: string;
   slug: string;
   status: AppStatus;
+  usedInCount: number;
   version: string;
   viewCount: number;
 }

@@ -55,8 +55,18 @@ describe('render-mapper', () => {
   });
 
   it('given an on demand render when mapped then it becomes a request', () => {
-    const request = toOnDemandRenderRequest({ slideViewId: null, viewId: 'view-1', settings: { a: 1 } });
+    const request = toOnDemandRenderRequest({
+      slideId: 'slide-1',
+      slideViewId: null,
+      viewId: 'view-1',
+      settings: { a: 1 },
+    });
 
-    expect(request).toEqual({ slideViewId: null, viewId: 'view-1', settings: { a: 1 } });
+    expect(request).toEqual({
+      slideId: 'slide-1',
+      slideViewId: null,
+      viewId: 'view-1',
+      settings: { a: 1 },
+    });
   });
 });

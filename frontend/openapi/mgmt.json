@@ -590,18 +590,18 @@
                 "operationId": "GetRenders",
                 "parameters": [
                     {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "appId",
                         "in": "query",
                         "schema": {
                             "type": "string",
                             "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "status",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
                         }
                     },
                     {
@@ -658,6 +658,9 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request"
                     }
                 }
             }
@@ -689,6 +692,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "Not Found"
                     }
                 }
             }
@@ -713,6 +719,9 @@
                 "responses": {
                     "200": {
                         "description": "OK"
+                    },
+                    "404": {
+                        "description": "Not Found"
                     }
                 }
             }
@@ -1113,6 +1122,21 @@
                             "type": "string",
                             "format": "uuid"
                         }
+                    },
+                    {
+                        "name": "level",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
                     }
                 ],
                 "responses": {
@@ -1249,6 +1273,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "Not Found"
                     }
                 }
             },
@@ -1520,7 +1547,8 @@
                     "version",
                     "status",
                     "lastError",
-                    "viewCount"
+                    "viewCount",
+                    "usedInCount"
                 ],
                 "type": "object",
                 "properties": {
@@ -1547,6 +1575,10 @@
                         ]
                     },
                     "viewCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "usedInCount": {
                         "type": "integer",
                         "format": "int32"
                     }
@@ -1954,12 +1986,20 @@
             },
             "OnDemandRenderRequest": {
                 "required": [
+                    "slideId",
                     "slideViewId",
                     "viewId",
                     "settings"
                 ],
                 "type": "object",
                 "properties": {
+                    "slideId": {
+                        "type": [
+                            "null",
+                            "string"
+                        ],
+                        "format": "uuid"
+                    },
                     "slideViewId": {
                         "type": [
                             "null",

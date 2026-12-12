@@ -70,7 +70,7 @@ describe('MgmtRenderRepository', () => {
   });
 
   it('given an on demand request when rendered then the body is posted', async () => {
-    const pending = repository.renderNow({ slideViewId: null, viewId: 'view-1', settings: null });
+    const pending = repository.renderNow({ slideId: 'slide-1', slideViewId: null, viewId: 'view-1', settings: null });
     const request = http.expectOne('/mgmt/renders');
     request.flush({
       id: 'render-1',
@@ -92,7 +92,12 @@ describe('MgmtRenderRepository', () => {
     const result = await pending;
 
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ slideViewId: null, viewId: 'view-1', settings: null });
+    expect(request.request.body).toEqual({
+      slideId: 'slide-1',
+      slideViewId: null,
+      viewId: 'view-1',
+      settings: null,
+    });
     expect(result.ok && result.value.id).toBe('render-1');
   });
 });

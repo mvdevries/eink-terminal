@@ -14,6 +14,7 @@
     "usedIn": "Gebruikt in",
     "status": "Status",
     "viewCount": "{{count}} views",
+    "usedInCount": "{{count}} slides",
     "statusOk": "ok",
     "needsSettings": "instellingen nodig",
     "invalid": "app.json ongeldig",

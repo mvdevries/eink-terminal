@@ -52,6 +52,7 @@
                   }
                 </td>
                 <td class="cell">{{ t('apps.list.viewCount', { count: app.viewCount }) }}</td>
+                <td class="cell">{{ t('apps.list.usedInCount', { count: app.usedInCount }) }}</td>
                 <td class="cell mono">{{ app.version }}</td>
                 <td class="cell end">
                   <eink-pill [variant]="isBroken(app) ? 'inverse' : 'ok'">

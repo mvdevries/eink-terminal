@@ -15,6 +15,7 @@ const SUMMARY: AppSummary = {
   status: 'ok',
   lastError: null,
   viewCount: 2,
+  usedInCount: 3,
 };
 
 class FakeAppRepository extends AppRepository {

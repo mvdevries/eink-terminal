@@ -42,6 +42,7 @@ export interface RenderQuery {
 }
 
 export interface OnDemandRender {
+  readonly slideId: EntityId | null;
   readonly slideViewId: EntityId | null;
   readonly viewId: EntityId | null;
   readonly settings: JsonValue | null;

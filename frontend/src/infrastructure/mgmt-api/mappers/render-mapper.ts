@@ -40,5 +40,10 @@ export function toRender(response: RenderResponse): Render {
 }
 
 export function toOnDemandRenderRequest(request: OnDemandRender): OnDemandRenderRequest {
-  return { slideViewId: request.slideViewId, viewId: request.viewId, settings: request.settings };
+  return {
+    slideId: request.slideId,
+    slideViewId: request.slideViewId,
+    viewId: request.viewId,
+    settings: request.settings,
+  };
 }

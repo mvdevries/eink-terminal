@@ -52,6 +52,7 @@ describe('MgmtAppRepository', () => {
       status: 'ok',
       lastError: null,
       viewCount: 1,
+      usedInCount: 2,
     };
     const pending = repository.list();
     http.expectOne('/mgmt/apps').flush([summary]);

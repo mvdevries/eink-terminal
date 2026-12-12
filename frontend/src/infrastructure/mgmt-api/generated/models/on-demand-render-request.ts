@@ -4,6 +4,7 @@
 import { JsonElement } from '../models/json-element';
 export interface OnDemandRenderRequest {
   settings: (null | JsonElement);
+  slideId: (string | null);
   slideViewId: (string | null);
   viewId: (string | null);
 }

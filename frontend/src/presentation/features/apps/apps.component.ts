@@ -38,6 +38,7 @@ export class AppsComponent implements OnInit {
   protected readonly columns = computed<readonly TableColumn[]>(() => [
     { id: 'app', label: this.localized.translate('apps.list.app') },
     { id: 'views', label: this.localized.translate('apps.list.views') },
+    { id: 'usedIn', label: this.localized.translate('apps.list.usedIn') },
     { id: 'version', label: this.localized.translate('apps.list.version') },
     { id: 'status', label: this.localized.translate('apps.list.status'), align: 'end' },
   ]);

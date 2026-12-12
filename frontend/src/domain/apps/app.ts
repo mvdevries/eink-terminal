@@ -46,6 +46,7 @@ export interface AppSummary {
   readonly status: AppStatus;
   readonly lastError: string | null;
   readonly viewCount: number;
+  readonly usedInCount: number;
 }
 
 export interface App {

@@ -97,7 +97,7 @@ describe('RenderDetailFeature', () => {
   });
 
   it('given a request when rendering now then the new render id is returned and a toast is shown', async () => {
-    const request: OnDemandRender = { slideViewId: 'slide-view-1', viewId: 'view-1', settings: null };
+    const request: OnDemandRender = { slideId: null, slideViewId: 'slide-view-1', viewId: 'view-1', settings: null };
 
     const id = await feature.renderNow(request);
 
@@ -110,7 +110,7 @@ describe('RenderDetailFeature', () => {
   it('given a failing render when rendering now then nothing is returned and an error toast is shown', async () => {
     repository.renderNowResult = failure({ kind: 'unavailable', code: 'unavailable' });
 
-    const id = await feature.renderNow({ slideViewId: null, viewId: 'view-1', settings: null });
+    const id = await feature.renderNow({ slideId: null, slideViewId: null, viewId: 'view-1', settings: null });
 
     expect(id).toBeUndefined();
     expect(toasts.toasts().map((toast) => toast.messageKey)).toEqual(['errors.unavailable']);

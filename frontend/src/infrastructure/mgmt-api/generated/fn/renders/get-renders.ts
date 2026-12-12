@@ -10,8 +10,8 @@ import { RequestBuilder } from '../../request-builder';
 import { RenderPageResponse } from '../../models/render-page-response';
 
 export interface GetRenders$Params {
-  appId?: string;
   status?: string;
+  appId?: string;
   cursor?: string;
   take?: number;
 }
@@ -19,8 +19,8 @@ export interface GetRenders$Params {
 export function getRenders(http: HttpClient, rootUrl: string, params?: GetRenders$Params, context?: HttpContext): Observable<StrictHttpResponse<RenderPageResponse>> {
   const rb = new RequestBuilder(rootUrl, getRenders.PATH, 'get');
   if (params) {
-    rb.query('appId', params.appId, {});
     rb.query('status', params.status, {});
+    rb.query('appId', params.appId, {});
     rb.query('cursor', params.cursor, {});
     rb.query('take', params.take, {});
   }

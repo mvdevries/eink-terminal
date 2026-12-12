@@ -68,6 +68,7 @@ const APPS: readonly AppSummary[] = [
     status: 'ok',
     lastError: null,
     viewCount: 1,
+    usedInCount: 2,
   },
 ];
 

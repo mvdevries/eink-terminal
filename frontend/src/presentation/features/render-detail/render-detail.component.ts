@@ -115,6 +115,7 @@ export class RenderDetailComponent {
 
   protected async renderNow(render: Render): Promise<void> {
     const id = await this.feature.renderNow({
+      slideId: null,
       slideViewId: render.slideViewId,
       viewId: render.viewId,
       settings: null,

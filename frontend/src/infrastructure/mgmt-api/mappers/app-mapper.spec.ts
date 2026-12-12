@@ -67,6 +67,7 @@ describe('app-mapper', () => {
       status: 'broken',
       lastError: 'failure',
       viewCount: 2,
+      usedInCount: 3,
     });
 
     expect(summary).toEqual({
@@ -77,6 +78,7 @@ describe('app-mapper', () => {
       status: 'broken',
       lastError: 'failure',
       viewCount: 2,
+      usedInCount: 3,
     });
   });
 });

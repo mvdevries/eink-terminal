@@ -146,7 +146,9 @@ describe('RenderDetailComponent', () => {
     buttonWith('rendering.detail.reRender')?.click();
     await settle();
 
-    expect(repository.requests).toEqual([{ slideViewId: 'slide-view-1', viewId: 'view-1', settings: null }]);
+    expect(repository.requests).toEqual([
+      { slideId: null, slideViewId: 'slide-view-1', viewId: 'view-1', settings: null },
+    ]);
     expect(navigate).toHaveBeenCalledWith(['/history', 'render-9']);
   });
 });
