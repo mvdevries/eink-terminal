@@ -2,50 +2,148 @@
   "overview": {
     "eyebrow": "Vandaag",
     "title": "Overzicht",
-    "syncApps": "Apps synchroniseren",
-    "pushToDevice": "Naar apparaat sturen",
+    "loading": "Apparaten laden",
+    "retry": "Opnieuw proberen",
+    "pairNew": "Nieuw apparaat koppelen",
+    "pendingNotice": "Apparaten die wachten op claimen: {{count}}",
+    "reviewPending": "Bekijken",
+    "screenSpec": "800×480 · 2-bit",
+    "previewAlt": "Huidig scherm van {{name}}",
     "battery": "Batterij",
     "nextRefresh": "Volgende verversing",
     "lastSeen": "Laatst gezien",
-    "todayPlan": "Vandaag",
-    "editSchedule": "Planning bewerken",
-    "appsHeading": "Apps",
-    "allApps": "Alle apps"
+    "openDevice": "Apparaat",
+    "editSchedule": "Schema bewerken",
+    "empty": {
+      "heading": "Nog geen apparaat gekoppeld",
+      "description": "Koppel je TRMNL om schermen te tonen.",
+      "action": "Apparaat koppelen"
+    }
   },
   "detail": {
     "eyebrow": "Apparaat",
     "title": "Apparaat",
+    "loading": "Apparaat laden",
+    "retry": "Opnieuw proberen",
     "pairNew": "Nieuw apparaat koppelen",
-    "pushNow": "Nu sturen",
-    "nowShowing": "Nu zichtbaar",
+    "nowShowing": "Nu te zien",
+    "rendered": "gerenderd {{time}}",
+    "noRender": "Nog niets gerenderd",
+    "previewAlt": "Huidig scherm van {{name}}",
+    "status": "Status",
     "battery": "Batterij",
     "wifi": "Wifi",
     "firmware": "Firmware",
-    "uptime": "Uptime",
+    "refreshRate": "Verversingsinterval",
+    "lastSeen": "Laatst gezien",
+    "sleepUntil": "Slaapt tot",
+    "notSleeping": "Slaapt niet",
     "behaviour": "Gedrag",
-    "openSchedule": "Planning openen",
     "name": "Naam",
-    "refresh": "Verversing",
-    "followSchedule": "Planning volgen",
-    "sleepFrom": "Slaap vanaf",
-    "sleepUntil": "Slaap tot",
-    "recentRequests": "Recente verzoeken"
+    "nameHelp": "Zichtbaar in het overzicht en in de apparatenlijst",
+    "rename": "Hernoemen",
+    "renameRequired": "Vul een naam in",
+    "schedule": "Schema",
+    "scheduleLinked": "Dit apparaat volgt zijn eigen schema",
+    "scheduleMissing": "Er is geen schema aan dit apparaat gekoppeld",
+    "openSchedule": "Schema openen",
+    "notFound": {
+      "heading": "Apparaat niet gevonden",
+      "description": "Het is mogelijk verwijderd."
+    },
+    "noDevice": {
+      "heading": "Geen apparaat om te tonen",
+      "description": "Koppel eerst een apparaat.",
+      "action": "Apparaat koppelen"
+    },
+    "logs": {
+      "heading": "Recente verzoeken",
+      "caption": "Berichten die het apparaat heeft gestuurd",
+      "filter": "Niveau",
+      "all": "Alle",
+      "info": "Info",
+      "warn": "Waarschuwing",
+      "error": "Fout",
+      "time": "Tijd",
+      "level": "Niveau",
+      "message": "Bericht",
+      "empty": "Geen logregels gevonden",
+      "loading": "Logregels laden",
+      "failed": "De logregels konden niet worden geladen"
+    },
+    "delete": {
+      "action": "Apparaat verwijderen",
+      "heading": "Dit apparaat verwijderen?",
+      "description": "Het apparaat wordt weer onbekend en staat bij het volgende contact als wachtend. Het schema wordt mee verwijderd.",
+      "confirm": "Verwijderen",
+      "cancel": "Annuleren"
+    },
+    "toasts": {
+      "renamed": "Apparaat hernoemd",
+      "removed": "Apparaat verwijderd"
+    }
   },
   "pair": {
-    "eyebrow": "Apparaat / nieuw",
     "title": "Apparaat koppelen",
+    "breadcrumbLabel": "Kruimelpad",
+    "breadcrumbDevice": "Apparaat",
+    "breadcrumbNew": "Nieuw",
     "cancel": "Annuleren",
     "finish": "Koppelen afronden",
-    "pointHere": "Wijs het apparaat hierheen",
-    "serverUrl": "Server-URL",
-    "copyUrl": "URL kopiëren",
-    "waiting": "Wacht tot het contact opneemt",
-    "claim": "Claimen",
-    "nameIt": "Geef het een naam",
-    "name": "Naam",
-    "startWith": "Beginnen met",
-    "emptySchedule": "Lege planning",
-    "sleep": "Slaap",
-    "localOnly": "Koppelen gebeurt alleen lokaal"
+    "step1": {
+      "heading": "Wijs het apparaat hierheen",
+      "instruction": "Houd de knop achterop ingedrukt, verbind met de TRMNL-wifi en kies Custom server.",
+      "serverUrl": "Server-URL",
+      "copyUrl": "URL kopiëren",
+      "copied": "Gekopieerd",
+      "unavailable": "De server-URL kon niet worden geladen"
+    },
+    "step2": {
+      "heading": "Wacht tot het contact maakt",
+      "listening": "Luistert op /api/setup. Nieuwe apparaten verschijnen hier.",
+      "none": "Nog geen nieuwe apparaten",
+      "loading": "Apparaten zoeken",
+      "failed": "De apparatenlijst kon niet worden geladen",
+      "details": "friendly id {{friendlyId}} · fw {{version}} · gezien {{time}}",
+      "select": "Kiezen"
+    },
+    "step3": {
+      "heading": "Geef het een naam",
+      "name": "Naam",
+      "nameHelp": "Kies een naam die je herkent",
+      "nameRequired": "Vul een naam in",
+      "choose": "Kies eerst een apparaat in de lijst",
+      "claim": "Claimen",
+      "claimed": "{{name}} geclaimd",
+      "emptySchedule": "Er wordt een nieuw, leeg schema aan het apparaat gekoppeld",
+      "localOnly": "Koppelen kan alleen lokaal"
+    },
+    "toasts": {
+      "claimed": "Apparaat geclaimd"
+    }
+  },
+  "health": {
+    "pending": "wachtend",
+    "online": "online",
+    "stale": "stil",
+    "neverSeen": "nooit gezien"
+  },
+  "time": {
+    "never": "nooit",
+    "justNow": "zojuist",
+    "minutesAgo": "{{count}} min geleden",
+    "hoursAgo": "{{count}} u geleden",
+    "daysAgo": "{{count}} d geleden",
+    "due": "nu",
+    "inMinutes": "over {{count}} min",
+    "inHours": "over {{count}} u",
+    "unknown": "onbekend"
+  },
+  "value": {
+    "unknown": "Onbekend",
+    "percent": "{{value}}%",
+    "dbm": "{{value}} dBm",
+    "everySeconds": "Elke {{count}} s",
+    "everyMinutes": "Elke {{count}} min"
   }
 }

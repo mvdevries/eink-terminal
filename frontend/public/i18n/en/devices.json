@@ -2,50 +2,148 @@
   "overview": {
     "eyebrow": "Today",
     "title": "Overview",
-    "syncApps": "Sync apps",
-    "pushToDevice": "Push to device",
+    "loading": "Loading devices",
+    "retry": "Try again",
+    "pairNew": "Pair new device",
+    "pendingNotice": "Devices waiting to be claimed: {{count}}",
+    "reviewPending": "Review",
+    "screenSpec": "800×480 · 2-bit",
+    "previewAlt": "Current screen of {{name}}",
     "battery": "Battery",
     "nextRefresh": "Next refresh",
     "lastSeen": "Last seen",
-    "todayPlan": "Today",
+    "openDevice": "Device",
     "editSchedule": "Edit schedule",
-    "appsHeading": "Apps",
-    "allApps": "All apps"
+    "empty": {
+      "heading": "No device paired yet",
+      "description": "Pair your TRMNL to start showing screens.",
+      "action": "Pair a device"
+    }
   },
   "detail": {
     "eyebrow": "Device",
     "title": "Device",
+    "loading": "Loading device",
+    "retry": "Try again",
     "pairNew": "Pair new device",
-    "pushNow": "Push now",
     "nowShowing": "Now showing",
+    "rendered": "rendered {{time}}",
+    "noRender": "Nothing rendered yet",
+    "previewAlt": "Current screen of {{name}}",
+    "status": "Status",
     "battery": "Battery",
     "wifi": "Wi-Fi",
     "firmware": "Firmware",
-    "uptime": "Uptime",
+    "refreshRate": "Refresh rate",
+    "lastSeen": "Last seen",
+    "sleepUntil": "Sleeping until",
+    "notSleeping": "Not sleeping",
     "behaviour": "Behaviour",
-    "openSchedule": "Open schedule",
     "name": "Name",
-    "refresh": "Refresh",
-    "followSchedule": "Follow schedule",
-    "sleepFrom": "Sleep from",
-    "sleepUntil": "Sleep until",
-    "recentRequests": "Recent requests"
+    "nameHelp": "Shown in the overview and on the device list",
+    "rename": "Rename",
+    "renameRequired": "Enter a name",
+    "schedule": "Schedule",
+    "scheduleLinked": "This device follows its own schedule",
+    "scheduleMissing": "No schedule is linked to this device",
+    "openSchedule": "Open schedule",
+    "notFound": {
+      "heading": "Device not found",
+      "description": "It may have been deleted."
+    },
+    "noDevice": {
+      "heading": "No device to show",
+      "description": "Pair a device first.",
+      "action": "Pair a device"
+    },
+    "logs": {
+      "heading": "Recent requests",
+      "caption": "Messages posted by the device",
+      "filter": "Level",
+      "all": "All",
+      "info": "Info",
+      "warn": "Warning",
+      "error": "Error",
+      "time": "Time",
+      "level": "Level",
+      "message": "Message",
+      "empty": "No log lines match",
+      "loading": "Loading log lines",
+      "failed": "The log lines could not be loaded"
+    },
+    "delete": {
+      "action": "Delete device",
+      "heading": "Delete this device?",
+      "description": "The device becomes unknown again and shows as pending on its next contact. Its schedule is deleted with it.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "toasts": {
+      "renamed": "Device renamed",
+      "removed": "Device deleted"
+    }
   },
   "pair": {
-    "eyebrow": "Device / new",
     "title": "Pair a device",
+    "breadcrumbLabel": "Breadcrumb",
+    "breadcrumbDevice": "Device",
+    "breadcrumbNew": "New",
     "cancel": "Cancel",
     "finish": "Finish pairing",
-    "pointHere": "Point the device here",
-    "serverUrl": "Server URL",
-    "copyUrl": "Copy URL",
-    "waiting": "Wait for it to call home",
-    "claim": "Claim",
-    "nameIt": "Name it",
-    "name": "Name",
-    "startWith": "Start with",
-    "emptySchedule": "Empty schedule",
-    "sleep": "Sleep",
-    "localOnly": "Pairing is local only"
+    "step1": {
+      "heading": "Point the device here",
+      "instruction": "Hold the button on the back, join the TRMNL Wi-Fi and choose Custom server.",
+      "serverUrl": "Server URL",
+      "copyUrl": "Copy URL",
+      "copied": "Copied",
+      "unavailable": "The server URL could not be loaded"
+    },
+    "step2": {
+      "heading": "Wait for it to call home",
+      "listening": "Listening on /api/setup. New devices appear here.",
+      "none": "No new devices yet",
+      "loading": "Looking for devices",
+      "failed": "The device list could not be loaded",
+      "details": "friendly id {{friendlyId}} · fw {{version}} · seen {{time}}",
+      "select": "Select"
+    },
+    "step3": {
+      "heading": "Name it",
+      "name": "Name",
+      "nameHelp": "Pick a name you recognise",
+      "nameRequired": "Enter a name",
+      "choose": "Select a device in the list first",
+      "claim": "Claim",
+      "claimed": "Claimed {{name}}",
+      "emptySchedule": "A new, empty schedule is linked to the device",
+      "localOnly": "Pairing is local only"
+    },
+    "toasts": {
+      "claimed": "Device claimed"
+    }
+  },
+  "health": {
+    "pending": "pending",
+    "online": "online",
+    "stale": "silent",
+    "neverSeen": "never seen"
+  },
+  "time": {
+    "never": "never",
+    "justNow": "just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "daysAgo": "{{count}} d ago",
+    "due": "now",
+    "inMinutes": "in {{count}} min",
+    "inHours": "in {{count}} h",
+    "unknown": "unknown"
+  },
+  "value": {
+    "unknown": "Unknown",
+    "percent": "{{value}}%",
+    "dbm": "{{value}} dBm",
+    "everySeconds": "Every {{count}} s",
+    "everyMinutes": "Every {{count}} min"
   }
 }

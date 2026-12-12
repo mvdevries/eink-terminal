@@ -1,0 +1,215 @@
+import { Injectable } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { Translation, TranslocoLoader, provideTransloco } from '@jsverse/transloco';
+import { Observable, of } from 'rxjs';
+import {
+  FakeDeviceRepository,
+  UNAVAILABLE,
+  aDevice,
+  aLog,
+  repositoryProviders,
+  stubObjectUrls,
+} from '../../../application/devices/device-test-support';
+import { failure } from '../../../domain/common/result';
+import { createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
+import { DeviceDetailComponent } from './device-detail.component';
+
+@Injectable()
+class EmptyTranslationLoader implements TranslocoLoader {
+  getTranslation(): Observable<Translation> {
+    return of({});
+  }
+}
+
+describe('DeviceDetailComponent', () => {
+  let repository: FakeDeviceRepository;
+  let fixture: ComponentFixture<DeviceDetailComponent>;
+  let element: HTMLElement;
+
+  async function settle(): Promise<void> {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  async function render(id: string | undefined): Promise<void> {
+    fixture = TestBed.createComponent(DeviceDetailComponent);
+    fixture.componentRef.setInput('id', id);
+    element = fixture.nativeElement as HTMLElement;
+    await settle();
+  }
+
+  function buttonWithText(text: string): HTMLButtonElement {
+    const buttons = Array.from(element.querySelectorAll('button'));
+    const found = buttons.find((button) => button.textContent?.includes(text));
+    if (found === undefined) {
+      throw new Error(`No button with text ${text}`);
+    }
+    return found;
+  }
+
+  beforeEach(() => {
+    stubObjectUrls();
+    repository = new FakeDeviceRepository();
+    repository.devices = [aDevice({ id: 'd1', name: 'Kitchen', model: 'test-model' })];
+    repository.logs = [
+      aLog({ id: 'l1', level: 'info', message: 'first line', timestamp: '2026-01-01T10:00:00.000Z' }),
+      aLog({ id: 'l2', level: 'error', message: 'second line', timestamp: '2026-01-01T11:00:00.000Z' }),
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideTransloco({
+          config: { availableLangs: ['en'], defaultLang: 'en' },
+          loader: EmptyTranslationLoader,
+        }),
+        ...provideTestDoubles(createTestDoubles()),
+        ...repositoryProviders(repository),
+      ],
+    });
+  });
+
+  it('given a known device when rendered then name, model and status show', async () => {
+    await render('d1');
+
+    expect(element.querySelector('h1')?.textContent).toContain('Kitchen');
+    expect(element.textContent).toContain('test-model');
+    expect(element.querySelector('eink-pill')).not.toBeNull();
+  });
+
+  it('given a known device when rendered then the logs show newest first', async () => {
+    await render('d1');
+
+    const rows = Array.from(element.querySelectorAll('tbody tr')).map((row) => row.textContent);
+    expect(rows[0]).toContain('second line');
+    expect(rows[1]).toContain('first line');
+  });
+
+  it('given a chosen log level when filtered then only matching lines show', async () => {
+    await render('d1');
+    const select = element.querySelector('select') as HTMLSelectElement;
+
+    select.value = 'info';
+    select.dispatchEvent(new Event('change'));
+    await settle();
+
+    const rows = element.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.textContent).toContain('first line');
+  });
+
+  it('given a level without lines when filtered then the empty text shows', async () => {
+    await render('d1');
+    const select = element.querySelector('select') as HTMLSelectElement;
+
+    select.value = 'warn';
+    select.dispatchEvent(new Event('change'));
+    await settle();
+
+    expect(element.textContent).toContain('devices.detail.logs.empty');
+  });
+
+  it('given failing logs when rendered then the log error shows but the device still shows', async () => {
+    repository.logsResult = failure(UNAVAILABLE);
+
+    await render('d1');
+
+    expect(element.textContent).toContain('devices.detail.logs.failed');
+    expect(element.querySelector('h1')?.textContent).toContain('Kitchen');
+  });
+
+  it('given an unknown device when rendered then the not found state shows', async () => {
+    await render('missing');
+
+    expect(element.textContent).toContain('devices.detail.notFound.heading');
+  });
+
+  it('given a failing device when rendered then the error and retry show', async () => {
+    repository.getResult = failure(UNAVAILABLE);
+
+    await render('d1');
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('errors.unavailable');
+    expect(element.textContent).toContain('devices.detail.retry');
+  });
+
+  it('given an edited name when renamed then the repository receives the new name', async () => {
+    await render('d1');
+    const input = element.querySelector('#device-name') as HTMLInputElement;
+
+    input.value = 'Office';
+    input.dispatchEvent(new Event('input'));
+    buttonWithText('devices.detail.rename').click();
+    await settle();
+
+    expect(repository.renamed).toEqual([{ id: 'd1', name: 'Office' }]);
+  });
+
+  it('given an empty name when renamed then the validation message shows and nothing is sent', async () => {
+    await render('d1');
+    const input = element.querySelector('#device-name') as HTMLInputElement;
+
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    buttonWithText('devices.detail.rename').click();
+    await settle();
+
+    expect(repository.renamed).toEqual([]);
+    expect(element.textContent).toContain('devices.detail.renameRequired');
+  });
+
+  it('given a delete request when not yet confirmed then nothing is removed', async () => {
+    await render('d1');
+
+    buttonWithText('devices.detail.delete.action').click();
+    await settle();
+
+    expect(element.textContent).toContain('devices.detail.delete.heading');
+    expect(repository.removed).toEqual([]);
+  });
+
+  it('given a cancelled delete when cancelled then the confirmation closes', async () => {
+    await render('d1');
+    buttonWithText('devices.detail.delete.action').click();
+    await settle();
+
+    buttonWithText('devices.detail.delete.cancel').click();
+    await settle();
+
+    expect(element.textContent).not.toContain('devices.detail.delete.heading');
+  });
+
+  it('given a confirmed delete when confirmed then the device is removed and the overview opens', async () => {
+    await render('d1');
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    buttonWithText('devices.detail.delete.action').click();
+    await settle();
+
+    buttonWithText('devices.detail.delete.confirm').click();
+    await settle();
+
+    expect(repository.removed).toEqual(['d1']);
+    expect(navigate).toHaveBeenCalledWith(['/overview']);
+  });
+
+  it('given no id when a claimed device exists then it redirects to that device', async () => {
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    await render(undefined);
+
+    expect(navigate).toHaveBeenCalledWith(['/device', 'd1'], { replaceUrl: true });
+  });
+
+  it('given no id when no claimed device exists then the empty state offers pairing', async () => {
+    repository.devices = [];
+
+    await render(undefined);
+
+    expect(element.textContent).toContain('devices.detail.noDevice.heading');
+    expect(element.querySelector('a[href="/device/pair"]')).not.toBeNull();
+  });
+});
