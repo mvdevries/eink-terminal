@@ -1,0 +1,103 @@
+using System.Text.Json;
+using EinkTerminal.Application.Ports;
+using EinkTerminal.Domain.Apps;
+using EinkTerminal.Domain.Common;
+using EinkTerminal.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
+
+namespace EinkTerminal.Application.Features.Apps;
+
+public sealed class AppDataService(
+    DatabaseContext context,
+    IAppPackageStore packageStore,
+    IDataScriptRunner scriptRunner,
+    ISecretProtector protector,
+    TimeProvider timeProvider)
+{
+    public async Task<Result<JsonDocument>> GetDataAsync(Guid appId, CancellationToken cancellationToken)
+    {
+        var id = new AppId(appId);
+
+        var app = await context.Apps
+            .Include(candidate => candidate.Secrets)
+            .FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
+
+        if (app is null)
+        {
+            return AppErrors.NotFound(appId);
+        }
+
+        var manifest = app.Manifest.RootElement;
+        var dataEntry = AppManifestSchema.ReadDataEntry(manifest);
+
+        if (dataEntry is null)
+        {
+            return JsonDocument.Parse("{}");
+        }
+
+        var schema = AppManifestSchema.ReadSettings(manifest);
+        var effectiveSettings = AppSettingsJson.Effective(app.Settings?.RootElement, schema);
+        var settingsHash = AppSettingsJson.Hash(effectiveSettings);
+        var ttlSeconds = AppManifestSchema.ReadDataTtl(manifest) ?? 0;
+        var now = timeProvider.GetUtcNow();
+
+        var cache = await context.AppDataCaches
+            .FirstOrDefaultAsync(entry => entry.AppId == id && entry.SettingsHash == settingsHash, cancellationToken);
+
+        if (cache is not null && cache.IsFresh(now, ttlSeconds))
+        {
+            return cache.Data;
+        }
+
+        var scriptResult = await RunScriptAsync(app, dataEntry, effectiveSettings, cancellationToken);
+
+        if (scriptResult.IsFailure)
+        {
+            return scriptResult.Error;
+        }
+
+        await StoreAsync(id, settingsHash, scriptResult.Value, now, cache, cancellationToken);
+
+        return scriptResult.Value;
+    }
+
+    private async Task<Result<JsonDocument>> RunScriptAsync(
+        App app,
+        string dataEntry,
+        JsonDocument effectiveSettings,
+        CancellationToken cancellationToken)
+    {
+        var script = await packageStore.ReadTextAsync(app.Slug, dataEntry, cancellationToken);
+
+        if (script is null)
+        {
+            return AppErrors.FileMissing(dataEntry);
+        }
+
+        var secrets = app.Secrets.ToDictionary(
+            secret => secret.Key,
+            secret => protector.Unprotect(secret.ProtectedValue));
+
+        return await scriptRunner.RunAsync(script, effectiveSettings, secrets, cancellationToken);
+    }
+
+    private async Task StoreAsync(
+        AppId appId,
+        string settingsHash,
+        JsonDocument data,
+        DateTimeOffset now,
+        AppDataCache? cache,
+        CancellationToken cancellationToken)
+    {
+        if (cache is null)
+        {
+            context.AppDataCaches.Add(AppDataCache.Create(appId, settingsHash, data, now));
+        }
+        else
+        {
+            cache.Update(data, now);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

@@ -1,0 +1,31 @@
+using EinkTerminal.Domain.Apps;
+
+namespace EinkTerminal.Application.Features.Apps;
+
+public static class AppMapper
+{
+    public static AppSummary ToSummary(App app) =>
+        new(app.Id.Value, app.Slug, app.Name, app.Version, app.Status, app.LastError, app.Views.Count);
+
+    public static AppDetail ToDetail(App app, IReadOnlyList<UsedInEntry> usedIn)
+    {
+        var manifest = app.Manifest.RootElement;
+
+        return new AppDetail(
+            app.Id.Value,
+            app.Slug,
+            app.Name,
+            app.Version,
+            app.Status,
+            app.LastError,
+            app.Views.Select(view => new AppViewDetail(view.Id.Value, view.Key, view.Name, view.Template)).ToList(),
+            AppManifestSchema.ReadFiles(manifest),
+            AppManifestSchema.ReadSettings(manifest),
+            AppManifestSchema.ReadSecrets(manifest),
+            app.Settings?.RootElement.Clone(),
+            app.Secrets.Select(secret => secret.Key).ToList(),
+            new AppSourceDetail(app.Source.Type, app.Source.OriginalFileName, app.Source.ImportedAt),
+            usedIn,
+            AppManifestSchema.ReadDataTtl(manifest));
+    }
+}

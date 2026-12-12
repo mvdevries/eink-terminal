@@ -33,4 +33,87 @@ public sealed class App : AggregateRoot<AppId>
     public IReadOnlyList<View> Views => _views;
 
     public IReadOnlyList<AppSecret> Secrets => _secrets;
+
+    public static App CreateOk(string slug, string name, string version, string path, JsonDocument manifest, AppSource source)
+    {
+        var app = CreateBase(slug, path, manifest, source);
+        app.Name = name;
+        app.Version = version;
+        app.Status = AppStatus.Ok;
+        return app;
+    }
+
+    public static App CreateBroken(string slug, string path, JsonDocument manifest, AppSource source, string error)
+    {
+        var app = CreateBase(slug, path, manifest, source);
+        app.Name = slug;
+        app.Status = AppStatus.Broken;
+        app.LastError = error;
+        return app;
+    }
+
+    public void MarkOk(string name, string version, JsonDocument manifest)
+    {
+        Name = name;
+        Version = version;
+        Manifest = manifest;
+        Status = AppStatus.Ok;
+        LastError = null;
+    }
+
+    public void MarkBroken(JsonDocument manifest, string error)
+    {
+        Manifest = manifest;
+        Status = AppStatus.Broken;
+        LastError = error;
+    }
+
+    public void ReplaceViews(IEnumerable<View> views)
+    {
+        _views.Clear();
+        _views.AddRange(views);
+    }
+
+    public void SetSettings(JsonDocument? settings) => Settings = settings;
+
+    public void SetSecret(string key, string protectedValue)
+    {
+        var existing = _secrets.Find(secret => secret.Key == key);
+
+        if (existing is null)
+        {
+            _secrets.Add(AppSecret.Create(key, protectedValue));
+        }
+        else
+        {
+            existing.UpdateValue(protectedValue);
+        }
+    }
+
+    public void RemoveSecret(string key)
+    {
+        var existing = _secrets.Find(secret => secret.Key == key);
+
+        if (existing is not null)
+        {
+            _secrets.Remove(existing);
+        }
+    }
+
+    public void PruneSecrets(IReadOnlyCollection<string> keptKeys)
+    {
+        _secrets.RemoveAll(secret => !keptKeys.Contains(secret.Key));
+    }
+
+    private static App CreateBase(string slug, string path, JsonDocument manifest, AppSource source)
+    {
+        return new App
+        {
+            Id = AppId.New(),
+            Slug = slug,
+            Path = path,
+            Manifest = manifest,
+            Source = source,
+        };
+    }
 }

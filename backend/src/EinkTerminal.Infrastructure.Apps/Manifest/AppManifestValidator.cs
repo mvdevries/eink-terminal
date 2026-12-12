@@ -1,0 +1,237 @@
+using System.Text.RegularExpressions;
+using EinkTerminal.Application.Features.Apps;
+using EinkTerminal.Domain.Apps;
+using EinkTerminal.Domain.Common;
+using EinkTerminal.Infrastructure.Apps.Options;
+using EinkTerminal.Infrastructure.Apps.Packaging;
+using Microsoft.Extensions.Options;
+
+namespace EinkTerminal.Infrastructure.Apps.Manifest;
+
+public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
+{
+    private static readonly string[] AllowedSettingTypes =
+        ["string", "number", "boolean", "select", "textarea", "json"];
+
+    private readonly AppsOptions _options = options.Value;
+
+    public Result<AppManifestModel> Validate(AppManifest manifest)
+    {
+        if (string.IsNullOrWhiteSpace(manifest.Slug))
+        {
+            return AppErrors.ManifestFieldMissing("slug");
+        }
+
+        if (!SlugPattern().IsMatch(manifest.Slug) || manifest.Slug.Length > 64)
+        {
+            return AppErrors.ManifestFieldInvalid("slug");
+        }
+
+        if (string.IsNullOrWhiteSpace(manifest.Name))
+        {
+            return AppErrors.ManifestFieldMissing("name");
+        }
+
+        if (string.IsNullOrWhiteSpace(manifest.Version))
+        {
+            return AppErrors.ManifestFieldMissing("version");
+        }
+
+        if (manifest.Files is null || manifest.Files.Count == 0)
+        {
+            return AppErrors.ManifestFieldMissing("files");
+        }
+
+        var files = NormalizeFiles(manifest.Files);
+
+        foreach (var file in files)
+        {
+            if (!AppPaths.IsSafeRelativePath(file))
+            {
+                return AppErrors.FilePathUnsafe(file);
+            }
+
+            if (!AppPaths.HasAllowedExtension(file, _options.AllowedFileExtensions))
+            {
+                return AppErrors.FileTypeNotAllowed(file);
+            }
+        }
+
+        if (manifest.Views is null || manifest.Views.Count == 0)
+        {
+            return AppErrors.ManifestFieldMissing("views");
+        }
+
+        var viewsResult = ValidateViews(manifest.Views, files);
+
+        if (viewsResult.IsFailure)
+        {
+            return viewsResult.Error;
+        }
+
+        var dataResult = ValidateData(manifest.Data, files);
+
+        if (dataResult.IsFailure)
+        {
+            return dataResult.Error;
+        }
+
+        var schemaResult = ValidateSchema(manifest.Settings);
+
+        if (schemaResult.IsFailure)
+        {
+            return schemaResult.Error;
+        }
+
+        return new AppManifestModel(
+            manifest.Slug,
+            manifest.Name,
+            manifest.Version,
+            viewsResult.Value,
+            MapFields(manifest.Settings),
+            MapFields(manifest.Secrets),
+            files,
+            manifest.Data?.Entry is null ? null : AppPaths.Normalize(manifest.Data.Entry),
+            manifest.Data?.Ttl,
+            manifest.Data?.AllowedHosts ?? []);
+    }
+
+    private static List<string> NormalizeFiles(IReadOnlyList<string> files)
+    {
+        var normalized = new List<string>(files.Count);
+
+        foreach (var file in files)
+        {
+            normalized.Add(AppPaths.Normalize(file));
+        }
+
+        return normalized;
+    }
+
+    private static Result<IReadOnlyList<AppViewModel>> ValidateViews(
+        IReadOnlyList<ManifestView> views,
+        IReadOnlyList<string> files)
+    {
+        var validated = new List<AppViewModel>(views.Count);
+
+        foreach (var view in views)
+        {
+            if (string.IsNullOrWhiteSpace(view.Key))
+            {
+                return AppErrors.ManifestFieldMissing("views[].key");
+            }
+
+            if (string.IsNullOrWhiteSpace(view.Name))
+            {
+                return AppErrors.ManifestFieldMissing("views[].name");
+            }
+
+            if (!TryParseTemplate(view.Template, out var template))
+            {
+                return AppErrors.ManifestFieldInvalid("views[].template");
+            }
+
+            if (string.IsNullOrWhiteSpace(view.Entry))
+            {
+                return AppErrors.ManifestFieldMissing("views[].entry");
+            }
+
+            var entry = AppPaths.Normalize(view.Entry);
+
+            if (!files.Contains(entry))
+            {
+                return AppErrors.FileMissing(entry);
+            }
+
+            validated.Add(new AppViewModel(view.Key, view.Name, template, entry));
+        }
+
+        return validated;
+    }
+
+    private static Result ValidateData(ManifestData? data, IReadOnlyList<string> files)
+    {
+        if (data?.Entry is null)
+        {
+            return Result.Success();
+        }
+
+        var entry = AppPaths.Normalize(data.Entry);
+
+        if (!AppPaths.IsSafeRelativePath(entry))
+        {
+            return AppErrors.FilePathUnsafe(entry);
+        }
+
+        return files.Contains(entry)
+            ? Result.Success()
+            : AppErrors.FileMissing(entry);
+    }
+
+    private static Result ValidateSchema(IReadOnlyList<ManifestField>? settings)
+    {
+        if (settings is null)
+        {
+            return Result.Success();
+        }
+
+        foreach (var field in settings)
+        {
+            if (string.IsNullOrWhiteSpace(field.Key))
+            {
+                return AppErrors.ManifestFieldMissing("settings[].key");
+            }
+
+            if (field.Type is not null && Array.IndexOf(AllowedSettingTypes, field.Type) < 0)
+            {
+                return AppErrors.ManifestFieldInvalid("settings[].type");
+            }
+        }
+
+        return Result.Success();
+    }
+
+    private static IReadOnlyList<AppFieldModel> MapFields(IReadOnlyList<ManifestField>? fields)
+    {
+        if (fields is null || fields.Count == 0)
+        {
+            return [];
+        }
+
+        var mapped = new List<AppFieldModel>(fields.Count);
+
+        foreach (var field in fields)
+        {
+            mapped.Add(new AppFieldModel(
+                field.Key ?? string.Empty,
+                field.Label,
+                field.Type ?? "string",
+                field.Required,
+                field.Default,
+                field.Options,
+                field.Min,
+                field.Max));
+        }
+
+        return mapped;
+    }
+
+    private static bool TryParseTemplate(string? value, out Template template)
+    {
+        switch (value?.ToLowerInvariant())
+        {
+            case "full":
+                template = Template.Full;
+                return true;
+            case "half":
+                template = Template.Half;
+                return true;
+            default:
+                template = default;
+                return false;
+        }
+    }
+
+    [GeneratedRegex("^[a-z0-9][a-z0-9-]*$")]
+    private static partial Regex SlugPattern();
+}

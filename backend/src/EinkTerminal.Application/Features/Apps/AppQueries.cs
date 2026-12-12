@@ -1,0 +1,40 @@
+using EinkTerminal.Domain.Common;
+using EinkTerminal.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
+
+namespace EinkTerminal.Application.Features.Apps;
+
+public sealed class GetAppsHandler(DatabaseContext context)
+{
+    public async Task<IReadOnlyList<AppSummary>> HandleAsync(CancellationToken cancellationToken)
+    {
+        var apps = await context.Apps
+            .Include(app => app.Views)
+            .AsNoTracking()
+            .OrderBy(app => app.Name)
+            .ToListAsync(cancellationToken);
+
+        return apps.Select(AppMapper.ToSummary).ToList();
+    }
+}
+
+public sealed class GetAppHandler(DatabaseContext context)
+{
+    public async Task<Result<AppDetail>> HandleAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var appId = new Domain.Apps.AppId(id);
+
+        var app = await context.Apps
+            .Include(candidate => candidate.Views)
+            .Include(candidate => candidate.Secrets)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(candidate => candidate.Id == appId, cancellationToken);
+
+        if (app is null)
+        {
+            return AppErrors.NotFound(id);
+        }
+
+        return await AppDetailBuilder.BuildAsync(app, context, cancellationToken);
+    }
+}

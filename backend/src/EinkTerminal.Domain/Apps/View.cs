@@ -15,4 +15,16 @@ public sealed class View : Entity<ViewId>
     public Template Template { get; private set; }
 
     public string Entry { get; private set; } = string.Empty;
+
+    public static View Create(string key, string name, Template template, string entry)
+    {
+        return new View
+        {
+            Id = ViewId.New(),
+            Key = key,
+            Name = name,
+            Template = template,
+            Entry = entry,
+        };
+    }
 }

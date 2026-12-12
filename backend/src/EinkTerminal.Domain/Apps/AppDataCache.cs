@@ -16,4 +16,25 @@ public sealed class AppDataCache : AggregateRoot<AppDataCacheId>
     public JsonDocument Data { get; private set; } = null!;
 
     public DateTimeOffset FetchedAt { get; private set; }
+
+    public static AppDataCache Create(AppId appId, string settingsHash, JsonDocument data, DateTimeOffset fetchedAt)
+    {
+        return new AppDataCache
+        {
+            Id = AppDataCacheId.New(),
+            AppId = appId,
+            SettingsHash = settingsHash,
+            Data = data,
+            FetchedAt = fetchedAt,
+        };
+    }
+
+    public void Update(JsonDocument data, DateTimeOffset fetchedAt)
+    {
+        Data = data;
+        FetchedAt = fetchedAt;
+    }
+
+    public bool IsFresh(DateTimeOffset now, int ttlSeconds) =>
+        now - FetchedAt < TimeSpan.FromSeconds(ttlSeconds);
 }

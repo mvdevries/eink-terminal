@@ -1,0 +1,118 @@
+using System.Text.Json;
+
+namespace EinkTerminal.Application.Features.Apps;
+
+public static class AppManifestSchema
+{
+    public static IReadOnlyList<AppFieldModel> ReadSettings(JsonElement manifest) =>
+        ReadFields(manifest, "settings");
+
+    public static IReadOnlyList<AppFieldModel> ReadSecrets(JsonElement manifest) =>
+        ReadFields(manifest, "secrets");
+
+    public static IReadOnlyList<string> ReadFiles(JsonElement manifest)
+    {
+        if (!manifest.TryGetProperty("files", out var files) || files.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        var result = new List<string>(files.GetArrayLength());
+
+        foreach (var file in files.EnumerateArray())
+        {
+            if (file.ValueKind == JsonValueKind.String)
+            {
+                result.Add(file.GetString()!);
+            }
+        }
+
+        return result;
+    }
+
+    public static int? ReadDataTtl(JsonElement manifest)
+    {
+        if (manifest.TryGetProperty("data", out var data)
+            && data.ValueKind == JsonValueKind.Object
+            && data.TryGetProperty("ttl", out var ttl)
+            && ttl.TryGetInt32(out var seconds))
+        {
+            return seconds;
+        }
+
+        return null;
+    }
+
+    public static string? ReadDataEntry(JsonElement manifest)
+    {
+        if (manifest.TryGetProperty("data", out var data)
+            && data.ValueKind == JsonValueKind.Object
+            && data.TryGetProperty("entry", out var entry)
+            && entry.ValueKind == JsonValueKind.String)
+        {
+            return entry.GetString();
+        }
+
+        return null;
+    }
+
+    private static IReadOnlyList<AppFieldModel> ReadFields(JsonElement manifest, string property)
+    {
+        if (!manifest.TryGetProperty(property, out var fields) || fields.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        var result = new List<AppFieldModel>(fields.GetArrayLength());
+
+        foreach (var field in fields.EnumerateArray())
+        {
+            result.Add(ReadField(field));
+        }
+
+        return result;
+    }
+
+    private static AppFieldModel ReadField(JsonElement field)
+    {
+        return new AppFieldModel(
+            GetString(field, "key") ?? string.Empty,
+            GetString(field, "label"),
+            GetString(field, "type") ?? "string",
+            field.TryGetProperty("required", out var required) && required.ValueKind == JsonValueKind.True,
+            field.TryGetProperty("default", out var def) ? def.Clone() : null,
+            ReadOptions(field),
+            GetDouble(field, "min"),
+            GetDouble(field, "max"));
+    }
+
+    private static IReadOnlyList<string>? ReadOptions(JsonElement field)
+    {
+        if (!field.TryGetProperty("options", out var options) || options.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var result = new List<string>(options.GetArrayLength());
+
+        foreach (var option in options.EnumerateArray())
+        {
+            if (option.ValueKind == JsonValueKind.String)
+            {
+                result.Add(option.GetString()!);
+            }
+        }
+
+        return result;
+    }
+
+    private static string? GetString(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+
+    private static double? GetDouble(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetDouble()
+            : null;
+}
