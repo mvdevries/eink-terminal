@@ -1,3 +1,69 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('auth.setup.eyebrow')" [title]="t('auth.setup.title')" />
+  <div class="layout">
+    <aside class="brand">
+      <p class="brand-name">{{ t('shell.brand.primary') }}<span class="brand-secondary"> {{ t('shell.brand.secondary') }}</span></p>
+    </aside>
+    <div class="content">
+      <eink-page-header [eyebrow]="t('auth.setup.eyebrow')" [title]="t('auth.setup.title')" />
+      <p class="intro">{{ t('auth.setup.intro') }}</p>
+      <form class="form" novalidate (submit)="submit($event)">
+        <eink-field
+          controlId="setup-username"
+          [label]="t('auth.setup.username')"
+          [errorText]="usernameError()"
+        >
+          <input
+            id="setup-username"
+            class="input"
+            type="text"
+            name="username"
+            autocomplete="username"
+            [value]="username()"
+            [attr.aria-invalid]="usernameError() ? true : null"
+            [attr.aria-describedby]="usernameError() ? 'setup-username-error' : null"
+            (input)="updateUsername($event)"
+          />
+        </eink-field>
+        <eink-field
+          controlId="setup-password"
+          [label]="t('auth.setup.password')"
+          [helpText]="t('auth.setup.passwordHelp')"
+          [errorText]="passwordError()"
+        >
+          <input
+            id="setup-password"
+            class="input"
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            [value]="password()"
+            [attr.aria-invalid]="passwordError() ? true : null"
+            [attr.aria-describedby]="passwordError() ? 'setup-password-error' : 'setup-password-help'"
+            (input)="updatePassword($event)"
+          />
+        </eink-field>
+        <eink-field
+          controlId="setup-repeat"
+          [label]="t('auth.setup.repeatPassword')"
+          [errorText]="repeatError()"
+        >
+          <input
+            id="setup-repeat"
+            class="input"
+            type="password"
+            name="repeatPassword"
+            autocomplete="new-password"
+            [value]="repeatPassword()"
+            [attr.aria-invalid]="repeatError() ? true : null"
+            [attr.aria-describedby]="repeatError() ? 'setup-repeat-error' : null"
+            (input)="updateRepeatPassword($event)"
+          />
+        </eink-field>
+        @if (serverError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <eink-button variant="primary" type="submit" [busy]="busy()">{{ t('auth.setup.submit') }}</eink-button>
+      </form>
+    </div>
+  </div>
 </ng-container>

@@ -1,3 +1,39 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('auth.signIn.eyebrow')" [title]="t('auth.signIn.title')" />
+  <div class="layout">
+    <aside class="brand">
+      <p class="brand-name">{{ t('shell.brand.primary') }}<span class="brand-secondary"> {{ t('shell.brand.secondary') }}</span></p>
+      <p class="tagline">{{ t('auth.signIn.tagline') }}</p>
+    </aside>
+    <div class="content">
+      <eink-page-header [eyebrow]="t('auth.signIn.eyebrow')" [title]="t('auth.signIn.title')" />
+      <form class="form" novalidate (submit)="submit($event)">
+        <eink-field controlId="sign-in-username" [label]="t('auth.signIn.username')">
+          <input
+            id="sign-in-username"
+            class="input"
+            type="text"
+            name="username"
+            autocomplete="username"
+            [value]="username()"
+            (input)="updateUsername($event)"
+          />
+        </eink-field>
+        <eink-field controlId="sign-in-password" [label]="t('auth.signIn.password')">
+          <input
+            id="sign-in-password"
+            class="input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            [value]="password()"
+            (input)="updatePassword($event)"
+          />
+        </eink-field>
+        @if (serverError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <eink-button variant="primary" type="submit" [busy]="busy()">{{ t('auth.signIn.submit') }}</eink-button>
+      </form>
+    </div>
+  </div>
 </ng-container>
