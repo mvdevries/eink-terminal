@@ -9,6 +9,9 @@ public sealed class DeviceProtocolEndpoints : IEndpoint
 {
     private const string PendingMessage = "Device registered, waiting to be claimed.";
 
+    private const string ImageContentType = "image/png";
+    private const string ImageExtension = ".png";
+
     private static readonly JsonSerializerOptions BodyOptions = new(JsonSerializerDefaults.Web);
 
     public void Configure(IEndpointRouteBuilder app)
@@ -22,8 +25,9 @@ public sealed class DeviceProtocolEndpoints : IEndpoint
             .WithName("DeviceDisplayCurrent").Produces<DisplayResponse>();
         group.MapPost("log", LogAsync)
             .WithName("DeviceLog").Accepts<LogRequest>("application/json").Produces(StatusCodes.Status204NoContent);
-        group.MapGet("images/{filename}", (string filename) => EndpointResults.NotImplementedYet())
-            .WithName("DeviceImage").Produces(StatusCodes.Status200OK, contentType: "image/png");
+        group.MapGet("images/{filename}", ImageAsync)
+            .WithName("DeviceImage").Produces(StatusCodes.Status200OK, contentType: "image/png")
+            .Produces(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> SetupAsync(HttpRequest request, SetupDevice setup, CancellationToken cancellationToken)
@@ -43,6 +47,28 @@ public sealed class DeviceProtocolEndpoints : IEndpoint
     {
         var result = await display.ExecuteAsync(DeviceRequestReader.ReadRequest(request, ReadOnlyMemory<byte>.Empty), cancellationToken);
         return result.IsSuccess ? Results.Ok(ToResponse(result.Value)) : result.Error.ToDeviceProblem();
+    }
+
+    private static async Task<IResult> ImageAsync(string filename, IImageStore images, CancellationToken cancellationToken)
+    {
+        var storedName = ToStoredImageName(filename);
+        if (storedName is null)
+        {
+            return Results.NotFound();
+        }
+
+        var stream = await images.OpenReadAsync(storedName, cancellationToken);
+        return stream is null ? Results.NotFound() : Results.File(stream, ImageContentType);
+    }
+
+    private static string? ToStoredImageName(string filename)
+    {
+        if (string.IsNullOrWhiteSpace(filename) || !string.Equals(Path.GetFileName(filename), filename, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return filename.EndsWith(ImageExtension, StringComparison.OrdinalIgnoreCase) ? filename : filename + ImageExtension;
     }
 
     private static async Task<IResult> LogAsync(HttpRequest request, RecordDeviceLogs logs, CancellationToken cancellationToken)
