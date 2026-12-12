@@ -1,3 +1,146 @@
 <ng-container *transloco="let t">
   <eink-page-header [eyebrow]="t('settings.page.eyebrow')" [title]="t('settings.page.title')" />
+
+  @switch (settings().status) {
+    @case ('loading') {
+      <p class="status" role="status">{{ t('settings.page.loading') }}</p>
+    }
+    @case ('failed') {
+      <eink-empty-state [heading]="t('settings.page.loadFailed')">
+        <eink-button einkEmptyAction (activated)="retry()">{{ t('settings.page.retry') }}</eink-button>
+      </eink-empty-state>
+    }
+    @case ('loaded') {
+      @if (loadedSettings(); as current) {
+        <form class="form" novalidate (submit)="submit($event)">
+          <div class="columns">
+            <div class="column">
+              <eink-section [heading]="t('settings.page.refreshSection')">
+                <div class="group">
+                  <eink-field
+                    controlId="settings-refresh-min"
+                    [label]="t('settings.page.refreshMin')"
+                    [helpText]="t('settings.page.refreshMinHelp')"
+                    [errorText]="errorText('refreshMinSeconds')"
+                  >
+                    <input
+                      id="settings-refresh-min"
+                      class="control"
+                      type="number"
+                      inputmode="numeric"
+                      [attr.min]="limits.refreshMinSeconds"
+                      [attr.max]="limits.refreshMaxSeconds"
+                      [attr.aria-invalid]="errorText('refreshMinSeconds') ? true : null"
+                      [value]="draft().refreshMinSeconds"
+                      (input)="update('refreshMinSeconds', $event)"
+                    />
+                  </eink-field>
+                  <eink-field
+                    controlId="settings-refresh-max"
+                    [label]="t('settings.page.refreshMax')"
+                    [helpText]="t('settings.page.refreshMaxHelp')"
+                    [errorText]="errorText('refreshMaxSeconds')"
+                  >
+                    <input
+                      id="settings-refresh-max"
+                      class="control"
+                      type="number"
+                      inputmode="numeric"
+                      [attr.min]="limits.refreshMinSeconds"
+                      [attr.max]="limits.refreshMaxSeconds"
+                      [attr.aria-invalid]="errorText('refreshMaxSeconds') ? true : null"
+                      [value]="draft().refreshMaxSeconds"
+                      (input)="update('refreshMaxSeconds', $event)"
+                    />
+                  </eink-field>
+                </div>
+              </eink-section>
+
+              <eink-section [heading]="t('settings.page.storageSection')">
+                <eink-field
+                  controlId="settings-retention"
+                  [label]="t('settings.page.retention')"
+                  [helpText]="t('settings.page.retentionHelp')"
+                  [errorText]="errorText('retentionDays')"
+                >
+                  <input
+                    id="settings-retention"
+                    class="control"
+                    type="number"
+                    inputmode="numeric"
+                    [attr.min]="limits.retentionMinDays"
+                    [attr.max]="limits.retentionMaxDays"
+                    [attr.aria-invalid]="errorText('retentionDays') ? true : null"
+                    [value]="draft().retentionDays"
+                    (input)="update('retentionDays', $event)"
+                  />
+                </eink-field>
+              </eink-section>
+            </div>
+
+            <div class="column">
+              <eink-section [heading]="t('settings.page.displaySection')">
+                <div class="group">
+                  <eink-field
+                    controlId="settings-idle-message"
+                    [label]="t('settings.page.idleMessage')"
+                    [helpText]="t('settings.page.idleMessageHelp')"
+                    [errorText]="errorText('idleMessage')"
+                  >
+                    <input
+                      id="settings-idle-message"
+                      class="control"
+                      type="text"
+                      [attr.maxlength]="limits.idleMessageMaxLength"
+                      [attr.aria-invalid]="errorText('idleMessage') ? true : null"
+                      [value]="draft().idleMessage"
+                      (input)="update('idleMessage', $event)"
+                    />
+                  </eink-field>
+                  <eink-field
+                    controlId="settings-time-zone"
+                    [label]="t('settings.page.timeZone')"
+                    [helpText]="t('settings.page.timeZoneHelp')"
+                    [errorText]="errorText('timeZone')"
+                  >
+                    <select
+                      id="settings-time-zone"
+                      class="control"
+                      [attr.aria-invalid]="errorText('timeZone') ? true : null"
+                      (change)="update('timeZone', $event)"
+                    >
+                      @for (zone of timeZones(); track zone) {
+                        <option [value]="zone" [selected]="zone === draft().timeZone">{{ zone }}</option>
+                      }
+                    </select>
+                  </eink-field>
+                </div>
+              </eink-section>
+
+              <eink-section [heading]="t('settings.page.serverSection')">
+                <eink-field
+                  controlId="settings-base-url"
+                  [label]="t('settings.page.baseUrl')"
+                  [helpText]="t('settings.page.baseUrlHelp')"
+                  [readonly]="true"
+                >
+                  <input id="settings-base-url" class="control" type="text" readonly [value]="current.baseUrl" />
+                </eink-field>
+              </eink-section>
+
+              <eink-section [heading]="t('settings.page.account')">
+                <a class="link" routerLink="/settings/password">{{ t('settings.page.changePassword') }}</a>
+              </eink-section>
+            </div>
+          </div>
+
+          <div class="actions">
+            <eink-button type="submit" variant="primary" [busy]="saving()">
+              {{ t('settings.page.save') }}
+            </eink-button>
+          </div>
+        </form>
+      }
+    }
+  }
 </ng-container>

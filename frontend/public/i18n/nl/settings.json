@@ -4,15 +4,37 @@
     "title": "Instellingen",
     "save": "Wijzigingen opslaan",
     "account": "Account",
-    "username": "Gebruikersnaam",
-    "password": "Wachtwoord",
     "changePassword": "Wachtwoord wijzigen",
-    "refreshMin": "Minimale verversing",
-    "refreshMax": "Maximale verversing",
-    "retention": "Renders bewaren",
+    "refreshSection": "Verversing",
+    "storageSection": "Opslag",
+    "displaySection": "Weergave",
+    "serverSection": "Server",
+    "refreshMin": "Minimale verversing (seconden)",
+    "refreshMax": "Maximale verversing (seconden)",
+    "retention": "Renders bewaren (dagen)",
     "idleMessage": "Rustbericht",
     "timeZone": "Tijdzone",
     "baseUrl": "Publieke basis-URL",
-    "storage": "Opslag"
+    "refreshMinHelp": "Het apparaat vraagt nooit sneller dan dit.",
+    "refreshMaxHelp": "Het apparaat vraagt minstens zo vaak, ook bij gaten in het schema.",
+    "retentionHelp": "Oudere renders worden automatisch verwijderd.",
+    "idleMessageHelp": "Getoond op het rustscherm bij een gat in het schema.",
+    "timeZoneHelp": "Bloktijden volgen deze tijdzone.",
+    "baseUrlHelp": "Ingesteld via de serverconfiguratie.",
+    "loading": "Instellingen laden",
+    "loadFailed": "De instellingen konden niet worden geladen",
+    "retry": "Opnieuw proberen"
+  },
+  "validation": {
+    "refreshMinRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
+    "refreshMaxRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
+    "refreshOrder": "Het maximum moet minstens gelijk zijn aan het minimum.",
+    "retentionRange": "Vul een heel aantal dagen in tussen {{retentionMin}} en {{retentionMax}}.",
+    "idleMessageRequired": "Vul een rustbericht in.",
+    "idleMessageLength": "Gebruik hooguit {{idleMax}} tekens.",
+    "timeZoneRequired": "Kies een tijdzone."
+  },
+  "toasts": {
+    "saved": "Instellingen opgeslagen"
   }
 }

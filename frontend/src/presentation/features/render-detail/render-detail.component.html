@@ -1,3 +1,88 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('rendering.detail.eyebrow')" [title]="t('rendering.detail.title')" />
+  <eink-page-header
+    [title]="t('rendering.detail.title')"
+    [breadcrumbs]="breadcrumbs()"
+    [breadcrumbLabel]="t('rendering.detail.breadcrumbLabel')"
+  />
+
+  @switch (render().status) {
+    @case ('loading') {
+      <p class="status" role="status">{{ t('rendering.detail.loading') }}</p>
+    }
+    @case ('failed') {
+      <eink-empty-state [heading]="t('rendering.detail.loadFailed')">
+        <eink-button einkEmptyAction (activated)="retry()">{{ t('rendering.detail.retry') }}</eink-button>
+      </eink-empty-state>
+    }
+    @case ('loaded') {
+      @if (loadedRender(); as current) {
+        <div class="layout">
+          <div class="image">
+            @if (current.status === 'failed') {
+              <eink-panel variant="sunken">
+                <h2 class="error-title">{{ t('rendering.detail.error') }}</h2>
+                <p class="error-text">{{ current.error }}</p>
+              </eink-panel>
+            } @else {
+              @switch (image().status) {
+                @case ('loading') {
+                  <p class="status" role="status">{{ t('rendering.detail.imageLoading') }}</p>
+                }
+                @case ('failed') {
+                  <p class="status" role="alert">{{ t('rendering.detail.imageFailed') }}</p>
+                }
+                @default {
+                  <eink-device-preview
+                    [hero]="true"
+                    [imageUrl]="imageUrl()"
+                    [alt]="t('rendering.detail.imageAlt')"
+                  />
+                }
+              }
+            }
+            <div class="navigation">
+              <eink-button [disabled]="current.previousId === null" (activated)="goTo(current.previousId)">
+                {{ t('rendering.detail.previous') }}
+              </eink-button>
+              <eink-button [disabled]="current.nextId === null" (activated)="goTo(current.nextId)">
+                {{ t('rendering.detail.next') }}
+              </eink-button>
+              @if (imageUrl(); as url) {
+                <a class="download" [href]="url" [download]="current.filename">
+                  {{ t('rendering.detail.downloadPng') }}
+                </a>
+              }
+            </div>
+          </div>
+
+          <aside class="side">
+            <eink-panel>
+              <div class="heading">
+                <h2 class="panel-title">{{ t('rendering.detail.details') }}</h2>
+                @if (current.status === 'failed') {
+                  <eink-pill variant="error">{{ t('rendering.history.statusFailed') }}</eink-pill>
+                } @else {
+                  <eink-pill variant="ok">{{ t('rendering.history.statusOk') }}</eink-pill>
+                }
+              </div>
+              <dl class="rows">
+                @for (row of rows(); track row.labelKey) {
+                  <div class="row">
+                    <dt class="term">{{ t(row.labelKey) }}</dt>
+                    <dd class="value">{{ row.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </eink-panel>
+            <div class="rerender">
+              <eink-button variant="primary" [busy]="renderingNow()" (activated)="renderNow(current)">
+                {{ t('rendering.detail.reRender') }}
+              </eink-button>
+              <p class="note">{{ t('rendering.detail.reRenderNote') }}</p>
+            </div>
+          </aside>
+        </div>
+      }
+    }
+  }
 </ng-container>

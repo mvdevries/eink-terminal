@@ -2,22 +2,35 @@
   "history": {
     "eyebrow": "Renders",
     "title": "Render history",
-    "clearOlder": "Clear older",
     "app": "App",
     "allApps": "All apps",
-    "day": "Day",
-    "today": "Today",
-    "yesterday": "Yesterday",
     "onlyErrors": "Only errors",
-    "onDevice": "on device",
-    "slow": "slow",
-    "failed": "Render failed"
+    "statusOk": "OK",
+    "statusFailed": "Failed",
+    "unknownApp": "Unknown app",
+    "unknownView": "Unknown view",
+    "thumbnailAlt": "Render of {{name}}",
+    "listLabel": "Renders",
+    "duration": "{{milliseconds}} ms",
+    "loading": "Loading renders",
+    "loadMore": "Load more",
+    "loadFailed": "The renders could not be loaded",
+    "retry": "Try again",
+    "empty": {
+      "heading": "No renders yet",
+      "description": "Renders appear here after the scheduler has rendered a slide."
+    },
+    "emptyFiltered": {
+      "heading": "No renders match",
+      "description": "Change or clear the filters to see more renders."
+    }
   },
   "detail": {
     "eyebrow": "Render history",
     "title": "Render detail",
+    "historyCrumb": "Render history",
+    "breadcrumbLabel": "Breadcrumb",
     "downloadPng": "Download PNG",
-    "downloadBmp": "Download BMP",
     "previous": "Previous",
     "next": "Next",
     "details": "Details",
@@ -25,6 +38,23 @@
     "duration": "Duration",
     "file": "File",
     "slide": "Slide",
-    "reRender": "Re-render now"
+    "view": "View",
+    "size": "Size",
+    "hash": "Content hash",
+    "expires": "Expires",
+    "reRender": "Re-render now",
+    "reRenderNote": "The device shows the new image at its next poll, at the latest after its refresh interval.",
+    "imageAlt": "Rendered image",
+    "error": "Render error",
+    "loading": "Loading render",
+    "imageLoading": "Loading image",
+    "loadFailed": "The render could not be loaded",
+    "imageFailed": "The image could not be loaded",
+    "retry": "Try again",
+    "durationValue": "{{milliseconds}} ms",
+    "sizeValue": "{{width}} × {{height}}",
+    "toasts": {
+      "rendered": "Render finished"
+    }
   }
 }

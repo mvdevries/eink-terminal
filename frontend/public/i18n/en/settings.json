@@ -4,15 +4,37 @@
     "title": "Settings",
     "save": "Save changes",
     "account": "Account",
-    "username": "Username",
-    "password": "Password",
     "changePassword": "Change password",
-    "refreshMin": "Minimum refresh",
-    "refreshMax": "Maximum refresh",
-    "retention": "Keep renders",
+    "refreshSection": "Refresh",
+    "storageSection": "Storage",
+    "displaySection": "Display",
+    "serverSection": "Server",
+    "refreshMin": "Minimum refresh (seconds)",
+    "refreshMax": "Maximum refresh (seconds)",
+    "retention": "Keep renders (days)",
     "idleMessage": "Idle message",
     "timeZone": "Time zone",
     "baseUrl": "Public base URL",
-    "storage": "Storage"
+    "refreshMinHelp": "The device never polls faster than this.",
+    "refreshMaxHelp": "The device polls at least this often, also when the schedule has gaps.",
+    "retentionHelp": "Older renders are removed automatically.",
+    "idleMessageHelp": "Shown on the idle screen when the schedule has a gap.",
+    "timeZoneHelp": "Block times follow this time zone.",
+    "baseUrlHelp": "Set through the server configuration.",
+    "loading": "Loading settings",
+    "loadFailed": "The settings could not be loaded",
+    "retry": "Try again"
+  },
+  "validation": {
+    "refreshMinRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
+    "refreshMaxRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
+    "refreshOrder": "The maximum must be at least the minimum.",
+    "retentionRange": "Enter a whole number of days between {{retentionMin}} and {{retentionMax}}.",
+    "idleMessageRequired": "Enter an idle message.",
+    "idleMessageLength": "Use at most {{idleMax}} characters.",
+    "timeZoneRequired": "Choose a time zone."
+  },
+  "toasts": {
+    "saved": "Settings saved"
   }
 }

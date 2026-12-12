@@ -2,22 +2,35 @@
   "history": {
     "eyebrow": "Renders",
     "title": "Renderhistorie",
-    "clearOlder": "Oudere wissen",
     "app": "App",
     "allApps": "Alle apps",
-    "day": "Dag",
-    "today": "Vandaag",
-    "yesterday": "Gisteren",
     "onlyErrors": "Alleen fouten",
-    "onDevice": "op apparaat",
-    "slow": "traag",
-    "failed": "Render mislukt"
+    "statusOk": "OK",
+    "statusFailed": "Mislukt",
+    "unknownApp": "Onbekende app",
+    "unknownView": "Onbekende view",
+    "thumbnailAlt": "Render van {{name}}",
+    "listLabel": "Renders",
+    "duration": "{{milliseconds}} ms",
+    "loading": "Renders laden",
+    "loadMore": "Meer laden",
+    "loadFailed": "De renders konden niet worden geladen",
+    "retry": "Opnieuw proberen",
+    "empty": {
+      "heading": "Nog geen renders",
+      "description": "Renders verschijnen hier nadat de planner een slide heeft gerenderd."
+    },
+    "emptyFiltered": {
+      "heading": "Geen renders gevonden",
+      "description": "Pas de filters aan of wis ze om meer renders te zien."
+    }
   },
   "detail": {
     "eyebrow": "Renderhistorie",
     "title": "Renderdetail",
+    "historyCrumb": "Renderhistorie",
+    "breadcrumbLabel": "Kruimelpad",
     "downloadPng": "PNG downloaden",
-    "downloadBmp": "BMP downloaden",
     "previous": "Vorige",
     "next": "Volgende",
     "details": "Details",
@@ -25,6 +38,23 @@
     "duration": "Duur",
     "file": "Bestand",
     "slide": "Slide",
-    "reRender": "Nu opnieuw renderen"
+    "view": "View",
+    "size": "Afmeting",
+    "hash": "Inhoudshash",
+    "expires": "Verloopt",
+    "reRender": "Nu opnieuw renderen",
+    "reRenderNote": "Het apparaat toont het nieuwe beeld bij de volgende poll, uiterlijk na zijn verversinterval.",
+    "imageAlt": "Gerenderd beeld",
+    "error": "Renderfout",
+    "loading": "Render laden",
+    "imageLoading": "Beeld laden",
+    "loadFailed": "De render kon niet worden geladen",
+    "imageFailed": "Het beeld kon niet worden geladen",
+    "retry": "Opnieuw proberen",
+    "durationValue": "{{milliseconds}} ms",
+    "sizeValue": "{{width}} × {{height}}",
+    "toasts": {
+      "rendered": "Render klaar"
+    }
   }
 }

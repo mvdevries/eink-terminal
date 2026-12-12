@@ -1,23 +1,40 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
-import { notImplemented } from '../../domain/not-implemented';
 import { SettingsRepository } from '../../domain/repositories/settings-repository';
 import { Settings, SettingsChange } from '../../domain/settings/settings';
 import { IDLE, Loadable } from '../loadable';
+import { ToastsFeature } from '../toasts/toasts.feature';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsFeature {
   private readonly repository = inject(SettingsRepository);
+  private readonly toasts = inject(ToastsFeature);
   private readonly settingsState = signal<Loadable<Settings>>(IDLE);
   private readonly savingState = signal(false);
 
   readonly settings: Signal<Loadable<Settings>> = this.settingsState.asReadonly();
   readonly saving: Signal<boolean> = this.savingState.asReadonly();
 
-  load(): Promise<void> {
-    return notImplemented('SettingsFeature.load', this.repository);
+  async load(): Promise<void> {
+    this.settingsState.set({ status: 'loading' });
+    const result = await this.repository.get();
+    this.settingsState.set(
+      result.ok ? { status: 'loaded', value: result.value } : { status: 'failed', error: result.error },
+    );
   }
 
-  save(change: SettingsChange): Promise<boolean> {
-    return notImplemented('SettingsFeature.save', change);
+  async save(change: SettingsChange): Promise<boolean> {
+    if (this.savingState()) {
+      return false;
+    }
+    this.savingState.set(true);
+    const result = await this.repository.update(change);
+    this.savingState.set(false);
+    if (!result.ok) {
+      this.toasts.show({ kind: 'error', messageKey: `errors.${result.error.kind}` });
+      return false;
+    }
+    this.settingsState.set({ status: 'loaded', value: result.value });
+    this.toasts.show({ kind: 'success', messageKey: 'settings.toasts.saved' });
+    return true;
   }
 }
