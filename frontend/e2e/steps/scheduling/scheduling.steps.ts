@@ -14,14 +14,10 @@ When('I choose the action {string}', async ({ page }, name: string) => {
   await page.getByRole('button', { name, exact: true }).click();
 });
 
-When('I fill in {string} with {string}', async ({ page }, label: string, value: string) => {
-  await page.getByLabel(label, { exact: true }).fill(value);
-});
-
 When('I pick the view {string}', async ({ page }, name: string) => {
   await page.getByText(name, { exact: true }).click();
 });
 
-Then('I see the text {string}', async ({ page }, text: string) => {
+Then('I see text containing {string}', async ({ page }, text: string) => {
   await expect(page.getByText(text).first()).toBeVisible();
 });
