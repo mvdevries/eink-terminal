@@ -21,9 +21,21 @@ function stringField(body: object, field: string): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+function parsedBody(body: unknown): unknown {
+  if (typeof body !== 'string') {
+    return body;
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    return undefined;
+  }
+}
+
 function codeFrom(body: unknown, status: number): string {
-  if (typeof body === 'object' && body !== null) {
-    const code = stringField(body, 'title') ?? stringField(body, 'code');
+  const parsed = parsedBody(body);
+  if (typeof parsed === 'object' && parsed !== null) {
+    const code = stringField(parsed, 'title') ?? stringField(parsed, 'code');
     if (code !== undefined) {
       return code;
     }
