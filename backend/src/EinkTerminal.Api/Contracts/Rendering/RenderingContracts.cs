@@ -30,4 +30,4 @@ public sealed record RenderResponse(
     Guid? PreviousId,
     Guid? NextId);
 
-public sealed record OnDemandRenderRequest(Guid? SlideViewId, Guid? ViewId, JsonElement? Settings);
+public sealed record OnDemandRenderRequest(Guid? SlideId, Guid? SlideViewId, Guid? ViewId, JsonElement? Settings);

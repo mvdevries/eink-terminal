@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\EinkTerminal.Application\EinkTerminal.Application.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Infrastructure.Database\EinkTerminal.Infrastructure.Database.csproj" />
     <ProjectReference Include="..\EinkTerminal.RenderWorker.Contracts\EinkTerminal.RenderWorker.Contracts.csproj" />
   </ItemGroup>
 </Project>

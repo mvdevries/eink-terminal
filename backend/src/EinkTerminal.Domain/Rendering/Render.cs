@@ -31,4 +31,54 @@ public sealed class Render : AggregateRoot<RenderId>
     public string? Error { get; private set; }
 
     public DateTimeOffset ExpiresAt { get; private set; }
+
+    public static Render Succeeded(
+        ViewId? viewId,
+        SlideViewId? slideViewId,
+        int width,
+        int height,
+        string imagePath,
+        string contentHash,
+        string filename,
+        int durationMs,
+        DateTimeOffset expiresAt) =>
+        new()
+        {
+            Id = RenderId.New(),
+            ViewId = viewId,
+            SlideViewId = slideViewId,
+            Width = width,
+            Height = height,
+            ImagePath = imagePath,
+            ContentHash = contentHash,
+            Filename = filename,
+            DurationMs = durationMs,
+            Status = RenderStatus.Ok,
+            Error = null,
+            ExpiresAt = expiresAt,
+        };
+
+    public static Render Failed(
+        ViewId? viewId,
+        SlideViewId? slideViewId,
+        int width,
+        int height,
+        string error,
+        int durationMs,
+        DateTimeOffset expiresAt) =>
+        new()
+        {
+            Id = RenderId.New(),
+            ViewId = viewId,
+            SlideViewId = slideViewId,
+            Width = width,
+            Height = height,
+            ImagePath = null,
+            ContentHash = string.Empty,
+            Filename = string.Empty,
+            DurationMs = durationMs,
+            Status = RenderStatus.Failed,
+            Error = error,
+            ExpiresAt = expiresAt,
+        };
 }

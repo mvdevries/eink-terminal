@@ -1,0 +1,78 @@
+using EinkTerminal.Application.Features.Rendering;
+using EinkTerminal.Domain.Rendering;
+using EinkTerminal.Domain.Scheduling;
+
+namespace EinkTerminal.Testing;
+
+public sealed class InMemoryRenderRepository : IRenderRepository
+{
+    private readonly List<Render> _renders = [];
+
+    public int RetentionDays { get; set; } = 7;
+
+    public IReadOnlyList<Render> Stored => _renders;
+
+    public Task<Render?> FindFirstOkByContentHashAsync(string contentHash, CancellationToken cancellationToken) =>
+        Task.FromResult(_renders
+            .Where(render => render.Status == RenderStatus.Ok && render.ContentHash == contentHash)
+            .OrderBy(render => render.CreatedAt)
+            .FirstOrDefault());
+
+    public Task AddAsync(Render render, CancellationToken cancellationToken)
+    {
+        _renders.Add(render);
+        return Task.CompletedTask;
+    }
+
+    public Task<Render?> GetAsync(RenderId id, CancellationToken cancellationToken) =>
+        Task.FromResult(_renders.FirstOrDefault(render => render.Id == id));
+
+    public Task<Render?> FindLatestOkForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken) =>
+        Task.FromResult(_renders
+            .Where(render => render.Status == RenderStatus.Ok && render.SlideViewId == slideViewId)
+            .OrderByDescending(render => render.CreatedAt)
+            .FirstOrDefault());
+
+    public Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
+    {
+        IEnumerable<Render> query = _renders.OrderByDescending(render => render.CreatedAt);
+        if (status is not null)
+        {
+            query = query.Where(render => render.Status == status);
+        }
+
+        if (beforeCreatedAt is not null)
+        {
+            query = query.Where(render => render.CreatedAt < beforeCreatedAt);
+        }
+
+        return Task.FromResult<IReadOnlyList<Render>>(query.Take(take).ToList());
+    }
+
+    public Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken)
+    {
+        var result = newer
+            ? _renders.Where(render => render.CreatedAt > createdAt).OrderBy(render => render.CreatedAt).Select(render => (RenderId?)render.Id).FirstOrDefault()
+            : _renders.Where(render => render.CreatedAt < createdAt).OrderByDescending(render => render.CreatedAt).Select(render => (RenderId?)render.Id).FirstOrDefault();
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<Render>> ListExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Render>>(_renders.Where(render => render.ExpiresAt < now).ToList());
+
+    public Task<bool> AnyReferencingImageAsync(string imagePath, CancellationToken cancellationToken) =>
+        Task.FromResult(_renders.Any(render => render.ImagePath == imagePath));
+
+    public Task RemoveRangeAsync(IReadOnlyList<Render> renders, CancellationToken cancellationToken)
+    {
+        foreach (var render in renders)
+        {
+            _renders.Remove(render);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<int> GetRetentionDaysAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(RetentionDays);
+}
