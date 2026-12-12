@@ -1,0 +1,265 @@
+(function () {
+  var h = window.dom.h;
+  var s = window.dom.s;
+  var fmt = window.dom.formatNumber;
+  var COLUMN_START = 68;
+  var COLUMN_WIDTH = 104;
+
+  function abs(css) {
+    return 'position:absolute;' + css;
+  }
+
+  function nowBlock(now) {
+    return h('div', { style: abs('left:12px;top:48px;width:250px;height:160px') }, [
+      h('div', { style: 'display:flex;align-items:center;gap:6px' }, [
+        window.weatherIcon(now.icon, 76),
+        h('div', { text: now.temp + '°', style: 'font-size:92px;font-weight:300;line-height:1;letter-spacing:-4px' })
+      ]),
+      h('div', { text: now.condition, style: 'font-size:18px;font-weight:800;margin-top:10px;white-space:nowrap' }),
+      h('div', { text: 'gevoel ' + now.feel + '° · vocht ' + now.humidity + '%', style: 'font-size:13px;font-weight:600;color:#555;margin-top:3px' })
+    ]);
+  }
+
+  function tileIcon(children, extraStyle) {
+    return s('svg', {
+      width: 26,
+      height: 26,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: '#000',
+      'stroke-width': 2.3,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+      style: 'flex-shrink:0;' + (extraStyle || '')
+    }, children);
+  }
+
+  function tile(icon, label, value, valueSuffix, unit, boxStyle) {
+    return h('div', { style: 'padding:8px 10px;display:flex;gap:8px;' + boxStyle }, [
+      icon,
+      h('div', {}, [
+        h('div', { text: label, style: 'font-size:11px;font-weight:700;color:#555' }),
+        h('div', { style: 'font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap' }, [
+          value,
+          valueSuffix ? h('span', { text: ' ' + valueSuffix, style: 'font-size:13px' }) : null
+        ]),
+        h('div', { text: unit, style: 'font-size:11px;font-weight:700' })
+      ])
+    ]);
+  }
+
+  function tilesBlock(now) {
+    var grid = h('div', {
+      style: abs('left:266px;top:46px;width:270px;height:164px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:2px solid #000')
+    });
+    grid.appendChild(tile(
+      tileIcon([s('path', { d: 'M12 3v18M5 10l7-7 7 7' })], 'transform:rotate(' + now.windRot + 'deg)'),
+      'Wind', String(now.windBft), 'Bft ' + now.windDir, now.windKmh + ' km/u',
+      'border-bottom:1px solid #aaa;border-right:1px solid #aaa'
+    ));
+    grid.appendChild(tile(
+      tileIcon([s('path', { d: 'M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5' })]),
+      'Windstoten', String(now.gustBft), 'Bft', now.gustKmh + ' km/u',
+      'border-bottom:1px solid #aaa'
+    ));
+    grid.appendChild(tile(
+      tileIcon([s('path', { d: 'M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z' })]),
+      now.precip.label, now.precip.value, '', now.precip.unit,
+      'border-right:1px solid #aaa'
+    ));
+    grid.appendChild(tile(
+      tileIcon([s('path', { d: 'M7 17a5 5 0 0 1 10 0M12 4v3M4.5 9.5l2 2M19.5 9.5l-2 2M2 17h20M8 21h8' })]),
+      now.extra.label, now.extra.value, '', now.extra.unit,
+      ''
+    ));
+    return grid;
+  }
+
+  function hourlyBlock(hourly) {
+    var temps = hourly.temps;
+    var rain = hourly.rain;
+    var hmax = Math.max.apply(null, temps);
+    var hmin = Math.min.apply(null, temps);
+    var hy = function (t) {
+      return 22 + (hmax - t) / Math.max(1, hmax - hmin) * 70;
+    };
+    var rmax = Math.max(1, Math.max.apply(null, rain));
+    var clampX = function (x) {
+      return Math.min(214, Math.max(14, x));
+    };
+    var svg = s('svg', { width: 226, height: 142, viewBox: '0 0 228 142', style: 'display:block;margin-top:4px', 'aria-hidden': 'true' });
+    svg.appendChild(s('line', { x1: 0, y1: 118, x2: 228, y2: 118, stroke: '#000', 'stroke-width': 1.5 }));
+    for (var k = 0; k < 11; k++) {
+      var gx = ((k + 1) * 19.5 - 2.75).toFixed(2);
+      svg.appendChild(s('line', { x1: gx, y1: 14, x2: gx, y2: 118, stroke: '#aaa', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+    }
+    rain.forEach(function (value, i) {
+      var barHeight = Math.round(value / rmax * 34);
+      if (barHeight > 0) {
+        svg.appendChild(s('rect', { x: i * 19.5, y: 118 - barHeight, width: 14, height: barHeight, fill: '#aaa' }));
+      }
+    });
+    svg.appendChild(s('polyline', {
+      points: temps.map(function (t, i) { return (7 + i * 19.5).toFixed(1) + ',' + hy(t).toFixed(1); }).join(' '),
+      fill: 'none',
+      stroke: '#000',
+      'stroke-width': 3,
+      'stroke-linejoin': 'round'
+    }));
+    var iMax = temps.indexOf(hmax);
+    var iMin = temps.lastIndexOf(hmin);
+    [
+      { x: clampX(7 + iMax * 19.5), y: hy(hmax) - 8, t: hmax + '°' },
+      { x: clampX(7 + iMin * 19.5), y: Math.min(112, hy(hmin) + 18), t: hmin + '°' }
+    ].forEach(function (mark) {
+      svg.appendChild(s('text', { x: mark.x, y: mark.y, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, 'font-family': 'Inter, sans-serif', text: mark.t }));
+    });
+    [1, 4, 7, 10].forEach(function (i) {
+      var x = (7 + i * 19.5).toFixed(1);
+      svg.appendChild(s('line', { x1: x, y1: 118, x2: x, y2: 127, stroke: '#000', 'stroke-width': 3 }));
+      svg.appendChild(s('text', { x: x, y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#555', 'font-family': 'Inter, sans-serif', text: ((hourly.startHour + i) % 24) + 'u' }));
+    });
+    return h('div', {
+      style: abs('left:546px;top:46px;width:238px;height:164px;border-left:2px solid #000;box-sizing:border-box;padding-left:10px')
+    }, [
+      h('div', { text: 'Komende 12 uur', style: 'font-size:11px;font-weight:700;color:#555;margin-top:4px' }),
+      svg
+    ]);
+  }
+
+  function legendLine(svgChildren, label, height) {
+    return h('div', { style: 'display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#555;line-height:13px;margin-top:2px' }, [
+      s('svg', { width: 16, height: height, viewBox: '0 0 16 ' + height, 'aria-hidden': 'true' }, svgChildren),
+      label
+    ]);
+  }
+
+  function legends(data) {
+    return [
+      h('div', { style: abs('left:12px;top:296px;width:54px') }, [
+        h('div', { text: 'temp', style: 'font-size:11px;font-weight:800;line-height:14px' }),
+        legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#000', 'stroke-width': 3 })], 'max', 6),
+        legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '4 2' })], 'min', 6)
+      ]),
+      h('div', { style: abs('left:12px;top:402px;width:54px') }, [
+        h('div', { style: 'font-size:11px;font-weight:800;line-height:14px' }, [
+          'wind ',
+          h('span', { text: 'Bft', style: 'color:#555;font-weight:700' })
+        ]),
+        legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#000', 'stroke-width': 3 })], 'wind', 6),
+        legendLine([s('rect', { x: 0, y: 0, width: 16, height: 8, fill: '#aaa' })], 'vlaag', 8)
+      ]),
+      h('div', { style: abs('left:12px;top:453px;width:56px;white-space:nowrap;font-size:11px;font-weight:800;line-height:14px') }, [
+        data.rowLabel + ' ',
+        h('span', { text: data.rowUnit, style: 'color:#555;font-weight:700' })
+      ])
+    ];
+  }
+
+  function weekBlock(days) {
+    var frag = document.createDocumentFragment();
+    var hi = Math.max.apply(null, days.map(function (d) { return d.max; }));
+    var lo = Math.min.apply(null, days.map(function (d) { return d.min; }));
+    var ty = function (t) {
+      return 304 + (hi - t) / Math.max(1, hi - lo) * 62;
+    };
+    var gmax = Math.max(4, Math.max.apply(null, days.map(function (d) { return d.gustBft; })));
+    var wy = function (v) {
+      return 443 - v / gmax * 51;
+    };
+    var rmax = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.rain; })));
+
+    frag.appendChild(h('div', { style: abs('left:0;top:214px;width:796px;height:2px;background:#000') }));
+    for (var c = 1; c <= 6; c++) {
+      frag.appendChild(h('div', { style: abs('top:216px;width:1px;height:260px;background:#aaa;left:' + (COLUMN_START + c * COLUMN_WIDTH) + 'px') }));
+    }
+
+    var points = days.map(function (d, i) {
+      var x = COLUMN_START + i * COLUMN_WIDTH + COLUMN_WIDTH / 2;
+      return { x: x, ymax: ty(d.max), ymin: ty(d.min), yw: wy(d.windBft), yg: wy(d.gustBft) };
+    });
+    var line = function (key) {
+      return points.map(function (p) { return p.x + ',' + p[key].toFixed(1); }).join(' ');
+    };
+    var back = function (key) {
+      return points.slice().reverse().map(function (p) { return p.x + ',' + p[key].toFixed(1); }).join(' ');
+    };
+    var chart = s('svg', { width: 796, height: 476, viewBox: '0 0 796 476', style: 'position:absolute;left:0;top:0', 'aria-hidden': 'true' });
+    chart.appendChild(s('polyline', { points: line('ymax'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    chart.appendChild(s('polyline', { points: line('ymin'), fill: 'none', stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round' }));
+    chart.appendChild(s('polygon', { points: line('yg') + ' ' + back('yw'), fill: '#aaa' }));
+    chart.appendChild(s('polyline', { points: line('yw'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    points.forEach(function (p) {
+      chart.appendChild(s('circle', { cx: p.x, cy: p.ymax, r: 4.5, fill: '#000' }));
+      chart.appendChild(s('circle', { cx: p.x, cy: p.ymin, r: 3.5, fill: '#fff', stroke: '#555', 'stroke-width': 2 }));
+      chart.appendChild(s('circle', { cx: p.x, cy: p.yw, r: 4, fill: '#000' }));
+    });
+    frag.appendChild(chart);
+
+    days.forEach(function (d, i) {
+      var left = COLUMN_START + i * COLUMN_WIDTH;
+      var p = points[i];
+      var headStyle = i === 0
+        ? 'background:#000;color:#fff;'
+        : d.weekend ? 'color:#555;border-bottom:1px solid #000;' : 'border-bottom:1px solid #000;';
+      frag.appendChild(h('div', {
+        style: abs('top:216px;height:28px;width:104px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;left:' + left + 'px;' + headStyle)
+      }, [
+        h('span', { text: d.name, style: 'font-weight:800' }),
+        h('span', { text: d.num, style: 'font-weight:500' })
+      ]));
+      frag.appendChild(h('div', { style: abs('top:245px;width:104px;display:flex;justify-content:center;left:' + left + 'px') }, [window.weatherIcon(d.icon, 34)]));
+      frag.appendChild(h('div', { text: d.max + '°', style: abs('width:60px;text-align:center;font-size:16px;font-weight:800;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymax - 23) + 'px') }));
+      frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-size:12px;font-weight:700;color:#555;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymin + 6) + 'px') }));
+      frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-size:12px;font-weight:800;left:' + (p.x - 40) + 'px;top:' + Math.round(p.yg - 20) + 'px') }, [
+        d.windBft + ' ',
+        h('span', { text: d.dir, style: 'font-weight:700;color:#555' })
+      ]));
+      var fill = Math.round(Math.min(d.rain, 10) / 10 * 49);
+      frag.appendChild(h('div', {
+        style: abs('top:444px;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;line-height:14px;left:' + left + 'px')
+      }, [
+        h('span', { text: d.rain === 0 ? '–' : fmt(d.rain) }),
+        h('span', { style: 'position:relative;flex:none;width:52px;height:12px;box-sizing:border-box;border:1.5px solid #000;border-radius:2px;background:#fff;overflow:hidden' }, [
+          h('span', { style: 'position:absolute;left:0;top:0;bottom:0;background:#000;width:' + fill + 'px' }),
+          h('span', { style: 'position:absolute;left:24px;top:0;bottom:0;width:1px;background:#555' })
+        ])
+      ]));
+    });
+    return frag;
+  }
+
+  function render(data) {
+    window.renderHeader(window.dom.byId('header'), {
+      icon: 'weer',
+      heading: 'Weer',
+      sub: data.location,
+      meta: 'bijgewerkt ' + data.updated,
+      badge: ''
+    });
+    var content = window.dom.byId('content');
+    window.dom.clear(content);
+    content.appendChild(nowBlock(data.now));
+    content.appendChild(tilesBlock(data.now));
+    content.appendChild(hourlyBlock(data.hourly));
+    content.appendChild(weekBlock(data.days));
+    legends(data).forEach(function (node) {
+      content.appendChild(node);
+    });
+  }
+
+  function renderOffline() {
+    window.renderHeader(window.dom.byId('header'), { icon: 'weer', heading: 'Weer', sub: '', meta: '', badge: 'geen gegevens' });
+    var content = window.dom.byId('content');
+    window.dom.clear(content);
+    content.appendChild(h('div', { class: 'offline', text: 'Weergegevens niet beschikbaar' }));
+  }
+
+  var data = window.data;
+  if (data && data.now && data.hourly && data.days && data.days.length) {
+    render(data);
+  } else {
+    renderOffline();
+  }
+})();

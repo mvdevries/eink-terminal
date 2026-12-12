@@ -1,0 +1,30 @@
+{
+  "slug": "weer",
+  "name": "Weer",
+  "version": "1.0.0",
+  "views": [
+    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
+  ],
+  "settings": [
+    { "key": "locationName", "label": "Plaatsnaam", "type": "string", "default": "Amsterdam Centraal" },
+    { "key": "latitude", "label": "Breedtegraad", "type": "number", "required": true, "min": -90, "max": 90, "default": 52.3789 },
+    { "key": "longitude", "label": "Lengtegraad", "type": "number", "required": true, "min": -180, "max": 180, "default": 4.9003 }
+  ],
+  "secrets": [],
+  "data": {
+    "entry": "data.js",
+    "ttl": 900,
+    "allowedHosts": ["api.open-meteo.com"]
+  },
+  "files": [
+    "views/full.html",
+    "assets/style.css",
+    "assets/dom.js",
+    "assets/icons.js",
+    "assets/header.js",
+    "assets/app.js",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "data.js"
+  ]
+}

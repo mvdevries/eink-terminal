@@ -1,0 +1,42 @@
+{
+  "slug": "agenda",
+  "name": "Agenda",
+  "version": "1.0.0",
+  "views": [
+    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
+  ],
+  "settings": [
+    {
+      "key": "windowStart",
+      "label": "Starttijd van het tijdvenster",
+      "type": "select",
+      "options": ["auto", "7", "13", "22"],
+      "default": "auto"
+    }
+  ],
+  "secrets": [
+    { "key": "icsWork", "label": "iCal-URL werkagenda" },
+    { "key": "icsPrive", "label": "iCal-URL privéagenda" },
+    { "key": "icsVerjaardagen", "label": "iCal-URL verjaardagen" }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHosts": [
+      "calendar.google.com",
+      "outlook.office365.com",
+      "outlook.live.com",
+      "icloud.com"
+    ]
+  },
+  "files": [
+    "views/full.html",
+    "assets/style.css",
+    "assets/dom.js",
+    "assets/header.js",
+    "assets/app.js",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "data.js"
+  ]
+}
