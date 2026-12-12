@@ -56,7 +56,15 @@ export class AppShellComponent {
     this.content().nativeElement.focus();
   }
 
-  protected signOut(): void {
-    void this.auth.signOut();
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    if (this.isSignedOut()) {
+      await this.router.navigate(['/sign-in']);
+    }
+  }
+
+  private isSignedOut(): boolean {
+    const status = this.auth.status();
+    return status.status === 'loaded' && !status.value.authenticated;
   }
 }
