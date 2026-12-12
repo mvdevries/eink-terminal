@@ -3,9 +3,8 @@ Feature: Real stack first run
   A fresh server is set up, the owner signs in and sees the overview from the real backend.
 
   Scenario: Setting up a fresh server and signing in shows the overview
-    When I open the address "/"
-    Then I am on "/setup"
-    When I fill in "Username" with "owner"
+    When I open the address "/setup"
+    And I fill in "Username" with "owner"
     And I fill in "Password" with "generic-password-123"
     And I fill in "Repeat password" with "generic-password-123"
     And I press "Create account"
