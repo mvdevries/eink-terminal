@@ -14,6 +14,8 @@ public interface IRenderRepository
 
     Task<Render?> FindLatestOkForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken);
 
+    Task<Render?> FindLatestForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken);
 
     Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken);

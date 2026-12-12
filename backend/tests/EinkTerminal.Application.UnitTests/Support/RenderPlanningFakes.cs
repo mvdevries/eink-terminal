@@ -10,8 +10,14 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
     public Uri ForSlide(SlideId slideId) =>
         new(BaseUri, $"internal/render/slides/{slideId.Value}");
 
-    public Uri ForSystemView(string name) =>
-        new(BaseUri, $"internal/render/system/{name}");
+    public Uri ForSystemIdle(string message) =>
+        new(BaseUri, $"internal/render/system/idle?message={Uri.EscapeDataString(message)}");
+
+    public Uri ForSystemPending() =>
+        new(BaseUri, "internal/render/system/pending");
+
+    public Uri ForSystemError(string reason) =>
+        new(BaseUri, $"internal/render/system/error?reason={Uri.EscapeDataString(reason)}");
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(BaseUri, $"internal/apps/{slug}/{entry}?slide={slideId.Value}&position={position}");

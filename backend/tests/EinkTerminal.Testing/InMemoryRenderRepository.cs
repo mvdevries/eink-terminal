@@ -39,6 +39,12 @@ public sealed class InMemoryRenderRepository : IRenderRepository
             .OrderByDescending(render => render.CreatedAt)
             .FirstOrDefault());
 
+    public Task<Render?> FindLatestForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken) =>
+        Task.FromResult(_renders
+            .Where(render => render.SlideViewId == slideViewId)
+            .OrderByDescending(render => render.CreatedAt)
+            .FirstOrDefault());
+
     public Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
     {
         IEnumerable<Render> query = _renders.OrderByDescending(render => render.CreatedAt);

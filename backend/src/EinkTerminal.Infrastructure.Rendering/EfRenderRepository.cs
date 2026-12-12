@@ -32,6 +32,12 @@ public sealed class EfRenderRepository(DatabaseContext context) : IRenderReposit
             .OrderByDescending(render => render.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<Render?> FindLatestForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken) =>
+        await context.Renders.AsNoTracking()
+            .Where(render => render.SlideViewId == slideViewId)
+            .OrderByDescending(render => render.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
     {
         var query = context.Renders.AsNoTracking().AsQueryable();

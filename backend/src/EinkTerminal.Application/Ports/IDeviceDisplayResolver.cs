@@ -8,6 +8,7 @@ public enum DisplayKind
     Content,
     Pending,
     Idle,
+    Error,
 }
 
 public sealed record DeviceDisplay(

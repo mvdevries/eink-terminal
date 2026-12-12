@@ -12,8 +12,14 @@ public sealed class InternalViewUrlBuilder(IOptions<EinkTerminalOptions> options
     public Uri ForSlide(SlideId slideId) =>
         new(_baseUri, $"/internal/render/slides/{slideId.Value}");
 
-    public Uri ForSystemView(string name) =>
-        new(_baseUri, $"/internal/render/system/{Uri.EscapeDataString(name)}");
+    public Uri ForSystemIdle(string message) =>
+        new(_baseUri, $"/internal/render/system/idle?message={Uri.EscapeDataString(message)}");
+
+    public Uri ForSystemPending() =>
+        new(_baseUri, "/internal/render/system/pending");
+
+    public Uri ForSystemError(string reason) =>
+        new(_baseUri, $"/internal/render/system/error?reason={Uri.EscapeDataString(reason)}");
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(_baseUri, $"/internal/apps/{Uri.EscapeDataString(slug)}/{EscapePath(entry)}?slide={slideId.Value}&position={position}");

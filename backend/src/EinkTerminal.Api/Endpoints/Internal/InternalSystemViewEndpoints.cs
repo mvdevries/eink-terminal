@@ -17,6 +17,7 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
     private static async Task<IResult> GetSystemViewAsync(
         string name,
         string? reason,
+        string? message,
         SystemSettingsProvider settings,
         IOptions<EinkTerminalOptions> options,
         CancellationToken cancellationToken)
@@ -24,11 +25,7 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
         switch (name)
         {
             case "idle":
-                var current = await settings.GetAsync(cancellationToken);
-                var message = string.IsNullOrWhiteSpace(current?.IdleMessage)
-                    ? SystemSettings.DefaultIdleMessage
-                    : current!.IdleMessage;
-                return Html(SystemViewRenderer.Idle(message));
+                return Html(SystemViewRenderer.Idle(await IdleMessageAsync(message, settings, cancellationToken)));
             case "pending":
                 return Html(SystemViewRenderer.Pending(options.Value.BaseUrl));
             case "error":
@@ -36,6 +33,19 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
             default:
                 return Results.NotFound();
         }
+    }
+
+    private static async Task<string> IdleMessageAsync(string? message, SystemSettingsProvider settings, CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            return message;
+        }
+
+        var current = await settings.GetAsync(cancellationToken);
+        return string.IsNullOrWhiteSpace(current?.IdleMessage)
+            ? SystemSettings.DefaultIdleMessage
+            : current!.IdleMessage;
     }
 
     private static IResult Html(string content) => Results.Content(content, "text/html", Encoding.UTF8);
