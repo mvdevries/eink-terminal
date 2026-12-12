@@ -9,7 +9,11 @@ WORKDIR /app
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     ASPNETCORE_URLS=http://+:8080
 COPY --from=backend /app/publish ./
-RUN .playwright/node/linux-x64/node .playwright/package/cli.js install --with-deps chromium \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && PLAYWRIGHT_NODE="$(find .playwright/node -type f -name node | head -n 1)" \
+    && test -n "$PLAYWRIGHT_NODE" \
+    && "$PLAYWRIGHT_NODE" .playwright/package/cli.js install --with-deps chromium \
     && chmod -R a+rX /ms-playwright \
     && rm -rf /var/lib/apt/lists/*
 EXPOSE 8080
