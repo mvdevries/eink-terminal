@@ -9,6 +9,7 @@
 }
 
 .panel[data-variant='sunken'] {
+  border: var(--border-line);
   background: var(--c-sunken);
 }
 

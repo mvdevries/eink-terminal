@@ -15,6 +15,7 @@
 
 :host([data-layout='narrow']) .shell {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 :host([data-layout='narrow']) .navigation {
@@ -22,7 +23,12 @@
 }
 
 .main {
+  min-inline-size: 0;
   padding: var(--shell-padding-block) var(--shell-padding-inline);
+}
+
+:host([data-layout='narrow']) .main {
+  padding: var(--space-5) var(--space-4);
 }
 
 .main:focus {
@@ -33,10 +39,12 @@
   position: absolute;
   inset-inline-start: var(--space-2);
   inset-block-start: calc(-1 * var(--space-8));
+  z-index: var(--z-toast);
   min-block-size: var(--control-height);
   padding: var(--control-padding-button);
   border: var(--border);
   background: var(--c-surface);
+  color: var(--c-text);
 }
 
 .skip-link:focus {

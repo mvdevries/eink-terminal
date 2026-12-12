@@ -4,20 +4,19 @@
 
 .choice {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
   min-block-size: var(--control-height);
+  cursor: pointer;
 }
 
-.choice[data-kind='card'] {
-  padding: var(--space-3);
-  border: var(--border);
-  background: var(--c-surface);
-}
-
-.choice[data-kind='card'][data-checked] {
-  background: var(--c-primary);
-  color: var(--c-on-primary);
+.control {
+  flex: none;
+  inline-size: var(--control-box);
+  block-size: var(--control-box);
+  margin: 0;
+  accent-color: var(--c-primary);
+  cursor: inherit;
 }
 
 .text {
@@ -25,7 +24,56 @@
   flex-direction: column;
 }
 
+.label {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
 .description {
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--c-text-muted);
+}
+
+.choice[data-kind='card'] {
+  min-block-size: var(--control-height-card);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.choice[data-kind='card'] .label {
+  font-weight: var(--fw-semibold);
+}
+
+.choice[data-kind='card']:hover:not([data-checked]):not([data-disabled]) {
+  background: var(--c-hover-surface);
+}
+
+.choice[data-kind='card'][data-checked] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.choice[data-kind='card'][data-checked] .control {
+  accent-color: var(--c-on-primary);
+}
+
+.choice[data-kind='card'][data-checked] .description {
+  color: inherit;
+}
+
+.choice:has(.control:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.control:focus-visible {
+  outline: none;
+}
+
+.choice[data-disabled] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
 }

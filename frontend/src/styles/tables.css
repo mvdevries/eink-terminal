@@ -1,0 +1,32 @@
+eink-table tbody tr {
+  border-block-end: var(--border-line);
+}
+
+eink-table tbody tr:hover {
+  background: var(--c-hover-surface);
+}
+
+eink-table td {
+  padding: var(--space-3);
+  vertical-align: middle;
+  text-align: start;
+}
+
+eink-table td:first-child {
+  padding-inline-start: 0;
+}
+
+eink-table .cell-end {
+  text-align: end;
+}
+
+eink-table .cell-title {
+  font-weight: var(--fw-semibold);
+}
+
+eink-table .cell-sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--c-text-muted);
+}

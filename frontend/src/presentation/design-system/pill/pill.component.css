@@ -5,9 +5,30 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
+  padding: var(--pill-padding);
   border: var(--border);
+  color: var(--c-text);
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  line-height: var(--lh-micro);
+  line-height: var(--lh-small);
+  letter-spacing: var(--ls-pill);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill[data-variant='pending'],
+.pill[data-variant='slow'] {
+  border: var(--border-dashed);
+}
+
+.pill[data-variant='inverse'],
+.pill[data-variant='error'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.pill[data-variant='live'] {
+  border: var(--border-signal);
+  background: var(--c-signal);
+  color: var(--c-on-signal);
 }

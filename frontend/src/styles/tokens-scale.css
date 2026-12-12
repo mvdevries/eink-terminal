@@ -7,12 +7,24 @@
   --space-6: var(--primitive-space-32);
   --space-7: var(--primitive-space-40);
   --space-8: var(--primitive-space-64);
+  --space-hair: var(--primitive-space-2);
 
   --shell-padding-block: var(--space-6);
   --shell-padding-inline: var(--space-7);
   --section-gap: var(--space-5);
-  --nav-width: 220px;
-  --control-height: 44px;
+  --nav-width: var(--primitive-space-220);
+  --control-height: var(--primitive-size-44);
+  --control-height-card: var(--primitive-size-56);
+  --control-box: var(--primitive-size-18);
+  --hatch-step: var(--primitive-size-7);
+  --pill-padding: 1px 7px;
+  --slide-preview-width: var(--primitive-space-120);
+  --now-marker-width: var(--primitive-space-2);
+  --busy-indicator-size: var(--primitive-size-14);
+  --toast-max-inline-size: 420px;
+  --dialog-width-narrow: 480px;
+  --dialog-width-default: 520px;
+  --dialog-width-wide: 560px;
   --control-padding-button: 0 18px;
   --control-padding-input: 0 12px;
 
@@ -35,6 +47,8 @@
   --fs-eyebrow: 12px;
   --fs-data: 18px;
   --lh-data: 24px;
+  --fs-brand: 24px;
+  --lh-brand: 28px;
   --fs-micro: 11px;
   --lh-micro: 14px;
 

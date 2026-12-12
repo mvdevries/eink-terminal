@@ -1,0 +1,45 @@
+eink-field input:not([type='checkbox']):not([type='radio']),
+eink-field select,
+eink-field textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-input);
+  border: var(--border);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+eink-field textarea {
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+eink-field :is(input, select, textarea):hover:not(:disabled):not([readonly]) {
+  background: var(--c-hover-surface);
+}
+
+eink-field :is(input, select, textarea)::placeholder {
+  color: var(--c-text-muted);
+}
+
+eink-field :is(input, select, textarea):disabled {
+  border: var(--border-readonly);
+  background: var(--c-field-readonly);
+  color: var(--c-text-muted);
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+eink-field :is(input, select, textarea)[readonly],
+eink-field .field[data-readonly] :is(input, select, textarea) {
+  border: var(--border-readonly);
+  background: var(--c-field-readonly);
+}
+
+eink-field .field[data-invalid] :is(input, select, textarea),
+eink-field :is(input, select, textarea)[aria-invalid='true'] {
+  border: var(--border-signal-strong);
+}

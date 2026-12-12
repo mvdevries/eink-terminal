@@ -1,22 +1,32 @@
 :host {
   display: block;
+  overflow-x: auto;
 }
 
 .table {
   inline-size: 100%;
   border-collapse: collapse;
-  border: var(--border);
-  background: var(--c-surface);
+  border-block-start: var(--border);
+}
+
+.table thead tr {
+  border-block-end: var(--border);
 }
 
 .head {
-  padding: var(--space-2) var(--space-3);
-  border-block-end: var(--border);
+  padding: var(--space-3) var(--space-3);
+  color: var(--c-text-muted);
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  letter-spacing: 0.08em;
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-table);
   text-align: start;
   text-transform: uppercase;
+}
+
+.head:first-child {
+  padding-inline-start: 0;
 }
 
 .head[data-align='end'] {

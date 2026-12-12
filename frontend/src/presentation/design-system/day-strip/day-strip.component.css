@@ -5,6 +5,7 @@
 .strip {
   position: relative;
   block-size: var(--space-4);
+  overflow: hidden;
   border: var(--border);
   background: var(--c-surface);
 }
@@ -12,17 +13,31 @@
 .segment {
   position: absolute;
   inset-block: 0;
-  background: var(--c-line);
+  border-inline-start: var(--border);
+  background: var(--c-surface);
+}
+
+.segment[data-fill='morning'] {
+  background: var(--c-primary);
+}
+
+.segment[data-fill='focus'] {
+  background: var(--c-surface);
+}
+
+.segment[data-fill='evening'] {
+  background: var(--hatch), var(--c-page);
 }
 
 .segment[data-fill='night'] {
+  border-inline-start: var(--border-subtle-dashed);
   background: var(--c-night);
 }
 
 .now {
   position: absolute;
   inset-block: 0;
-  inline-size: 2px;
+  inline-size: var(--now-marker-width);
   background: var(--c-signal);
 }
 
@@ -34,5 +49,6 @@
   list-style: none;
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
   color: var(--c-text-muted);
 }

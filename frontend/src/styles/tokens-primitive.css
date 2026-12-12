@@ -7,12 +7,14 @@
   --primitive-line: #d9d5ca;
   --primitive-night: #e8e4d8;
   --primitive-signal: #c2410c;
+  --primitive-on-signal: #ffffff;
 
   --primitive-device-0: #000000;
   --primitive-device-1: #555555;
   --primitive-device-2: #aaaaaa;
   --primitive-device-3: #ffffff;
 
+  --primitive-space-2: 2px;
   --primitive-space-4: 4px;
   --primitive-space-8: 8px;
   --primitive-space-12: 12px;
@@ -21,6 +23,13 @@
   --primitive-space-32: 32px;
   --primitive-space-40: 40px;
   --primitive-space-64: 64px;
+  --primitive-space-120: 120px;
+  --primitive-space-220: 220px;
+  --primitive-size-18: 18px;
+  --primitive-size-56: 56px;
+  --primitive-size-44: 44px;
+  --primitive-size-14: 14px;
+  --primitive-size-7: 7px;
 
   --primitive-font-serif: 'Newsreader', Georgia, serif;
   --primitive-font-sans: 'IBM Plex Sans', system-ui, sans-serif;

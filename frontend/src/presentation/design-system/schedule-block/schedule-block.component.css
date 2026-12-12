@@ -5,24 +5,65 @@
 .block {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   inline-size: 100%;
   block-size: 100%;
-  padding: var(--space-2);
+  min-block-size: var(--control-height-card);
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
   border: var(--border);
   background: var(--c-surface);
+  color: var(--c-text);
   text-align: start;
+  cursor: pointer;
+}
+
+.block:hover:not([data-selected]) {
+  background: var(--c-hover-surface);
+}
+
+.block[data-fill='morning'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.block[data-fill='morning']:hover:not([data-selected]) {
+  background: var(--c-hover-primary);
+}
+
+.block[data-fill='evening'] {
+  background: var(--hatch), var(--c-page);
 }
 
 .block[data-fill='night'] {
+  border: var(--border-dashed);
   background: var(--c-night);
 }
 
-.block[data-selected] {
-  outline: 3px solid var(--c-text);
+.label {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-semibold);
 }
 
 .summary {
+  margin-block-start: var(--space-hair);
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+
+.block[data-fill='focus'] .summary,
+.block[data-fill='night'] .summary {
   color: var(--c-text-muted);
+}
+
+.block[data-fill='evening'] :is(.label, .summary) {
+  padding-inline: var(--space-hair);
+  background: var(--c-page);
+}
+
+.block[data-selected] {
+  outline: var(--outline-selected);
+  outline-offset: var(--outline-selected-offset);
 }

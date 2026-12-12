@@ -13,5 +13,91 @@
   background: transparent;
   color: var(--c-text);
   font-weight: var(--fw-medium);
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled):not([data-busy]) {
+  background: var(--c-hover-surface);
+}
+
+.button:active:not(:disabled):not([data-busy]) {
+  background: var(--c-pressed-surface);
+}
+
+.button[data-variant='primary'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.button[data-variant='primary']:hover:not(:disabled):not([data-busy]) {
+  border-color: var(--c-hover-primary);
+  background: var(--c-hover-primary);
+}
+
+.button[data-variant='primary']:active:not(:disabled):not([data-busy]) {
+  border-color: var(--c-text);
+  background: var(--c-text);
+}
+
+.button[data-variant='danger'] {
+  border: var(--border-signal);
+  color: var(--c-signal);
+}
+
+.button[data-variant='danger']:hover:not(:disabled):not([data-busy]),
+.button[data-variant='danger']:active:not(:disabled):not([data-busy]) {
+  background: var(--c-signal);
+  color: var(--c-on-signal);
+}
+
+.button[data-variant='add'] {
+  border: var(--border-dashed);
+  color: var(--c-text-muted);
+}
+
+.button[data-variant='add']:hover:not(:disabled):not([data-busy]) {
+  border-style: solid;
+  color: var(--c-text);
+}
+
+.button[data-variant='link'] {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.button[data-variant='link']:hover:not(:disabled):not([data-busy]),
+.button[data-variant='link']:active:not(:disabled):not([data-busy]) {
+  background: transparent;
+  color: var(--c-text-muted);
+}
+
+.button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.button[data-busy] {
+  cursor: progress;
+}
+
+.button[data-busy]::before {
+  content: '';
+  inline-size: var(--busy-indicator-size);
+  block-size: var(--busy-indicator-size);
+  border: var(--border);
+  border-color: currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin var(--duration-busy) linear infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

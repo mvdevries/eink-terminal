@@ -11,6 +11,10 @@
   background: var(--c-surface);
 }
 
+.row:hover:not([data-selected]) {
+  background: var(--c-hover-surface);
+}
+
 .row[data-selected] {
   box-shadow: var(--shadow-selected);
 }
@@ -19,18 +23,42 @@
 .sources {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
   color: var(--c-text-muted);
 }
 
 .preview {
-  inline-size: 120px;
+  flex: none;
+  inline-size: var(--slide-preview-width);
 }
 
 .open {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: var(--control-height);
+  justify-content: center;
   border: 0;
   background: transparent;
+  color: var(--c-text);
   text-align: start;
+}
+
+.title {
+  font-weight: var(--fw-semibold);
+}
+
+.remove {
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-button);
+  border: var(--border-signal);
+  background: transparent;
+  color: var(--c-signal);
+  font-weight: var(--fw-medium);
+}
+
+.remove:hover {
+  background: var(--c-signal);
+  color: var(--c-on-signal);
 }

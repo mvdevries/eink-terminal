@@ -20,3 +20,11 @@
 .description {
   color: var(--c-text-muted);
 }
+
+.action:empty {
+  display: none;
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}

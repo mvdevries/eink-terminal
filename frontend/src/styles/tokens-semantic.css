@@ -10,6 +10,11 @@
   --c-signal: var(--primitive-signal);
   --c-primary: var(--primitive-ink);
   --c-on-primary: var(--primitive-paper);
+  --c-on-signal: var(--primitive-on-signal);
+  --c-hover-primary: var(--primitive-muted);
+  --c-hover-surface: var(--primitive-sunken);
+  --c-pressed-surface: var(--primitive-line);
+  --c-field-readonly: var(--primitive-sunken);
   --c-overlay: var(--primitive-overlay-ink);
 
   --c-device-black: var(--primitive-device-0);
@@ -24,7 +29,20 @@
   --border: 1px solid var(--c-border);
   --border-line: 1px solid var(--c-line);
   --border-dashed: 1px dashed var(--c-text-muted);
+  --border-signal: 1px solid var(--c-signal);
+  --border-signal-strong: 2px solid var(--c-signal);
+  --border-readonly: 1px solid var(--c-line);
   --radius: 0;
+  --opacity-disabled: 0.4;
+  --outline-selected: 3px solid var(--c-text);
+  --outline-selected-offset: 2px;
+  --hatch: repeating-linear-gradient(45deg, var(--c-text) 0 1px, transparent 1px var(--hatch-step));
+  --ls-eyebrow: 0.08em;
+  --ls-pill: 0.04em;
+  --ls-table: 0.06em;
+  --ls-display: -0.02em;
+  --z-toast: 1000;
+  --duration-busy: 1s;
   --shadow-device: 6px 6px 0 var(--c-border);
   --shadow-selected: 4px 4px 0 var(--c-border);
 

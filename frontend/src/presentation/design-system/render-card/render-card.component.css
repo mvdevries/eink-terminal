@@ -10,7 +10,17 @@
   padding: var(--space-3);
   border: var(--border);
   background: var(--c-surface);
+  color: var(--c-text);
   text-align: start;
+  cursor: pointer;
+}
+
+.card:hover:not([data-selected]) {
+  background: var(--c-hover-surface);
+}
+
+.card:active {
+  background: var(--c-pressed-surface);
 }
 
 .card[data-selected] {
@@ -21,6 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .time,
@@ -28,6 +39,10 @@
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
+}
+
+.title {
+  font-weight: var(--fw-semibold);
 }
 
 .meta {

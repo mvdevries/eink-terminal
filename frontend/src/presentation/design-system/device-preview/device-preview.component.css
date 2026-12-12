@@ -3,16 +3,28 @@
 }
 
 .preview {
+  display: grid;
+  place-items: center;
   inline-size: 100%;
   aspect-ratio: var(--device-ratio-full);
+  overflow: hidden;
   border: var(--border);
   background-color: var(--c-device-white);
+  background-repeat: no-repeat;
   background-size: 100% 100%;
   image-rendering: pixelated;
 }
 
 .preview[data-layout='half'] {
   aspect-ratio: var(--device-ratio-half);
+}
+
+.preview[data-empty] {
+  background-color: var(--c-sunken);
+  background-image: var(--hatch);
+  background-repeat: repeat;
+  background-size: auto;
+  color: var(--c-text-muted);
 }
 
 .preview[data-hero] {
