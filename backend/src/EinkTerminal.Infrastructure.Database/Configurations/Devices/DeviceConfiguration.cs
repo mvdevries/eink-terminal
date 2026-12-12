@@ -19,7 +19,7 @@ public sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
         });
         builder.ComplexProperty(device => device.Pairing, pairing =>
         {
-            pairing.Property(value => value.AccessToken).HasMaxLength(128).IsRequired();
+            pairing.Property(value => value.AccessToken).HasMaxLength(512).IsRequired();
             pairing.Property(value => value.FriendlyId).HasMaxLength(32).IsRequired();
             pairing.Property(value => value.Status).HasConversion<string>().HasMaxLength(16);
         });

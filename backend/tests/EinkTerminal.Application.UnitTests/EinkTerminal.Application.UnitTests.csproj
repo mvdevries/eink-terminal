@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EinkTerminal.Application\EinkTerminal.Application.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Testing\EinkTerminal.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

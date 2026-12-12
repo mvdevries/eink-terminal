@@ -18,6 +18,8 @@ public sealed class EinkTerminalApi : AppFixture<Program>
 
     public FakeRenderClient RenderClient { get; } = new();
 
+    public AllowAllDeviceRequestVerifier DeviceVerifier { get; } = new();
+
     protected override async ValueTask PreSetupAsync()
     {
         var postgres = await SharedTestContainers.Postgres.Value;
@@ -41,5 +43,11 @@ public sealed class EinkTerminalApi : AppFixture<Program>
         services.AddSingleton<IImageStore>(Images);
         services.RemoveAll<IRenderClient>();
         services.AddSingleton<IRenderClient>(RenderClient);
+        services.RemoveAll<ISecretProtector>();
+        services.AddSingleton<ISecretProtector, PassthroughSecretProtector>();
+        services.RemoveAll<IDeviceRequestVerifier>();
+        services.AddSingleton<IDeviceRequestVerifier>(DeviceVerifier);
+        services.RemoveAll<IDeviceDisplayResolver>();
+        services.AddSingleton<IDeviceDisplayResolver, FakeDeviceDisplayResolver>();
     }
 }
