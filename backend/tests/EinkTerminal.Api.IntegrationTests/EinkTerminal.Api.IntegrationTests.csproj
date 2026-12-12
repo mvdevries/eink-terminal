@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Verify_SponsorshipLicenseIgnored>true</Verify_SponsorshipLicenseIgnored>
+    <NoWarn>$(NoWarn);SC023</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Reqnroll.TUnit" />
+    <PackageReference Include="Verify.TUnit" />
+    <PackageReference Include="Verify.Http" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Bogus" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EinkTerminal.Api\EinkTerminal.Api.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Testing\EinkTerminal.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

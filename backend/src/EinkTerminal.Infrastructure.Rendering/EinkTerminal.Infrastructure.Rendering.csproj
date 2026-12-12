@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\EinkTerminal.Application\EinkTerminal.Application.csproj" />
+    <ProjectReference Include="..\EinkTerminal.RenderWorker.Contracts\EinkTerminal.RenderWorker.Contracts.csproj" />
+  </ItemGroup>
+</Project>

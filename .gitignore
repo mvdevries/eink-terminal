@@ -1,5 +1,22 @@
 .DS_Store
 *.swp
 *~
+.idea/
+.vscode/
+*.user
+
+bin/
+obj/
+TestResults/
+.data/
+*.received.*
+
+node_modules/
+.angular/
+dist/
+coverage/
+test-results/
+playwright-report/
+.features-gen/
 
 /docs/

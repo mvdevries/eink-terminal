@@ -1,0 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EinkTerminal.Application.Features.Platform;
+
+public static class PlatformFeatures
+{
+    public static IServiceCollection AddPlatformFeatures(this IServiceCollection services) => services;
+}

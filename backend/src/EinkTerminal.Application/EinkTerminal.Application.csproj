@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EinkTerminal.Domain\EinkTerminal.Domain.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Infrastructure.Database\EinkTerminal.Infrastructure.Database.csproj" />
+  </ItemGroup>
+
+</Project>

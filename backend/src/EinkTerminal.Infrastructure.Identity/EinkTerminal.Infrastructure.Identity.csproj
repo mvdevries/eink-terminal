@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EinkTerminal.Application\EinkTerminal.Application.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Infrastructure.Database\EinkTerminal.Infrastructure.Database.csproj" />
+  </ItemGroup>
+</Project>

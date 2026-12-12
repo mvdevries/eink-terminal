@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/Directory.Build.props" />
+    <Project Path="src/AppHost/AppHost.csproj" />
+  </Folder>
+  <Folder Name="/src/01 - presentation/">
+    <Project Path="src/EinkTerminal.Api/EinkTerminal.Api.csproj" />
+    <Project Path="src/EinkTerminal.RenderWorker/EinkTerminal.RenderWorker.csproj" />
+  </Folder>
+  <Folder Name="/src/02 - application/">
+    <Project Path="src/EinkTerminal.Application/EinkTerminal.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/03 - domain/">
+    <Project Path="src/EinkTerminal.Domain/EinkTerminal.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/04 - infrastructure/">
+    <Project Path="src/EinkTerminal.Infrastructure.Database/EinkTerminal.Infrastructure.Database.csproj" />
+    <Project Path="src/EinkTerminal.Infrastructure.Identity/EinkTerminal.Infrastructure.Identity.csproj" />
+    <Project Path="src/EinkTerminal.Infrastructure.Apps/EinkTerminal.Infrastructure.Apps.csproj" />
+    <Project Path="src/EinkTerminal.Infrastructure.Rendering/EinkTerminal.Infrastructure.Rendering.csproj" />
+    <Project Path="src/EinkTerminal.RenderWorker.Contracts/EinkTerminal.RenderWorker.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EinkTerminal.Api.IntegrationTests/EinkTerminal.Api.IntegrationTests.csproj" />
+    <Project Path="tests/EinkTerminal.Domain.UnitTests/EinkTerminal.Domain.UnitTests.csproj" />
+    <Project Path="tests/EinkTerminal.Testing/EinkTerminal.Testing.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EinkTerminal.Application.Features.Scheduling;
+
+public static class SchedulingFeatures
+{
+    public static IServiceCollection AddSchedulingFeatures(this IServiceCollection services) => services;
+}

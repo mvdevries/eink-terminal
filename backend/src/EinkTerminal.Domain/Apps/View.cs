@@ -1,0 +1,18 @@
+using EinkTerminal.Domain.Common;
+
+namespace EinkTerminal.Domain.Apps;
+
+public sealed class View : Entity<ViewId>
+{
+    private View()
+    {
+    }
+
+    public string Key { get; private set; } = string.Empty;
+
+    public string Name { get; private set; } = string.Empty;
+
+    public Template Template { get; private set; }
+
+    public string Entry { get; private set; } = string.Empty;
+}

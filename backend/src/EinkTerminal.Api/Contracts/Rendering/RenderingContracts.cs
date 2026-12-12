@@ -1,0 +1,33 @@
+using System.Text.Json;
+using EinkTerminal.Domain.Rendering;
+
+namespace EinkTerminal.Api.Contracts.Rendering;
+
+public sealed record RenderSummaryResponse(
+    Guid Id,
+    Guid? ViewId,
+    string? AppName,
+    string? ViewName,
+    RenderStatus Status,
+    int DurationMs,
+    DateTimeOffset CreatedAt);
+
+public sealed record RenderPageResponse(IReadOnlyList<RenderSummaryResponse> Items, string? NextCursor);
+
+public sealed record RenderResponse(
+    Guid Id,
+    Guid? ViewId,
+    Guid? SlideViewId,
+    int Width,
+    int Height,
+    string ContentHash,
+    string Filename,
+    int DurationMs,
+    RenderStatus Status,
+    string? Error,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset ExpiresAt,
+    Guid? PreviousId,
+    Guid? NextId);
+
+public sealed record OnDemandRenderRequest(Guid? SlideViewId, Guid? ViewId, JsonElement? Settings);
