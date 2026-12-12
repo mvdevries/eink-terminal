@@ -2,11 +2,18 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var postgresPassword = builder.AddParameter("postgres-password", "EinkTerminalDev1!", secret: true);
 
+var useEphemeralDatabase = Environment.GetEnvironmentVariable("EINK_EPHEMERAL_DB") is "1" or "true";
+
 var postgres = builder
     .AddPostgres("pg", password: postgresPassword)
-    .WithImageTag("18")
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent);
+    .WithImageTag("18");
+
+if (!useEphemeralDatabase)
+{
+    postgres
+        .WithDataVolume()
+        .WithLifetime(ContainerLifetime.Persistent);
+}
 
 var database = postgres.AddDatabase("postgres", databaseName: "einkterminal");
 
