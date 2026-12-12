@@ -37,7 +37,9 @@ export class MgmtRenderRepository extends RenderRepository {
 
   getImage(id: EntityId): Promise<Result<Blob>> {
     const path = getRenderImage.PATH.replace('{id}', encodeURIComponent(id));
-    return toResult(() => firstValueFrom(this.http.get(`${this.api.rootUrl}${path}`, { responseType: 'blob' })));
+    return toResult(() =>
+      firstValueFrom(this.http.get(`${this.api.rootUrl}${path}`, { responseType: 'blob' })),
+    );
   }
 
   renderNow(request: OnDemandRender): Promise<Result<Render>> {

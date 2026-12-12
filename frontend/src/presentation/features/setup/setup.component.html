@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <div class="layout">
     <aside class="brand">
-      <p class="brand-name">{{ t('shell.brand.primary') }}<span class="brand-secondary"> {{ t('shell.brand.secondary') }}</span></p>
+      <p class="brand-name">
+        {{ t('shell.brand.primary') }}<span class="brand-secondary"> {{ t('shell.brand.secondary') }}</span>
+      </p>
     </aside>
     <div class="content">
       <eink-page-header [eyebrow]="t('auth.setup.eyebrow')" [title]="t('auth.setup.title')" />
@@ -62,7 +64,9 @@
         @if (serverError(); as message) {
           <p class="form-error" role="alert">{{ message }}</p>
         }
-        <eink-button variant="primary" type="submit" [busy]="busy()">{{ t('auth.setup.submit') }}</eink-button>
+        <eink-button variant="primary" type="submit" [busy]="busy()">{{
+          t('auth.setup.submit')
+        }}</eink-button>
       </form>
     </div>
   </div>

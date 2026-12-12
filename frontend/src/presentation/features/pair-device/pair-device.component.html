@@ -62,7 +62,7 @@
                           t('devices.pair.step2.details', {
                             friendlyId: row.friendlyId,
                             version: row.version,
-                            time: t(row.seen.key, row.seen.parameters)
+                            time: t(row.seen.key, row.seen.parameters),
                           })
                         }}
                       </span>
@@ -101,7 +101,12 @@
             (input)="updateName($event)"
           />
         </eink-field>
-        <eink-button type="submit" variant="primary" [busy]="claiming()" [disabled]="activeId() === undefined">
+        <eink-button
+          type="submit"
+          variant="primary"
+          [busy]="claiming()"
+          [disabled]="activeId() === undefined"
+        >
           {{ t('devices.pair.step3.claim') }}
         </eink-button>
         @if (claimed(); as device) {

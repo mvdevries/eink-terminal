@@ -8,7 +8,13 @@ import { Loadable } from '../../../application/loadable';
 import { Result, failure, success } from '../../../domain/common/result';
 import { AppSummary } from '../../../domain/apps/app';
 import { EntityId } from '../../../domain/common/values';
-import { OnDemandRender, Render, RenderPage, RenderQuery, RenderSummary } from '../../../domain/rendering/render';
+import {
+  OnDemandRender,
+  Render,
+  RenderPage,
+  RenderQuery,
+  RenderSummary,
+} from '../../../domain/rendering/render';
 import { RenderRepository } from '../../../domain/repositories/render-repository';
 import { provideTestDoubles } from '../../../testing/testing.providers';
 import { RenderHistoryComponent } from './render-history.component';
@@ -54,7 +60,15 @@ class FakeRenderRepository extends RenderRepository {
 }
 
 const APPS: readonly AppSummary[] = [
-  { id: 'app-1', slug: 'first', name: 'First app', version: '1.0.0', status: 'ok', lastError: null, viewCount: 1 },
+  {
+    id: 'app-1',
+    slug: 'first',
+    name: 'First app',
+    version: '1.0.0',
+    status: 'ok',
+    lastError: null,
+    viewCount: 1,
+  },
 ];
 
 describe('RenderHistoryComponent', () => {
@@ -74,7 +88,7 @@ describe('RenderHistoryComponent', () => {
   }
 
   function text(): string {
-    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    return (fixture.nativeElement as HTMLElement).textContent;
   }
 
   beforeEach(() => {
@@ -102,7 +116,7 @@ describe('RenderHistoryComponent', () => {
 
     await render();
 
-    expect(fixture.nativeElement.querySelectorAll('eink-render-card')).toHaveLength(2);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('eink-render-card')).toHaveLength(2);
     expect(text()).toContain('Weather');
     expect(text()).toContain('Calendar');
     expect(text()).toContain('rendering.history.statusOk');
@@ -127,7 +141,9 @@ describe('RenderHistoryComponent', () => {
   it('given the only errors filter when switched on then failed renders are requested', async () => {
     await render();
 
-    const checkbox = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[type=checkbox]');
+    const checkbox = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      'input[type=checkbox]',
+    );
     checkbox?.click();
     await settle();
 
@@ -139,8 +155,8 @@ describe('RenderHistoryComponent', () => {
     repository.page = success({ items: [summary('a', 'ok', 'Weather')], nextCursor: 'cursor-1' });
     await render();
 
-    const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((candidate) =>
-      candidate.textContent?.includes('rendering.history.loadMore'),
+    const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(
+      (candidate) => candidate.textContent.includes('rendering.history.loadMore'),
     );
     button?.click();
     await settle();
@@ -153,7 +169,9 @@ describe('RenderHistoryComponent', () => {
     await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('eink-render-card button')?.click();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('eink-render-card button')
+      ?.click();
 
     expect(navigate).toHaveBeenCalledWith(['/history', 'a']);
   });

@@ -21,6 +21,8 @@ export class PreviewUrls {
   }
 
   releaseAll(): void {
-    [...this.urls.keys()].forEach((id) => this.release(id));
+    [...this.urls.keys()].forEach((id) => {
+      this.release(id);
+    });
   }
 }

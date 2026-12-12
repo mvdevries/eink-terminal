@@ -37,7 +37,9 @@ describe('mgmt-error-mapper', () => {
   });
 
   it('given an operation that rejects when wrapped then a failure is returned', async () => {
-    const result = await toResult(() => Promise.reject(new HttpErrorResponse({ status: 401 })));
+    const rejection: unknown = new HttpErrorResponse({ status: 401 });
+
+    const result = await toResult(() => Promise.reject(rejection));
 
     expect(result).toEqual({ ok: false, error: { kind: 'unauthorized', code: 'http_401' } });
   });

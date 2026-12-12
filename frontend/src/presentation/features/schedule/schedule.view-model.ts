@@ -75,12 +75,10 @@ function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
 }
 
 function nowPercentFor(weekday: Weekday, now: NowMarker | undefined): number | undefined {
-  const visible =
-    now !== undefined &&
-    now.weekday === weekday &&
-    now.minutes >= GRID_START_MINUTES &&
-    now.minutes <= GRID_END_MINUTES;
-  return visible ? percentOfGrid(now.minutes) : undefined;
+  if (now?.weekday !== weekday || now.minutes < GRID_START_MINUTES || now.minutes > GRID_END_MINUTES) {
+    return undefined;
+  }
+  return percentOfGrid(now.minutes);
 }
 
 export function buildDayColumns(

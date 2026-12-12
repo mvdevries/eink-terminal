@@ -38,7 +38,9 @@ export class DevicesFeature {
     const sorted = sortDevices(result.value);
     this.devicesState.set({ status: 'loaded', value: sorted });
     await Promise.all(
-      sorted.filter((device) => device.pairingStatus === 'claimed').map((device) => this.loadPreview(device.id)),
+      sorted
+        .filter((device) => device.pairingStatus === 'claimed')
+        .map((device) => this.loadPreview(device.id)),
     );
   }
 

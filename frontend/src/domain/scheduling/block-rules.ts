@@ -58,7 +58,7 @@ export function dayPlanIdFor(schedule: Schedule, weekday: Weekday): string | und
 }
 
 export function weekdayOf(date: Date): Weekday {
-  return WEEKDAYS_FROM_SUNDAY[date.getDay()] as Weekday;
+  return WEEKDAYS_FROM_SUNDAY[date.getDay()] ?? 'sunday';
 }
 
 function startMinutes(time: TimeOfDay): number {

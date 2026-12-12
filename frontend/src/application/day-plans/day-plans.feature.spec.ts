@@ -48,7 +48,9 @@ describe('DayPlansFeature', () => {
 
     expect(created).toBeDefined();
     const overview = schedule.overview();
-    expect(overview.status === 'loaded' && overview.value.dayPlans.map((plan) => plan.name)).toContain('Weekend');
+    expect(overview.status === 'loaded' && overview.value.dayPlans.map((plan) => plan.name)).toContain(
+      'Weekend',
+    );
   });
 
   it('given a plan that is assigned to a weekday when removing then it is blocked', async () => {

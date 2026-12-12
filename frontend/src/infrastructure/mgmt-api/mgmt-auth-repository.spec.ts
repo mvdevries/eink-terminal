@@ -10,7 +10,12 @@ describe('MgmtAuthRepository', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration(''), MgmtAuthRepository],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApiConfiguration(''),
+        MgmtAuthRepository,
+      ],
     });
     repository = TestBed.inject(MgmtAuthRepository);
     http = TestBed.inject(HttpTestingController);
@@ -22,11 +27,16 @@ describe('MgmtAuthRepository', () => {
 
   it('given a status response when fetched then it is mapped', async () => {
     const pending = repository.getStatus();
-    http.expectOne('/mgmt/auth/status').flush({ setupRequired: false, authenticated: true, username: 'admin' });
+    http
+      .expectOne('/mgmt/auth/status')
+      .flush({ setupRequired: false, authenticated: true, username: 'admin' });
 
     const result = await pending;
 
-    expect(result).toEqual({ ok: true, value: { setupRequired: false, authenticated: true, username: 'admin' } });
+    expect(result).toEqual({
+      ok: true,
+      value: { setupRequired: false, authenticated: true, username: 'admin' },
+    });
   });
 
   it('given credentials when signing in then they are posted to login', async () => {
@@ -42,7 +52,9 @@ describe('MgmtAuthRepository', () => {
 
   it('given wrong credentials when signing in then an unauthorized failure is returned', async () => {
     const pending = repository.signIn({ username: 'admin', password: 'wrong' });
-    http.expectOne('/mgmt/auth/login').flush({ code: 'auth.invalid' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('/mgmt/auth/login')
+      .flush({ code: 'auth.invalid' }, { status: 401, statusText: 'Unauthorized' });
 
     const result = await pending;
 

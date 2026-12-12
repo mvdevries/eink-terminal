@@ -32,10 +32,12 @@ export class ViewCatalog {
       return;
     }
     const apps = await Promise.all(
-      summaries.value.filter((summary) => summary.status === 'ok').map((summary) => this.repository.get(summary.id)),
+      summaries.value
+        .filter((summary) => summary.status === 'ok')
+        .map((summary) => this.repository.get(summary.id)),
     );
     const failed = apps.find((app) => !app.ok);
-    if (failed !== undefined && !failed.ok) {
+    if (failed !== undefined) {
       this.fail(failed.error);
       return;
     }

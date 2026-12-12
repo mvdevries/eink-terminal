@@ -17,12 +17,19 @@ describe('BlockEditorFeature', () => {
     repository = new FakeScheduleRepository();
     repository.dayPlans = [
       aDayPlan('plan-1', 'Workday', [
-        aBlock('block-1', '06:00', '09:00', [aSlide('slide-1', 0), aSlide('slide-2', 1), aSlide('slide-3', 2)]),
+        aBlock('block-1', '06:00', '09:00', [
+          aSlide('slide-1', 0),
+          aSlide('slide-2', 1),
+          aSlide('slide-3', 2),
+        ]),
         aBlock('block-2', '12:00', '14:00'),
       ]),
     ];
     TestBed.configureTestingModule({
-      providers: [...provideTestDoubles(createTestDoubles()), { provide: ScheduleRepository, useValue: repository }],
+      providers: [
+        ...provideTestDoubles(createTestDoubles()),
+        { provide: ScheduleRepository, useValue: repository },
+      ],
     });
     feature = TestBed.inject(BlockEditorFeature);
   });

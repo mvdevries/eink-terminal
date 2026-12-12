@@ -47,10 +47,10 @@
               <eink-button [disabled]="current.nextId === null" (activated)="goTo(current.nextId)">
                 {{ t('rendering.detail.next') }}
               </eink-button>
-              @if (imageUrl(); as url) {
-                <a class="download" [href]="url" [download]="current.filename">
+              @if (imageUrl() !== undefined) {
+                <eink-button (activated)="download(current.filename)">
                   {{ t('rendering.detail.downloadPng') }}
-                </a>
+                </eink-button>
               }
             </div>
           </div>

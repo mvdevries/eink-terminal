@@ -1,10 +1,7 @@
 import { SettingsChange } from './settings';
 
 export type SettingsIssue =
-  | 'refreshMinInvalid'
-  | 'refreshMaxBelowMin'
-  | 'retentionInvalid'
-  | 'timeZoneMissing';
+  'refreshMinInvalid' | 'refreshMaxBelowMin' | 'retentionInvalid' | 'timeZoneMissing';
 
 export function validateSettingsChange(change: SettingsChange): readonly SettingsIssue[] {
   const issues: SettingsIssue[] = [];

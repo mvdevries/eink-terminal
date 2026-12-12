@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DeviceDetailFeature } from '../../../application/device-detail/device-detail.feature';
@@ -127,7 +137,9 @@ export class DeviceDetailComponent {
 
   protected readonly renderedAt = computed(() => {
     const state = this.display();
-    return state.status === 'loaded' ? formatClock(state.value.renderedAt, this.languageProvider.activeLanguage()) : undefined;
+    return state.status === 'loaded'
+      ? formatClock(state.value.renderedAt, this.languageProvider.activeLanguage())
+      : undefined;
   });
 
   protected readonly stats = computed<readonly DetailStat[]>(() => {
@@ -139,11 +151,36 @@ export class DeviceDetailComponent {
     const locale = this.languageProvider.activeLanguage();
     const now = this.clock.now();
     return [
-      { id: 'battery', labelKey: 'devices.detail.battery', value: batteryDescriptor(device.batteryPercent), text: undefined },
-      { id: 'wifi', labelKey: 'devices.detail.wifi', value: wifiDescriptor(device.wifiRssi), text: undefined },
-      { id: 'firmware', labelKey: 'devices.detail.firmware', value: undefined, text: device.firmwareVersion ?? undefined },
-      { id: 'refresh', labelKey: 'devices.detail.refreshRate', value: refreshRateDescriptor(device.refreshRateSeconds), text: undefined },
-      { id: 'lastSeen', labelKey: 'devices.detail.lastSeen', value: elapsedDescriptor(device.lastSeenAt, now), text: undefined },
+      {
+        id: 'battery',
+        labelKey: 'devices.detail.battery',
+        value: batteryDescriptor(device.batteryPercent),
+        text: undefined,
+      },
+      {
+        id: 'wifi',
+        labelKey: 'devices.detail.wifi',
+        value: wifiDescriptor(device.wifiRssi),
+        text: undefined,
+      },
+      {
+        id: 'firmware',
+        labelKey: 'devices.detail.firmware',
+        value: undefined,
+        text: device.firmwareVersion ?? undefined,
+      },
+      {
+        id: 'refresh',
+        labelKey: 'devices.detail.refreshRate',
+        value: refreshRateDescriptor(device.refreshRateSeconds),
+        text: undefined,
+      },
+      {
+        id: 'lastSeen',
+        labelKey: 'devices.detail.lastSeen',
+        value: elapsedDescriptor(device.lastSeenAt, now),
+        text: undefined,
+      },
       {
         id: 'sleep',
         labelKey: 'devices.detail.sleepUntil',

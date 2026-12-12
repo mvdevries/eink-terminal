@@ -7,70 +7,70 @@
 
   @let state = overview();
   @if (state.status === 'loaded') {
-      <div class="chips" role="list" [attr.aria-label]="t('scheduling.schedule.dayPlans')">
-        @for (chip of planChips(); track chip.id) {
-          <a class="chip" role="listitem" routerLink="/schedule/day-plans">
-            <span class="chip-name">{{ chip.name }}</span>
-            <span class="chip-days">
-              @for (weekday of chip.weekdays; track weekday; let last = $last) {
-                {{ t('common.weekdays.' + weekday) }}{{ last ? '' : ', ' }}
-              }
-            </span>
-          </a>
-        }
-        <a class="action add" routerLink="/schedule/day-plans">{{ t('scheduling.schedule.newDayPlan') }}</a>
-        <span class="gaps">{{ t('scheduling.schedule.gaps') }}</span>
-      </div>
+    <div class="chips" role="list" [attr.aria-label]="t('scheduling.schedule.dayPlans')">
+      @for (chip of planChips(); track chip.id) {
+        <a class="chip" role="listitem" routerLink="/schedule/day-plans">
+          <span class="chip-name">{{ chip.name }}</span>
+          <span class="chip-days">
+            @for (weekday of chip.weekdays; track weekday; let last = $last) {
+              {{ t('common.weekdays.' + weekday) }}{{ last ? '' : ', ' }}
+            }
+          </span>
+        </a>
+      }
+      <a class="action add" routerLink="/schedule/day-plans">{{ t('scheduling.schedule.newDayPlan') }}</a>
+      <span class="gaps">{{ t('scheduling.schedule.gaps') }}</span>
+    </div>
 
-      <div class="grid" [attr.aria-label]="t('scheduling.schedule.gridLabel')">
-        <div class="hours" aria-hidden="true">
-          @for (label of hourLabels; track label.text) {
-            <span class="hour" [style.inset-block-start.%]="label.percent">{{ label.text }}</span>
-          }
-        </div>
-        @for (column of columns(); track column.weekday) {
-          <section class="day" [attr.aria-label]="t('common.weekdays.' + column.weekday)">
-            <header class="day-header">
-              <h2 class="day-name">{{ t('common.weekdays.' + column.weekday) }}</h2>
-              <span class="day-plan">{{ column.planName }}</span>
-            </header>
-            <div class="timeline">
-              @for (block of column.blocks; track block.id) {
-                <div
-                  class="slot"
-                  [style.inset-block-start.%]="block.startPercent"
-                  [style.block-size.%]="block.sizePercent"
-                >
-                  <eink-schedule-block
-                    [label]="block.label"
-                    [fill]="block.fill"
-                    [summary]="
-                      t('scheduling.schedule.blockSummary', {
-                        count: block.slideCount,
-                        minutes: block.intervalMinutes,
-                      })
-                    "
-                    (activated)="openBlock(block.dayPlanId, block.id)"
-                  />
-                </div>
-              }
-              @if (column.nowPercent !== undefined) {
-                <span class="now" [style.inset-block-start.%]="column.nowPercent">
-                  <eink-pill variant="live">{{ t('common.status.now') }}</eink-pill>
-                </span>
-              }
-            </div>
-          </section>
+    <div class="grid" [attr.aria-label]="t('scheduling.schedule.gridLabel')">
+      <div class="hours" aria-hidden="true">
+        @for (label of hourLabels; track label.text) {
+          <span class="hour" [style.inset-block-start.%]="label.percent">{{ label.text }}</span>
         }
       </div>
+      @for (column of columns(); track column.weekday) {
+        <section class="day" [attr.aria-label]="t('common.weekdays.' + column.weekday)">
+          <header class="day-header">
+            <h2 class="day-name">{{ t('common.weekdays.' + column.weekday) }}</h2>
+            <span class="day-plan">{{ column.planName }}</span>
+          </header>
+          <div class="timeline">
+            @for (block of column.blocks; track block.id) {
+              <div
+                class="slot"
+                [style.inset-block-start.%]="block.startPercent"
+                [style.block-size.%]="block.sizePercent"
+              >
+                <eink-schedule-block
+                  [label]="block.label"
+                  [fill]="block.fill"
+                  [summary]="
+                    t('scheduling.schedule.blockSummary', {
+                      count: block.slideCount,
+                      minutes: block.intervalMinutes,
+                    })
+                  "
+                  (activated)="openBlock(block.dayPlanId, block.id)"
+                />
+              </div>
+            }
+            @if (column.nowPercent !== undefined) {
+              <span class="now" [style.inset-block-start.%]="column.nowPercent">
+                <eink-pill variant="live">{{ t('common.status.now') }}</eink-pill>
+              </span>
+            }
+          </div>
+        </section>
+      }
+    </div>
   } @else if (state.status === 'failed') {
-      <eink-empty-state
-        [heading]="t('scheduling.schedule.errorTitle')"
-        [description]="t(errorKey(state.error))"
-      >
-        <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
-      </eink-empty-state>
+    <eink-empty-state
+      [heading]="t('scheduling.schedule.errorTitle')"
+      [description]="t(errorKey(state.error))"
+    >
+      <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
+    </eink-empty-state>
   } @else {
-      <p class="status" role="status">{{ t('scheduling.loading') }}</p>
+    <p class="status" role="status">{{ t('scheduling.loading') }}</p>
   }
 </ng-container>

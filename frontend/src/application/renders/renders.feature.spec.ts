@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { Result, failure, success } from '../../domain/common/result';
 import { EntityId } from '../../domain/common/values';
-import { OnDemandRender, Render, RenderPage, RenderQuery, RenderSummary } from '../../domain/rendering/render';
+import {
+  OnDemandRender,
+  Render,
+  RenderPage,
+  RenderQuery,
+  RenderSummary,
+} from '../../domain/rendering/render';
 import { RenderRepository } from '../../domain/repositories/render-repository';
 import { RENDER_PAGE_SIZE, RendersFeature } from './renders.feature';
 
@@ -66,7 +72,9 @@ describe('RendersFeature', () => {
   it('given a filter when loading then the filter is passed to the repository without a cursor', async () => {
     await feature.load({ appId: 'app-1', status: 'failed' });
 
-    expect(repository.queries).toEqual([{ appId: 'app-1', status: 'failed', cursor: undefined, take: RENDER_PAGE_SIZE }]);
+    expect(repository.queries).toEqual([
+      { appId: 'app-1', status: 'failed', cursor: undefined, take: RENDER_PAGE_SIZE },
+    ]);
     expect(feature.query()).toEqual({ appId: 'app-1', status: 'failed' });
   });
 
@@ -99,7 +107,10 @@ describe('RendersFeature', () => {
 
     await feature.load({});
 
-    expect(feature.renders()).toEqual({ status: 'failed', error: { kind: 'unavailable', code: 'unavailable' } });
+    expect(feature.renders()).toEqual({
+      status: 'failed',
+      error: { kind: 'unavailable', code: 'unavailable' },
+    });
     expect(feature.hasMore()).toBe(false);
   });
 

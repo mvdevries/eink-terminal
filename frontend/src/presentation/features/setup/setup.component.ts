@@ -80,7 +80,9 @@ export class SetupComponent {
   }
 
   private hasLocalIssue(): boolean {
-    return this.username().trim() === '' || passwordIssue(this.password(), this.repeatPassword()) !== undefined;
+    return (
+      this.username().trim() === '' || passwordIssue(this.password(), this.repeatPassword()) !== undefined
+    );
   }
 
   private valueOf(event: Event): string {

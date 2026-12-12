@@ -38,7 +38,7 @@ export class PairingFeature {
     this.claimedDeviceState.set(undefined);
     this.claimErrorState.set(undefined);
     await Promise.all([this.loadSetupAddress(), this.loadPending()]);
-    if (this.active) {
+    if (this.isActive()) {
       this.schedulePoll();
     }
   }
@@ -70,6 +70,10 @@ export class PairingFeature {
     this.toasts.show({ kind: 'success', messageKey: 'devices.pair.toasts.claimed' });
     await this.loadPending();
     return true;
+  }
+
+  private isActive(): boolean {
+    return this.active;
   }
 
   private async loadSetupAddress(): Promise<void> {
@@ -104,7 +108,7 @@ export class PairingFeature {
       return;
     }
     await this.loadPending();
-    if (this.active) {
+    if (this.isActive()) {
       this.schedulePoll();
     }
   }

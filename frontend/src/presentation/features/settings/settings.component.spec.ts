@@ -53,23 +53,35 @@ describe('SettingsComponent', () => {
     }
   }
 
-  function element<Target extends HTMLElement>(selector: string): Target {
-    const found = (fixture.nativeElement as HTMLElement).querySelector<Target>(selector);
+  function elementAt(selector: string): Element {
+    const found = (fixture.nativeElement as HTMLElement).querySelector(selector);
     if (found === null) {
       throw new Error(`Missing element ${selector}`);
     }
     return found;
   }
 
+  function inputAt(selector: string): HTMLInputElement {
+    return elementAt(selector) as HTMLInputElement;
+  }
+
+  function selectAt(selector: string): HTMLSelectElement {
+    return elementAt(selector) as HTMLSelectElement;
+  }
+
+  function formAt(selector: string): HTMLFormElement {
+    return elementAt(selector) as HTMLFormElement;
+  }
+
   async function type(selector: string, value: string): Promise<void> {
-    const input = element<HTMLInputElement>(selector);
+    const input = inputAt(selector);
     input.value = value;
     input.dispatchEvent(new Event('input'));
     await settle();
   }
 
   async function submit(): Promise<void> {
-    element<HTMLFormElement>('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    formAt('form').dispatchEvent(new Event('submit', { cancelable: true }));
     await settle();
   }
 
@@ -91,12 +103,12 @@ describe('SettingsComponent', () => {
   it('given loaded settings when shown then the form holds the stored values', async () => {
     await render();
 
-    expect(element<HTMLInputElement>('#settings-refresh-min').value).toBe('60');
-    expect(element<HTMLInputElement>('#settings-refresh-max').value).toBe('3600');
-    expect(element<HTMLInputElement>('#settings-retention').value).toBe('7');
-    expect(element<HTMLInputElement>('#settings-idle-message').value).toBe('Nothing scheduled');
-    expect(element<HTMLSelectElement>('#settings-time-zone').value).toBe('Europe/Amsterdam');
-    expect(element<HTMLInputElement>('#settings-base-url').value).toBe('https://eink.example.test');
+    expect(inputAt('#settings-refresh-min').value).toBe('60');
+    expect(inputAt('#settings-refresh-max').value).toBe('3600');
+    expect(inputAt('#settings-retention').value).toBe('7');
+    expect(inputAt('#settings-idle-message').value).toBe('Nothing scheduled');
+    expect(selectAt('#settings-time-zone').value).toBe('Europe/Amsterdam');
+    expect(inputAt('#settings-base-url').value).toBe('https://eink.example.test');
   });
 
   it('given a failing load when shown then an error with a retry is shown', async () => {
@@ -116,7 +128,7 @@ describe('SettingsComponent', () => {
     await submit();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('settings.validation.refreshOrder');
-    expect(element<HTMLInputElement>('#settings-refresh-max').getAttribute('aria-invalid')).toBe('true');
+    expect(inputAt('#settings-refresh-max').getAttribute('aria-invalid')).toBe('true');
     expect(repository.updates).toEqual([]);
   });
 

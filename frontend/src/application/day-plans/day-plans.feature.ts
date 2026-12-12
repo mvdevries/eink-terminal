@@ -75,7 +75,9 @@ export class DayPlansFeature {
     return true;
   }
 
-  private async run<Value>(action: () => Promise<Result<Value>>): Promise<{ readonly value: Value } | undefined> {
+  private async run<Value>(
+    action: () => Promise<Result<Value>>,
+  ): Promise<{ readonly value: Value } | undefined> {
     if (this.busyState()) {
       return undefined;
     }

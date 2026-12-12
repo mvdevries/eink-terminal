@@ -21,7 +21,7 @@ describe('TableComponent', () => {
   it('given a caption when rendered then it is present for assistive technology', () => {
     const fixture = renderComponent(TableComponent, { columns, caption: 'Apps' });
 
-    expect(elementOf(fixture).querySelector('caption')?.textContent?.trim()).toBe('Apps');
+    expect(elementOf(fixture).querySelector('caption')?.textContent.trim()).toBe('Apps');
   });
 
   it('given no caption when rendered then there is no caption', () => {

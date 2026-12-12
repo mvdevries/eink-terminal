@@ -1,4 +1,11 @@
-import { blocksOverlap, dayPlanIdFor, findOverlappingBlocks, sortBlocks, validateBlock, weekdayOf } from './block-rules';
+import {
+  blocksOverlap,
+  dayPlanIdFor,
+  findOverlappingBlocks,
+  sortBlocks,
+  validateBlock,
+  weekdayOf,
+} from './block-rules';
 import { Block, BlockInput } from './day-plan';
 import { Schedule } from './schedule';
 

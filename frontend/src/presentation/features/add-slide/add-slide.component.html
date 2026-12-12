@@ -1,5 +1,9 @@
 <ng-container *transloco="let t">
-  <eink-dialog [title]="t('scheduling.addSlide.title')" [closeLabel]="t('common.actions.close')" [width]="560">
+  <eink-dialog
+    [title]="t('scheduling.addSlide.title')"
+    [closeLabel]="t('common.actions.close')"
+    [width]="560"
+  >
     @let state = options();
     @if (state.status === 'loaded') {
       <div class="layouts" role="radiogroup" [attr.aria-label]="t('scheduling.addSlide.layout')">
@@ -53,9 +57,14 @@
             @for (option of choice.unavailable; track option.viewId) {
               <span class="unavailable">
                 {{
-                  t(draft().layout === 'full' ? 'scheduling.addSlide.halfOnly' : 'scheduling.addSlide.fullOnly', {
-                    name: option.viewName,
-                  })
+                  t(
+                    draft().layout === 'full'
+                      ? 'scheduling.addSlide.halfOnly'
+                      : 'scheduling.addSlide.fullOnly',
+                    {
+                      name: option.viewName,
+                    }
+                  )
                 }}
               </span>
             }
@@ -102,14 +111,19 @@
         <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
       }
     } @else if (state.status === 'failed') {
-      <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')" [description]="t(errorKey(state.error))">
+      <eink-empty-state
+        [heading]="t('scheduling.schedule.errorTitle')"
+        [description]="t(errorKey(state.error))"
+      >
         <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
       </eink-empty-state>
     } @else {
       <p class="hint" role="status">{{ t('scheduling.loading') }}</p>
     }
     <div einkDialogActions class="actions">
-      <a class="action" [routerLink]="backLink()" [queryParams]="backQuery()">{{ t('common.actions.cancel') }}</a>
+      <a class="action" [routerLink]="backLink()" [queryParams]="backQuery()">{{
+        t('common.actions.cancel')
+      }}</a>
       <eink-button variant="primary" [busy]="busy()" [disabled]="!canAdd()" (activated)="add()">{{
         t('scheduling.addSlide.add')
       }}</eink-button>

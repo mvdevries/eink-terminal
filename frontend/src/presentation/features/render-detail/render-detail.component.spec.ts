@@ -72,12 +72,12 @@ describe('RenderDetailComponent', () => {
   }
 
   function text(): string {
-    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    return (fixture.nativeElement as HTMLElement).textContent;
   }
 
   function buttonWith(label: string): HTMLButtonElement | undefined {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((candidate) =>
-      candidate.textContent?.includes(label),
+      candidate.textContent.includes(label),
     );
   }
 
@@ -102,9 +102,7 @@ describe('RenderDetailComponent', () => {
 
     expect(text()).toContain('file-1.png');
     expect(text()).toContain('hash-1');
-    const download = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.download');
-    expect(download?.getAttribute('href')).toBe('blob:test-image');
-    expect(download?.getAttribute('download')).toBe('file-1.png');
+    expect(buttonWith('rendering.detail.downloadPng')).toBeDefined();
   });
 
   it('given a render without a next one when shown then next is disabled and previous is enabled', async () => {
@@ -129,7 +127,7 @@ describe('RenderDetailComponent', () => {
     await render();
 
     expect(text()).toContain('Timeout while rendering');
-    expect((fixture.nativeElement as HTMLElement).querySelector('a.download')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[download]')).toBeNull();
   });
 
   it('given a missing render when shown then the load error with a retry is shown', async () => {

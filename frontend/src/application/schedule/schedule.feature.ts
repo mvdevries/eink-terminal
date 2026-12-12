@@ -171,7 +171,7 @@ export class ScheduleFeature {
     }
     const plans = await Promise.all(summaries.value.map((summary) => this.repository.getDayPlan(summary.id)));
     const failed = plans.find((plan) => !plan.ok);
-    if (failed !== undefined && !failed.ok) {
+    if (failed !== undefined) {
       this.fail(failed.error);
       return;
     }

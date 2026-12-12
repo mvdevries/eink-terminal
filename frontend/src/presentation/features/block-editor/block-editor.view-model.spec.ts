@@ -58,7 +58,10 @@ describe('buildSlideRows', () => {
 
 describe('buildStrip', () => {
   it('given a plan when building the strip then the current block is highlighted', () => {
-    const plan = aDayPlan('plan-1', 'Workday', [aBlock('a', '06:00', '09:00'), aBlock('b', '12:00', '14:00')]);
+    const plan = aDayPlan('plan-1', 'Workday', [
+      aBlock('a', '06:00', '09:00'),
+      aBlock('b', '12:00', '14:00'),
+    ]);
 
     const strip = buildStrip(plan, 'b');
 

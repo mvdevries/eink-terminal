@@ -103,7 +103,10 @@ export function refreshRateDescriptor(seconds: number | null): TextDescriptor {
   if (seconds < SECONDS_PER_MINUTE) {
     return { key: 'devices.value.everySeconds', parameters: { count: seconds } };
   }
-  return { key: 'devices.value.everyMinutes', parameters: { count: Math.round(seconds / SECONDS_PER_MINUTE) } };
+  return {
+    key: 'devices.value.everyMinutes',
+    parameters: { count: Math.round(seconds / SECONDS_PER_MINUTE) },
+  };
 }
 
 export function batteryDescriptor(percent: number | null): TextDescriptor {

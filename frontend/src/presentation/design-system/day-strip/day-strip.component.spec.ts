@@ -40,7 +40,9 @@ describe('DayStripComponent', () => {
   it('given a strip when rendered then the five hour markers are shown', () => {
     const fixture = renderComponent(DayStripComponent);
 
-    const markers = Array.from(elementOf(fixture).querySelectorAll('.marker')).map((marker) => marker.textContent);
+    const markers = Array.from(elementOf(fixture).querySelectorAll('.marker')).map(
+      (marker) => marker.textContent,
+    );
 
     expect(markers).toEqual(['00', '06', '12', '18', '24']);
   });

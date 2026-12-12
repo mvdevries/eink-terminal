@@ -74,7 +74,10 @@ describe('slideInputOf', () => {
 
     const input = slideInputOf(draft, OPTIONS);
 
-    expect(input).toEqual({ layout: 'full', views: [{ position: 'full', viewId: 'full-view', settings: null }] });
+    expect(input).toEqual({
+      layout: 'full',
+      views: [{ position: 'full', viewId: 'full-view', settings: null }],
+    });
   });
 
   it('given a split layout with only a left view when building then nothing is built', () => {
@@ -109,7 +112,10 @@ describe('AddSlideFeature', () => {
     repository = new FakeScheduleRepository();
     repository.dayPlans = [aDayPlan('plan-1', 'Workday', [aBlock('block-1', '08:00', '09:00')])];
     TestBed.configureTestingModule({
-      providers: [...provideTestDoubles(createTestDoubles()), { provide: ScheduleRepository, useValue: repository }],
+      providers: [
+        ...provideTestDoubles(createTestDoubles()),
+        { provide: ScheduleRepository, useValue: repository },
+      ],
     });
     feature = TestBed.inject(AddSlideFeature);
   });

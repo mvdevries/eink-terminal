@@ -63,7 +63,12 @@ describe('schedule-mapper', () => {
 
   it('given domain inputs when mapped to requests then the fields are carried over', () => {
     const day = toScheduleDayRequest({ weekday: 'sunday', dayPlanId: 'plan-1' });
-    const block = toBlockRequest({ start: '08:00', end: '09:00', intervalSeconds: 300, rotation: 'sequence' });
+    const block = toBlockRequest({
+      start: '08:00',
+      end: '09:00',
+      intervalSeconds: 300,
+      rotation: 'sequence',
+    });
     const slide = toSlideRequest({
       layout: 'full',
       views: [{ position: 'full', viewId: 'view-1', settings: { key: 'value' } }],

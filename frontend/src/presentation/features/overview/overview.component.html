@@ -31,13 +31,18 @@
           [heading]="t('devices.overview.empty.heading')"
           [description]="t('devices.overview.empty.description')"
         >
-          <a einkEmptyAction class="action" routerLink="/device/pair">{{ t('devices.overview.empty.action') }}</a>
+          <a einkEmptyAction class="action" routerLink="/device/pair">{{
+            t('devices.overview.empty.action')
+          }}</a>
         </eink-empty-state>
       } @else {
         <div class="cards">
           @for (card of cards(); track card.id) {
             <article class="card" [attr.aria-label]="card.name">
-              <eink-section [heading]="card.name" [meta]="card.model + ' · ' + t('devices.overview.screenSpec')">
+              <eink-section
+                [heading]="card.name"
+                [meta]="card.model + ' · ' + t('devices.overview.screenSpec')"
+              >
                 <a einkSectionLink class="link" [routerLink]="['/device', card.id]">
                   {{ t('devices.overview.openDevice') }}
                 </a>
@@ -50,7 +55,9 @@
                   <div class="stat">
                     <dt class="label">{{ t('devices.detail.status') }}</dt>
                     <dd class="value">
-                      <eink-pill [variant]="card.healthVariant">{{ t('devices.health.' + card.health) }}</eink-pill>
+                      <eink-pill [variant]="card.healthVariant">{{
+                        t('devices.health.' + card.health)
+                      }}</eink-pill>
                     </dd>
                   </div>
                   <div class="stat">

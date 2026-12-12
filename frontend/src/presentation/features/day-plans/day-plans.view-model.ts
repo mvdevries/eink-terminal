@@ -45,6 +45,10 @@ export function buildDayPlanRows(
   }));
 }
 
-export function isAssigned(assignments: readonly ScheduleDay[], weekday: Weekday, dayPlanId: EntityId): boolean {
+export function isAssigned(
+  assignments: readonly ScheduleDay[],
+  weekday: Weekday,
+  dayPlanId: EntityId,
+): boolean {
   return assignments.some((day) => day.weekday === weekday && day.dayPlanId === dayPlanId);
 }

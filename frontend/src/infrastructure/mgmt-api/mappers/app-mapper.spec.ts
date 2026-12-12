@@ -12,13 +12,30 @@ function appResponse(overrides: Partial<AppResponse> = {}): AppResponse {
     views: [{ id: 'view-1', key: 'main', name: 'Main', template: 'full' }],
     files: ['app.json'],
     settingsSchema: [
-      { key: 'city', label: 'City', type: 'string', required: true, default: 'Sample', options: null, min: null, max: null },
+      {
+        key: 'city',
+        label: 'City',
+        type: 'string',
+        required: true,
+        default: 'Sample',
+        options: null,
+        min: null,
+        max: null,
+      },
     ],
     secretsSchema: [],
     settings: { city: 'Sample' },
     secretKeysSet: ['token'],
     source: { type: 'zip', originalFileName: 'sample.zip', importedAt: '2026-01-01T10:00:00Z' },
-    usedIn: [{ dayPlanId: 'plan-1', dayPlanName: 'Weekday', blockId: 'block-1', slideId: 'slide-1', viewKey: 'main' }],
+    usedIn: [
+      {
+        dayPlanId: 'plan-1',
+        dayPlanName: 'Weekday',
+        blockId: 'block-1',
+        slideId: 'slide-1',
+        viewKey: 'main',
+      },
+    ],
     dataTtlSeconds: 300,
     ...overrides,
   };

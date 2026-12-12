@@ -73,7 +73,7 @@ describe('OverviewComponent', () => {
     repository.listResult = undefined;
     repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
 
-    (element.querySelector('eink-button button') as HTMLButtonElement).click();
+    element.querySelector<HTMLButtonElement>('eink-button button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -108,10 +108,7 @@ describe('OverviewComponent', () => {
   });
 
   it('given pending devices when rendered then a notice links to pairing', async () => {
-    repository.devices = [
-      aDevice({ id: 'a' }),
-      aDevice({ id: 'p', name: null, pairingStatus: 'pending' }),
-    ];
+    repository.devices = [aDevice({ id: 'a' }), aDevice({ id: 'p', name: null, pairingStatus: 'pending' })];
 
     const element = await render();
 
@@ -123,7 +120,9 @@ describe('OverviewComponent', () => {
 
     const element = await render();
 
-    const headings = Array.from(element.querySelectorAll('eink-section h2')).map((node) => node.textContent?.trim());
+    const headings = Array.from(element.querySelectorAll('eink-section h2')).map((node) =>
+      node.textContent.trim(),
+    );
     expect(headings).toEqual(['Alpha', 'Zed']);
   });
 });

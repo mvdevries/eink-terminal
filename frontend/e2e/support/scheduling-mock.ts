@@ -66,7 +66,15 @@ export async function mockSchedulingApi(page: Page): Promise<void> {
       id: 'plan-1',
       name: 'Workday',
       blocks: [
-        { id: 'block-1', start: '08:00:00', end: '09:00:00', intervalSeconds: 300, order: 0, rotation: 'sequence', slides: [] },
+        {
+          id: 'block-1',
+          start: '08:00:00',
+          end: '09:00:00',
+          intervalSeconds: 300,
+          order: 0,
+          rotation: 'sequence',
+          slides: [],
+        },
       ],
     },
   ];
@@ -81,17 +89,31 @@ export async function mockSchedulingApi(page: Page): Promise<void> {
     const plan = plans.find((candidate) => candidate.id === planMatch?.[1]);
 
     if (path.endsWith('/mgmt/devices') && method === 'GET') return json(route, [device()]);
-    if (path.endsWith('/schedule') && method === 'GET') return json(route, { id: 'schedule-1', deviceId: 'device-1', days });
+    if (path.endsWith('/schedule') && method === 'GET')
+      return json(route, { id: 'schedule-1', deviceId: 'device-1', days });
     if (path.endsWith('/mgmt/apps') && method === 'GET') {
-      return json(route, [{ id: 'app-1', slug: 'clock', name: 'Clock app', version: '1.0.0', status: 'ok', lastError: null, viewCount: 1 }]);
+      return json(route, [
+        {
+          id: 'app-1',
+          slug: 'clock',
+          name: 'Clock app',
+          version: '1.0.0',
+          status: 'ok',
+          lastError: null,
+          viewCount: 1,
+        },
+      ]);
     }
     if (path.endsWith('/mgmt/apps/app-1')) return json(route, app());
     if (path.endsWith('/schedules/schedule-1/days') && method === 'PUT') {
-      days = (body?.['days'] as typeof days) ?? days;
+      days = (body?.['days'] ?? days) as typeof days;
       return json(route, { id: 'schedule-1', deviceId: 'device-1', days });
     }
     if (path.endsWith('/schedules/schedule-1/day-plans') && method === 'GET') {
-      return json(route, plans.map((item) => ({ id: item.id, name: item.name, usedOn: [] })));
+      return json(
+        route,
+        plans.map((item) => ({ id: item.id, name: item.name, usedOn: [] })),
+      );
     }
     if (path.endsWith('/schedules/schedule-1/day-plans') && method === 'POST') {
       const created = { id: `plan-${String(plans.length + 1)}`, name: String(body?.['name']), blocks: [] };
@@ -100,7 +122,12 @@ export async function mockSchedulingApi(page: Page): Promise<void> {
     }
     if (plan !== undefined && planMatch?.[2] === undefined && method === 'GET') return json(route, plan);
     if (plan !== undefined && planMatch?.[2] === '/blocks' && method === 'POST') {
-      plan.blocks.push({ id: 'block-2', order: 1, slides: [], ...(body as Omit<MockBlock, 'id' | 'order' | 'slides'>) });
+      plan.blocks.push({
+        id: 'block-2',
+        order: 1,
+        slides: [],
+        ...(body as Omit<MockBlock, 'id' | 'order' | 'slides'>),
+      });
       return json(route, plan, 201);
     }
     if (plan !== undefined && planMatch?.[2]?.endsWith('/slides') && method === 'POST') {

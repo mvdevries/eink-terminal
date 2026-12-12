@@ -73,7 +73,9 @@
           <option value="sequence" [selected]="rotation() === 'sequence'">
             {{ t('scheduling.block.inSequence') }}
           </option>
-          <option value="shuffle" [selected]="rotation() === 'shuffle'">{{ t('scheduling.block.shuffle') }}</option>
+          <option value="shuffle" [selected]="rotation() === 'shuffle'">
+            {{ t('scheduling.block.shuffle') }}
+          </option>
         </select>
       </eink-field>
     </div>

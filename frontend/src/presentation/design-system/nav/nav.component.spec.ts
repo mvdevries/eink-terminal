@@ -43,7 +43,9 @@ describe('NavComponent', () => {
       footerItems: [{ id: 'settings', label: 'Settings', route: '/settings' }],
     });
 
-    const labels = Array.from(elementOf(fixture).querySelectorAll('a.item')).map((link) => link.textContent.trim());
+    const labels = Array.from(elementOf(fixture).querySelectorAll('a.item')).map((link) =>
+      link.textContent.trim(),
+    );
 
     expect(labels).toEqual(['One', 'Two', 'Settings']);
   });

@@ -39,11 +39,10 @@ function handleAuth(server: MockServer, route: Route, path: string): Promise<voi
   }
   if (path === '/mgmt/auth/login') {
     const body = readJson(route);
-    const valid = body['username'] === server.account?.username && body['password'] === server.account.password;
+    const valid =
+      body['username'] === server.account?.username && body['password'] === server.account?.password;
     server.signedIn = valid;
-    return valid
-      ? route.fulfill({ status: 204 })
-      : jsonResponse(route, { code: 'invalid_credentials' }, 401);
+    return valid ? route.fulfill({ status: 204 }) : jsonResponse(route, { code: 'invalid_credentials' }, 401);
   }
   if (path === '/mgmt/auth/password') {
     return route.fulfill({ status: 204 });
@@ -65,7 +64,12 @@ function handleTokens(server: MockServer, route: Route, path: string): Promise<v
       lastUsedAt: null,
     };
     server.tokens.push(token);
-    return jsonResponse(route, { id: token.id, name: token.name, keyId: token.keyId, secret: 'generic-secret' });
+    return jsonResponse(route, {
+      id: token.id,
+      name: token.name,
+      keyId: token.keyId,
+      secret: 'generic-secret',
+    });
   }
   return jsonResponse(route, server.tokens);
 }
@@ -82,13 +86,19 @@ Given('the server has no account yet', async ({ page }) => {
   await mockServer(page, { account: undefined, signedIn: false, tokens: [] });
 });
 
-Given('the server has the account {string} with password {string}', async ({ page }, username: string, password: string) => {
-  await mockServer(page, { account: { username, password }, signedIn: false, tokens: [] });
-});
+Given(
+  'the server has the account {string} with password {string}',
+  async ({ page }, username: string, password: string) => {
+    await mockServer(page, { account: { username, password }, signedIn: false, tokens: [] });
+  },
+);
 
-Given('I am signed in as {string} with password {string}', async ({ page }, username: string, password: string) => {
-  await mockServer(page, { account: { username, password }, signedIn: true, tokens: [] });
-});
+Given(
+  'I am signed in as {string} with password {string}',
+  async ({ page }, username: string, password: string) => {
+    await mockServer(page, { account: { username, password }, signedIn: true, tokens: [] });
+  },
+);
 
 When('I fill in {string} with {string}', async ({ page }, label: string, value: string) => {
   await page.getByLabel(label, { exact: true }).fill(value);

@@ -6,11 +6,7 @@ import { formatTimeOfDay, minutesAfterMidnight } from '../../domain/scheduling/t
 export type BlockFillKind = 'morning' | 'focus' | 'evening' | 'night';
 
 export type BlockValidationCode =
-  | 'invalidStart'
-  | 'invalidEnd'
-  | 'endNotAfterStart'
-  | 'intervalNotPositive'
-  | 'overlapsOtherBlock';
+  'invalidStart' | 'invalidEnd' | 'endNotAfterStart' | 'intervalNotPositive' | 'overlapsOtherBlock';
 
 export interface BlockValidation {
   readonly start?: BlockValidationCode;

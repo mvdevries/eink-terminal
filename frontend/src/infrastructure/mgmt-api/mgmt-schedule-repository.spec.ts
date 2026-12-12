@@ -5,7 +5,10 @@ import { provideApiConfiguration } from './generated/api-configuration';
 import { MgmtScheduleRepository } from './mgmt-schedule-repository';
 
 const dayPlanBody = { id: 'plan-1', name: 'Weekday', blocks: [] };
-const slideInput = { layout: 'full' as const, views: [{ position: 'full' as const, viewId: 'view-1', settings: null }] };
+const slideInput = {
+  layout: 'full' as const,
+  views: [{ position: 'full' as const, viewId: 'view-1', settings: null }],
+};
 const blockInput = { start: '08:00', end: '09:00', intervalSeconds: 300, rotation: 'sequence' as const };
 
 describe('MgmtScheduleRepository', () => {
@@ -30,7 +33,11 @@ describe('MgmtScheduleRepository', () => {
   });
 
   it('given a device when its schedule is fetched then days are mapped', async () => {
-    const body = { id: 'schedule-1', deviceId: 'device-1', days: [{ weekday: 'monday', dayPlanId: 'plan-1' }] };
+    const body = {
+      id: 'schedule-1',
+      deviceId: 'device-1',
+      days: [{ weekday: 'monday', dayPlanId: 'plan-1' }],
+    };
     const pending = repository.getForDevice('device-1');
     http.expectOne('/mgmt/devices/device-1/schedule').flush(body);
 
@@ -52,7 +59,9 @@ describe('MgmtScheduleRepository', () => {
 
   it('given a schedule when day plans are listed then summaries are mapped', async () => {
     const pending = repository.listDayPlans('schedule-1');
-    http.expectOne('/mgmt/schedules/schedule-1/day-plans').flush([{ id: 'plan-1', name: 'Weekday', usedOn: ['monday'] }]);
+    http
+      .expectOne('/mgmt/schedules/schedule-1/day-plans')
+      .flush([{ id: 'plan-1', name: 'Weekday', usedOn: ['monday'] }]);
 
     const result = await pending;
 
@@ -92,7 +101,9 @@ describe('MgmtScheduleRepository', () => {
 
   it('given a day plan in use when deleted then a conflict failure is returned', async () => {
     const pending = repository.deleteDayPlan('plan-1');
-    http.expectOne('/mgmt/day-plans/plan-1').flush({ code: 'day_plan.in_use' }, { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne('/mgmt/day-plans/plan-1')
+      .flush({ code: 'day_plan.in_use' }, { status: 409, statusText: 'Conflict' });
 
     const result = await pending;
 

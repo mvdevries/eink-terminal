@@ -31,7 +31,7 @@ class FakeAppRepository extends AppRepository {
   get() {
     return Promise.reject(new Error('unused'));
   }
-  upload(_appPackage: AppPackage) {
+  upload() {
     this.uploadCalls += 1;
     if (this.uploadFails) {
       return Promise.resolve(failure({ kind: 'invalid' as const, code: 'fileMissing' }));
@@ -61,7 +61,10 @@ describe('AppsFeature', () => {
   beforeEach(() => {
     repository = new FakeAppRepository();
     TestBed.configureTestingModule({
-      providers: [...provideTestDoubles(createTestDoubles()), { provide: AppRepository, useValue: repository }],
+      providers: [
+        ...provideTestDoubles(createTestDoubles()),
+        { provide: AppRepository, useValue: repository },
+      ],
     });
     feature = TestBed.inject(AppsFeature);
     toasts = TestBed.inject(ToastsFeature);

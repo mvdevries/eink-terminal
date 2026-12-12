@@ -20,7 +20,14 @@ export interface PendingRow {
 
 @Component({
   selector: 'eink-pair-device',
-  imports: [TranslocoDirective, RouterLink, ButtonComponent, FieldComponent, PageHeaderComponent, PanelComponent],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    ButtonComponent,
+    FieldComponent,
+    PageHeaderComponent,
+    PanelComponent,
+  ],
   templateUrl: './pair-device.component.html',
   styleUrl: './pair-device.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

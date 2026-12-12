@@ -73,14 +73,18 @@ export class RenderDetailComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.revokeImageUrl());
+    destroyRef.onDestroy(() => {
+      this.revokeImageUrl();
+    });
     effect(() => {
       const id = this.renderId();
       if (id !== undefined) {
         void this.feature.load(id);
       }
     });
-    effect(() => this.syncImageUrl());
+    effect(() => {
+      this.syncImageUrl();
+    });
   }
 
   protected retry(): void {
@@ -94,6 +98,19 @@ export class RenderDetailComponent {
     if (id !== null) {
       void this.router.navigate(['/history', id]);
     }
+  }
+
+  protected download(filename: string): void {
+    const state = this.image();
+    if (state.status !== 'loaded') {
+      return;
+    }
+    const url = URL.createObjectURL(state.value);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 
   protected async renderNow(render: Render): Promise<void> {

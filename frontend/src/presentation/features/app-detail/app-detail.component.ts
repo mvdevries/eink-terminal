@@ -3,11 +3,7 @@ import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { appErrorKey } from '../../../application/apps/app-errors';
 import { AppDetailFeature } from '../../../application/app-detail/app-detail.feature';
-import {
-  FieldErrors,
-  FormValue,
-  FormValues,
-} from '../../../application/app-detail/settings-form';
+import { FieldErrors, FormValue, FormValues } from '../../../application/app-detail/settings-form';
 import { App, SettingField } from '../../../domain/apps/app';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';

@@ -84,16 +84,24 @@ describe('AuthFeature', () => {
   it('given a password change when it is rejected then the error is exposed', async () => {
     repository.failure = { kind: 'invalid', code: 'current_password_incorrect' };
 
-    const changed = await feature.changePassword({ currentPassword: 'old', newPassword: 'new-generic-password' });
+    const changed = await feature.changePassword({
+      currentPassword: 'old',
+      newPassword: 'new-generic-password',
+    });
 
     expect(changed).toBe(false);
     expect(feature.error()).toEqual(repository.failure);
   });
 
   it('given a password change when it succeeds then the change is sent as given', async () => {
-    const changed = await feature.changePassword({ currentPassword: 'old', newPassword: 'new-generic-password' });
+    const changed = await feature.changePassword({
+      currentPassword: 'old',
+      newPassword: 'new-generic-password',
+    });
 
     expect(changed).toBe(true);
-    expect(repository.passwordChanges).toEqual([{ currentPassword: 'old', newPassword: 'new-generic-password' }]);
+    expect(repository.passwordChanges).toEqual([
+      { currentPassword: 'old', newPassword: 'new-generic-password' },
+    ]);
   });
 });

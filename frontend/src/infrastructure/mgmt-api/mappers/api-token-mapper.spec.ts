@@ -20,7 +20,12 @@ describe('api-token-mapper', () => {
   });
 
   it('given a created api token response when mapped then the secret is carried over', () => {
-    const token = toCreatedApiToken({ id: 'token-1', name: 'Script', keyId: 'key-1', secret: 'generated-secret' });
+    const token = toCreatedApiToken({
+      id: 'token-1',
+      name: 'Script',
+      keyId: 'key-1',
+      secret: 'generated-secret',
+    });
 
     expect(token).toEqual({ id: 'token-1', name: 'Script', keyId: 'key-1', secret: 'generated-secret' });
   });

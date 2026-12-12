@@ -26,16 +26,6 @@
   gap: var(--space-3);
 }
 
-.download {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--control-height);
-  padding: var(--control-padding-button);
-  border: var(--border);
-  font-weight: var(--fw-medium);
-  text-decoration: none;
-}
-
 .heading {
   display: flex;
   align-items: center;

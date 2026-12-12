@@ -43,7 +43,9 @@ export class MgmtScheduleRepository extends ScheduleRepository {
   }
 
   listDayPlans(scheduleId: EntityId): Promise<Result<readonly DayPlanSummary[]>> {
-    return toResult(async () => (await this.api.invoke(getDayPlans, { id: scheduleId })).map(toDayPlanSummary));
+    return toResult(async () =>
+      (await this.api.invoke(getDayPlans, { id: scheduleId })).map(toDayPlanSummary),
+    );
   }
 
   createDayPlan(scheduleId: EntityId, name: string): Promise<Result<DayPlan>> {

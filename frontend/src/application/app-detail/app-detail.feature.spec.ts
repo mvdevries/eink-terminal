@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App, AppPackage, AppSecrets } from '../../domain/apps/app';
-import { failure, success } from '../../domain/common/result';
+import { failure, Result, success } from '../../domain/common/result';
 import { JsonValue } from '../../domain/common/values';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
@@ -60,7 +60,7 @@ class FakeAppRepository extends AppRepository {
   list() {
     return Promise.resolve(success([]));
   }
-  get() {
+  get(): Promise<Result<App>> {
     return Promise.resolve(success(this.app));
   }
   upload(appPackage: AppPackage) {
@@ -98,7 +98,10 @@ describe('AppDetailFeature', () => {
   beforeEach(async () => {
     repository = new FakeAppRepository();
     TestBed.configureTestingModule({
-      providers: [...provideTestDoubles(createTestDoubles()), { provide: AppRepository, useValue: repository }],
+      providers: [
+        ...provideTestDoubles(createTestDoubles()),
+        { provide: AppRepository, useValue: repository },
+      ],
     });
     feature = TestBed.inject(AppDetailFeature);
     toasts = TestBed.inject(ToastsFeature);
@@ -190,9 +193,7 @@ describe('AppDetailFeature', () => {
 
   it('given an app that is used when removing then deletion is blocked and the repository is not called', async () => {
     repository.app = buildApp({
-      usedIn: [
-        { dayPlanId: 'p', dayPlanName: 'Plan', blockId: 'b', slideId: 's', viewKey: 'full' },
-      ],
+      usedIn: [{ dayPlanId: 'p', dayPlanName: 'Plan', blockId: 'b', slideId: 's', viewKey: 'full' }],
     });
     await feature.load('app-1');
 

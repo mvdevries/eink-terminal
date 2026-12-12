@@ -137,7 +137,10 @@
                           >
                             <option value=""></option>
                             @for (option of optionsOf(field); track option) {
-                              <option [value]="option" [selected]="option === textValue(feature.settingValues(), field.key)">
+                              <option
+                                [value]="option"
+                                [selected]="option === textValue(feature.settingValues(), field.key)"
+                              >
                                 {{ option }}
                               </option>
                             }
@@ -187,7 +190,9 @@
                   }
                 }
                 @if (app.settingsSchema.length > 0) {
-                  <eink-button type="submit" [busy]="feature.saving()">{{ t('apps.detail.saveSettings') }}</eink-button>
+                  <eink-button type="submit" [busy]="feature.saving()">{{
+                    t('apps.detail.saveSettings')
+                  }}</eink-button>
                 }
               </form>
             </eink-panel>

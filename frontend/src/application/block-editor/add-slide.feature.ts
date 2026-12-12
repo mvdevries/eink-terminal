@@ -38,7 +38,10 @@ function settingValue(option: ViewOption, key: string, text: string): JsonValue 
   return type === 'boolean' ? text === 'true' : text;
 }
 
-export function settingsOf(option: ViewOption | undefined, values: Readonly<Record<string, string>>): JsonValue | null {
+export function settingsOf(
+  option: ViewOption | undefined,
+  values: Readonly<Record<string, string>>,
+): JsonValue | null {
   if (option === undefined) {
     return null;
   }

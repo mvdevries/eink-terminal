@@ -46,9 +46,9 @@ describe('buildDayColumns', () => {
   it('given the current moment when building then only that weekday shows the marker', () => {
     const columns = buildDayColumns(plans, assignments, { weekday: 'tuesday', minutes: 15 * 60 });
 
-    expect(columns.filter((column) => column.nowPercent !== undefined).map((column) => column.weekday)).toEqual([
-      'tuesday',
-    ]);
+    expect(
+      columns.filter((column) => column.nowPercent !== undefined).map((column) => column.weekday),
+    ).toEqual(['tuesday']);
     expect(columns[1]?.nowPercent).toBeCloseTo((9 * 100) / 18);
   });
 

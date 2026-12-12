@@ -119,6 +119,10 @@ export default tseslint.config(
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/dot-notation': [
+        'error',
+        { allowProtectedClassPropertyAccess: true, allowPrivateClassPropertyAccess: true },
+      ],
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
@@ -245,6 +249,7 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@angular-eslint/component-max-inline-declarations': 'off',
+      '@typescript-eslint/prefer-promise-reject-errors': ['error', { allowThrowingUnknown: true }],
     },
   },
   {

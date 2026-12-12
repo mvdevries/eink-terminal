@@ -19,7 +19,9 @@ describe('DevicesFeature', () => {
   beforeEach(() => {
     objectUrls = stubObjectUrls();
     repository = new FakeDeviceRepository();
-    TestBed.configureTestingModule({ providers: [...provideTestDoubles(), ...repositoryProviders(repository)] });
+    TestBed.configureTestingModule({
+      providers: [...provideTestDoubles(), ...repositoryProviders(repository)],
+    });
     feature = TestBed.inject(DevicesFeature);
   });
 

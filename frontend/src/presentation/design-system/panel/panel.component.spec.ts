@@ -8,9 +8,12 @@ describe('PanelComponent', () => {
     expect(requireElement(elementOf(fixture), '.panel').dataset['variant']).toBe('plain');
   });
 
-  it.each<PanelVariant>(['plain', 'sunken', 'add'])('given the %s variant when rendered then it is reflected', (variant) => {
-    const fixture = renderComponent(PanelComponent, { variant });
+  it.each<PanelVariant>(['plain', 'sunken', 'add'])(
+    'given the %s variant when rendered then it is reflected',
+    (variant) => {
+      const fixture = renderComponent(PanelComponent, { variant });
 
-    expect(requireElement(elementOf(fixture), '.panel').dataset['variant']).toBe(variant);
-  });
+      expect(requireElement(elementOf(fixture), '.panel').dataset['variant']).toBe(variant);
+    },
+  );
 });

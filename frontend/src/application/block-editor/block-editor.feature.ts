@@ -37,9 +37,7 @@ export class BlockEditorFeature {
   readonly otherBlocks: Signal<readonly Block[]> = computed(() => {
     const dayPlan = this.dayPlanState();
     const blockId = this.blockIdState();
-    return dayPlan.status === 'loaded'
-      ? dayPlan.value.blocks.filter((block) => block.id !== blockId)
-      : [];
+    return dayPlan.status === 'loaded' ? dayPlan.value.blocks.filter((block) => block.id !== blockId) : [];
   });
 
   async load(dayPlanId: EntityId, blockId: EntityId | undefined): Promise<void> {
@@ -115,7 +113,9 @@ export class BlockEditorFeature {
     if (dayPlan === undefined || block === undefined) {
       return false;
     }
-    const ids = [...block.slides].sort((first, second) => first.order - second.order).map((slide) => slide.id);
+    const ids = [...block.slides]
+      .sort((first, second) => first.order - second.order)
+      .map((slide) => slide.id);
     const index = ids.indexOf(slideId);
     const swapWith = ids[move === 'earlier' ? index - 1 : index + 1];
     if (index < 0 || swapWith === undefined) {

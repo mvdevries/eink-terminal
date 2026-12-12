@@ -31,7 +31,10 @@ describe('settings form', () => {
   });
 
   it('given no stored settings when building initial values then defaults are used', () => {
-    const schema = [field({ key: 'city', default: 'Sample' }), field({ key: 'count', type: 'number', default: 5 })];
+    const schema = [
+      field({ key: 'city', default: 'Sample' }),
+      field({ key: 'count', type: 'number', default: 5 }),
+    ];
 
     const values = initialSettingValues(schema, null);
 

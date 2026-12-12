@@ -10,7 +10,12 @@ describe('MgmtApiTokenRepository', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration(''), MgmtApiTokenRepository],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApiConfiguration(''),
+        MgmtApiTokenRepository,
+      ],
     });
     repository = TestBed.inject(MgmtApiTokenRepository);
     http = TestBed.inject(HttpTestingController);
@@ -21,7 +26,13 @@ describe('MgmtApiTokenRepository', () => {
   });
 
   it('given tokens when listed then they are mapped', async () => {
-    const token = { id: 'token-1', name: 'Script', keyId: 'key-1', createdAt: '2026-01-01T10:00:00Z', lastUsedAt: null };
+    const token = {
+      id: 'token-1',
+      name: 'Script',
+      keyId: 'key-1',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastUsedAt: null,
+    };
     const pending = repository.list();
     http.expectOne('/mgmt/api-tokens').flush([token]);
 

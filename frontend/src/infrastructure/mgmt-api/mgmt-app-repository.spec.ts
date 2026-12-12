@@ -28,7 +28,12 @@ describe('MgmtAppRepository', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration(''), MgmtAppRepository],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApiConfiguration(''),
+        MgmtAppRepository,
+      ],
     });
     repository = TestBed.inject(MgmtAppRepository);
     http = TestBed.inject(HttpTestingController);
@@ -81,7 +86,9 @@ describe('MgmtAppRepository', () => {
 
   it('given an invalid package when uploaded then an invalid failure is returned', async () => {
     const pending = repository.upload({ fileName: 'broken.zip', content: new Blob([]) });
-    http.expectOne('/mgmt/apps').flush({ code: 'app.invalid_package' }, { status: 422, statusText: 'Unprocessable' });
+    http
+      .expectOne('/mgmt/apps')
+      .flush({ code: 'app.invalid_package' }, { status: 422, statusText: 'Unprocessable' });
 
     const result = await pending;
 

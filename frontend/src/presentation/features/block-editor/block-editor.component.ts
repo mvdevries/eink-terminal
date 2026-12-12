@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { BlockEditorFeature, SlideMove } from '../../../application/block-editor/block-editor.feature';
@@ -82,7 +91,9 @@ export class BlockEditorComponent {
     intervalSeconds: this.intervalMinutes() * SECONDS_PER_MINUTE,
     rotation: this.rotation(),
   }));
-  protected readonly validation = computed<BlockValidation>(() => (this.submitted() ? this.feature.validate(this.blockInput()) : {}));
+  protected readonly validation = computed<BlockValidation>(() =>
+    this.submitted() ? this.feature.validate(this.blockInput()) : {},
+  );
   protected readonly slideRows = computed(() => {
     const options = this.catalog.options();
     return buildSlideRows(this.block(), options.status === 'loaded' ? options.value : []);
@@ -104,7 +115,9 @@ export class BlockEditorComponent {
     });
     effect(() => {
       const block = this.block();
-      untracked(() => this.fillDraftFrom(block));
+      untracked(() => {
+        this.fillDraftFrom(block);
+      });
     });
   }
 
@@ -133,7 +146,10 @@ export class BlockEditorComponent {
     const savedId = await this.feature.saveBlock(this.blockInput());
     const dayPlanId = this.resolvedDayPlanId();
     if (savedId !== undefined && this.isNew() && dayPlanId !== undefined) {
-      await this.router.navigate(['/schedule/blocks', savedId], { queryParams: { dayPlanId }, replaceUrl: true });
+      await this.router.navigate(['/schedule/blocks', savedId], {
+        queryParams: { dayPlanId },
+        replaceUrl: true,
+      });
     }
   }
 

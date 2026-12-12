@@ -82,11 +82,17 @@ export class RenderHistoryComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.revokeUrls());
+    inject(DestroyRef).onDestroy(() => {
+      this.revokeUrls();
+    });
     void this.appsFeature.load();
     void this.rendersFeature.load({});
-    effect(() => this.loadMissingImages());
-    effect(() => this.createUrlsForImages());
+    effect(() => {
+      this.loadMissingImages();
+    });
+    effect(() => {
+      this.createUrlsForImages();
+    });
   }
 
   protected applyFilters(): void {
@@ -137,19 +143,21 @@ export class RenderHistoryComponent {
   private createUrlsForImages(): void {
     const images = this.rendersFeature.images();
     let created = false;
-    images.forEach((blob, id) => {
+    for (const [id, blob] of images) {
       if (!this.createdUrls.has(id)) {
         this.createdUrls.set(id, URL.createObjectURL(blob));
         created = true;
       }
-    });
+    }
     if (created) {
       this.thumbnailUrls.set(new Map(this.createdUrls));
     }
   }
 
   private revokeUrls(): void {
-    this.createdUrls.forEach((url) => URL.revokeObjectURL(url));
+    this.createdUrls.forEach((url) => {
+      URL.revokeObjectURL(url);
+    });
     this.createdUrls.clear();
   }
 

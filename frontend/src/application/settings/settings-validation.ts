@@ -42,7 +42,7 @@ function isWithin(value: number | undefined, minimum: number, maximum: number): 
 export function validateSettingsDraft(draft: SettingsDraft): SettingsErrors {
   const minimum = parseWholeNumber(draft.refreshMinSeconds);
   const maximum = parseWholeNumber(draft.refreshMaxSeconds);
-  const errors: { -readonly [Field in SettingsField]?: SettingsErrorCode } = {};
+  const errors: Partial<Record<SettingsField, SettingsErrorCode>> = {};
   const { refreshMinSeconds, refreshMaxSeconds, retentionMinDays, retentionMaxDays, idleMessageMaxLength } =
     SETTINGS_LIMITS;
 

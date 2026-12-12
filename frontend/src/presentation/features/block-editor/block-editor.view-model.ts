@@ -28,7 +28,10 @@ export function intervalChoices(currentMinutes: number): readonly number[] {
     : [...BASE_INTERVAL_MINUTES, currentMinutes].sort((first, second) => first - second);
 }
 
-export function buildSlideRows(block: Block | undefined, options: readonly ViewOption[]): readonly SlideRowModel[] {
+export function buildSlideRows(
+  block: Block | undefined,
+  options: readonly ViewOption[],
+): readonly SlideRowModel[] {
   const slides = [...(block?.slides ?? [])].sort((first, second) => first.order - second.order);
   return slides.map((slide, index) => {
     const views = slide.views.map((view) => options.find((option) => option.viewId === view.viewId));

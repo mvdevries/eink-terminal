@@ -26,7 +26,9 @@ describe('DeviceDetailFeature', () => {
       aLog({ id: 'l1', level: 'info', timestamp: '2026-01-01T10:00:00.000Z' }),
       aLog({ id: 'l2', level: 'error', timestamp: '2026-01-01T11:00:00.000Z' }),
     ];
-    TestBed.configureTestingModule({ providers: [...provideTestDoubles(), ...repositoryProviders(repository)] });
+    TestBed.configureTestingModule({
+      providers: [...provideTestDoubles(), ...repositoryProviders(repository)],
+    });
     feature = TestBed.inject(DeviceDetailFeature);
     toasts = TestBed.inject(ToastsFeature);
   });
@@ -43,7 +45,10 @@ describe('DeviceDetailFeature', () => {
   it('given an unknown id when loaded then the device is failed as not found and nothing else loads', async () => {
     await feature.load('missing');
 
-    expect(feature.device()).toEqual({ status: 'failed', error: { kind: 'notFound', code: 'device.notFound' } });
+    expect(feature.device()).toEqual({
+      status: 'failed',
+      error: { kind: 'notFound', code: 'device.notFound' },
+    });
     expect(feature.logs().status).toBe('idle');
     expect(feature.currentDisplay().status).toBe('idle');
   });

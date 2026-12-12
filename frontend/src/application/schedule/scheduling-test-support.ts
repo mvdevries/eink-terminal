@@ -4,7 +4,14 @@ import { Result, failure, success } from '../../domain/common/result';
 import { EntityId } from '../../domain/common/values';
 import { Device } from '../../domain/devices/device';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
-import { Block, BlockInput, DayPlan, DayPlanSummary, Slide, SlideInput } from '../../domain/scheduling/day-plan';
+import {
+  Block,
+  BlockInput,
+  DayPlan,
+  DayPlanSummary,
+  Slide,
+  SlideInput,
+} from '../../domain/scheduling/day-plan';
 import { Schedule, ScheduleDay, WEEKDAYS } from '../../domain/scheduling/schedule';
 import { IDLE, Loadable } from '../loadable';
 
@@ -67,7 +74,9 @@ export class FakeScheduleRepository extends ScheduleRepository {
 
   listDayPlans(): Promise<Result<readonly DayPlanSummary[]>> {
     return Promise.resolve(
-      this.run('listDayPlans', () => this.dayPlans.map((plan) => ({ id: plan.id, name: plan.name, usedOn: [] }))),
+      this.run('listDayPlans', () =>
+        this.dayPlans.map((plan) => ({ id: plan.id, name: plan.name, usedOn: [] })),
+      ),
     );
   }
 
@@ -111,7 +120,9 @@ export class FakeScheduleRepository extends ScheduleRepository {
     return Promise.resolve(
       this.run('updateBlock', () => {
         const plan = this.plan(dayPlanId);
-        const blocks = plan.blocks.map((existing) => (existing.id === blockId ? { ...existing, ...block } : existing));
+        const blocks = plan.blocks.map((existing) =>
+          existing.id === blockId ? { ...existing, ...block } : existing,
+        );
         return this.replace({ ...plan, blocks });
       }),
     );
@@ -136,7 +147,10 @@ export class FakeScheduleRepository extends ScheduleRepository {
                 ...block,
                 slides: [
                   ...block.slides,
-                  { ...aSlide(`slide-${String(block.slides.length + 1)}`, block.slides.length), layout: slide.layout },
+                  {
+                    ...aSlide(`slide-${String(block.slides.length + 1)}`, block.slides.length),
+                    layout: slide.layout,
+                  },
                 ],
               }
             : block,
@@ -155,14 +169,20 @@ export class FakeScheduleRepository extends ScheduleRepository {
       this.run('deleteSlide', () => {
         const plan = this.plan(dayPlanId);
         const blocks = plan.blocks.map((block) =>
-          block.id === blockId ? { ...block, slides: block.slides.filter((slide) => slide.id !== slideId) } : block,
+          block.id === blockId
+            ? { ...block, slides: block.slides.filter((slide) => slide.id !== slideId) }
+            : block,
         );
         return this.replace({ ...plan, blocks });
       }),
     );
   }
 
-  reorderSlides(dayPlanId: EntityId, blockId: EntityId, slideIds: readonly EntityId[]): Promise<Result<DayPlan>> {
+  reorderSlides(
+    dayPlanId: EntityId,
+    blockId: EntityId,
+    slideIds: readonly EntityId[],
+  ): Promise<Result<DayPlan>> {
     this.lastReorder = slideIds;
     return Promise.resolve(
       this.run('reorderSlides', () => {

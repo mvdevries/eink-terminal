@@ -12,7 +12,7 @@ export interface FieldError {
 
 export type FieldErrors = Readonly<Record<string, FieldError>>;
 
-function isRecord(value: JsonValue | null): value is { readonly [key: string]: JsonValue } {
+function isRecord(value: JsonValue | null): value is Readonly<Record<string, JsonValue>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -21,13 +21,16 @@ function initialValue(field: SettingField, stored: JsonValue | undefined): FormV
   if (field.type === 'boolean') {
     return value === true;
   }
-  if (value === null || value === undefined) {
+  if (value === null) {
     return '';
   }
   if (field.type === 'json') {
     return JSON.stringify(value, null, 2);
   }
-  return typeof value === 'string' ? value : String(value);
+  if (typeof value === 'string') {
+    return value;
+  }
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
 export function initialSettingValues(

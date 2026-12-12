@@ -52,7 +52,9 @@ describe('MgmtDeviceRepository', () => {
 
   it('given a missing device when fetched then a not found failure is returned', async () => {
     const pending = repository.get('device-1');
-    http.expectOne('/mgmt/devices/device-1').flush({ code: 'device.not_found' }, { status: 404, statusText: 'Not Found' });
+    http
+      .expectOne('/mgmt/devices/device-1')
+      .flush({ code: 'device.not_found' }, { status: 404, statusText: 'Not Found' });
 
     const result = await pending;
 
@@ -95,9 +97,9 @@ describe('MgmtDeviceRepository', () => {
 
   it('given logs when fetched then they are mapped', async () => {
     const pending = repository.getLogs('device-1');
-    http.expectOne('/mgmt/devices/device-1/logs').flush([
-      { id: 'log-1', timestamp: '2026-01-01T10:00:00Z', level: 'info', message: 'ok' },
-    ]);
+    http
+      .expectOne('/mgmt/devices/device-1/logs')
+      .flush([{ id: 'log-1', timestamp: '2026-01-01T10:00:00Z', level: 'info', message: 'ok' }]);
 
     const result = await pending;
 

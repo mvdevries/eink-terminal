@@ -13,7 +13,9 @@ const STORED_SETTINGS = {
 Given('the server has stored settings', async ({ page }) => {
   await page.route('**/mgmt/settings', async (route) => {
     if (route.request().method() === 'PUT') {
-      await route.fulfill({ json: { ...STORED_SETTINGS, ...route.request().postDataJSON() } });
+      await route.fulfill({
+        json: { ...STORED_SETTINGS, ...(route.request().postDataJSON() as Record<string, unknown>) },
+      });
     } else {
       await route.fulfill({ json: STORED_SETTINGS });
     }

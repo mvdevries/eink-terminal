@@ -10,7 +10,12 @@ describe('MgmtRenderRepository', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideApiConfiguration(''), MgmtRenderRepository],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideApiConfiguration(''),
+        MgmtRenderRepository,
+      ],
     });
     repository = TestBed.inject(MgmtRenderRepository);
     http = TestBed.inject(HttpTestingController);

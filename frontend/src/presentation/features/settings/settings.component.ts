@@ -83,7 +83,9 @@ export class SettingsComponent {
 
   constructor() {
     void this.feature.load();
-    effect(() => this.seedDraft(this.loadedSettings()));
+    effect(() => {
+      this.seedDraft(this.loadedSettings());
+    });
   }
 
   protected errorText(field: SettingsField): string | undefined {
