@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EinkTerminal.Infrastructure.Identity\EinkTerminal.Infrastructure.Identity.csproj" />
+    <ProjectReference Include="..\EinkTerminal.Testing\EinkTerminal.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

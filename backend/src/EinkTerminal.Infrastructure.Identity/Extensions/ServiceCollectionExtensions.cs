@@ -1,5 +1,10 @@
+using EinkTerminal.Application.Ports;
 using EinkTerminal.Infrastructure.Database;
 using EinkTerminal.Infrastructure.Identity.Constants;
+using EinkTerminal.Infrastructure.Identity.Hmac;
+using EinkTerminal.Infrastructure.Identity.Options;
+using EinkTerminal.Infrastructure.Identity.Security;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -12,9 +17,16 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddEinkTerminalInfrastructureIdentity(this IServiceCollection services, IConfiguration configuration)
     {
+        services.Configure<HmacOptions>(configuration.GetSection(HmacOptions.SectionName));
+
         services.AddDataProtection()
             .SetApplicationName("EinkTerminal")
             .PersistKeysToDbContext<DatabaseContext>();
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<NonceCache>();
+        services.AddSingleton<IHmacVerifier, HmacVerifier>();
 
         services.AddAuthentication(AuthSchemes.Cookie)
             .AddCookie(AuthSchemes.Cookie, options =>
@@ -34,11 +46,12 @@ public static class ServiceCollectionExtensions
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
-            });
+            })
+            .AddScheme<AuthenticationSchemeOptions, HmacAuthenticationHandler>(AuthSchemes.Hmac, _ => { });
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.Management, policy => policy
-                .AddAuthenticationSchemes(AuthSchemes.Cookie)
+                .AddAuthenticationSchemes(AuthSchemes.Cookie, AuthSchemes.Hmac)
                 .RequireAuthenticatedUser());
 
         return services;

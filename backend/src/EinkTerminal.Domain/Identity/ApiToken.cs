@@ -15,4 +15,14 @@ public sealed class ApiToken : AggregateRoot<ApiTokenId>
     public string ProtectedSecret { get; private set; } = string.Empty;
 
     public DateTimeOffset? LastUsedAt { get; private set; }
+
+    public static ApiToken Create(string name, string keyId, string protectedSecret) => new()
+    {
+        Id = ApiTokenId.New(),
+        Name = name,
+        KeyId = keyId,
+        ProtectedSecret = protectedSecret,
+    };
+
+    public void MarkUsed(DateTimeOffset usedAt) => LastUsedAt = usedAt;
 }
