@@ -14,6 +14,8 @@ const widths = [
   { name: 'narrow', viewport: { width: 390, height: 844 }, touch: true },
 ] as const;
 
+const realStack = Boolean(process.env['EINK_REAL_STACK']);
+
 const anyWidthTag = widths.map((width) => `@${width.name}`).join('|');
 
 function runsOnWidth(widthName: (typeof widths)[number]['name']): RegExp {
@@ -30,7 +32,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  ...(process.env['EINK_BASE_URL']
+  ...(process.env['EINK_BASE_URL'] || realStack
     ? {}
     : {
         webServer: {
@@ -40,14 +42,26 @@ export default defineConfig({
           timeout: 180_000,
         },
       }),
-  projects: widths.map((width) => ({
-    name: `${width.name}-chromium`,
-    testDir: bddTestDir,
-    grep: runsOnWidth(width.name),
-    use: {
-      ...devices['Desktop Chrome'],
-      viewport: width.viewport,
-      hasTouch: width.touch,
-    },
-  })),
+  projects: realStack
+    ? [
+        {
+          name: 'real-stack-chromium',
+          testDir: bddTestDir,
+          grep: /@real-stack(?![\w-])/,
+          fullyParallel: false,
+          workers: 1,
+          use: { ...devices['Desktop Chrome'], viewport: widths[0].viewport },
+        },
+      ]
+    : widths.map((width) => ({
+        name: `${width.name}-chromium`,
+        testDir: bddTestDir,
+        grep: runsOnWidth(width.name),
+        grepInvert: /@real-stack(?![\w-])/,
+        use: {
+          ...devices['Desktop Chrome'],
+          viewport: width.viewport,
+          hasTouch: width.touch,
+        },
+      })),
 });
