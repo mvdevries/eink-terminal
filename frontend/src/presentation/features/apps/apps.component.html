@@ -1,3 +1,65 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('apps.list.eyebrow')" [title]="t('apps.list.title')" />
+  <eink-page-header [eyebrow]="t('apps.list.eyebrow')" [title]="t('apps.list.title')">
+    <div class="actions" einkPageHeaderActions>
+      <input
+        #picker
+        class="visually-hidden"
+        type="file"
+        accept=".zip,application/zip"
+        tabindex="-1"
+        [attr.aria-label]="t('apps.list.upload')"
+        (change)="chooseFile($event)"
+      />
+      <eink-button variant="primary" [busy]="feature.uploading()" (activated)="picker.click()">
+        {{ feature.uploading() ? t('apps.list.uploading') : t('apps.list.upload') }}
+      </eink-button>
+    </div>
+  </eink-page-header>
+
+  @if (feature.uploadError(); as uploadError) {
+    <p class="error" role="alert">{{ t(errorKey(uploadError)) }}</p>
+  }
+
+  @switch (feature.apps().status) {
+    @case ('loading') {
+      <p class="status" role="status">{{ t('apps.list.loading') }}</p>
+    }
+    @case ('failed') {
+      <eink-panel>
+        <div class="failure">
+          <p role="alert">{{ t('apps.list.loadFailed') }}</p>
+          <eink-button (activated)="reload()">{{ t('apps.list.retry') }}</eink-button>
+        </div>
+      </eink-panel>
+    }
+    @case ('loaded') {
+      @let state = feature.apps();
+      @if (state.status === 'loaded') {
+        @if (state.value.length === 0) {
+          <eink-empty-state [heading]="t('apps.list.empty.heading')" [description]="t('apps.list.empty.description')" />
+        } @else {
+          <eink-table [columns]="columns()" [caption]="t('apps.list.caption')">
+            @for (app of state.value; track app.id) {
+              <tr class="row">
+                <td class="cell">
+                  <a class="name" [routerLink]="['/apps', app.id]">{{ app.name }}</a>
+                  <span class="slug">{{ app.slug }}</span>
+                  @if (isBroken(app) && app.lastError) {
+                    <span class="last-error">{{ app.lastError }}</span>
+                  }
+                </td>
+                <td class="cell">{{ t('apps.list.viewCount', { count: app.viewCount }) }}</td>
+                <td class="cell mono">{{ app.version }}</td>
+                <td class="cell end">
+                  <eink-pill [variant]="isBroken(app) ? 'inverse' : 'ok'">
+                    {{ isBroken(app) ? t('apps.list.invalid') : t('apps.list.statusOk') }}
+                  </eink-pill>
+                </td>
+              </tr>
+            }
+          </eink-table>
+        }
+      }
+    }
+  }
 </ng-container>

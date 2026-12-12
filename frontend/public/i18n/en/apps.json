@@ -3,24 +3,76 @@
     "eyebrow": "Installed apps",
     "title": "Apps",
     "upload": "Upload app",
+    "uploading": "Uploading...",
+    "loading": "Loading apps...",
+    "loadFailed": "The apps could not be loaded.",
+    "retry": "Try again",
+    "caption": "Installed apps",
     "app": "App",
     "views": "Views",
     "version": "Version",
     "usedIn": "Used in",
     "status": "Status",
+    "viewCount": "{{count}} views",
+    "statusOk": "ok",
     "needsSettings": "needs settings",
-    "invalid": "app.json invalid"
+    "invalid": "app.json invalid",
+    "empty": {
+      "heading": "No apps installed",
+      "description": "Upload a zip with an app.json to install your first app."
+    }
   },
   "detail": {
     "eyebrow": "Apps",
     "title": "App",
+    "versionLine": "{{slug}} · v{{version}}",
+    "breadcrumbLabel": "Breadcrumb",
+    "loading": "Loading app...",
+    "broken": "Broken",
     "renderTest": "Render test",
     "views": "Views",
+    "noViews": "This app has no views.",
     "files": "Files",
     "usedIn": "Used in",
+    "notUsed": "Not used in any slide.",
+    "update": "Update app",
+    "updateLabel": "New version (zip)",
+    "updateHelp": "Upload a zip with the same slug to update in place. Settings and secrets are kept.",
+    "updating": "Updating app...",
     "settings": "Settings",
+    "noSettings": "This app has no settings.",
     "saveSettings": "Save settings",
     "secrets": "Secrets",
-    "delete": "Delete app"
+    "secretsHelp": "Secrets are stored encrypted and never shown again. Leave a field empty to keep its current value.",
+    "noSecrets": "This app has no secrets.",
+    "saveSecrets": "Save secrets",
+    "secretSet": "Set",
+    "secretNotSet": "Not set",
+    "delete": "Delete app",
+    "deleteBlocked": "This app is used in slides. Change those slides first.",
+    "deleteConfirm": "Delete {{name}} and its files? This cannot be undone.",
+    "deleteConfirmAction": "Yes, delete app"
+  },
+  "errors": {
+    "appInUse": "This app is used in slides and cannot be deleted",
+    "invalidPackage": "Choose a non-empty .zip file",
+    "manifestInvalid": "The app.json in this package is not valid",
+    "fileMissing": "A file declared in app.json is missing from the package",
+    "invalidSettings": "The settings are not valid"
+  },
+  "toasts": {
+    "uploaded": "{{name}} installed",
+    "updated": "App updated to {{version}}",
+    "settingsSaved": "Settings saved",
+    "secretsSaved": "Secrets saved",
+    "deleted": "{{name}} deleted"
+  },
+  "validation": {
+    "required": "This field is required",
+    "number": "Enter a number",
+    "min": "Must be at least {{min}}",
+    "max": "Must be at most {{max}}",
+    "json": "Enter valid JSON",
+    "select": "Choose one of the options"
   }
 }

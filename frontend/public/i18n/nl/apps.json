@@ -3,24 +3,76 @@
     "eyebrow": "Geïnstalleerde apps",
     "title": "Apps",
     "upload": "App uploaden",
+    "uploading": "Uploaden...",
+    "loading": "Apps laden...",
+    "loadFailed": "De apps konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "caption": "Geïnstalleerde apps",
     "app": "App",
-    "views": "Weergaven",
+    "views": "Views",
     "version": "Versie",
     "usedIn": "Gebruikt in",
     "status": "Status",
+    "viewCount": "{{count}} views",
+    "statusOk": "ok",
     "needsSettings": "instellingen nodig",
-    "invalid": "app.json ongeldig"
+    "invalid": "app.json ongeldig",
+    "empty": {
+      "heading": "Geen apps geïnstalleerd",
+      "description": "Upload een zip met een app.json om je eerste app te installeren."
+    }
   },
   "detail": {
     "eyebrow": "Apps",
     "title": "App",
-    "renderTest": "Testrender",
-    "views": "Weergaven",
+    "versionLine": "{{slug}} · v{{version}}",
+    "breadcrumbLabel": "Kruimelpad",
+    "loading": "App laden...",
+    "broken": "Kapot",
+    "renderTest": "Rendertest",
+    "views": "Views",
+    "noViews": "Deze app heeft geen views.",
     "files": "Bestanden",
     "usedIn": "Gebruikt in",
+    "notUsed": "Niet gebruikt in een slide.",
+    "update": "App bijwerken",
+    "updateLabel": "Nieuwe versie (zip)",
+    "updateHelp": "Upload een zip met dezelfde slug om ter plekke bij te werken. Instellingen en secrets blijven behouden.",
+    "updating": "App bijwerken...",
     "settings": "Instellingen",
+    "noSettings": "Deze app heeft geen instellingen.",
     "saveSettings": "Instellingen opslaan",
     "secrets": "Secrets",
-    "delete": "App verwijderen"
+    "secretsHelp": "Secrets worden versleuteld opgeslagen en nooit opnieuw getoond. Laat een veld leeg om de huidige waarde te behouden.",
+    "noSecrets": "Deze app heeft geen secrets.",
+    "saveSecrets": "Secrets opslaan",
+    "secretSet": "Ingesteld",
+    "secretNotSet": "Niet ingesteld",
+    "delete": "App verwijderen",
+    "deleteBlocked": "Deze app wordt in slides gebruikt. Pas die slides eerst aan.",
+    "deleteConfirm": "{{name}} en de bijbehorende bestanden verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "deleteConfirmAction": "Ja, app verwijderen"
+  },
+  "errors": {
+    "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",
+    "invalidPackage": "Kies een .zip-bestand dat niet leeg is",
+    "manifestInvalid": "De app.json in dit pakket is niet geldig",
+    "fileMissing": "Een bestand uit app.json ontbreekt in het pakket",
+    "invalidSettings": "De instellingen zijn niet geldig"
+  },
+  "toasts": {
+    "uploaded": "{{name}} geïnstalleerd",
+    "updated": "App bijgewerkt naar {{version}}",
+    "settingsSaved": "Instellingen opgeslagen",
+    "secretsSaved": "Secrets opgeslagen",
+    "deleted": "{{name}} verwijderd"
+  },
+  "validation": {
+    "required": "Dit veld is verplicht",
+    "number": "Vul een getal in",
+    "min": "Minimaal {{min}}",
+    "max": "Maximaal {{max}}",
+    "json": "Vul geldige JSON in",
+    "select": "Kies een van de opties"
   }
 }
