@@ -1,13 +1,197 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { BlockEditorFeature, SlideMove } from '../../../application/block-editor/block-editor.feature';
+import { ViewCatalog } from '../../../application/block-editor/view-catalog';
+import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
+import {
+  BlockValidation,
+  intervalMinutesOfBlock,
+  normalizeTime,
+} from '../../../application/schedule/schedule-calculations';
+import { schedulingErrorKey } from '../../../application/schedule/scheduling-error';
+import { EntityId } from '../../../domain/common/values';
+import { Block, BlockInput, Rotation } from '../../../domain/scheduling/day-plan';
+import { ButtonComponent } from '../../design-system/button/button.component';
+import { DayStripComponent } from '../../design-system/day-strip/day-strip.component';
+import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
+import { FieldComponent } from '../../design-system/field/field.component';
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { SectionComponent } from '../../design-system/section/section.component';
+import { SlideRowComponent } from '../../design-system/slide-row/slide-row.component';
+import {
+  DEFAULT_BLOCK_END,
+  DEFAULT_BLOCK_START,
+  DEFAULT_INTERVAL_MINUTES,
+  NEW_BLOCK_SEGMENT,
+  SlideRowModel,
+  buildSlideRows,
+  buildStrip,
+  intervalChoices,
+} from './block-editor.view-model';
+
+const SECONDS_PER_MINUTE = 60;
 
 @Component({
   selector: 'eink-block-editor',
-  imports: [TranslocoDirective, PageHeaderComponent],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    PageHeaderComponent,
+    ButtonComponent,
+    DayStripComponent,
+    EmptyStateComponent,
+    FieldComponent,
+    SectionComponent,
+    SlideRowComponent,
+  ],
   templateUrl: './block-editor.component.html',
+  styleUrl: './block-editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlockEditorComponent {
-  readonly blockId = input<string>();
+  private readonly feature = inject(BlockEditorFeature);
+  private readonly schedule = inject(ScheduleFeature);
+  private readonly catalog = inject(ViewCatalog);
+  private readonly router = inject(Router);
+  private initializedFor: string | undefined;
+
+  readonly blockId = input.required<string>();
+  readonly dayPlanId = input<string>();
+
+  protected readonly dayPlan = this.feature.dayPlan;
+  protected readonly busy = this.feature.busy;
+  protected readonly actionError = this.feature.error;
+  protected readonly errorKey = schedulingErrorKey;
+  protected readonly unresolved = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly start = signal(DEFAULT_BLOCK_START);
+  protected readonly end = signal(DEFAULT_BLOCK_END);
+  protected readonly intervalMinutes = signal(DEFAULT_INTERVAL_MINUTES);
+  protected readonly rotation = signal<Rotation>('sequence');
+  protected readonly isNew = computed(() => this.blockId() === NEW_BLOCK_SEGMENT);
+  protected readonly block = this.feature.block;
+  protected readonly resolvedDayPlanId = computed(() => {
+    const dayPlan = this.dayPlan();
+    return dayPlan.status === 'loaded' ? dayPlan.value.id : this.dayPlanId();
+  });
+  protected readonly intervals = computed(() => intervalChoices(this.intervalMinutes()));
+  protected readonly blockInput = computed<BlockInput>(() => ({
+    start: this.start(),
+    end: this.end(),
+    intervalSeconds: this.intervalMinutes() * SECONDS_PER_MINUTE,
+    rotation: this.rotation(),
+  }));
+  protected readonly validation = computed<BlockValidation>(() => (this.submitted() ? this.feature.validate(this.blockInput()) : {}));
+  protected readonly slideRows = computed(() => {
+    const options = this.catalog.options();
+    return buildSlideRows(this.block(), options.status === 'loaded' ? options.value : []);
+  });
+  protected readonly strip = computed(() => {
+    const dayPlan = this.dayPlan();
+    return dayPlan.status === 'loaded' ? buildStrip(dayPlan.value, this.block()?.id) : [];
+  });
+  protected readonly cycleMinutes = computed(() => {
+    const block = this.block();
+    return block === undefined ? 0 : block.slides.length * intervalMinutesOfBlock(block);
+  });
+
+  constructor() {
+    effect(() => {
+      const blockId = this.blockId();
+      const dayPlanId = this.dayPlanId();
+      untracked(() => void this.initialise(blockId, dayPlanId));
+    });
+    effect(() => {
+      const block = this.block();
+      untracked(() => this.fillDraftFrom(block));
+    });
+  }
+
+  protected retry(): void {
+    void this.initialise(this.blockId(), this.dayPlanId());
+  }
+
+  protected updateStart(event: Event): void {
+    this.start.set(this.valueOf(event));
+  }
+
+  protected updateEnd(event: Event): void {
+    this.end.set(this.valueOf(event));
+  }
+
+  protected updateInterval(event: Event): void {
+    this.intervalMinutes.set(Number(this.valueOf(event)));
+  }
+
+  protected updateRotation(event: Event): void {
+    this.rotation.set(this.valueOf(event) === 'shuffle' ? 'shuffle' : 'sequence');
+  }
+
+  protected async save(): Promise<void> {
+    this.submitted.set(true);
+    const savedId = await this.feature.saveBlock(this.blockInput());
+    const dayPlanId = this.resolvedDayPlanId();
+    if (savedId !== undefined && this.isNew() && dayPlanId !== undefined) {
+      await this.router.navigate(['/schedule/blocks', savedId], { queryParams: { dayPlanId }, replaceUrl: true });
+    }
+  }
+
+  protected async deleteBlock(): Promise<void> {
+    if (await this.feature.deleteBlock()) {
+      await this.router.navigate(['/schedule']);
+    }
+  }
+
+  protected removeSlide(row: SlideRowModel): void {
+    void this.feature.deleteSlide(row.id);
+  }
+
+  protected moveSlide(row: SlideRowModel, move: SlideMove): void {
+    void this.feature.moveSlide(row.id, move);
+  }
+
+  private valueOf(event: Event): string {
+    const target = event.target;
+    return target instanceof HTMLInputElement || target instanceof HTMLSelectElement ? target.value : '';
+  }
+
+  private async initialise(blockId: string, dayPlanId: string | undefined): Promise<void> {
+    this.unresolved.set(false);
+    this.submitted.set(false);
+    if (blockId === NEW_BLOCK_SEGMENT) {
+      this.resetDraft();
+    }
+    void this.catalog.load();
+    const resolved = dayPlanId ?? (await this.findDayPlanOf(blockId));
+    if (resolved === undefined) {
+      this.unresolved.set(true);
+      return;
+    }
+    await this.feature.load(resolved, blockId === NEW_BLOCK_SEGMENT ? undefined : blockId);
+  }
+
+  private async findDayPlanOf(blockId: EntityId): Promise<EntityId | undefined> {
+    await this.schedule.open();
+    return this.schedule.dayPlanOfBlock(blockId)?.id;
+  }
+
+  private fillDraftFrom(block: Block | undefined): void {
+    if (block === undefined || block.id === this.initializedFor) {
+      return;
+    }
+    this.initializedFor = block.id;
+    this.start.set(normalizeTime(block.start));
+    this.end.set(normalizeTime(block.end));
+    this.intervalMinutes.set(intervalMinutesOfBlock(block));
+    this.rotation.set(block.rotation);
+  }
+
+  private resetDraft(): void {
+    this.initializedFor = undefined;
+    this.start.set(DEFAULT_BLOCK_START);
+    this.end.set(DEFAULT_BLOCK_END);
+    this.intervalMinutes.set(DEFAULT_INTERVAL_MINUTES);
+    this.rotation.set('sequence');
+  }
 }

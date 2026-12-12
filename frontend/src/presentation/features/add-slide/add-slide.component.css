@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.layouts,
+.previews {
+  display: flex;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.previews eink-device-preview {
+  flex: 1;
+}
+
+.positions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 2), 1fr));
+  gap: var(--space-4);
+}
+
+.position {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.position-title,
+.settings-title {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: var(--fw-semibold);
+}
+
+.unavailable,
+.hint {
+  font-size: var(--fs-small);
+  color: var(--c-text-muted);
+}
+
+.control {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-input);
+  border: var(--border);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--c-signal);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-button);
+  border: var(--border);
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}

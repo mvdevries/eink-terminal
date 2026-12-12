@@ -1,44 +1,113 @@
 {
+  "loading": "Het rooster wordt geladen",
+  "retry": "Opnieuw proberen",
+  "breadcrumbLabel": "Kruimelpad",
   "schedule": {
-    "eyebrow": "Eén planning per apparaat",
-    "title": "Planning",
+    "eyebrow": "Eén rooster per apparaat",
+    "title": "Rooster",
     "dayPlans": "Dagplannen",
-    "save": "Planning opslaan",
     "newDayPlan": "Nieuw dagplan",
-    "gaps": "gaten → terugvalklok"
+    "gaps": "gaten → klok als terugval",
+    "gridLabel": "Weekrooster van 06:00 tot 24:00",
+    "blockSummary": "Slides {{count}} · {{minutes}} min",
+    "errorTitle": "Het rooster kon niet worden geladen"
   },
   "dayPlans": {
-    "eyebrow": "Planning",
+    "eyebrow": "Rooster",
     "title": "Dagplannen",
     "new": "Nieuw dagplan",
     "saveAssignments": "Koppelingen opslaan",
+    "nameLabel": "Naam",
+    "create": "Dagplan aanmaken",
+    "saveName": "Naam opslaan",
+    "emptyTitle": "Nog geen dagplannen",
+    "emptyDescription": "Maak een dagplan aan om de weekdagen van dit rooster te vullen.",
     "plan": "Plan",
+    "dayRange": "00 – 24",
+    "actions": "Acties",
+    "summary": "Blokken {{blocks}} · Views {{views}}",
+    "assign": "{{weekday}}: {{plan}}",
     "unused": "ongebruikt",
+    "rename": "Hernoemen",
     "onePerWeekday": "Eén plan per weekdag",
-    "gapsAndSleep": "Gaten en slaap"
+    "onePerWeekdayDescription": "Elke weekdag gebruikt precies één plan. Pas een plan één keer aan en het verandert op elke dag die het gebruikt.",
+    "gapsAndSleep": "Gaten en slapen",
+    "gapsAndSleepDescription": "Tussen blokken toont het apparaat de klok als terugval. In de slaaptijden ververst het niet.",
+    "toasts": {
+      "assignmentsSaved": "Koppelingen opgeslagen",
+      "created": "Dagplan aangemaakt",
+      "renamed": "Dagplan hernoemd",
+      "removed": "Dagplan verwijderd"
+    }
   },
   "block": {
-    "eyebrow": "Planning",
+    "eyebrow": "Rooster",
     "title": "Blok",
+    "newTitle": "Nieuw blok",
     "delete": "Blok verwijderen",
     "save": "Blok opslaan",
+    "notFoundTitle": "Dit blok is niet gevonden",
+    "notFoundDescription": "Het blok bestaat niet meer of hoort bij een ander dagplan.",
+    "backToSchedule": "Terug naar het rooster",
     "start": "Start",
     "end": "Einde",
+    "validation": {
+      "invalidStart": "Vul een geldige starttijd in",
+      "invalidEnd": "Vul een geldige eindtijd in",
+      "endNotAfterStart": "Het einde moet na de start liggen",
+      "intervalNotPositive": "Het interval moet langer zijn dan nul",
+      "overlapsOtherBlock": "Dit blok overlapt een ander blok in het dagplan"
+    },
     "rotateEvery": "Wisselen elke",
+    "intervalOption": "{{minutes}} min",
     "order": "Volgorde",
-    "inSequence": "In volgorde",
+    "inSequence": "Op volgorde",
     "shuffle": "Willekeurig",
     "slides": "Slides",
+    "slidesMeta": "{{count}} · cyclus {{minutes}} min",
+    "saveFirst": "Sla het blok eerst op en voeg daarna slides toe.",
+    "noSlidesWarning": "Dit blok heeft geen slides, dus het apparaat toont in dit tijdvenster niets zinnigs.",
+    "slideAlt": "Voorbeeld van slide {{position}}",
+    "removeSlide": "Verwijderen",
+    "moveEarlier": "Omhoog",
+    "moveLater": "Omlaag",
     "addSlide": "Slide toevoegen",
-    "fullScreen": "Volledig scherm",
-    "leftRight": "Links + rechts"
+    "toasts": {
+      "saved": "Blok opgeslagen",
+      "deleted": "Blok verwijderd"
+    }
   },
   "addSlide": {
-    "eyebrow": "Blok",
     "title": "Slide toevoegen",
+    "layout": "Indeling",
     "fullScreen": "Volledig scherm",
+    "fullScreenDescription": "1 view · 800×480",
     "leftRight": "Links + rechts",
-    "leftView": "Linkerweergave",
-    "rightView": "Rechterweergave"
+    "leftRightDescription": "2 views · elk 400×480",
+    "previewAlt": "Voorbeeld van de slide",
+    "position": {
+      "full": "View",
+      "left": "Linker view",
+      "right": "Rechter view"
+    },
+    "noViews": "Er zijn geen views beschikbaar voor deze indeling.",
+    "halfOnly": "{{name}} · alleen half",
+    "fullOnly": "{{name}} · alleen volledig",
+    "settings": "Instellingen voor deze plaatsing",
+    "settingHelp": "Laat leeg om de standaard van de app te gebruiken",
+    "appDefault": "Standaard van de app",
+    "add": "Slide toevoegen",
+    "toasts": {
+      "added": "Slide toegevoegd"
+    }
+  },
+  "errors": {
+    "block_overlap": "Dit blok overlapt een ander blok in het dagplan",
+    "invalid_time_range": "De start- en eindtijd zijn niet geldig",
+    "invalid_interval": "Het interval is niet geldig",
+    "day_plan_in_use": "Dit dagplan wordt nog op een weekdag gebruikt. Koppel eerst een ander plan aan die dagen.",
+    "name_required": "Vul een naam in",
+    "no_device": "Er is nog geen apparaat gekoppeld, dus er is geen rooster om te tonen",
+    "view_required": "Kies een view voor elke plek"
   }
 }

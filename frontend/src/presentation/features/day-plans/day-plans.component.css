@@ -1,0 +1,99 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.actions,
+.name-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  border-color: var(--c-signal);
+  color: var(--c-signal);
+}
+
+.name-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.input {
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-input);
+  border: var(--border);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+
+.row {
+  border-block-end: var(--border-line);
+}
+
+.cell {
+  padding: var(--space-3) var(--space-2);
+  vertical-align: middle;
+}
+
+.cell.strip {
+  min-inline-size: calc(var(--space-8) * 2);
+}
+
+.cell.choice {
+  text-align: center;
+}
+
+.plan-name {
+  font-weight: var(--fw-semibold);
+}
+
+.plan-meta,
+.unused {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--c-text-muted);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.note-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+}
+
+.note-text {
+  margin: 0;
+  color: var(--c-text-muted);
+}
+
+.status {
+  color: var(--c-text-muted);
+}

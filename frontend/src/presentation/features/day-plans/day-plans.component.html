@@ -1,3 +1,123 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('scheduling.dayPlans.eyebrow')" [title]="t('scheduling.dayPlans.title')" />
+  <eink-page-header
+    [title]="t('scheduling.dayPlans.title')"
+    [breadcrumbs]="[
+      { label: t('scheduling.dayPlans.eyebrow'), route: '/schedule' },
+      { label: t('scheduling.dayPlans.title') },
+    ]"
+    [breadcrumbLabel]="t('scheduling.breadcrumbLabel')"
+  >
+    <div einkPageHeaderActions class="actions">
+      <eink-button (activated)="startCreate()">{{ t('scheduling.dayPlans.new') }}</eink-button>
+      <eink-button
+        variant="primary"
+        [busy]="saving()"
+        [disabled]="!dirty()"
+        (activated)="saveAssignments()"
+        >{{ t('scheduling.dayPlans.saveAssignments') }}</eink-button
+      >
+    </div>
+  </eink-page-header>
+
+  @if (actionError(); as error) {
+    <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
+  }
+
+  @if (editing(); as current) {
+    <eink-panel variant="sunken">
+      <form class="name-form" (submit)="$event.preventDefault(); submitName()">
+        <eink-field controlId="day-plan-name" [label]="t('scheduling.dayPlans.nameLabel')">
+          <input
+            id="day-plan-name"
+            class="input"
+            type="text"
+            autocomplete="off"
+            [value]="nameDraft()"
+            (input)="updateName($event)"
+          />
+        </eink-field>
+        <div class="name-actions">
+          <eink-button variant="primary" type="submit" [busy]="busy()">{{
+            current.kind === 'create' ? t('scheduling.dayPlans.create') : t('scheduling.dayPlans.saveName')
+          }}</eink-button>
+          <eink-button (activated)="cancelEditing()">{{ t('common.actions.cancel') }}</eink-button>
+        </div>
+      </form>
+    </eink-panel>
+  }
+
+  @let state = overview();
+  @if (state.status === 'loaded') {
+    @if (rows().length === 0) {
+      <eink-empty-state
+        [heading]="t('scheduling.dayPlans.emptyTitle')"
+        [description]="t('scheduling.dayPlans.emptyDescription')"
+      >
+        <eink-button einkEmptyAction (activated)="startCreate()">{{ t('scheduling.dayPlans.new') }}</eink-button>
+      </eink-empty-state>
+    } @else {
+      <eink-table [columns]="columns(t)" [caption]="t('scheduling.dayPlans.title')">
+        @for (row of rows(); track row.id) {
+          <tr class="row">
+            <td class="cell">
+              <div class="plan-name">{{ row.name }}</div>
+              <div class="plan-meta">
+                {{ t('scheduling.dayPlans.summary', { blocks: row.blockCount, views: row.viewCount }) }}
+              </div>
+            </td>
+            <td class="cell strip">
+              <eink-day-strip [blocks]="row.strip" />
+            </td>
+            @for (weekday of weekdays; track weekday) {
+              <td class="cell choice">
+                <input
+                  type="radio"
+                  [name]="'weekday-' + weekday"
+                  [checked]="isAssigned(weekday, row.id)"
+                  [attr.aria-label]="
+                    t('scheduling.dayPlans.assign', { weekday: t('common.weekdays.' + weekday), plan: row.name })
+                  "
+                  (change)="assign(weekday, row.id)"
+                />
+              </td>
+            }
+            <td class="cell">
+              <div class="row-actions">
+              @if (!row.used) {
+                <span class="unused">{{ t('scheduling.dayPlans.unused') }}</span>
+              }
+              <a
+                class="link"
+                [routerLink]="['/schedule/blocks', row.editBlockId]"
+                [queryParams]="{ dayPlanId: row.id }"
+                >{{ t('common.actions.edit') }}</a
+              >
+              <button type="button" class="link" (click)="startRename(row)">
+                {{ t('scheduling.dayPlans.rename') }}
+              </button>
+              <button type="button" class="link" (click)="remove(row)">{{ t('common.actions.delete') }}</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </eink-table>
+    }
+
+    <div class="notes">
+      <div>
+        <h3 class="note-title">{{ t('scheduling.dayPlans.onePerWeekday') }}</h3>
+        <p class="note-text">{{ t('scheduling.dayPlans.onePerWeekdayDescription') }}</p>
+      </div>
+      <div>
+        <h3 class="note-title">{{ t('scheduling.dayPlans.gapsAndSleep') }}</h3>
+        <p class="note-text">{{ t('scheduling.dayPlans.gapsAndSleepDescription') }}</p>
+      </div>
+    </div>
+  } @else if (state.status === 'failed') {
+    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')" [description]="t(errorKey(state.error))">
+      <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
+    </eink-empty-state>
+  } @else {
+    <p class="status" role="status">{{ t('scheduling.loading') }}</p>
+  }
 </ng-container>

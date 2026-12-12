@@ -1,3 +1,125 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('scheduling.block.eyebrow')" [title]="t('scheduling.block.title')" />
+  @let plan = dayPlan();
+  <eink-page-header
+    [title]="isNew() ? t('scheduling.block.newTitle') : start() + '–' + end()"
+    [breadcrumbs]="[
+      { label: t('scheduling.block.eyebrow'), route: '/schedule' },
+      { label: plan.status === 'loaded' ? plan.value.name : t('scheduling.block.title') },
+    ]"
+    [breadcrumbLabel]="t('scheduling.breadcrumbLabel')"
+  >
+    <div einkPageHeaderActions class="actions">
+      @if (!isNew()) {
+        <eink-button variant="danger" [disabled]="busy()" (activated)="deleteBlock()">{{
+          t('scheduling.block.delete')
+        }}</eink-button>
+      }
+      <eink-button variant="primary" [busy]="busy()" (activated)="save()">{{
+        t('scheduling.block.save')
+      }}</eink-button>
+    </div>
+  </eink-page-header>
+
+  @if (unresolved()) {
+    <eink-empty-state
+      [heading]="t('scheduling.block.notFoundTitle')"
+      [description]="t('scheduling.block.notFoundDescription')"
+    >
+      <a einkEmptyAction class="action" routerLink="/schedule">{{ t('scheduling.block.backToSchedule') }}</a>
+    </eink-empty-state>
+  } @else if (plan.status === 'failed') {
+    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')" [description]="t(errorKey(plan.error))">
+      <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
+    </eink-empty-state>
+  } @else if (plan.status === 'loaded') {
+    @if (actionError(); as error) {
+      <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
+    }
+
+    <eink-day-strip [blocks]="strip()" />
+
+    <div class="fields">
+      <eink-field
+        controlId="block-start"
+        [label]="t('scheduling.block.start')"
+        [errorText]="validation().start ? t('scheduling.block.validation.' + validation().start) : undefined"
+      >
+        <input id="block-start" class="control" type="time" [value]="start()" (input)="updateStart($event)" />
+      </eink-field>
+      <eink-field
+        controlId="block-end"
+        [label]="t('scheduling.block.end')"
+        [errorText]="validation().end ? t('scheduling.block.validation.' + validation().end) : undefined"
+      >
+        <input id="block-end" class="control" type="time" [value]="end()" (input)="updateEnd($event)" />
+      </eink-field>
+      <eink-field
+        controlId="block-interval"
+        [label]="t('scheduling.block.rotateEvery')"
+        [errorText]="
+          validation().interval ? t('scheduling.block.validation.' + validation().interval) : undefined
+        "
+      >
+        <select id="block-interval" class="control" (change)="updateInterval($event)">
+          @for (minutes of intervals(); track minutes) {
+            <option [value]="minutes" [selected]="minutes === intervalMinutes()">
+              {{ t('scheduling.block.intervalOption', { minutes }) }}
+            </option>
+          }
+        </select>
+      </eink-field>
+      <eink-field controlId="block-order" [label]="t('scheduling.block.order')">
+        <select id="block-order" class="control" (change)="updateRotation($event)">
+          <option value="sequence" [selected]="rotation() === 'sequence'">
+            {{ t('scheduling.block.inSequence') }}
+          </option>
+          <option value="shuffle" [selected]="rotation() === 'shuffle'">{{ t('scheduling.block.shuffle') }}</option>
+        </select>
+      </eink-field>
+    </div>
+
+    <eink-section
+      [heading]="t('scheduling.block.slides')"
+      [meta]="t('scheduling.block.slidesMeta', { count: slideRows().length, minutes: cycleMinutes() })"
+    >
+      @if (isNew()) {
+        <p class="hint">{{ t('scheduling.block.saveFirst') }}</p>
+      } @else {
+        @if (slideRows().length === 0) {
+          <p class="warning" role="status">{{ t('scheduling.block.noSlidesWarning') }}</p>
+        }
+        <ol class="slides">
+          @for (row of slideRows(); track row.id) {
+            <li class="slide">
+              <eink-slide-row
+                [position]="row.position"
+                [title]="row.viewNames.join(' | ')"
+                [sources]="row.sources.join(' | ')"
+                [layoutLabel]="t('common.layout.' + row.layout)"
+                [imageAlt]="t('scheduling.block.slideAlt', { position: row.position })"
+                [removeLabel]="t('scheduling.block.removeSlide')"
+                (removed)="removeSlide(row)"
+              />
+              <div class="move">
+                <eink-button [disabled]="row.first || busy()" (activated)="moveSlide(row, 'earlier')">{{
+                  t('scheduling.block.moveEarlier')
+                }}</eink-button>
+                <eink-button [disabled]="row.last || busy()" (activated)="moveSlide(row, 'later')">{{
+                  t('scheduling.block.moveLater')
+                }}</eink-button>
+              </div>
+            </li>
+          }
+        </ol>
+        <a
+          class="action add"
+          [routerLink]="['/schedule/blocks', blockId(), 'slides', 'new']"
+          [queryParams]="{ dayPlanId: resolvedDayPlanId() }"
+          >{{ t('scheduling.block.addSlide') }}</a
+        >
+      }
+    </eink-section>
+  } @else {
+    <p class="status" role="status">{{ t('scheduling.loading') }}</p>
+  }
 </ng-container>

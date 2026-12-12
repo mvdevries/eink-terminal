@@ -1,0 +1,50 @@
+import { EntityId } from '../../../domain/common/values';
+import { DayPlan } from '../../../domain/scheduling/day-plan';
+import { ScheduleDay, Weekday } from '../../../domain/scheduling/schedule';
+import {
+  countViews,
+  fillOfBlock,
+  sortedBlocks,
+  spanOfBlock,
+} from '../../../application/schedule/schedule-calculations';
+import { DayStripBlock } from '../../design-system/day-strip/day-strip.component';
+
+export interface DayPlanRow {
+  readonly id: EntityId;
+  readonly name: string;
+  readonly blockCount: number;
+  readonly viewCount: number;
+  readonly strip: readonly DayStripBlock[];
+  readonly used: boolean;
+  readonly editBlockId: EntityId;
+}
+
+export const NEW_BLOCK_ROUTE_SEGMENT = 'new';
+
+function stripOf(plan: DayPlan): readonly DayStripBlock[] {
+  return sortedBlocks(plan.blocks).flatMap((block) => {
+    const span = spanOfBlock(block);
+    return span === undefined
+      ? []
+      : [{ id: block.id, label: `${block.start}–${block.end}`, fill: fillOfBlock(block), ...span }];
+  });
+}
+
+export function buildDayPlanRows(
+  dayPlans: readonly DayPlan[],
+  assignments: readonly ScheduleDay[],
+): readonly DayPlanRow[] {
+  return dayPlans.map((plan) => ({
+    id: plan.id,
+    name: plan.name,
+    blockCount: plan.blocks.length,
+    viewCount: countViews(plan),
+    strip: stripOf(plan),
+    used: assignments.some((day) => day.dayPlanId === plan.id),
+    editBlockId: sortedBlocks(plan.blocks)[0]?.id ?? NEW_BLOCK_ROUTE_SEGMENT,
+  }));
+}
+
+export function isAssigned(assignments: readonly ScheduleDay[], weekday: Weekday, dayPlanId: EntityId): boolean {
+  return assignments.some((day) => day.weekday === weekday && day.dayPlanId === dayPlanId);
+}

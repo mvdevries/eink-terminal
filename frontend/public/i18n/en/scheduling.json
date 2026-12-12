@@ -1,44 +1,113 @@
 {
+  "loading": "Loading the schedule",
+  "retry": "Try again",
+  "breadcrumbLabel": "Breadcrumb",
   "schedule": {
     "eyebrow": "One schedule per device",
     "title": "Schedule",
     "dayPlans": "Day plans",
-    "save": "Save schedule",
     "newDayPlan": "New day plan",
-    "gaps": "gaps → fallback clock"
+    "gaps": "gaps → fallback clock",
+    "gridLabel": "Week schedule from 06:00 to 24:00",
+    "blockSummary": "Slides {{count}} · {{minutes}} min",
+    "errorTitle": "The schedule could not be loaded"
   },
   "dayPlans": {
     "eyebrow": "Schedule",
     "title": "Day plans",
     "new": "New day plan",
     "saveAssignments": "Save assignments",
+    "nameLabel": "Name",
+    "create": "Create day plan",
+    "saveName": "Save name",
+    "emptyTitle": "No day plans yet",
+    "emptyDescription": "Create a day plan to fill the weekdays of this schedule.",
     "plan": "Plan",
+    "dayRange": "00 – 24",
+    "actions": "Actions",
+    "summary": "Blocks {{blocks}} · Views {{views}}",
+    "assign": "{{weekday}}: {{plan}}",
     "unused": "unused",
+    "rename": "Rename",
     "onePerWeekday": "One plan per weekday",
-    "gapsAndSleep": "Gaps and sleep"
+    "onePerWeekdayDescription": "Every weekday uses exactly one plan. Edit a plan once and it changes on every day that uses it.",
+    "gapsAndSleep": "Gaps and sleep",
+    "gapsAndSleepDescription": "Between blocks the device shows the fallback clock. During sleep hours it does not refresh.",
+    "toasts": {
+      "assignmentsSaved": "Assignments saved",
+      "created": "Day plan created",
+      "renamed": "Day plan renamed",
+      "removed": "Day plan deleted"
+    }
   },
   "block": {
     "eyebrow": "Schedule",
     "title": "Block",
+    "newTitle": "New block",
     "delete": "Delete block",
     "save": "Save block",
+    "notFoundTitle": "This block was not found",
+    "notFoundDescription": "The block does not exist any more or belongs to another day plan.",
+    "backToSchedule": "Back to the schedule",
     "start": "Start",
     "end": "End",
+    "validation": {
+      "invalidStart": "Enter a valid start time",
+      "invalidEnd": "Enter a valid end time",
+      "endNotAfterStart": "The end must be later than the start",
+      "intervalNotPositive": "The interval must be longer than zero",
+      "overlapsOtherBlock": "This block overlaps another block in the day plan"
+    },
     "rotateEvery": "Rotate every",
+    "intervalOption": "{{minutes}} min",
     "order": "Order",
     "inSequence": "In sequence",
     "shuffle": "Shuffle",
     "slides": "Slides",
+    "slidesMeta": "{{count}} · cycle {{minutes}} min",
+    "saveFirst": "Save the block first, then add slides.",
+    "noSlidesWarning": "This block has no slides, so the device shows nothing useful during this window.",
+    "slideAlt": "Preview of slide {{position}}",
+    "removeSlide": "Remove",
+    "moveEarlier": "Move up",
+    "moveLater": "Move down",
     "addSlide": "Add slide",
-    "fullScreen": "Full screen",
-    "leftRight": "Left + right"
+    "toasts": {
+      "saved": "Block saved",
+      "deleted": "Block deleted"
+    }
   },
   "addSlide": {
-    "eyebrow": "Block",
     "title": "Add slide",
+    "layout": "Layout",
     "fullScreen": "Full screen",
+    "fullScreenDescription": "1 view · 800×480",
     "leftRight": "Left + right",
-    "leftView": "Left view",
-    "rightView": "Right view"
+    "leftRightDescription": "2 views · 400×480 each",
+    "previewAlt": "Preview of the slide",
+    "position": {
+      "full": "View",
+      "left": "Left view",
+      "right": "Right view"
+    },
+    "noViews": "No views are available for this layout.",
+    "halfOnly": "{{name}} · half only",
+    "fullOnly": "{{name}} · full only",
+    "settings": "Settings for this placement",
+    "settingHelp": "Leave empty to use the app default",
+    "appDefault": "App default",
+    "add": "Add slide",
+    "toasts": {
+      "added": "Slide added"
+    }
+  },
+  "errors": {
+    "block_overlap": "This block overlaps another block in the day plan",
+    "invalid_time_range": "The start and end time are not valid",
+    "invalid_interval": "The interval is not valid",
+    "day_plan_in_use": "This day plan is still used on a weekday. Assign another plan to those days first.",
+    "name_required": "Enter a name",
+    "no_device": "No device is paired yet, so there is no schedule to show",
+    "view_required": "Choose a view for every position"
   }
 }
