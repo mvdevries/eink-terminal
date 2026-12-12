@@ -58,6 +58,12 @@
   overflow-x: auto;
 }
 
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: var(--space-7) repeat(7, minmax(calc(var(--space-8) * 2), 1fr));
+  }
+}
+
 .hours {
   position: relative;
   margin-block-start: calc(var(--lh-body) + var(--lh-small) + var(--space-2));

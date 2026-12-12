@@ -101,3 +101,17 @@
   background: transparent;
   color: var(--c-text);
 }
+
+@media (max-width: 768px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .device {
+    flex-wrap: wrap;
+  }
+
+  .device-name {
+    overflow-wrap: anywhere;
+  }
+}

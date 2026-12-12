@@ -7,7 +7,7 @@
         type="file"
         accept=".zip,application/zip"
         tabindex="-1"
-        [attr.aria-label]="t('apps.list.upload')"
+        aria-hidden="true"
         (change)="chooseFile($event)"
       />
       <eink-button variant="primary" [busy]="feature.uploading()" (activated)="picker.click()">
