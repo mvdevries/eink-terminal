@@ -26,7 +26,6 @@
     }
   },
   "detail": {
-    "eyebrow": "Render history",
     "title": "Render detail",
     "historyCrumb": "Render history",
     "breadcrumbLabel": "Breadcrumb",

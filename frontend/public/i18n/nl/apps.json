@@ -16,7 +16,6 @@
     "viewCount": "{{count}} views",
     "usedInCount": "{{count}} slides",
     "statusOk": "ok",
-    "needsSettings": "instellingen nodig",
     "invalid": "app.json ongeldig",
     "empty": {
       "heading": "Geen apps geïnstalleerd",
@@ -30,7 +29,6 @@
     "breadcrumbLabel": "Kruimelpad",
     "loading": "App laden...",
     "broken": "Kapot",
-    "renderTest": "Rendertest",
     "views": "Views",
     "noViews": "Deze app heeft geen views.",
     "files": "Bestanden",

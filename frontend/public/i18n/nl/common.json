@@ -2,12 +2,9 @@
   "appName": "EInk terminal",
   "actions": {
     "cancel": "Annuleren",
-    "save": "Opslaan",
     "delete": "Verwijderen",
     "edit": "Bewerken",
-    "copy": "Kopiëren",
-    "close": "Sluiten",
-    "add": "Toevoegen"
+    "close": "Sluiten"
   },
   "weekdays": {
     "monday": "Ma",
@@ -19,10 +16,6 @@
     "sunday": "Zo"
   },
   "status": {
-    "ok": "ok",
-    "pending": "in afwachting",
-    "error": "fout",
-    "live": "live",
     "now": "nu"
   },
   "layout": {

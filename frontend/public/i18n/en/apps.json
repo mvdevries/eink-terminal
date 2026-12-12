@@ -16,7 +16,6 @@
     "viewCount": "{{count}} views",
     "usedInCount": "{{count}} slides",
     "statusOk": "ok",
-    "needsSettings": "needs settings",
     "invalid": "app.json invalid",
     "empty": {
       "heading": "No apps installed",
@@ -30,7 +29,6 @@
     "breadcrumbLabel": "Breadcrumb",
     "loading": "Loading app...",
     "broken": "Broken",
-    "renderTest": "Render test",
     "views": "Views",
     "noViews": "This app has no views.",
     "files": "Files",
