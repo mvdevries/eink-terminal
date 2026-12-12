@@ -15,4 +15,8 @@
   <ItemGroup>
     <ProjectReference Include="..\EinkTerminal.RenderWorker.Contracts\EinkTerminal.RenderWorker.Contracts.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EinkTerminal.RenderWorker.UnitTests" />
+  </ItemGroup>
 </Project>

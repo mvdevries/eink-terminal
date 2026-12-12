@@ -29,6 +29,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/EinkTerminal.Api.IntegrationTests/EinkTerminal.Api.IntegrationTests.csproj" />
     <Project Path="tests/EinkTerminal.Domain.UnitTests/EinkTerminal.Domain.UnitTests.csproj" />
+    <Project Path="tests/EinkTerminal.RenderWorker.UnitTests/EinkTerminal.RenderWorker.UnitTests.csproj" />
     <Project Path="tests/EinkTerminal.Testing/EinkTerminal.Testing.csproj" />
   </Folder>
 </Solution>

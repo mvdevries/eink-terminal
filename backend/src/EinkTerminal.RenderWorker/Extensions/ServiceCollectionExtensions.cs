@@ -1,3 +1,4 @@
+using EinkTerminal.RenderWorker.Rendering;
 using OpenTelemetry;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
@@ -11,7 +12,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddRenderWorker(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddProblemDetails();
-        services.AddHealthChecks();
+        services.Configure<RenderWorkerOptions>(configuration.GetSection(RenderWorkerOptions.SectionName));
+        services.AddSingleton<IBrowserProvider, PlaywrightBrowserProvider>();
+        services.AddSingleton<IScreenshotRenderer, PlaywrightScreenshotRenderer>();
+        services.AddScoped<RenderService>();
+
+        services.AddHealthChecks()
+            .AddCheck<BrowserHealthCheck>("chromium", tags: new[] { "ready" });
 
         var telemetry = services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService("renderworker"))
