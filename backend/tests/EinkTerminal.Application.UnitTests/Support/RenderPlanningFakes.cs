@@ -13,8 +13,8 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
     public Uri ForSystemView(string name) =>
         new(BaseUri, $"internal/render/system/{name}");
 
-    public Uri ForAppView(string slug, string entry) =>
-        new(BaseUri, $"internal/apps/{slug}/{entry}");
+    public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
+        new(BaseUri, $"internal/apps/{slug}/{entry}?slide={slideId.Value}&position={position}");
 }
 
 public static class SlidePlan

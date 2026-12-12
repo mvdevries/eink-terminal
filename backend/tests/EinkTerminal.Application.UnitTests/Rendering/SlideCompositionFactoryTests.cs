@@ -55,7 +55,7 @@ public sealed class SlideCompositionFactoryTests
         await Assert.That(composition.Layout).IsEqualTo(Layout.Full);
         await Assert.That(composition.Views.Count).IsEqualTo(1);
         await Assert.That(composition.Views[0].EntryUrl.ToString())
-            .IsEqualTo("http://localhost/internal/apps/weather/index.html");
+            .IsEqualTo($"http://localhost/internal/apps/weather/index.html?slide={slide.SlideId.Value}&position=Full");
         await Assert.That(composition.Views[0].SettingsJson.Contains("\"settings\"", StringComparison.Ordinal)).IsTrue();
         await Assert.That(composition.Views[0].SettingsJson.Contains("\"data\"", StringComparison.Ordinal)).IsTrue();
         await Assert.That(composition.Views[0].SettingsJson.Contains("\"temp\":21", StringComparison.Ordinal)).IsTrue();

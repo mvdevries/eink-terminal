@@ -14,7 +14,7 @@ public static class SlideCompositionFactory
         {
             var placement = slide.Placements[index];
             var settingsJson = SlideSettingsPayload.Build(placement.EffectiveSettings, data[index]);
-            var entryUrl = urlBuilder.ForAppView(placement.Slug, placement.Entry);
+            var entryUrl = urlBuilder.ForAppView(placement.Slug, placement.Entry, slide.SlideId, placement.Position);
             views.Add(new CompositionView(placement.Position, entryUrl, settingsJson));
         }
 
