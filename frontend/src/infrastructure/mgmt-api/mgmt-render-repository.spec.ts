@@ -70,7 +70,12 @@ describe('MgmtRenderRepository', () => {
   });
 
   it('given an on demand request when rendered then the body is posted', async () => {
-    const pending = repository.renderNow({ slideId: 'slide-1', slideViewId: null, viewId: 'view-1', settings: null });
+    const pending = repository.renderNow({
+      slideId: 'slide-1',
+      slideViewId: null,
+      viewId: 'view-1',
+      settings: null,
+    });
     const request = http.expectOne('/mgmt/renders');
     request.flush({
       id: 'render-1',
