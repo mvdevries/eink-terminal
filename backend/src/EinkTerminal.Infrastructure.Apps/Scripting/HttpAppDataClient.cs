@@ -4,9 +4,20 @@ namespace EinkTerminal.Infrastructure.Apps.Scripting;
 
 public sealed class HttpAppDataClient(HttpClient httpClient) : IAppDataHttpClient
 {
-    public async Task<string> GetTextAsync(Uri url, long maxBytes, CancellationToken cancellationToken)
+    public async Task<string> GetTextAsync(
+        Uri url,
+        IReadOnlyDictionary<string, string> headers,
+        long maxBytes,
+        CancellationToken cancellationToken)
     {
-        using var response = await httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+        foreach (var (name, value) in headers)
+        {
+            request.Headers.TryAddWithoutValidation(name, value);
+        }
+
+        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);

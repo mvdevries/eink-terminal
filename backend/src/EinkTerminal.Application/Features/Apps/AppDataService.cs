@@ -49,7 +49,8 @@ public sealed class AppDataService(
             return cache.Data;
         }
 
-        var scriptResult = await RunScriptAsync(app, dataEntry, effectiveSettings, cancellationToken);
+        var allowedHosts = AppManifestSchema.ReadDataAllowedHosts(manifest);
+        var scriptResult = await RunScriptAsync(app, dataEntry, allowedHosts, effectiveSettings, cancellationToken);
 
         if (scriptResult.IsFailure)
         {
@@ -64,6 +65,7 @@ public sealed class AppDataService(
     private async Task<Result<JsonDocument>> RunScriptAsync(
         App app,
         string dataEntry,
+        IReadOnlyList<string> allowedHosts,
         JsonDocument effectiveSettings,
         CancellationToken cancellationToken)
     {
@@ -78,7 +80,7 @@ public sealed class AppDataService(
             secret => secret.Key,
             secret => protector.Unprotect(secret.ProtectedValue));
 
-        return await scriptRunner.RunAsync(script, effectiveSettings, secrets, cancellationToken);
+        return await scriptRunner.RunAsync(script, effectiveSettings, secrets, allowedHosts, cancellationToken);
     }
 
     private async Task StoreAsync(

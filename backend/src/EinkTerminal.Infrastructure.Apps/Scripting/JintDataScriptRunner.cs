@@ -20,6 +20,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         string script,
         JsonDocument settings,
         IReadOnlyDictionary<string, string> secrets,
+        IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -27,11 +28,15 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
 
         try
         {
-            return Task.FromResult(Run(script, settings, secrets, timeout.Token));
+            return Task.FromResult(Run(script, settings, secrets, allowedHosts, timeout.Token));
         }
         catch (AppDataHostException ex)
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataHostNotAllowed(ex.Host));
+        }
+        catch (AppDataHeaderException ex)
+        {
+            return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptHeaderInvalid(ex.HeaderName));
         }
         catch (OperationCanceledException)
         {
@@ -40,6 +45,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         catch (Exception ex) when (FindHostException(ex) is { } host)
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataHostNotAllowed(host.Host));
+        }
+        catch (Exception ex) when (FindHeaderException(ex) is { } header)
+        {
+            return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptHeaderInvalid(header.HeaderName));
         }
         catch (Exception ex) when (IsTimeout(ex))
         {
@@ -55,16 +64,18 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         string script,
         JsonDocument settings,
         IReadOnlyDictionary<string, string> secrets,
+        IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken)
     {
         var engine = CreateEngine(cancellationToken);
         var bridge = new JintHttpBridge(
             httpClient,
             _options.AllowedDataHosts,
+            allowedHosts,
             _options.DataScriptMaxFetchResponseBytes,
             cancellationToken);
 
-        engine.SetValue("__httpGetText", (Func<string, string>)bridge.GetText);
+        engine.SetValue("__httpGetText", (Func<string, string, string>)bridge.GetText);
         engine.SetValue("__settingsJson", JsonSerializer.Serialize(settings));
         engine.SetValue("__secretsJson", JsonSerializer.Serialize(secrets));
         engine.Execute(ContextBootstrap);
@@ -115,6 +126,19 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         return null;
     }
 
+    private static AppDataHeaderException? FindHeaderException(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is AppDataHeaderException header)
+            {
+                return header;
+            }
+        }
+
+        return null;
+    }
+
     private static bool IsTimeout(Exception exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)
@@ -135,7 +159,8 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
     }
 
     private const string ContextBootstrap =
+        "function __headersJson(o) { return (o && o.headers) ? JSON.stringify(o.headers) : '{}'; } " +
         "var __ctx = { settings: JSON.parse(__settingsJson), secrets: JSON.parse(__secretsJson), " +
-        "http: { getText: function (u) { return __httpGetText(u); }, " +
-        "getJson: function (u) { return JSON.parse(__httpGetText(u)); } } };";
+        "http: { getText: function (u, o) { return __httpGetText(u, __headersJson(o)); }, " +
+        "getJson: function (u, o) { return JSON.parse(__httpGetText(u, __headersJson(o))); } } };";
 }

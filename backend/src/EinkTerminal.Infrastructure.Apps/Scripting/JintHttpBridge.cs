@@ -2,11 +2,12 @@ namespace EinkTerminal.Infrastructure.Apps.Scripting;
 
 public sealed class JintHttpBridge(
     IAppDataHttpClient httpClient,
-    IReadOnlyCollection<string> allowedHosts,
+    IReadOnlyCollection<string> globalAllowedHosts,
+    IReadOnlyCollection<string> appAllowedHosts,
     long maxResponseBytes,
     CancellationToken cancellationToken)
 {
-    public string GetText(string url)
+    public string GetText(string url, string headersJson)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
@@ -23,12 +24,18 @@ public sealed class JintHttpBridge(
             throw new AppDataHostException(uri.Host);
         }
 
-        return httpClient.GetTextAsync(uri, maxResponseBytes, cancellationToken).GetAwaiter().GetResult();
+        var headers = AppDataHeaders.Parse(headersJson);
+
+        return httpClient.GetTextAsync(uri, headers, maxResponseBytes, cancellationToken).GetAwaiter().GetResult();
     }
 
-    private bool IsAllowed(string host)
+    private bool IsAllowed(string host) =>
+        MatchesAny(host, globalAllowedHosts)
+        && (appAllowedHosts.Count == 0 || MatchesAny(host, appAllowedHosts));
+
+    private static bool MatchesAny(string host, IReadOnlyCollection<string> hosts)
     {
-        foreach (var allowed in allowedHosts)
+        foreach (var allowed in hosts)
         {
             if (string.Equals(host, allowed, StringComparison.OrdinalIgnoreCase))
             {

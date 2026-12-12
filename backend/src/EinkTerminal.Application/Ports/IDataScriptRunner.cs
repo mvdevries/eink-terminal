@@ -9,5 +9,6 @@ public interface IDataScriptRunner
         string script,
         JsonDocument settings,
         IReadOnlyDictionary<string, string> secrets,
+        IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken);
 }

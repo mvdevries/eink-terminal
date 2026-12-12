@@ -66,4 +66,7 @@ public static class AppErrors
 
     public static Error DataHostNotAllowed(string host) =>
         Error.Invalid("app.data_script.host_not_allowed", $"The host '{host}' is not an allowed data source.");
+
+    public static Error DataScriptHeaderInvalid(string header) =>
+        Error.Invalid("app.data_script.header_invalid", $"The request header '{header}' is not allowed.");
 }
