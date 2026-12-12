@@ -18,7 +18,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212115622_InitialCreate";
+    public override string LastMigrationId => "20261212163327_DeviceTelemetryAndAccessTokenLength";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -245,8 +245,8 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
 
                         b1.Property<string>("AccessToken")
                             .IsRequired()
-                            .HasMaxLength(128)
-                            .HasColumnType("character varying(128)");
+                            .HasMaxLength(512)
+                            .HasColumnType("character varying(512)");
 
                         b1.Property<string>("FriendlyId")
                             .IsRequired()
