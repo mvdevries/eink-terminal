@@ -2,35 +2,43 @@ import { Injectable, inject } from '@angular/core';
 import { App, AppPackage, AppSecrets, AppSummary } from '../../domain/apps/app';
 import { Result } from '../../domain/common/result';
 import { EntityId, JsonValue } from '../../domain/common/values';
-import { notImplemented } from '../../domain/not-implemented';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { Api } from './generated/api';
+import { deleteApp } from './generated/fn/apps/delete-app';
+import { getApp } from './generated/fn/apps/get-app';
+import { getApps } from './generated/fn/apps/get-apps';
+import { updateAppSecrets } from './generated/fn/apps/update-app-secrets';
+import { updateAppSettings } from './generated/fn/apps/update-app-settings';
+import { uploadApp } from './generated/fn/apps/upload-app';
+import { toApp, toAppSummary } from './mappers/app-mapper';
+import { toResult } from './mgmt-error-mapper';
 
 @Injectable()
 export class MgmtAppRepository extends AppRepository {
   private readonly api = inject(Api);
 
   list(): Promise<Result<readonly AppSummary[]>> {
-    return notImplemented('MgmtAppRepository.list', this.api);
+    return toResult(async () => (await this.api.invoke(getApps)).map(toAppSummary));
   }
 
   get(id: EntityId): Promise<Result<App>> {
-    return notImplemented('MgmtAppRepository.get', this.api, id);
+    return toResult(async () => toApp(await this.api.invoke(getApp, { id })));
   }
 
   upload(appPackage: AppPackage): Promise<Result<App>> {
-    return notImplemented('MgmtAppRepository.upload', this.api, appPackage);
+    const file = new File([appPackage.content], appPackage.fileName);
+    return toResult(async () => toApp(await this.api.invoke(uploadApp, { body: { file } })));
   }
 
   remove(id: EntityId): Promise<Result<void>> {
-    return notImplemented('MgmtAppRepository.remove', this.api, id);
+    return toResult(() => this.api.invoke(deleteApp, { id }));
   }
 
   updateSettings(id: EntityId, settings: JsonValue): Promise<Result<App>> {
-    return notImplemented('MgmtAppRepository.updateSettings', this.api, id, settings);
+    return toResult(async () => toApp(await this.api.invoke(updateAppSettings, { id, body: { settings } })));
   }
 
   updateSecrets(id: EntityId, secrets: AppSecrets): Promise<Result<void>> {
-    return notImplemented('MgmtAppRepository.updateSecrets', this.api, id, secrets);
+    return toResult(() => this.api.invoke(updateAppSecrets, { id, body: { secrets: { ...secrets } } }));
   }
 }

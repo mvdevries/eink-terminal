@@ -1,0 +1,62 @@
+import { toOnDemandRenderRequest, toRender, toRenderPage } from './render-mapper';
+
+describe('render-mapper', () => {
+  it('given a render page response when mapped then items and cursor are mapped', () => {
+    const page = toRenderPage({
+      items: [
+        {
+          id: 'render-1',
+          viewId: 'view-1',
+          appName: 'Sample',
+          viewName: 'Main',
+          status: 'ok',
+          durationMs: 120,
+          createdAt: '2026-01-01T10:00:00Z',
+        },
+      ],
+      nextCursor: 'cursor-2',
+    });
+
+    expect(page.nextCursor).toBe('cursor-2');
+    expect(page.items).toEqual([
+      {
+        id: 'render-1',
+        viewId: 'view-1',
+        appName: 'Sample',
+        viewName: 'Main',
+        status: 'ok',
+        durationMs: 120,
+        createdAt: '2026-01-01T10:00:00Z',
+      },
+    ]);
+  });
+
+  it('given a render response when mapped then every field is carried over', () => {
+    const response = {
+      id: 'render-1',
+      viewId: null,
+      slideViewId: 'slide-view-1',
+      width: 800,
+      height: 480,
+      contentHash: 'hash',
+      filename: 'render.png',
+      durationMs: 90,
+      status: 'failed' as const,
+      error: 'timeout',
+      createdAt: '2026-01-01T10:00:00Z',
+      expiresAt: '2026-01-08T10:00:00Z',
+      previousId: null,
+      nextId: 'render-2',
+    };
+
+    const render = toRender(response);
+
+    expect(render).toEqual(response);
+  });
+
+  it('given an on demand render when mapped then it becomes a request', () => {
+    const request = toOnDemandRenderRequest({ slideViewId: null, viewId: 'view-1', settings: { a: 1 } });
+
+    expect(request).toEqual({ slideViewId: null, viewId: 'view-1', settings: { a: 1 } });
+  });
+});

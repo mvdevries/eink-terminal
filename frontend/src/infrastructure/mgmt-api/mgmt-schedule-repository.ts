@@ -1,58 +1,91 @@
 import { Injectable, inject } from '@angular/core';
 import { Result } from '../../domain/common/result';
 import { EntityId } from '../../domain/common/values';
-import { notImplemented } from '../../domain/not-implemented';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { BlockInput, DayPlan, DayPlanSummary, SlideInput } from '../../domain/scheduling/day-plan';
 import { Schedule, ScheduleDay } from '../../domain/scheduling/schedule';
 import { Api } from './generated/api';
+import { addBlock } from './generated/fn/scheduling/add-block';
+import { addSlide } from './generated/fn/scheduling/add-slide';
+import { createDayPlan } from './generated/fn/scheduling/create-day-plan';
+import { deleteBlock } from './generated/fn/scheduling/delete-block';
+import { deleteDayPlan } from './generated/fn/scheduling/delete-day-plan';
+import { deleteSlide } from './generated/fn/scheduling/delete-slide';
+import { getDayPlan } from './generated/fn/scheduling/get-day-plan';
+import { getDayPlans } from './generated/fn/scheduling/get-day-plans';
+import { getSchedule } from './generated/fn/scheduling/get-schedule';
+import { renameDayPlan } from './generated/fn/scheduling/rename-day-plan';
+import { reorderSlides } from './generated/fn/scheduling/reorder-slides';
+import { setScheduleDays } from './generated/fn/scheduling/set-schedule-days';
+import { updateBlock } from './generated/fn/scheduling/update-block';
+import { updateSlide } from './generated/fn/scheduling/update-slide';
+import {
+  toBlockRequest,
+  toDayPlan,
+  toDayPlanSummary,
+  toSchedule,
+  toScheduleDayRequest,
+  toSlideRequest,
+} from './mappers/schedule-mapper';
+import { toResult } from './mgmt-error-mapper';
 
 @Injectable()
 export class MgmtScheduleRepository extends ScheduleRepository {
   private readonly api = inject(Api);
 
   getForDevice(deviceId: EntityId): Promise<Result<Schedule>> {
-    return notImplemented('MgmtScheduleRepository.getForDevice', this.api, deviceId);
+    return toResult(async () => toSchedule(await this.api.invoke(getSchedule, { deviceId })));
   }
 
   setDays(scheduleId: EntityId, days: readonly ScheduleDay[]): Promise<Result<Schedule>> {
-    return notImplemented('MgmtScheduleRepository.setDays', this.api, scheduleId, days);
+    const body = { days: days.map(toScheduleDayRequest) };
+    return toResult(async () => toSchedule(await this.api.invoke(setScheduleDays, { id: scheduleId, body })));
   }
 
   listDayPlans(scheduleId: EntityId): Promise<Result<readonly DayPlanSummary[]>> {
-    return notImplemented('MgmtScheduleRepository.listDayPlans', this.api, scheduleId);
+    return toResult(async () => (await this.api.invoke(getDayPlans, { id: scheduleId })).map(toDayPlanSummary));
   }
 
   createDayPlan(scheduleId: EntityId, name: string): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.createDayPlan', this.api, scheduleId, name);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(createDayPlan, { id: scheduleId, body: { name } })),
+    );
   }
 
   getDayPlan(dayPlanId: EntityId): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.getDayPlan', this.api, dayPlanId);
+    return toResult(async () => toDayPlan(await this.api.invoke(getDayPlan, { id: dayPlanId })));
   }
 
   renameDayPlan(dayPlanId: EntityId, name: string): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.renameDayPlan', this.api, dayPlanId, name);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(renameDayPlan, { id: dayPlanId, body: { name } })),
+    );
   }
 
   deleteDayPlan(dayPlanId: EntityId): Promise<Result<void>> {
-    return notImplemented('MgmtScheduleRepository.deleteDayPlan', this.api, dayPlanId);
+    return toResult(() => this.api.invoke(deleteDayPlan, { id: dayPlanId }));
   }
 
   addBlock(dayPlanId: EntityId, block: BlockInput): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.addBlock', this.api, dayPlanId, block);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(addBlock, { id: dayPlanId, body: toBlockRequest(block) })),
+    );
   }
 
   updateBlock(dayPlanId: EntityId, blockId: EntityId, block: BlockInput): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.updateBlock', this.api, dayPlanId, blockId, block);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(updateBlock, { id: dayPlanId, blockId, body: toBlockRequest(block) })),
+    );
   }
 
   deleteBlock(dayPlanId: EntityId, blockId: EntityId): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.deleteBlock', this.api, dayPlanId, blockId);
+    return toResult(async () => toDayPlan(await this.api.invoke(deleteBlock, { id: dayPlanId, blockId })));
   }
 
   addSlide(dayPlanId: EntityId, blockId: EntityId, slide: SlideInput): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.addSlide', this.api, dayPlanId, blockId, slide);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(addSlide, { id: dayPlanId, blockId, body: toSlideRequest(slide) })),
+    );
   }
 
   updateSlide(
@@ -61,11 +94,17 @@ export class MgmtScheduleRepository extends ScheduleRepository {
     slideId: EntityId,
     slide: SlideInput,
   ): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.updateSlide', this.api, dayPlanId, blockId, slideId, slide);
+    return toResult(async () =>
+      toDayPlan(
+        await this.api.invoke(updateSlide, { id: dayPlanId, blockId, slideId, body: toSlideRequest(slide) }),
+      ),
+    );
   }
 
   deleteSlide(dayPlanId: EntityId, blockId: EntityId, slideId: EntityId): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.deleteSlide', this.api, dayPlanId, blockId, slideId);
+    return toResult(async () =>
+      toDayPlan(await this.api.invoke(deleteSlide, { id: dayPlanId, blockId, slideId })),
+    );
   }
 
   reorderSlides(
@@ -73,6 +112,10 @@ export class MgmtScheduleRepository extends ScheduleRepository {
     blockId: EntityId,
     slideIds: readonly EntityId[],
   ): Promise<Result<DayPlan>> {
-    return notImplemented('MgmtScheduleRepository.reorderSlides', this.api, dayPlanId, blockId, slideIds);
+    return toResult(async () =>
+      toDayPlan(
+        await this.api.invoke(reorderSlides, { id: dayPlanId, blockId, body: { ids: [...slideIds] } }),
+      ),
+    );
   }
 }
