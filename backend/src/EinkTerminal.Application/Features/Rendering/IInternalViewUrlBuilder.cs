@@ -7,4 +7,6 @@ public interface IInternalViewUrlBuilder
     Uri ForSlide(SlideId slideId);
 
     Uri ForSystemView(string name);
+
+    Uri ForAppView(string slug, string entry);
 }

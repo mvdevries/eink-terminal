@@ -14,4 +14,10 @@ public sealed class InternalViewUrlBuilder(IOptions<EinkTerminalOptions> options
 
     public Uri ForSystemView(string name) =>
         new(_baseUri, $"/internal/render/system/{Uri.EscapeDataString(name)}");
+
+    public Uri ForAppView(string slug, string entry) =>
+        new(_baseUri, $"/internal/apps/{Uri.EscapeDataString(slug)}/{EscapePath(entry)}");
+
+    private static string EscapePath(string entry) =>
+        string.Join('/', entry.Split('/').Select(Uri.EscapeDataString));
 }

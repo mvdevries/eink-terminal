@@ -17,6 +17,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRenderRepository, EfRenderRepository>();
         services.AddSingleton<IImageStore, FileSystemImageStore>();
         services.AddSingleton<IInternalViewUrlBuilder, InternalViewUrlBuilder>();
+        services.AddScoped<SlideResolver>();
+        services.AddScoped<ISlideDataSource, AppSlideDataSource>();
+        services.AddScoped<IRenderPlan, RenderPlan>();
+        services.AddScoped<ISlideComposer, SlideComposer>();
         services.TryAddSingleton<IRenderPlan, EmptyRenderPlan>();
         services.TryAddSingleton<ISlideComposer, EmptySlideComposer>();
 
