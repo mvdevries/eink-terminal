@@ -89,7 +89,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given a chosen log level when filtered then only matching lines show', async () => {
     await render('d1');
-    const select = element.querySelector('select')!;
+    const select = element.querySelector<HTMLSelectElement>('select')!;
 
     select.value = 'info';
     select.dispatchEvent(new Event('change'));
@@ -102,7 +102,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given a level without lines when filtered then the empty text shows', async () => {
     await render('d1');
-    const select = element.querySelector('select')!;
+    const select = element.querySelector<HTMLSelectElement>('select')!;
 
     select.value = 'warn';
     select.dispatchEvent(new Event('change'));
@@ -137,7 +137,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given an edited name when renamed then the repository receives the new name', async () => {
     await render('d1');
-    const input = element.querySelector('#device-name')!;
+    const input = element.querySelector<HTMLInputElement>('#device-name')!;
 
     input.value = 'Office';
     input.dispatchEvent(new Event('input'));
@@ -149,7 +149,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given an empty name when renamed then the validation message shows and nothing is sent', async () => {
     await render('d1');
-    const input = element.querySelector('#device-name')!;
+    const input = element.querySelector<HTMLInputElement>('#device-name')!;
 
     input.value = '';
     input.dispatchEvent(new Event('input'));

@@ -51,7 +51,7 @@ describe('PairDeviceComponent', () => {
   }
 
   function typeName(value: string): void {
-    const input = element.querySelector('#pair-name')!;
+    const input = element.querySelector<HTMLInputElement>('#pair-name')!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
   }
@@ -82,7 +82,7 @@ describe('PairDeviceComponent', () => {
   it('given the settings when rendered then the server url shows read-only', async () => {
     await render();
 
-    const input = element.querySelector('#setup-url')!;
+    const input = element.querySelector<HTMLInputElement>('#setup-url')!;
     expect(input.value).toBe('http://localhost:5080');
     expect(input.readOnly).toBe(true);
   });
@@ -99,7 +99,7 @@ describe('PairDeviceComponent', () => {
     await render();
 
     expect(element.textContent).toContain('devices.pair.step2.none');
-    expect(element.querySelector('#pair-name')!.disabled).toBe(true);
+    expect(element.querySelector<HTMLInputElement>('#pair-name')!.disabled).toBe(true);
   });
 
   it('given a failing list when rendered then the failure text shows', async () => {
