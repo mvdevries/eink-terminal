@@ -40,8 +40,9 @@ export function resolveLanguage(
   browserLanguages: readonly string[],
   available: readonly LanguageOption[],
 ): string {
-  if (preference === AUTOMATIC_LANGUAGE) {
-    return matchBrowserLanguage(browserLanguages, available) ?? FALLBACK_LANGUAGE;
-  }
-  return findExact(preference, available)?.code ?? FALLBACK_LANGUAGE;
+  return (
+    findExact(preference, available)?.code ??
+    matchBrowserLanguage(browserLanguages, available) ??
+    FALLBACK_LANGUAGE
+  );
 }

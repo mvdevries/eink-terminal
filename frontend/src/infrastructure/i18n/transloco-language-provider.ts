@@ -4,12 +4,14 @@ import { firstValueFrom } from 'rxjs';
 import { LanguageOption, LanguageProvider } from '../../application/interfaces/language-provider';
 import { DocumentLanguage } from './document-language';
 import { LanguageCatalog } from './language-catalog';
+import { LanguagePreference } from './language-preference';
 
 @Injectable()
 export class TranslocoLanguageProvider extends LanguageProvider {
   private readonly transloco = inject(TranslocoService);
   private readonly catalog = inject(LanguageCatalog);
   private readonly documentLanguage = inject(DocumentLanguage);
+  private readonly preference = inject(LanguagePreference);
 
   readonly activeLanguage = this.transloco.activeLang;
 
@@ -22,6 +24,14 @@ export class TranslocoLanguageProvider extends LanguageProvider {
   }
 
   async use(code: string): Promise<boolean> {
+    const activated = await this.restore(code);
+    if (activated) {
+      this.preference.write(code);
+    }
+    return activated;
+  }
+
+  async restore(code: string): Promise<boolean> {
     const language = await this.findLanguage(code);
     if (language === undefined || !(await this.loadTranslations(code))) {
       return false;

@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
-import { LanguageProvider } from '../../application/interfaces/language-provider';
 import { DocumentLanguage } from './document-language';
-import { AUTOMATIC_LANGUAGE, FALLBACK_LANGUAGE, resolveLanguage } from './language-resolution';
+import { FALLBACK_LANGUAGE, resolveLanguage } from './language-resolution';
+import { LanguagePreference } from './language-preference';
+import { TranslocoLanguageProvider } from './transloco-language-provider';
 
 export const STARTUP_FAILURE_MESSAGE =
   'EInk terminal could not load its translations. Reload the page to try again.';
@@ -11,7 +12,8 @@ export const STARTUP_FAILURE_MESSAGE =
 @Injectable({ providedIn: 'root' })
 export class I18nStartup {
   private readonly transloco = inject(TranslocoService);
-  private readonly languageProvider = inject(LanguageProvider);
+  private readonly languageProvider = inject(TranslocoLanguageProvider);
+  private readonly preference = inject(LanguagePreference);
   private readonly documentLanguage = inject(DocumentLanguage);
 
   async start(): Promise<void> {
@@ -31,12 +33,12 @@ export class I18nStartup {
   private async activateChosenLanguage(): Promise<void> {
     const available = await this.languageProvider.availableLanguages();
     const chosen = resolveLanguage(
-      AUTOMATIC_LANGUAGE,
+      this.preference.read(),
       this.languageProvider.preferredBrowserLanguages(),
       available,
     );
-    const activated = await this.languageProvider.use(chosen);
-    if (!activated && !(await this.languageProvider.use(FALLBACK_LANGUAGE))) {
+    const activated = await this.languageProvider.restore(chosen);
+    if (!activated && !(await this.languageProvider.restore(FALLBACK_LANGUAGE))) {
       throw new Error('The fallback language could not be activated');
     }
   }

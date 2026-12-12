@@ -21,7 +21,8 @@ export function createTranslocoConfig(production: boolean): TranslocoOptions['co
 export function createI18nProviders(development: boolean): (Provider | EnvironmentProviders)[] {
   const providers: (Provider | EnvironmentProviders)[] = [
     provideTransloco({ config: createTranslocoConfig(!development), loader: TranslationFilesLoader }),
-    { provide: LanguageProvider, useClass: TranslocoLanguageProvider },
+    TranslocoLanguageProvider,
+    { provide: LanguageProvider, useExisting: TranslocoLanguageProvider },
     provideAppInitializer(() => inject(I18nStartup).start()),
   ];
   return development ? [...providers, provideTranslocoMissingHandler(StrictMissingHandler)] : providers;
