@@ -1,0 +1,21 @@
+<div *transloco="let t" class="shell" [attr.data-bare]="!showsNavigation() || null">
+  <button type="button" class="skip-link" (click)="focusContent()">
+    {{ t('shell.navigation.skipToContent') }}
+  </button>
+  @if (showsNavigation()) {
+    <eink-nav
+      class="navigation"
+      [label]="t('shell.navigation.label')"
+      [brandPrimary]="t('shell.brand.primary')"
+      [brandSecondary]="t('shell.brand.secondary')"
+      [items]="items()"
+      [footerItems]="footerItems()"
+      [username]="username()"
+      [signOutLabel]="t('shell.navigation.signOut')"
+      (signOutRequested)="signOut()"
+    />
+  }
+  <main #content class="main" tabindex="-1">
+    <ng-content />
+  </main>
+</div>

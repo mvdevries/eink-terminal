@@ -1,0 +1,13 @@
+<button
+  type="button"
+  class="block"
+  [attr.data-fill]="fill()"
+  [attr.data-selected]="selected() || null"
+  [attr.aria-pressed]="selected()"
+  (click)="activated.emit()"
+>
+  <span class="label">{{ label() }}</span>
+  @if (summary(); as text) {
+    <span class="summary">{{ text }}</span>
+  }
+</button>

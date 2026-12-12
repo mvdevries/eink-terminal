@@ -1,0 +1,26 @@
+{
+  "list": {
+    "eyebrow": "Installed apps",
+    "title": "Apps",
+    "upload": "Upload app",
+    "app": "App",
+    "views": "Views",
+    "version": "Version",
+    "usedIn": "Used in",
+    "status": "Status",
+    "needsSettings": "needs settings",
+    "invalid": "app.json invalid"
+  },
+  "detail": {
+    "eyebrow": "Apps",
+    "title": "App",
+    "renderTest": "Render test",
+    "views": "Views",
+    "files": "Files",
+    "usedIn": "Used in",
+    "settings": "Settings",
+    "saveSettings": "Save settings",
+    "secrets": "Secrets",
+    "delete": "Delete app"
+  }
+}

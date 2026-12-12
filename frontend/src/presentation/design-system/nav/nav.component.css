@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  inline-size: var(--nav-width);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  border-inline-end: var(--border-line);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+}
+
+.item.active {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.footer {
+  margin-block-start: auto;
+}

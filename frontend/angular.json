@@ -1,0 +1,107 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "eink-terminal": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "changeDetection": "OnPush",
+          "type": "component"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "eink",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/eink-terminal",
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "baseHref": "/",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": ["src/styles/styles.css"],
+            "externalDependencies": ["fonts/*"]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "700kB",
+                  "maximumError": "900kB"
+                },
+                {
+                  "type": "all",
+                  "maximumWarning": "1.6MB",
+                  "maximumError": "2MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "outputHashing": "all",
+              "subresourceIntegrity": false
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "dev/config/proxy.conf.mjs"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "eink-terminal:build:production"
+            },
+            "development": {
+              "buildTarget": "eink-terminal:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "include": ["src/**/*.spec.ts"],
+            "coverage": true,
+            "coverageInclude": ["src/domain/**/*.ts", "src/application/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts"],
+            "coverageReporters": ["text-summary"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "page": {
+    "eyebrow": "Server",
+    "title": "Settings",
+    "save": "Save changes",
+    "account": "Account",
+    "username": "Username",
+    "password": "Password",
+    "changePassword": "Change password",
+    "refreshMin": "Minimum refresh",
+    "refreshMax": "Maximum refresh",
+    "retention": "Keep renders",
+    "idleMessage": "Idle message",
+    "timeZone": "Time zone",
+    "baseUrl": "Public base URL",
+    "storage": "Storage"
+  }
+}

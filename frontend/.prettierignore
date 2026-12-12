@@ -1,0 +1,14 @@
+dist
+coverage
+out-tsc
+node_modules
+.angular
+playwright-report
+test-results
+blob-report
+e2e/.features-gen
+.features-gen
+package-lock.json
+openapi
+src/infrastructure/mgmt-api/generated
+*.md

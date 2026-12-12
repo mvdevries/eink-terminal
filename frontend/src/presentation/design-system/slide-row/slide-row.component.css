@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.row[data-selected] {
+  box-shadow: var(--shadow-selected);
+}
+
+.position,
+.sources {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--c-text-muted);
+}
+
+.preview {
+  inline-size: 120px;
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}

@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+}
+
+.choice[data-kind='card'] {
+  padding: var(--space-3);
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.choice[data-kind='card'][data-checked] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.description {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}

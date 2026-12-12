@@ -1,0 +1,17 @@
+<div *transloco="let t" class="host" role="region" [attr.aria-label]="t('shell.toasts.label')">
+  @for (toast of toasts(); track toast.id) {
+    <div
+      class="toast"
+      [attr.data-kind]="toast.kind"
+      [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+    >
+      <span class="message">{{ message(toast) }}</span>
+      @if (toast.detail; as detail) {
+        <span class="detail">{{ detail }}</span>
+      }
+      <button type="button" class="dismiss" (click)="feature.dismiss(toast.id)">
+        {{ t('shell.toasts.dismiss') }}
+      </button>
+    </div>
+  }
+</div>

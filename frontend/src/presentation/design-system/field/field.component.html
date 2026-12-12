@@ -1,0 +1,9 @@
+<div class="field" [attr.data-invalid]="errorText() ? true : null" [attr.data-readonly]="readonly() || null">
+  <label class="label" [attr.for]="controlId()">{{ label() }}</label>
+  <ng-content />
+  @if (errorText(); as error) {
+    <p class="message" role="alert" [id]="errorId()">{{ error }}</p>
+  } @else if (helpText(); as help) {
+    <p class="message" [id]="helpId()">{{ help }}</p>
+  }
+</div>

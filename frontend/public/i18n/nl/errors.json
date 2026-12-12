@@ -1,0 +1,10 @@
+{
+  "invalid": "Die invoer is niet geldig",
+  "unauthorized": "Inloggen is vereist",
+  "forbidden": "Geen toegang",
+  "notFound": "Niet gevonden",
+  "conflict": "Dat botst met de huidige staat",
+  "notImplemented": "Nog niet beschikbaar",
+  "unavailable": "De server is niet bereikbaar",
+  "unexpected": "Er ging iets mis"
+}

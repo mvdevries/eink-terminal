@@ -1,0 +1,48 @@
+import { EntityId, JsonValue, Timestamp } from '../common/values';
+
+export type RenderStatus = 'ok' | 'failed';
+
+export interface RenderSummary {
+  readonly id: EntityId;
+  readonly viewId: EntityId | null;
+  readonly appName: string | null;
+  readonly viewName: string | null;
+  readonly status: RenderStatus;
+  readonly durationMs: number;
+  readonly createdAt: Timestamp;
+}
+
+export interface Render {
+  readonly id: EntityId;
+  readonly viewId: EntityId | null;
+  readonly slideViewId: EntityId | null;
+  readonly width: number;
+  readonly height: number;
+  readonly contentHash: string;
+  readonly filename: string;
+  readonly durationMs: number;
+  readonly status: RenderStatus;
+  readonly error: string | null;
+  readonly createdAt: Timestamp;
+  readonly expiresAt: Timestamp;
+  readonly previousId: EntityId | null;
+  readonly nextId: EntityId | null;
+}
+
+export interface RenderPage {
+  readonly items: readonly RenderSummary[];
+  readonly nextCursor: string | null;
+}
+
+export interface RenderQuery {
+  readonly appId?: EntityId;
+  readonly status?: RenderStatus;
+  readonly cursor?: string;
+  readonly take?: number;
+}
+
+export interface OnDemandRender {
+  readonly slideViewId: EntityId | null;
+  readonly viewId: EntityId | null;
+  readonly settings: JsonValue | null;
+}

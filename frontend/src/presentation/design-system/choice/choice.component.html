@@ -1,0 +1,17 @@
+<label class="choice" [attr.data-kind]="kind()" [attr.data-checked]="checked() || null">
+  <input
+    class="control"
+    [attr.type]="inputType()"
+    [attr.name]="name() ?? null"
+    [attr.value]="value() ?? null"
+    [checked]="checked()"
+    [disabled]="disabled()"
+    (change)="handleChange($event)"
+  />
+  <span class="text">
+    <span class="label">{{ label() }}</span>
+    @if (description(); as text) {
+      <span class="description">{{ text }}</span>
+    }
+  </span>
+</label>

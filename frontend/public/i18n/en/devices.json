@@ -1,0 +1,51 @@
+{
+  "overview": {
+    "eyebrow": "Today",
+    "title": "Overview",
+    "syncApps": "Sync apps",
+    "pushToDevice": "Push to device",
+    "battery": "Battery",
+    "nextRefresh": "Next refresh",
+    "lastSeen": "Last seen",
+    "todayPlan": "Today",
+    "editSchedule": "Edit schedule",
+    "appsHeading": "Apps",
+    "allApps": "All apps"
+  },
+  "detail": {
+    "eyebrow": "Device",
+    "title": "Device",
+    "pairNew": "Pair new device",
+    "pushNow": "Push now",
+    "nowShowing": "Now showing",
+    "battery": "Battery",
+    "wifi": "Wi-Fi",
+    "firmware": "Firmware",
+    "uptime": "Uptime",
+    "behaviour": "Behaviour",
+    "openSchedule": "Open schedule",
+    "name": "Name",
+    "refresh": "Refresh",
+    "followSchedule": "Follow schedule",
+    "sleepFrom": "Sleep from",
+    "sleepUntil": "Sleep until",
+    "recentRequests": "Recent requests"
+  },
+  "pair": {
+    "eyebrow": "Device / new",
+    "title": "Pair a device",
+    "cancel": "Cancel",
+    "finish": "Finish pairing",
+    "pointHere": "Point the device here",
+    "serverUrl": "Server URL",
+    "copyUrl": "Copy URL",
+    "waiting": "Wait for it to call home",
+    "claim": "Claim",
+    "nameIt": "Name it",
+    "name": "Name",
+    "startWith": "Start with",
+    "emptySchedule": "Empty schedule",
+    "sleep": "Sleep",
+    "localOnly": "Pairing is local only"
+  }
+}

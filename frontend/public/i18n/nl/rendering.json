@@ -1,0 +1,30 @@
+{
+  "history": {
+    "eyebrow": "Renders",
+    "title": "Renderhistorie",
+    "clearOlder": "Oudere wissen",
+    "app": "App",
+    "allApps": "Alle apps",
+    "day": "Dag",
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "onlyErrors": "Alleen fouten",
+    "onDevice": "op apparaat",
+    "slow": "traag",
+    "failed": "Render mislukt"
+  },
+  "detail": {
+    "eyebrow": "Renderhistorie",
+    "title": "Renderdetail",
+    "downloadPng": "PNG downloaden",
+    "downloadBmp": "BMP downloaden",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "details": "Details",
+    "rendered": "Gerenderd",
+    "duration": "Duur",
+    "file": "Bestand",
+    "slide": "Slide",
+    "reRender": "Nu opnieuw renderen"
+  }
+}

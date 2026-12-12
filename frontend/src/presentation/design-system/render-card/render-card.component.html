@@ -1,0 +1,13 @@
+<button type="button" class="card" [attr.data-selected]="selected() || null" (click)="opened.emit()">
+  <eink-device-preview [imageUrl]="imageUrl()" [alt]="imageAlt()" [layout]="layout()" />
+  <span class="heading">
+    <span class="time">{{ timeLabel() }}</span>
+    @if (statusLabel(); as label) {
+      <eink-pill [variant]="statusVariant()">{{ label }}</eink-pill>
+    }
+  </span>
+  <span class="title">{{ title() }}</span>
+  @if (meta(); as text) {
+    <span class="meta">{{ text }}</span>
+  }
+</button>

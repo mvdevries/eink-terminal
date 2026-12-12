@@ -1,0 +1,33 @@
+{
+  "appName": "EInk terminal",
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "copy": "Copy",
+    "close": "Close",
+    "add": "Add"
+  },
+  "weekdays": {
+    "monday": "Mon",
+    "tuesday": "Tue",
+    "wednesday": "Wed",
+    "thursday": "Thu",
+    "friday": "Fri",
+    "saturday": "Sat",
+    "sunday": "Sun"
+  },
+  "status": {
+    "ok": "ok",
+    "pending": "pending",
+    "error": "error",
+    "live": "live",
+    "now": "now"
+  },
+  "layout": {
+    "full": "full",
+    "half": "half",
+    "split": "split"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "overview": {
+    "eyebrow": "Vandaag",
+    "title": "Overzicht",
+    "syncApps": "Apps synchroniseren",
+    "pushToDevice": "Naar apparaat sturen",
+    "battery": "Batterij",
+    "nextRefresh": "Volgende verversing",
+    "lastSeen": "Laatst gezien",
+    "todayPlan": "Vandaag",
+    "editSchedule": "Planning bewerken",
+    "appsHeading": "Apps",
+    "allApps": "Alle apps"
+  },
+  "detail": {
+    "eyebrow": "Apparaat",
+    "title": "Apparaat",
+    "pairNew": "Nieuw apparaat koppelen",
+    "pushNow": "Nu sturen",
+    "nowShowing": "Nu zichtbaar",
+    "battery": "Batterij",
+    "wifi": "Wifi",
+    "firmware": "Firmware",
+    "uptime": "Uptime",
+    "behaviour": "Gedrag",
+    "openSchedule": "Planning openen",
+    "name": "Naam",
+    "refresh": "Verversing",
+    "followSchedule": "Planning volgen",
+    "sleepFrom": "Slaap vanaf",
+    "sleepUntil": "Slaap tot",
+    "recentRequests": "Recente verzoeken"
+  },
+  "pair": {
+    "eyebrow": "Apparaat / nieuw",
+    "title": "Apparaat koppelen",
+    "cancel": "Annuleren",
+    "finish": "Koppelen afronden",
+    "pointHere": "Wijs het apparaat hierheen",
+    "serverUrl": "Server-URL",
+    "copyUrl": "URL kopiëren",
+    "waiting": "Wacht tot het contact opneemt",
+    "claim": "Claimen",
+    "nameIt": "Geef het een naam",
+    "name": "Naam",
+    "startWith": "Beginnen met",
+    "emptySchedule": "Lege planning",
+    "sleep": "Slaap",
+    "localOnly": "Koppelen gebeurt alleen lokaal"
+  }
+}

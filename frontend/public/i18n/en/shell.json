@@ -1,0 +1,38 @@
+{
+  "brand": {
+    "primary": "EInk",
+    "secondary": "terminal"
+  },
+  "navigation": {
+    "label": "Main",
+    "skipToContent": "Skip to content",
+    "overview": "Overview",
+    "schedule": "Schedule",
+    "apps": "Apps",
+    "history": "Render history",
+    "device": "Device",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "toasts": {
+    "label": "Notifications",
+    "dismiss": "Dismiss"
+  },
+  "titles": {
+    "setup": "Set up",
+    "signIn": "Sign in",
+    "overview": "Overview",
+    "device": "Device",
+    "pairDevice": "Pair device",
+    "schedule": "Schedule",
+    "dayPlans": "Day plans",
+    "block": "Block",
+    "addSlide": "Add slide",
+    "apps": "Apps",
+    "appDetail": "App",
+    "history": "Render history",
+    "renderDetail": "Render detail",
+    "settings": "Settings",
+    "changePassword": "Change password"
+  }
+}

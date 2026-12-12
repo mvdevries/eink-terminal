@@ -1,0 +1,20 @@
+<div class="strip">
+  @for (block of blocks(); track block.id) {
+    <span
+      class="segment"
+      [attr.data-fill]="block.fill"
+      [attr.title]="block.label"
+      [style.inset-inline-start.%]="(block.startMinutes / minutesPerDay) * 100"
+      [style.inline-size.%]="((block.endMinutes - block.startMinutes) / minutesPerDay) * 100"
+    ></span>
+  }
+  @let now = nowMinutes();
+  @if (now !== undefined) {
+    <span class="now" [style.inset-inline-start.%]="(now / minutesPerDay) * 100"></span>
+  }
+</div>
+<ol class="markers" aria-hidden="true">
+  @for (marker of markers; track marker) {
+    <li class="marker">{{ marker }}</li>
+  }
+</ol>

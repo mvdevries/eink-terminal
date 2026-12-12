@@ -1,0 +1,14 @@
+<div class="row" [attr.data-selected]="selected() || null">
+  <span class="position">{{ positionLabel() }}</span>
+  <eink-device-preview class="preview" [imageUrl]="imageUrl()" [alt]="imageAlt()" />
+  <button type="button" class="open" (click)="opened.emit()">
+    <span class="title">{{ title() }}</span>
+    @if (sources(); as text) {
+      <span class="sources">{{ text }}</span>
+    }
+  </button>
+  @if (layoutLabel(); as label) {
+    <eink-pill>{{ label }}</eink-pill>
+  }
+  <button type="button" class="remove" (click)="removed.emit()">{{ removeLabel() }}</button>
+</div>

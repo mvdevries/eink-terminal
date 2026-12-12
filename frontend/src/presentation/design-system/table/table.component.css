@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.head {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.head[data-align='end'] {
+  text-align: end;
+}

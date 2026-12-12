@@ -1,0 +1,26 @@
+{
+  "list": {
+    "eyebrow": "Geïnstalleerde apps",
+    "title": "Apps",
+    "upload": "App uploaden",
+    "app": "App",
+    "views": "Weergaven",
+    "version": "Versie",
+    "usedIn": "Gebruikt in",
+    "status": "Status",
+    "needsSettings": "instellingen nodig",
+    "invalid": "app.json ongeldig"
+  },
+  "detail": {
+    "eyebrow": "Apps",
+    "title": "App",
+    "renderTest": "Testrender",
+    "views": "Weergaven",
+    "files": "Bestanden",
+    "usedIn": "Gebruikt in",
+    "settings": "Instellingen",
+    "saveSettings": "Instellingen opslaan",
+    "secrets": "Secrets",
+    "delete": "App verwijderen"
+  }
+}

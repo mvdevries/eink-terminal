@@ -1,0 +1,19 @@
+<table class="table">
+  @if (caption(); as text) {
+    <caption class="visually-hidden">
+      {{
+        text
+      }}
+    </caption>
+  }
+  <thead>
+    <tr>
+      @for (column of columns(); track column.id) {
+        <th scope="col" class="head" [attr.data-align]="column.align ?? 'start'">{{ column.label }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    <ng-content />
+  </tbody>
+</table>

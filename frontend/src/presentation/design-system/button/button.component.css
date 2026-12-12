@@ -1,0 +1,17 @@
+:host {
+  display: inline-block;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-button);
+  border: var(--border);
+  background: transparent;
+  color: var(--c-text);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}

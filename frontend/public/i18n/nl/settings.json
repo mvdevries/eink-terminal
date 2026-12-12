@@ -1,0 +1,18 @@
+{
+  "page": {
+    "eyebrow": "Server",
+    "title": "Instellingen",
+    "save": "Wijzigingen opslaan",
+    "account": "Account",
+    "username": "Gebruikersnaam",
+    "password": "Wachtwoord",
+    "changePassword": "Wachtwoord wijzigen",
+    "refreshMin": "Minimale verversing",
+    "refreshMax": "Maximale verversing",
+    "retention": "Renders bewaren",
+    "idleMessage": "Rustbericht",
+    "timeZone": "Tijdzone",
+    "baseUrl": "Publieke basis-URL",
+    "storage": "Opslag"
+  }
+}

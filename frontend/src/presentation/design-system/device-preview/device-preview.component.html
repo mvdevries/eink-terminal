@@ -1,0 +1,11 @@
+<div
+  class="preview"
+  role="img"
+  [attr.aria-label]="alt()"
+  [attr.data-layout]="layout()"
+  [attr.data-hero]="hero() || null"
+  [attr.data-empty]="imageUrl() === undefined || null"
+  [style.background-image]="backgroundImage()"
+>
+  <ng-content />
+</div>

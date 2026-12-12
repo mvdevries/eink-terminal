@@ -1,0 +1,10 @@
+{
+  "invalid": "That input is not valid",
+  "unauthorized": "Sign-in required",
+  "forbidden": "Access denied",
+  "notFound": "Not found",
+  "conflict": "That conflicts with the current state",
+  "notImplemented": "Not available yet",
+  "unavailable": "The server is not reachable",
+  "unexpected": "Something went wrong"
+}

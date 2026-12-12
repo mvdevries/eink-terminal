@@ -1,0 +1,30 @@
+{
+  "history": {
+    "eyebrow": "Renders",
+    "title": "Render history",
+    "clearOlder": "Clear older",
+    "app": "App",
+    "allApps": "All apps",
+    "day": "Day",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "onlyErrors": "Only errors",
+    "onDevice": "on device",
+    "slow": "slow",
+    "failed": "Render failed"
+  },
+  "detail": {
+    "eyebrow": "Render history",
+    "title": "Render detail",
+    "downloadPng": "Download PNG",
+    "downloadBmp": "Download BMP",
+    "previous": "Previous",
+    "next": "Next",
+    "details": "Details",
+    "rendered": "Rendered",
+    "duration": "Duration",
+    "file": "File",
+    "slide": "Slide",
+    "reRender": "Re-render now"
+  }
+}

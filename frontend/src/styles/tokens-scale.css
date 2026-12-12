@@ -1,0 +1,44 @@
+:root {
+  --space-1: var(--primitive-space-4);
+  --space-2: var(--primitive-space-8);
+  --space-3: var(--primitive-space-12);
+  --space-4: var(--primitive-space-16);
+  --space-5: var(--primitive-space-24);
+  --space-6: var(--primitive-space-32);
+  --space-7: var(--primitive-space-40);
+  --space-8: var(--primitive-space-64);
+
+  --shell-padding-block: var(--space-6);
+  --shell-padding-inline: var(--space-7);
+  --section-gap: var(--space-5);
+  --nav-width: 220px;
+  --control-height: 44px;
+  --control-padding-button: 0 18px;
+  --control-padding-input: 0 12px;
+
+  --breakpoint-narrow: 768px;
+  --device-ratio-full: 5 / 3;
+  --device-ratio-half: 5 / 6;
+
+  --fs-display: 40px;
+  --lh-display: 44px;
+  --fs-dialog: 28px;
+  --lh-dialog: 32px;
+  --fs-heading: 22px;
+  --lh-heading: 28px;
+  --fs-subhead: 14px;
+  --lh-subhead: 20px;
+  --fs-body: 14px;
+  --lh-body: 20px;
+  --fs-small: 12px;
+  --lh-small: 16px;
+  --fs-eyebrow: 12px;
+  --fs-data: 18px;
+  --lh-data: 24px;
+  --fs-micro: 11px;
+  --lh-micro: 14px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+}

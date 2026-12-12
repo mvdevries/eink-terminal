@@ -1,0 +1,44 @@
+{
+  "schedule": {
+    "eyebrow": "One schedule per device",
+    "title": "Schedule",
+    "dayPlans": "Day plans",
+    "save": "Save schedule",
+    "newDayPlan": "New day plan",
+    "gaps": "gaps → fallback clock"
+  },
+  "dayPlans": {
+    "eyebrow": "Schedule",
+    "title": "Day plans",
+    "new": "New day plan",
+    "saveAssignments": "Save assignments",
+    "plan": "Plan",
+    "unused": "unused",
+    "onePerWeekday": "One plan per weekday",
+    "gapsAndSleep": "Gaps and sleep"
+  },
+  "block": {
+    "eyebrow": "Schedule",
+    "title": "Block",
+    "delete": "Delete block",
+    "save": "Save block",
+    "start": "Start",
+    "end": "End",
+    "rotateEvery": "Rotate every",
+    "order": "Order",
+    "inSequence": "In sequence",
+    "shuffle": "Shuffle",
+    "slides": "Slides",
+    "addSlide": "Add slide",
+    "fullScreen": "Full screen",
+    "leftRight": "Left + right"
+  },
+  "addSlide": {
+    "eyebrow": "Block",
+    "title": "Add slide",
+    "fullScreen": "Full screen",
+    "leftRight": "Left + right",
+    "leftView": "Left view",
+    "rightView": "Right view"
+  }
+}

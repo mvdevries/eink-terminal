@@ -1,0 +1,38 @@
+{
+  "brand": {
+    "primary": "EInk",
+    "secondary": "terminal"
+  },
+  "navigation": {
+    "label": "Hoofdmenu",
+    "skipToContent": "Naar de inhoud",
+    "overview": "Overzicht",
+    "schedule": "Planning",
+    "apps": "Apps",
+    "history": "Renderhistorie",
+    "device": "Apparaat",
+    "settings": "Instellingen",
+    "signOut": "Uitloggen"
+  },
+  "toasts": {
+    "label": "Meldingen",
+    "dismiss": "Sluiten"
+  },
+  "titles": {
+    "setup": "Instellen",
+    "signIn": "Inloggen",
+    "overview": "Overzicht",
+    "device": "Apparaat",
+    "pairDevice": "Apparaat koppelen",
+    "schedule": "Planning",
+    "dayPlans": "Dagplannen",
+    "block": "Blok",
+    "addSlide": "Slide toevoegen",
+    "apps": "Apps",
+    "appDetail": "App",
+    "history": "Renderhistorie",
+    "renderDetail": "Renderdetail",
+    "settings": "Instellingen",
+    "changePassword": "Wachtwoord wijzigen"
+  }
+}

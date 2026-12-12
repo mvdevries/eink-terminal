@@ -1,0 +1,12 @@
+<button
+  class="button"
+  [attr.type]="type()"
+  [attr.data-variant]="variant()"
+  [attr.data-busy]="busy() || null"
+  [attr.aria-busy]="busy() || null"
+  [attr.aria-disabled]="busy() ? 'true' : null"
+  [disabled]="disabled()"
+  (click)="handleClick($event)"
+>
+  <ng-content />
+</button>

@@ -1,0 +1,44 @@
+{
+  "schedule": {
+    "eyebrow": "Eén planning per apparaat",
+    "title": "Planning",
+    "dayPlans": "Dagplannen",
+    "save": "Planning opslaan",
+    "newDayPlan": "Nieuw dagplan",
+    "gaps": "gaten → terugvalklok"
+  },
+  "dayPlans": {
+    "eyebrow": "Planning",
+    "title": "Dagplannen",
+    "new": "Nieuw dagplan",
+    "saveAssignments": "Koppelingen opslaan",
+    "plan": "Plan",
+    "unused": "ongebruikt",
+    "onePerWeekday": "Eén plan per weekdag",
+    "gapsAndSleep": "Gaten en slaap"
+  },
+  "block": {
+    "eyebrow": "Planning",
+    "title": "Blok",
+    "delete": "Blok verwijderen",
+    "save": "Blok opslaan",
+    "start": "Start",
+    "end": "Einde",
+    "rotateEvery": "Wisselen elke",
+    "order": "Volgorde",
+    "inSequence": "In volgorde",
+    "shuffle": "Willekeurig",
+    "slides": "Slides",
+    "addSlide": "Slide toevoegen",
+    "fullScreen": "Volledig scherm",
+    "leftRight": "Links + rechts"
+  },
+  "addSlide": {
+    "eyebrow": "Blok",
+    "title": "Slide toevoegen",
+    "fullScreen": "Volledig scherm",
+    "leftRight": "Links + rechts",
+    "leftView": "Linkerweergave",
+    "rightView": "Rechterweergave"
+  }
+}

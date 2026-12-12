@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-3);
+  border: var(--border);
+  background: var(--c-surface);
+  text-align: start;
+}
+
+.card[data-selected] {
+  box-shadow: var(--shadow-selected);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time,
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+
+.meta {
+  color: var(--c-text-muted);
+}

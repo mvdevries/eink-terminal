@@ -1,0 +1,30 @@
+:root {
+  --primitive-paper: #f4f2ec;
+  --primitive-white: #ffffff;
+  --primitive-sunken: #efece4;
+  --primitive-ink: #111111;
+  --primitive-muted: #5a5852;
+  --primitive-line: #d9d5ca;
+  --primitive-night: #e8e4d8;
+  --primitive-signal: #c2410c;
+
+  --primitive-device-0: #000000;
+  --primitive-device-1: #555555;
+  --primitive-device-2: #aaaaaa;
+  --primitive-device-3: #ffffff;
+
+  --primitive-space-4: 4px;
+  --primitive-space-8: 8px;
+  --primitive-space-12: 12px;
+  --primitive-space-16: 16px;
+  --primitive-space-24: 24px;
+  --primitive-space-32: 32px;
+  --primitive-space-40: 40px;
+  --primitive-space-64: 64px;
+
+  --primitive-font-serif: 'Newsreader', Georgia, serif;
+  --primitive-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --primitive-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --primitive-overlay-ink: rgb(17 17 17 / 0.45);
+}

@@ -1,0 +1,33 @@
+:root {
+  --c-page: var(--primitive-paper);
+  --c-surface: var(--primitive-white);
+  --c-sunken: var(--primitive-sunken);
+  --c-text: var(--primitive-ink);
+  --c-text-muted: var(--primitive-muted);
+  --c-border: var(--primitive-ink);
+  --c-line: var(--primitive-line);
+  --c-night: var(--primitive-night);
+  --c-signal: var(--primitive-signal);
+  --c-primary: var(--primitive-ink);
+  --c-on-primary: var(--primitive-paper);
+  --c-overlay: var(--primitive-overlay-ink);
+
+  --c-device-black: var(--primitive-device-0);
+  --c-device-dark: var(--primitive-device-1);
+  --c-device-light: var(--primitive-device-2);
+  --c-device-white: var(--primitive-device-3);
+
+  --font-serif: var(--primitive-font-serif);
+  --font-sans: var(--primitive-font-sans);
+  --font-mono: var(--primitive-font-mono);
+
+  --border: 1px solid var(--c-border);
+  --border-line: 1px solid var(--c-line);
+  --border-dashed: 1px dashed var(--c-text-muted);
+  --radius: 0;
+  --shadow-device: 6px 6px 0 var(--c-border);
+  --shadow-selected: 4px 4px 0 var(--c-border);
+
+  --focus-ring: 2px solid var(--c-signal);
+  --focus-offset: 2px;
+}
