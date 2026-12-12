@@ -1,0 +1,25 @@
+{
+  "slug": "woonwerk",
+  "name": "WoonWerk",
+  "version": "1.0.0",
+  "views": [
+    { "key": "full", "name": "Reistijd", "template": "full", "entry": "views/full.html" }
+  ],
+  "settings": [
+    { "key": "origin", "label": "Vertrekadres (thuis)", "type": "string", "required": true },
+    { "key": "destination", "label": "Aankomstadres (werk)", "type": "string", "required": true },
+    { "key": "originLabel", "label": "Naam vertrekpunt", "type": "string", "default": "Thuis" },
+    { "key": "destinationLabel", "label": "Naam aankomstpunt", "type": "string", "default": "Werk" },
+    { "key": "utcOffsetHours", "label": "Tijdzone (uren t.o.v. UTC)", "type": "number", "min": -12, "max": 14, "default": 1 }
+  ],
+  "secrets": [
+    { "key": "apiKey", "label": "Google Maps-API-sleutel" }
+  ],
+  "data": { "entry": "data.js", "ttl": 300, "allowedHosts": ["maps.googleapis.com"] },
+  "files": [
+    "views/full.html",
+    "assets/style.css",
+    "assets/view.js",
+    "data.js"
+  ]
+}

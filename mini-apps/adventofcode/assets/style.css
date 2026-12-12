@@ -1,0 +1,53 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { width: 800px; height: 480px; position: relative; overflow: hidden; font-family: Inter, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.frame { position: absolute; left: 2px; top: 2px; width: 796px; height: 476px; overflow: hidden; }
+.header { height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #000; }
+.header-title { display: flex; align-items: center; gap: 10px; }
+.header-title h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+.meta { font-size: 13px; font-weight: 600; color: #555; white-space: nowrap; }
+.mine-panel { position: absolute; left: 12px; top: 50px; width: 352px; height: 418px; display: flex; flex-direction: column; }
+.mine-top { display: flex; align-items: flex-end; justify-content: space-between; }
+.label { font-size: 12px; font-weight: 700; color: #555; }
+.stars-line { display: flex; align-items: baseline; gap: 6px; }
+.stars-count { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+.stars-of { font-size: 20px; font-weight: 700; color: #555; }
+.numbers { display: flex; gap: 16px; text-align: right; }
+.number { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.number small { font-size: 14px; color: #555; }
+.progress { height: 11px; margin-top: 10px; border: 1.5px solid #000; border-radius: 5px; overflow: hidden; display: flex; }
+.progress-done { background: #000; }
+.progress-open { background: repeating-linear-gradient(45deg, #aaa 0 1.5px, #fff 1.5px 6px); }
+.progress-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #555; margin-top: 3px; }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.tile { height: 66px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid #000; }
+.tile.done { background: #000; color: #fff; }
+.tile.today { border-width: 3px; background: repeating-linear-gradient(45deg, #aaa 0 1.5px, #fff 1.5px 6px); }
+.tile.locked { border-style: dashed; border-color: #555; color: #555; }
+.tile-day { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 17px; font-weight: 800; }
+.tile-stars { display: flex; gap: 2px; }
+.next { margin-top: auto; border: 2px solid #000; border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; }
+.next.inverted { background: #000; color: #fff; }
+.next-label { font-size: 12px; font-weight: 700; color: #555; }
+.next.inverted .next-label { color: #fff; }
+.next-text { font-size: 15px; font-weight: 800; }
+.next-big { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+.divider { position: absolute; left: 376px; top: 40px; width: 2px; height: 436px; background: #000; }
+.board { position: absolute; left: 390px; top: 50px; width: 394px; height: 418px; }
+.board-head { display: flex; font-size: 11px; font-weight: 700; color: #555; padding: 0 8px 6px; border-bottom: 1.5px solid #000; }
+.col-rank { width: 26px; }
+.col-name { flex: 1; min-width: 0; }
+.col-track { width: 150px; }
+.col-stars { width: 30px; text-align: right; }
+.col-points { width: 42px; text-align: right; }
+.row { height: 33px; display: flex; align-items: center; padding: 0 8px; font-size: 14px; border-bottom: 1px solid #aaa; }
+.row.me { background: #000; color: #fff; border-radius: 4px; }
+.row .col-rank { font-weight: 800; }
+.row .col-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.row .col-stars { font-weight: 800; }
+.row .col-points { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; font-weight: 700; }
+.track { height: 10px; border: 1.5px solid #000; border-radius: 2px; display: block; }
+.row.me .track { border-color: #fff; }
+.bar { display: block; height: 100%; background: #000; }
+.row.me .bar { background: #fff; }
+.board-foot { display: flex; justify-content: space-between; padding: 8px 8px 0; font-size: 11px; font-weight: 700; color: #555; }
