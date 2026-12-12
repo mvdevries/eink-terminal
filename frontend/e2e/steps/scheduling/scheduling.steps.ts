@@ -2,8 +2,8 @@ import { expect } from '@playwright/test';
 import { mockSchedulingApi } from '../../support/scheduling-mock';
 import { Given, Then, When } from '../../support/bdd';
 
-Given('the schedule has a day plan {string} with a block from 08:00 to 09:00', async ({ page }) => {
-  await mockSchedulingApi(page);
+Given('the schedule has a day plan {string} with a block from 08:00 to 09:00', async ({ page }, planName: string) => {
+  await mockSchedulingApi(page, planName);
 });
 
 When('I open the block {string} in the grid', async ({ page }, label: string) => {

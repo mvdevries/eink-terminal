@@ -60,11 +60,11 @@ function app(): unknown {
   };
 }
 
-export async function mockSchedulingApi(page: Page): Promise<void> {
+export async function mockSchedulingApi(page: Page, planName = 'Workday'): Promise<void> {
   const plans: MockPlan[] = [
     {
       id: 'plan-1',
-      name: 'Workday',
+      name: planName,
       blocks: [
         {
           id: 'block-1',
