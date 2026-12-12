@@ -21,4 +21,124 @@ public sealed class Block : Entity<BlockId>
     public Rotation Rotation { get; private set; }
 
     public IReadOnlyList<Slide> Slides => _slides;
+
+    internal static Result<Block> Create(TimeOnly start, TimeOnly end, int intervalSeconds, int order, Rotation rotation)
+    {
+        var validation = ValidateWindow(start, end, intervalSeconds);
+        if (validation.IsFailure)
+        {
+            return validation.Error;
+        }
+
+        return new Block
+        {
+            Id = BlockId.New(),
+            Start = start,
+            End = end,
+            IntervalSeconds = intervalSeconds,
+            Order = order,
+            Rotation = rotation,
+        };
+    }
+
+    internal Result Apply(TimeOnly start, TimeOnly end, int intervalSeconds, Rotation rotation)
+    {
+        var validation = ValidateWindow(start, end, intervalSeconds);
+        if (validation.IsFailure)
+        {
+            return validation;
+        }
+
+        Start = start;
+        End = end;
+        IntervalSeconds = intervalSeconds;
+        Rotation = rotation;
+        return Result.Success();
+    }
+
+    internal void SetOrder(int order) => Order = order;
+
+    internal Result<Slide> AddSlide(Layout layout, IReadOnlyList<SlideViewDefinition> views)
+    {
+        var slide = Slide.Create(_slides.Count, layout, views);
+        if (slide.IsFailure)
+        {
+            return slide.Error;
+        }
+
+        _slides.Add(slide.Value);
+        return slide;
+    }
+
+    internal Result UpdateSlide(SlideId slideId, Layout layout, IReadOnlyList<SlideViewDefinition> views)
+    {
+        var slide = _slides.SingleOrDefault(value => value.Id == slideId);
+        if (slide is null)
+        {
+            return SchedulingErrors.SlideNotFound();
+        }
+
+        return slide.Apply(layout, views);
+    }
+
+    internal Result RemoveSlide(SlideId slideId)
+    {
+        var slide = _slides.SingleOrDefault(value => value.Id == slideId);
+        if (slide is null)
+        {
+            return SchedulingErrors.SlideNotFound();
+        }
+
+        _slides.Remove(slide);
+        Renumber();
+        return Result.Success();
+    }
+
+    internal Result ReorderSlides(IReadOnlyList<SlideId> order)
+    {
+        if (order.Count != _slides.Count || order.Distinct().Count() != _slides.Count
+            || order.Any(id => _slides.All(slide => slide.Id != id)))
+        {
+            return SchedulingErrors.IncompleteSlideOrder();
+        }
+
+        var position = 0;
+        foreach (var id in order)
+        {
+            _slides.Single(slide => slide.Id == id).SetOrder(position);
+            position++;
+        }
+
+        _slides.Sort((left, right) => left.Order.CompareTo(right.Order));
+        return Result.Success();
+    }
+
+    internal bool Overlaps(TimeOnly start, TimeOnly end) => Start < end && start < End;
+
+    private void Renumber()
+    {
+        var position = 0;
+        foreach (var slide in _slides.OrderBy(slide => slide.Order).ToList())
+        {
+            slide.SetOrder(position);
+            position++;
+        }
+
+        _slides.Sort((left, right) => left.Order.CompareTo(right.Order));
+    }
+
+    private static Result ValidateWindow(TimeOnly start, TimeOnly end, int intervalSeconds)
+    {
+        if (end <= start)
+        {
+            return SchedulingErrors.InvalidTimeRange();
+        }
+
+        if (intervalSeconds <= 0)
+        {
+            return SchedulingErrors.InvalidInterval();
+        }
+
+        return Result.Success();
+    }
 }

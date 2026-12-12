@@ -11,4 +11,11 @@ public sealed class ScheduleDay : Entity<ScheduleDayId>
     public DayOfWeek Weekday { get; private set; }
 
     public DayPlanId DayPlanId { get; private set; }
+
+    internal static ScheduleDay Create(DayOfWeek weekday, DayPlanId dayPlanId) => new()
+    {
+        Id = ScheduleDayId.New(),
+        Weekday = weekday,
+        DayPlanId = dayPlanId,
+    };
 }

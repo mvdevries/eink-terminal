@@ -15,4 +15,12 @@ public sealed class SlideView : Entity<SlideViewId>
     public ViewId ViewId { get; private set; }
 
     public JsonDocument? Settings { get; private set; }
+
+    internal static SlideView Create(SlideViewDefinition definition) => new()
+    {
+        Id = SlideViewId.New(),
+        Position = definition.Position,
+        ViewId = definition.ViewId,
+        Settings = definition.Settings,
+    };
 }
