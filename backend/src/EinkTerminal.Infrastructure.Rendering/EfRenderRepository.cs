@@ -1,4 +1,5 @@
 using EinkTerminal.Application.Features.Rendering;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Rendering;
 using EinkTerminal.Domain.Scheduling;
 using EinkTerminal.Infrastructure.Database;
@@ -31,13 +32,24 @@ public sealed class EfRenderRepository(DatabaseContext context) : IRenderReposit
             .OrderByDescending(render => render.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
     {
         var query = context.Renders.AsNoTracking().AsQueryable();
 
         if (status is not null)
         {
             query = query.Where(render => render.Status == status);
+        }
+
+        if (appId is { } filterAppId)
+        {
+            var appViewIds = await context.Apps.AsNoTracking()
+                .Where(app => app.Id == filterAppId)
+                .SelectMany(app => app.Views)
+                .Select(view => view.Id)
+                .ToListAsync(cancellationToken);
+
+            query = query.Where(render => appViewIds.Contains(render.ViewId!.Value));
         }
 
         if (beforeCreatedAt is not null)

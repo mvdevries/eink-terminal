@@ -24,7 +24,7 @@ public sealed class RenderingEndpoints : IEndpoint
             .WithName("RenderNow").Produces<RenderResponse>().Produces(StatusCodes.Status400BadRequest);
     }
 
-    private static async Task<IResult> GetRenders(string? status, string? cursor, int? take, IRenderCatalog catalog, CancellationToken cancellationToken)
+    private static async Task<IResult> GetRenders(string? status, Guid? appId, string? cursor, int? take, IRenderCatalog catalog, CancellationToken cancellationToken)
     {
         var parsedStatus = ParseStatus(status);
         if (status is not null && parsedStatus is null)
@@ -32,7 +32,7 @@ public sealed class RenderingEndpoints : IEndpoint
             return Error.Invalid("render.invalid_status", "Unknown render status filter.").ToProblem();
         }
 
-        var page = await catalog.ListAsync(new RenderQuery(parsedStatus, cursor, take ?? 0), cancellationToken);
+        var page = await catalog.ListAsync(new RenderQuery(parsedStatus, cursor, take ?? 0, appId is { } id ? new AppId(id) : null), cancellationToken);
         var items = page.Items.Select(ToSummary).ToList();
         return Results.Ok(new RenderPageResponse(items, page.NextCursor));
     }

@@ -1,3 +1,4 @@
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Rendering;
 using EinkTerminal.Domain.Scheduling;
 
@@ -13,7 +14,7 @@ public interface IRenderRepository
 
     Task<Render?> FindLatestOkForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken);
 
     Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken);
 

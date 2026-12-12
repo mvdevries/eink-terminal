@@ -1,8 +1,9 @@
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Rendering;
 
 namespace EinkTerminal.Application.Features.Rendering;
 
-public sealed record RenderQuery(RenderStatus? Status, string? Cursor, int Take);
+public sealed record RenderQuery(RenderStatus? Status, string? Cursor, int Take, AppId? AppId = null);
 
 public sealed record RenderPage(IReadOnlyList<Render> Items, string? NextCursor);
 

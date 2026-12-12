@@ -1,4 +1,5 @@
 using EinkTerminal.Application.Features.Rendering;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Rendering;
 using EinkTerminal.Domain.Scheduling;
 
@@ -10,7 +11,12 @@ public sealed class InMemoryRenderRepository : IRenderRepository
 
     public int RetentionDays { get; set; } = 7;
 
+    private readonly Dictionary<AppId, HashSet<ViewId>> _appViews = [];
+
     public IReadOnlyList<Render> Stored => _renders;
+
+    public void RegisterAppViews(AppId appId, params ViewId[] viewIds) =>
+        _appViews[appId] = [.. viewIds];
 
     public Task<Render?> FindFirstOkByContentHashAsync(string contentHash, CancellationToken cancellationToken) =>
         Task.FromResult(_renders
@@ -33,12 +39,18 @@ public sealed class InMemoryRenderRepository : IRenderRepository
             .OrderByDescending(render => render.CreatedAt)
             .FirstOrDefault());
 
-    public Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
     {
         IEnumerable<Render> query = _renders.OrderByDescending(render => render.CreatedAt);
         if (status is not null)
         {
             query = query.Where(render => render.Status == status);
+        }
+
+        if (appId is { } filterAppId)
+        {
+            var appViewIds = _appViews.GetValueOrDefault(filterAppId) ?? [];
+            query = query.Where(render => render.ViewId is { } viewId && appViewIds.Contains(viewId));
         }
 
         if (beforeCreatedAt is not null)

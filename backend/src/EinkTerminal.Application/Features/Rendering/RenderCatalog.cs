@@ -23,7 +23,7 @@ public sealed class RenderCatalog(IRenderRepository repository, IImageStore imag
     {
         var take = query.Take <= 0 ? DefaultTake : Math.Min(query.Take, MaxTake);
         var before = RenderCursor.Decode(query.Cursor);
-        var items = await repository.ListPageAsync(query.Status, before, take + 1, cancellationToken);
+        var items = await repository.ListPageAsync(query.Status, query.AppId, before, take + 1, cancellationToken);
 
         if (items.Count <= take)
         {
