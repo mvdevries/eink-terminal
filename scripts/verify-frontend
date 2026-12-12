@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+worktree="${1:-.}"
+frontend="$worktree/frontend"
+
+if [[ ! -f "$frontend/package.json" ]]; then
+  echo "verify-frontend: geen package.json gevonden in $frontend" >&2
+  exit 1
+fi
+
+cd "$frontend"
+
+echo ">>> npm ci"
+npm ci
+
+echo ">>> lint"
+npm run lint
+
+echo ">>> typecheck"
+npm run typecheck
+
+echo ">>> test"
+npm test
+
+echo ">>> build"
+npm run build
+
+echo ">>> verify-frontend groen"

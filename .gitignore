@@ -5,6 +5,8 @@
 .vscode/
 *.user
 
+.claude/worktrees/
+
 bin/
 obj/
 TestResults/

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+worktree="${1:-.}"
+backend="$worktree/backend"
+
+if [[ ! -f "$backend/EinkTerminal.slnx" ]]; then
+  echo "verify-backend: geen EinkTerminal.slnx gevonden in $backend" >&2
+  exit 1
+fi
+
+cd "$backend"
+
+echo ">>> dotnet build (Release)"
+dotnet build EinkTerminal.slnx -c Release
+
+echo ">>> dotnet format (verify)"
+dotnet format EinkTerminal.slnx --verify-no-changes
+
+echo ">>> dotnet test (Release)"
+dotnet test EinkTerminal.slnx -c Release
+
+echo ">>> verify-backend groen"
