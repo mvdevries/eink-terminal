@@ -54,11 +54,11 @@ describe('MgmtAuthRepository', () => {
     const pending = repository.signIn({ username: 'admin', password: 'wrong' });
     http
       .expectOne('/mgmt/auth/login')
-      .flush({ code: 'auth.invalid' }, { status: 401, statusText: 'Unauthorized' });
+      .flush({ title: 'auth.invalid_credentials' }, { status: 401, statusText: 'Unauthorized' });
 
     const result = await pending;
 
-    expect(result).toEqual({ ok: false, error: { kind: 'unauthorized', code: 'auth.invalid' } });
+    expect(result).toEqual({ ok: false, error: { kind: 'unauthorized', code: 'auth.invalid_credentials' } });
   });
 
   it('given credentials when setting up then they are posted to setup', async () => {

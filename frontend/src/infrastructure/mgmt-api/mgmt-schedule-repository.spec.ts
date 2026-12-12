@@ -103,7 +103,7 @@ describe('MgmtScheduleRepository', () => {
     const pending = repository.deleteDayPlan('plan-1');
     http
       .expectOne('/mgmt/day-plans/plan-1')
-      .flush({ code: 'day_plan.in_use' }, { status: 409, statusText: 'Conflict' });
+      .flush({ title: 'day_plan.in_use' }, { status: 409, statusText: 'Conflict' });
 
     const result = await pending;
 

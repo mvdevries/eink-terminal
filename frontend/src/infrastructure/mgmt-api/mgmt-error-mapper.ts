@@ -16,9 +16,17 @@ const STATUS_KINDS: Readonly<Record<number, MgmtErrorKind>> = {
   504: 'unavailable',
 };
 
+function stringField(body: object, field: string): string | undefined {
+  const value: unknown = (body as Record<string, unknown>)[field];
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
 function codeFrom(body: unknown, status: number): string {
-  if (typeof body === 'object' && body !== null && 'code' in body && typeof body.code === 'string') {
-    return body.code;
+  if (typeof body === 'object' && body !== null) {
+    const code = stringField(body, 'title') ?? stringField(body, 'code');
+    if (code !== undefined) {
+      return code;
+    }
   }
   return `http_${String(status)}`;
 }
