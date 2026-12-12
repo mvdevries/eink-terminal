@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EinkTerminal.Domain.Scheduling;
 
 namespace EinkTerminal.Application.Features.Rendering;
 
@@ -22,9 +23,34 @@ public static class SlideCompositionFactory
     }
 
     public static IReadOnlyList<RenderTarget> ToTargets(ResolvedSlide slide, Uri slideUrl) =>
-        slide.Placements
-            .Select(placement => ToTarget(placement, slideUrl))
+        slide.Layout == Layout.Split
+            ? [ToSplitTarget(slide, slideUrl)]
+            : slide.Placements
+                .Select(placement => ToTarget(placement, slideUrl))
+                .ToList();
+
+    private static RenderTarget ToSplitTarget(ResolvedSlide slide, Uri slideUrl)
+    {
+        var ordered = slide.Placements.OrderBy(placement => placement.Position).ToList();
+        var parts = ordered
+            .Select(placement => new RenderContentPart(
+                placement.ViewId,
+                SlideSettings.Hash(placement.EffectiveSettings),
+                placement.Width,
+                placement.Height))
             .ToList();
+        var contentKey = RenderContentKey.ForComposite(parts, SlideCompositionHtml.FullWidth, SlideCompositionHtml.FullHeight);
+        var primary = ordered[0];
+
+        return new RenderTarget(
+            slideUrl,
+            contentKey,
+            primary.Slug,
+            primary.ViewId,
+            primary.SlideViewId,
+            SlideCompositionHtml.FullWidth,
+            SlideCompositionHtml.FullHeight);
+    }
 
     private static RenderTarget ToTarget(SlidePlacement placement, Uri slideUrl)
     {

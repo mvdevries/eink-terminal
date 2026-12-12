@@ -43,4 +43,53 @@ public sealed class RenderContentKeyTests
 
         await Assert.That(key.Contains("800x480", StringComparison.Ordinal)).IsTrue();
     }
+
+    [Test]
+    public async Task Given_the_same_composite_parts_when_building_then_the_keys_match()
+    {
+        var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
+        var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
+
+        var first = RenderContentKey.ForComposite([left, right], 800, 480);
+        var second = RenderContentKey.ForComposite([left, right], 800, 480);
+
+        await Assert.That(first).IsEqualTo(second);
+    }
+
+    [Test]
+    public async Task Given_a_different_half_settings_hash_when_building_a_composite_then_the_keys_differ()
+    {
+        var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
+        var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
+        var changedRight = right with { SettingsHash = "xyz" };
+
+        var first = RenderContentKey.ForComposite([left, right], 800, 480);
+        var second = RenderContentKey.ForComposite([left, changedRight], 800, 480);
+
+        await Assert.That(first).IsNotEqualTo(second);
+    }
+
+    [Test]
+    public async Task Given_swapped_half_order_when_building_a_composite_then_the_keys_differ()
+    {
+        var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
+        var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
+
+        var first = RenderContentKey.ForComposite([left, right], 800, 480);
+        var second = RenderContentKey.ForComposite([right, left], 800, 480);
+
+        await Assert.That(first).IsNotEqualTo(second);
+    }
+
+    [Test]
+    public async Task Given_a_composite_key_when_building_then_it_carries_the_composite_size()
+    {
+        var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
+        var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
+
+        var key = RenderContentKey.ForComposite([left, right], 800, 480);
+
+        await Assert.That(key.Contains("800x480", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(key.Contains("400x480", StringComparison.Ordinal)).IsTrue();
+    }
 }
