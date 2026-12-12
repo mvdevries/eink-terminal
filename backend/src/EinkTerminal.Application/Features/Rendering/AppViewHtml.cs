@@ -72,7 +72,7 @@ public static class AppViewHtml
     private static bool IsTagBoundary(char value) =>
         value == '>' || value == '/' || char.IsWhiteSpace(value);
 
-    private static bool MatchesName(string document, string start, string name)
+    private static bool MatchesName(string document, int start, string name)
     {
         if (start + name.Length > document.Length)
         {
