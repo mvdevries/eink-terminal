@@ -34,7 +34,7 @@ class FakeAppRepository extends AppRepository {
   upload() {
     this.uploadCalls += 1;
     if (this.uploadFails) {
-      return Promise.resolve(failure({ kind: 'invalid' as const, code: 'fileMissing' }));
+      return Promise.resolve(failure({ kind: 'invalid' as const, code: 'app.file.missing' }));
     }
     return Promise.resolve(success({ id: 'app-2', name: 'Other' } as App));
   }
@@ -97,7 +97,7 @@ describe('AppsFeature', () => {
 
     expect(id).toBeUndefined();
     expect(repository.uploadCalls).toBe(0);
-    expect(feature.uploadError()?.code).toBe('invalidPackage');
+    expect(feature.uploadError()?.code).toBe('app.package.not_zip');
   });
 
   it('given a valid zip when uploading then the new id is returned and the list reloads', async () => {
@@ -115,12 +115,12 @@ describe('AppsFeature', () => {
     const id = await feature.upload(zip('other.zip'));
 
     expect(id).toBeUndefined();
-    expect(feature.uploadError()?.code).toBe('fileMissing');
+    expect(feature.uploadError()?.code).toBe('app.file.missing');
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.fileMissing');
   });
 
   it('given an unknown error code when translating then the generic kind text is used', () => {
     expect(appErrorKey({ kind: 'unavailable', code: 'whatever' })).toBe('errors.unavailable');
-    expect(appErrorKey({ kind: 'conflict', code: 'appInUse' })).toBe('apps.errors.appInUse');
+    expect(appErrorKey({ kind: 'conflict', code: 'app.in_use' })).toBe('apps.errors.appInUse');
   });
 });

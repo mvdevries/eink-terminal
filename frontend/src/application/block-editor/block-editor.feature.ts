@@ -10,7 +10,7 @@ import { ToastsFeature } from '../toasts/toasts.feature';
 
 export type SlideMove = 'earlier' | 'later';
 
-const INVALID_BLOCK_ERROR: MgmtError = { kind: 'invalid', code: 'invalid_time_range' };
+const INVALID_BLOCK_ERROR: MgmtError = { kind: 'invalid', code: 'block.invalid_time_range' };
 const NO_BLOCK_ERROR: MgmtError = { kind: 'notFound', code: 'notFound' };
 
 @Injectable({ providedIn: 'root' })

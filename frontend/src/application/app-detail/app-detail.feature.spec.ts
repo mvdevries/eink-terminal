@@ -65,7 +65,7 @@ class FakeAppRepository extends AppRepository {
   }
   upload(appPackage: AppPackage) {
     if (this.uploadFails) {
-      return Promise.resolve(failure({ kind: 'invalid' as const, code: 'manifestInvalid' }));
+      return Promise.resolve(failure({ kind: 'invalid' as const, code: 'app.manifest.unreadable' }));
     }
     this.app = buildApp({ version: appPackage.fileName });
     return Promise.resolve(success(this.app));
@@ -164,14 +164,14 @@ describe('AppDetailFeature', () => {
     const updated = await feature.updatePackage(zip('notes.txt'));
 
     expect(updated).toBe(false);
-    expect(feature.uploadError()?.code).toBe('invalidPackage');
+    expect(feature.uploadError()?.code).toBe('app.package.not_zip');
   });
 
   it('given an empty zip when updating then it is rejected', async () => {
     const updated = await feature.updatePackage(zip('app.zip', 0));
 
     expect(updated).toBe(false);
-    expect(feature.uploadError()?.code).toBe('invalidPackage');
+    expect(feature.uploadError()?.code).toBe('app.package.empty');
   });
 
   it('given a valid zip when updating then the app is replaced in place', async () => {
@@ -187,7 +187,7 @@ describe('AppDetailFeature', () => {
 
     await feature.updatePackage(zip('app.zip'));
 
-    expect(feature.uploadError()?.code).toBe('manifestInvalid');
+    expect(feature.uploadError()?.code).toBe('app.manifest.unreadable');
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.manifestInvalid');
   });
 

@@ -2,7 +2,7 @@ import { authErrorKey, signInErrorKey } from './auth-error-keys';
 
 describe('authErrorKey', () => {
   it('given a known error code when mapped then the code specific key is returned', () => {
-    const key = authErrorKey({ kind: 'invalid', code: 'current_password_incorrect' });
+    const key = authErrorKey({ kind: 'invalid', code: 'auth.invalid_credentials' });
 
     expect(key).toBe('auth.errors.currentPasswordIncorrect');
   });

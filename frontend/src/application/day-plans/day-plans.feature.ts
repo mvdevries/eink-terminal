@@ -6,8 +6,8 @@ import { ScheduleRepository } from '../../domain/repositories/schedule-repositor
 import { ScheduleFeature } from '../schedule/schedule.feature';
 import { ToastsFeature } from '../toasts/toasts.feature';
 
-const NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'name_required' };
-const DAY_PLAN_IN_USE_ERROR: MgmtError = { kind: 'conflict', code: 'day_plan_in_use' };
+const NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'day_plan.empty_name' };
+const DAY_PLAN_IN_USE_ERROR: MgmtError = { kind: 'conflict', code: 'day_plan.in_use' };
 const NOT_LOADED_ERROR: MgmtError = { kind: 'unexpected', code: 'unexpected' };
 
 @Injectable({ providedIn: 'root' })

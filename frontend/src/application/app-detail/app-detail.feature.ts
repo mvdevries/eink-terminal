@@ -19,7 +19,7 @@ import {
   validateSettings,
 } from './settings-form';
 
-const APP_IN_USE_ERROR: MgmtError = { kind: 'conflict', code: 'appInUse' };
+const APP_IN_USE_ERROR: MgmtError = { kind: 'conflict', code: 'app.in_use' };
 
 @Injectable({ providedIn: 'root' })
 export class AppDetailFeature {

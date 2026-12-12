@@ -39,7 +39,7 @@ describe('DayPlansFeature', () => {
     const created = await feature.create('   ');
 
     expect(created).toBeUndefined();
-    expect(feature.error()?.code).toBe('name_required');
+    expect(feature.error()?.code).toBe('day_plan.empty_name');
     expect(repository.calls).not.toContain('createDayPlan');
   });
 
@@ -57,7 +57,7 @@ describe('DayPlansFeature', () => {
     const removed = await feature.remove('plan-1');
 
     expect(removed).toBe(false);
-    expect(feature.error()?.code).toBe('day_plan_in_use');
+    expect(feature.error()?.code).toBe('day_plan.in_use');
     expect(repository.calls).not.toContain('deleteDayPlan');
   });
 

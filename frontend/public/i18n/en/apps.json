@@ -56,9 +56,12 @@
   "errors": {
     "appInUse": "This app is used in slides and cannot be deleted",
     "invalidPackage": "Choose a non-empty .zip file",
+    "packageTooLarge": "This package is too large",
     "manifestInvalid": "The app.json in this package is not valid",
     "fileMissing": "A file declared in app.json is missing from the package",
-    "invalidSettings": "The settings are not valid"
+    "fileInvalid": "A file in this package is not allowed",
+    "invalidSettings": "The settings are not valid",
+    "dataScriptFailed": "The data script of this app failed"
   },
   "toasts": {
     "uploaded": "{{name}} installed",

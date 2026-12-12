@@ -10,7 +10,7 @@ import { ToastsFeature } from '../toasts/toasts.feature';
 
 export const PENDING_POLL_INTERVAL_MS = 5000;
 
-export const PAIRING_NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'name.required' };
+export const PAIRING_NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'device.name_required' };
 
 @Injectable({ providedIn: 'root' })
 export class PairingFeature {

@@ -108,6 +108,11 @@
     "day_plan_in_use": "Dit dagplan wordt nog op een weekdag gebruikt. Koppel eerst een ander plan aan die dagen.",
     "name_required": "Vul een naam in",
     "no_device": "Er is nog geen apparaat gekoppeld, dus er is geen rooster om te tonen",
-    "view_required": "Kies een view voor elke plek"
+    "view_required": "Kies een view voor elke plek",
+    "duplicate_weekday": "Elke weekdag kan maar één plan gebruiken",
+    "unknown_day_plan": "Dat dagplan hoort niet bij dit rooster",
+    "invalid_full_layout": "Een volledige slide heeft precies één view nodig",
+    "invalid_split_layout": "Een gesplitste slide heeft een linker- en een rechterview nodig",
+    "incomplete_order": "De slidevolgorde moet elke slide precies één keer bevatten"
   }
 }

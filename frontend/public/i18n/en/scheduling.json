@@ -108,6 +108,11 @@
     "day_plan_in_use": "This day plan is still used on a weekday. Assign another plan to those days first.",
     "name_required": "Enter a name",
     "no_device": "No device is paired yet, so there is no schedule to show",
-    "view_required": "Choose a view for every position"
+    "view_required": "Choose a view for every position",
+    "duplicate_weekday": "Each weekday can use only one plan",
+    "unknown_day_plan": "That day plan does not belong to this schedule",
+    "invalid_full_layout": "A full slide needs exactly one view",
+    "invalid_split_layout": "A split slide needs a left and a right view",
+    "incomplete_order": "The slide order must list every slide exactly once"
   }
 }

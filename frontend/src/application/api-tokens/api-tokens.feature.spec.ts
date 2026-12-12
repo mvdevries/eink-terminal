@@ -50,7 +50,7 @@ describe('ApiTokensFeature', () => {
   });
 
   it('given a failing create when created then the error is exposed and no secret is shown', async () => {
-    repository.failure = { kind: 'invalid', code: 'token_name_required' };
+    repository.failure = { kind: 'invalid', code: 'auth.api_token.name_required' };
 
     const created = await feature.create('');
 

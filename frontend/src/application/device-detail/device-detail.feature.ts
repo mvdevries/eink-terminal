@@ -9,7 +9,7 @@ import { PreviewUrls } from '../devices/preview-urls';
 import { IDLE, Loadable } from '../loadable';
 import { ToastsFeature } from '../toasts/toasts.feature';
 
-export const NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'name.required' };
+export const NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'device.name_required' };
 
 @Injectable({ providedIn: 'root' })
 export class DeviceDetailFeature {

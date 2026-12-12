@@ -56,9 +56,12 @@
   "errors": {
     "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",
     "invalidPackage": "Kies een .zip-bestand dat niet leeg is",
+    "packageTooLarge": "Dit pakket is te groot",
     "manifestInvalid": "De app.json in dit pakket is niet geldig",
     "fileMissing": "Een bestand uit app.json ontbreekt in het pakket",
-    "invalidSettings": "De instellingen zijn niet geldig"
+    "fileInvalid": "Een bestand in dit pakket is niet toegestaan",
+    "invalidSettings": "De instellingen zijn niet geldig",
+    "dataScriptFailed": "Het datascript van deze app is mislukt"
   },
   "toasts": {
     "uploaded": "{{name}} geïnstalleerd",

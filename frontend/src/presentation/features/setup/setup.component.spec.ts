@@ -90,7 +90,7 @@ describe('SetupComponent', () => {
 
   it('given a rejected setup when submitted then the server error shows and nothing opens', async () => {
     await create();
-    repository.failure = { kind: 'conflict', code: 'setup_already_completed' };
+    repository.failure = { kind: 'conflict', code: 'auth.setup.already_completed' };
     fill('owner', 'generic-password', 'generic-password');
 
     await component['submit'](new Event('submit'));

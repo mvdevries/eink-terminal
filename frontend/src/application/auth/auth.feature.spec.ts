@@ -41,7 +41,7 @@ describe('AuthFeature', () => {
   });
 
   it('given a rejected setup when setting up then the error is exposed and nobody is authenticated', async () => {
-    repository.failure = { kind: 'conflict', code: 'setup_already_completed' };
+    repository.failure = { kind: 'conflict', code: 'auth.setup.already_completed' };
 
     const created = await feature.setUp({ username: 'owner', password: 'generic-password' });
 
@@ -51,7 +51,7 @@ describe('AuthFeature', () => {
   });
 
   it('given wrong credentials when signing in then the error is exposed', async () => {
-    repository.failure = { kind: 'unauthorized', code: 'invalid_credentials' };
+    repository.failure = { kind: 'unauthorized', code: 'auth.invalid_credentials' };
 
     const signedIn = await feature.signIn({ username: 'owner', password: 'wrong' });
 
@@ -60,7 +60,7 @@ describe('AuthFeature', () => {
   });
 
   it('given a previous error when signing in again then the error is cleared first', async () => {
-    repository.failure = { kind: 'unauthorized', code: 'invalid_credentials' };
+    repository.failure = { kind: 'unauthorized', code: 'auth.invalid_credentials' };
     await feature.signIn({ username: 'owner', password: 'wrong' });
     repository.failure = undefined;
 
@@ -82,7 +82,7 @@ describe('AuthFeature', () => {
   });
 
   it('given a password change when it is rejected then the error is exposed', async () => {
-    repository.failure = { kind: 'invalid', code: 'current_password_incorrect' };
+    repository.failure = { kind: 'invalid', code: 'auth.invalid_credentials' };
 
     const changed = await feature.changePassword({
       currentPassword: 'old',

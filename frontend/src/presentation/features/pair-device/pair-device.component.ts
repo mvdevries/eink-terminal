@@ -83,7 +83,13 @@ export class PairDeviceComponent {
     if (error === undefined) {
       return undefined;
     }
-    return error.code === 'name.required' ? 'devices.pair.step3.nameRequired' : `errors.${error.kind}`;
+    if (error.code === 'device.name_required') {
+      return 'devices.pair.step3.nameRequired';
+    }
+    if (error.code === 'device.name_too_long') {
+      return 'devices.pair.step3.nameTooLong';
+    }
+    return `errors.${error.kind}`;
   });
 
   constructor() {

@@ -1,12 +1,22 @@
 import { MgmtError } from '../../domain/common/mgmt-error';
 
+const AUTH_PREFIX = 'auth.';
+
 const CODE_KEYS: Readonly<Record<string, string>> = {
-  invalid_credentials: 'auth.errors.invalidCredentials',
-  current_password_incorrect: 'auth.errors.currentPasswordIncorrect',
-  password_too_short: 'auth.errors.passwordTooShort',
-  setup_already_completed: 'auth.errors.setupAlreadyCompleted',
-  token_name_required: 'auth.errors.tokenNameRequired',
+  invalid_credentials: 'auth.errors.currentPasswordIncorrect',
+  'password.too_short': 'auth.errors.passwordTooShort',
+  'setup.already_completed': 'auth.errors.setupAlreadyCompleted',
+  'username.required': 'auth.errors.usernameRequired',
+  'api_token.name_required': 'auth.errors.tokenNameRequired',
 };
+
+function withoutPrefix(code: string): string {
+  return code.startsWith(AUTH_PREFIX) ? code.slice(AUTH_PREFIX.length) : code;
+}
+
+export function isInvalidCredentials(error: MgmtError): boolean {
+  return withoutPrefix(error.code) === 'invalid_credentials';
+}
 
 const KIND_KEYS: Readonly<Record<MgmtError['kind'], string>> = {
   invalid: 'errors.invalid',
@@ -20,7 +30,7 @@ const KIND_KEYS: Readonly<Record<MgmtError['kind'], string>> = {
 };
 
 export function authErrorKey(error: MgmtError): string {
-  return CODE_KEYS[error.code] ?? KIND_KEYS[error.kind];
+  return CODE_KEYS[withoutPrefix(error.code)] ?? KIND_KEYS[error.kind];
 }
 
 export function signInErrorKey(error: MgmtError): string {

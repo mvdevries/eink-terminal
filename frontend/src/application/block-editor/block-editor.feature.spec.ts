@@ -78,12 +78,12 @@ describe('BlockEditorFeature', () => {
 
   it('given a server rejection when saving then the error is kept', async () => {
     await feature.load('plan-1', 'block-1');
-    repository.failure = { kind: 'conflict', code: 'block_overlap' };
+    repository.failure = { kind: 'conflict', code: 'block.overlaps' };
 
     const saved = await feature.saveBlock(input('07:00', '10:00'));
 
     expect(saved).toBeUndefined();
-    expect(feature.error()?.code).toBe('block_overlap');
+    expect(feature.error()?.code).toBe('block.overlaps');
   });
 
   it('given a block when deleting it then the plan no longer holds it', async () => {

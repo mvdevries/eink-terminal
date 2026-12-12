@@ -117,7 +117,13 @@ export class DeviceDetailComponent {
     if (error === undefined) {
       return undefined;
     }
-    return error.code === 'name.required' ? 'devices.detail.renameRequired' : `errors.${error.kind}`;
+    if (error.code === 'device.name_required') {
+      return 'devices.detail.renameRequired';
+    }
+    if (error.code === 'device.name_too_long') {
+      return 'devices.detail.renameTooLong';
+    }
+    return `errors.${error.kind}`;
   });
 
   protected readonly title = computed(() => {
