@@ -10,7 +10,8 @@ public sealed record AppSummaryResponse(
     string Version,
     AppStatus Status,
     string? LastError,
-    int ViewCount);
+    int ViewCount,
+    int UsedInCount);
 
 public sealed record AppResponse(
     Guid Id,

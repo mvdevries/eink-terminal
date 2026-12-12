@@ -14,7 +14,9 @@ public sealed class GetAppsHandler(DatabaseContext context)
             .OrderBy(app => app.Name)
             .ToListAsync(cancellationToken);
 
-        return apps.Select(AppMapper.ToSummary).ToList();
+        var usedInCounts = await AppUsageQuery.CountPlacementsAsync(apps, context, cancellationToken);
+
+        return apps.Select(app => AppMapper.ToSummary(app, usedInCounts[app.Id])).ToList();
     }
 }
 

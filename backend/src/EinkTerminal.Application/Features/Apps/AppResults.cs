@@ -10,7 +10,8 @@ public sealed record AppSummary(
     string Version,
     AppStatus Status,
     string? LastError,
-    int ViewCount);
+    int ViewCount,
+    int UsedInCount);
 
 public sealed record AppDetail(
     Guid Id,
