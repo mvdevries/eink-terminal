@@ -1,6 +1,13 @@
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; color: #000; }
-body { width: 800px; height: 480px; position: relative; overflow: hidden; font-family: Inter, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+body { width: 800px; height: 480px; position: relative; overflow: hidden; font-family: "Inter", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .frame { position: absolute; left: 2px; top: 2px; width: 796px; height: 476px; overflow: hidden; }
 .header { height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #000; }
 .header-title { display: flex; align-items: center; gap: 10px; }

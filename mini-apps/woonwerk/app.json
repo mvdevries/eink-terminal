@@ -19,6 +19,8 @@
   "files": [
     "views/full.html",
     "assets/style.css",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
     "assets/view.js",
     "data.js"
   ]
