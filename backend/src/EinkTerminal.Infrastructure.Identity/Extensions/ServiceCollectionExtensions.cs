@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<IDeviceRequestVerifier, AccessTokenDeviceRequestVerifier>();
         services.AddSingleton<NonceCache>();
         services.AddSingleton<IHmacVerifier, HmacVerifier>();
 
