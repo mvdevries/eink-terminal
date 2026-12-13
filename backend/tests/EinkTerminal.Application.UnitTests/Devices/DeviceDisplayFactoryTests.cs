@@ -7,44 +7,47 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 
 public sealed class DeviceDisplayFactoryTests
 {
+    private const string IdleFilename = "idle-hash-0001";
+    private const string PendingFilename = "pending-hash-0001";
+    private const string ErrorFilename = "error-hash-0001";
     private const string IdleUrl = "http://localhost:5080/api/images/idle-hash-0001";
     private const string PendingUrl = "http://localhost:5080/api/images/pending-hash-0001";
     private const string ErrorUrl = "http://localhost:5080/api/images/error-hash-0001";
     private const string ContentUrl = "http://localhost:5080/api/images/slide-hash-0001";
 
     [Test]
-    public async Task given_a_pending_image_when_building_a_display_then_it_is_pending_without_a_render()
+    public async Task given_a_pending_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
     {
-        var display = DeviceDisplayFactory.Pending(PendingUrl, 60);
+        var display = DeviceDisplayFactory.Pending(PendingUrl, PendingFilename, 60);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Pending);
         await Assert.That(display.ImageUrl).IsEqualTo(PendingUrl);
-        await Assert.That(display.Filename).IsEqualTo(string.Empty);
+        await Assert.That(display.Filename).IsEqualTo(PendingFilename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(60);
         await Assert.That(display.RenderId).IsNull();
         await Assert.That(display.RenderedAt).IsNull();
     }
 
     [Test]
-    public async Task given_an_idle_image_when_building_a_display_then_it_is_idle_without_a_render()
+    public async Task given_an_idle_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
     {
-        var display = DeviceDisplayFactory.Idle(IdleUrl, 3600);
+        var display = DeviceDisplayFactory.Idle(IdleUrl, IdleFilename, 3600);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Idle);
         await Assert.That(display.ImageUrl).IsEqualTo(IdleUrl);
-        await Assert.That(display.Filename).IsEqualTo(string.Empty);
+        await Assert.That(display.Filename).IsEqualTo(IdleFilename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(3600);
         await Assert.That(display.RenderId).IsNull();
     }
 
     [Test]
-    public async Task given_an_error_image_when_building_a_display_then_it_is_error_without_a_render()
+    public async Task given_an_error_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
     {
-        var display = DeviceDisplayFactory.Error(ErrorUrl, 120);
+        var display = DeviceDisplayFactory.Error(ErrorUrl, ErrorFilename, 120);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Error);
         await Assert.That(display.ImageUrl).IsEqualTo(ErrorUrl);
-        await Assert.That(display.Filename).IsEqualTo(string.Empty);
+        await Assert.That(display.Filename).IsEqualTo(ErrorFilename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(120);
         await Assert.That(display.RenderId).IsNull();
     }

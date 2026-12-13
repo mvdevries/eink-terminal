@@ -45,7 +45,7 @@ public sealed class DeviceDisplayResolver(
     {
         var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Pending(), cancellationToken);
         return filename.IsSuccess
-            ? DeviceDisplayFactory.Pending(ImageUrl(filename.Value), refreshRateSeconds)
+            ? DeviceDisplayFactory.Pending(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
             : filename.Error;
     }
 
@@ -54,7 +54,7 @@ public sealed class DeviceDisplayResolver(
         var message = await IdleMessageAsync(cancellationToken);
         var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Idle(message), cancellationToken);
         return filename.IsSuccess
-            ? DeviceDisplayFactory.Idle(ImageUrl(filename.Value), refreshRateSeconds)
+            ? DeviceDisplayFactory.Idle(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
             : filename.Error;
     }
 
@@ -62,7 +62,7 @@ public sealed class DeviceDisplayResolver(
     {
         var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Error(failed.Error ?? string.Empty), cancellationToken);
         return filename.IsSuccess
-            ? DeviceDisplayFactory.Error(ImageUrl(filename.Value), refreshRateSeconds)
+            ? DeviceDisplayFactory.Error(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
             : filename.Error;
     }
 

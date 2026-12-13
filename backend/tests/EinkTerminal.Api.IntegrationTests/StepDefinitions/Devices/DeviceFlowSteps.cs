@@ -55,8 +55,11 @@ public sealed class DeviceFlowSteps(
     {
         using var json = await ReadJsonAsync();
         var filename = json.RootElement.GetProperty("filename").GetString();
+        var imageUrl = json.RootElement.GetProperty("image_url").GetString();
 
         await Assert.That(filename).StartsWith(FakeDeviceDisplayResolver.PendingPrefix);
+        await Assert.That(filename).IsNotEmpty();
+        await Assert.That(imageUrl).EndsWith($"/{filename}");
     }
 
     [When("de eigenaar het device claimt als {string}")]
