@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+version="$(tr -d '[:space:]' < "$repo_root/VERSION")"
+platform="${EINK_IMAGE_PLATFORM:-linux/amd64}"
+registry="${EINK_IMAGE_REGISTRY:-}"
+push=false
+save_to=""
+
+usage() {
+  echo "gebruik: scripts/build-images [--push] [--save <bestand.tar>]" >&2
+  echo "  EINK_IMAGE_REGISTRY  registry-prefix, bv. ghcr.io/<eigenaar> (leeg = lokale namen)" >&2
+  echo "  EINK_IMAGE_PLATFORM  doelplatform (standaard linux/amd64)" >&2
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --push) push=true; shift ;;
+    --save) save_to="${2:?--save vraagt een bestandsnaam}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage; exit 1 ;;
+  esac
+done
+
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "build-images: VERSION bevat geen geldige semver: '$version'" >&2
+  exit 1
+fi
+
+if [[ "$push" == true && -z "$registry" ]]; then
+  echo "build-images: --push vraagt EINK_IMAGE_REGISTRY" >&2
+  exit 1
+fi
+
+image_name() {
+  local name="eink-terminal-$1"
+  if [[ -n "$registry" ]]; then
+    echo "${registry%/}/$name"
+  else
+    echo "$name"
+  fi
+}
+
+images=()
+
+build_image() {
+  local name="$1" dockerfile="$2"
+  local image
+  image="$(image_name "$name")"
+  echo ">>> $image:$version ($platform)"
+  docker buildx build \
+    --platform "$platform" \
+    --file "$repo_root/$dockerfile" \
+    --tag "$image:$version" \
+    --tag "$image:latest" \
+    --label "org.opencontainers.image.version=$version" \
+    --label "org.opencontainers.image.revision=$(git -C "$repo_root" rev-parse HEAD)" \
+    --load \
+    "$repo_root"
+  images+=("$image:$version")
+  if [[ "$push" == true ]]; then
+    docker push "$image:$version"
+    docker push "$image:latest"
+  fi
+}
+
+build_image api infrastructure/Api.Dockerfile
+build_image render-worker infrastructure/RenderWorker.Dockerfile
+
+if [[ -n "$save_to" ]]; then
+  echo ">>> docker save -> $save_to"
+  docker save --output "$save_to" "${images[@]}"
+fi
+
+echo ">>> klaar: ${images[*]}"

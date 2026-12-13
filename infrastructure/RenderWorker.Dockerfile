@@ -1,8 +1,10 @@
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
+ARG TARGETARCH
 WORKDIR /src
+COPY VERSION ./
 COPY backend/global.json backend/Directory.Build.props backend/Directory.Packages.props backend/EinkTerminal.slnx ./
 COPY backend/src/ src/
-RUN dotnet publish src/EinkTerminal.RenderWorker/EinkTerminal.RenderWorker.csproj -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish src/EinkTerminal.RenderWorker/EinkTerminal.RenderWorker.csproj -c Release -a "$TARGETARCH" --self-contained false -o /app/publish /p:UseAppHost=false /p:Version="$(cat VERSION)"
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
@@ -14,7 +16,7 @@ RUN apt-get update \
     && PLAYWRIGHT_NODE="$(find .playwright/node -type f -name node | head -n 1)" \
     && test -n "$PLAYWRIGHT_NODE" \
     && "$PLAYWRIGHT_NODE" .playwright/package/cli.js install --with-deps chromium \
-    && chmod -R a+rX /ms-playwright \
+    && chmod -R a+rX /ms-playwright /app/.playwright \
     && rm -rf /var/lib/apt/lists/*
 EXPOSE 8080
 USER app

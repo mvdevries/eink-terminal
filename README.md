@@ -39,10 +39,11 @@ stories (`docs/stories/`).
 
 ## Installatie
 
-> Nog geen release. Zodra er images zijn gaan ze naar GHCR en draai je de server, de
-> render-worker en een Postgres-database met Docker Compose, met de beheer-UI achter een
-> reverse proxy. Je wijst je TRMNL OG naar de URL van je server (de BYOS-instelling van het
-> device); het device meldt zich dan vanzelf aan als *pending*, waarna je het in de UI claimt.
+Bouw de images met `scripts/build-images` (de versie staat in `VERSION`); met `--push` gaan ze
+naar de registry uit `EINK_IMAGE_REGISTRY`, met `--save <bestand.tar>` naar een tar voor
+`docker load`. Draai de server (met de beheer-UI), de render-worker en een Postgres-database met
+Docker Compose, met de server achter een reverse proxy. Je wijst je TRMNL OG naar de URL van je
+server (de BYOS-instelling van het device); het device meldt zich dan vanzelf aan als *pending*, waarna je het in de UI claimt.
 
 ## Lokaal draaien
 
