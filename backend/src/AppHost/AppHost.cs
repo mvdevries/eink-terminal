@@ -41,6 +41,20 @@ builder
     .WithHttpEndpoint(port: 4306, env: "PORT")
     .WithExternalHttpEndpoints();
 
+var deviceSimulatorDataDirectory = Path.GetFullPath(
+    Path.Combine(builder.AppHostDirectory, "../../../device-simulator/.data"));
+
+builder
+    .AddDotnetProject(
+        "device-simulator",
+        "../../../device-simulator/src/EinkTerminal.DeviceSimulator/EinkTerminal.DeviceSimulator.csproj")
+    .WithEndpoint("http", endpoint => endpoint.Port = 4307)
+    .WithExternalHttpEndpoints()
+    .WithReference(api)
+    .WaitFor(api)
+    .WithEnvironment("Simulator__ServerUrl", api.GetEndpoint("http"))
+    .WithEnvironment("Simulator__DataDirectory", deviceSimulatorDataDirectory);
+
 builder
     .Build()
     .Run();

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>EinkTerminal.DeviceSimulator</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EinkTerminal.DeviceSimulator.Tests" />
+  </ItemGroup>
+
+</Project>

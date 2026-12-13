@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EinkTerminal.DeviceSimulator/EinkTerminal.DeviceSimulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EinkTerminal.DeviceSimulator.Tests/EinkTerminal.DeviceSimulator.Tests.csproj" />
+  </Folder>
+</Solution>
