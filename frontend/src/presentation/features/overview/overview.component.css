@@ -1,10 +1,90 @@
 :host {
   display: block;
+  --overview-card-min: 360px;
+  --overview-card-max: 480px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  margin: 0 0 var(--section-gap);
+  padding: 0;
+  border: var(--border);
+}
+
+.view-option {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-button);
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.view-option + .view-option {
+  border-inline-start: var(--border-line);
+}
+
+.view-option:hover:not([data-selected]) {
+  background: var(--c-hover-surface);
+}
+
+.view-option[data-selected] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: var(--fw-medium);
+}
+
+.view-option:has(.view-input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.view-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.row {
+  border-block-end: var(--border-line);
+}
+
+.cell {
+  padding: var(--space-3) var(--space-3);
+  vertical-align: middle;
+}
+
+.cell:first-child {
+  padding-inline-start: 0;
+}
+
+.cell.end {
+  text-align: end;
+}
+
+.cell.name {
+  font-weight: var(--fw-medium);
+}
+
+.cell.data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  line-height: var(--lh-data);
+}
+
+.thumb {
+  display: block;
+  inline-size: var(--slide-preview-width);
 }
 
 .cards {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--overview-card-min), var(--overview-card-max)));
   gap: var(--section-gap);
   margin-block: var(--section-gap);
 }

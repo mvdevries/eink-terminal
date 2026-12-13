@@ -10,6 +10,7 @@ import { applicationProviders } from './application/providers';
 import { browserProviders } from './infrastructure/browser.providers';
 import { i18nProviders } from './infrastructure/i18n/i18n.providers';
 import { mgmtApiProviders } from './infrastructure/mgmt-api.providers';
+import { preferencesProviders } from './infrastructure/preferences/preferences.providers';
 import { dialogProviders } from './presentation/dialogs.providers';
 import { shellProviders } from './presentation/shell.providers';
 
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
     ),
     ...browserProviders,
     ...mgmtApiProviders,
+    ...preferencesProviders,
     ...i18nProviders,
     ...applicationProviders,
     ...shellProviders,

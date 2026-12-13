@@ -11,7 +11,7 @@ import {
   repositoryProviders,
   stubObjectUrls,
 } from '../../../application/devices/device-test-support';
-import { createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
+import { createTestDoubles, provideTestDoubles, TestDoubles } from '../../../testing/testing.providers';
 import { OverviewComponent } from './overview.component';
 
 @Injectable()
@@ -24,6 +24,7 @@ class EmptyTranslationLoader implements TranslocoLoader {
 describe('OverviewComponent', () => {
   let repository: FakeDeviceRepository;
   let fixture: ComponentFixture<OverviewComponent>;
+  let doubles: TestDoubles;
 
   async function render(): Promise<HTMLElement> {
     fixture = TestBed.createComponent(OverviewComponent);
@@ -35,7 +36,7 @@ describe('OverviewComponent', () => {
   beforeEach(() => {
     stubObjectUrls();
     repository = new FakeDeviceRepository();
-    const doubles = createTestDoubles();
+    doubles = createTestDoubles();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -85,7 +86,7 @@ describe('OverviewComponent', () => {
 
     const element = await render();
 
-    expect(element.querySelector('eink-section h2')?.textContent).toContain('Living room');
+    expect(element.querySelector('.cell.name')?.textContent).toContain('Living room');
     expect(element.querySelector('eink-pill')?.textContent).toContain('devices.health.');
     expect(element.querySelector('eink-device-preview .preview')?.getAttribute('data-empty')).toBeNull();
   });
@@ -120,9 +121,61 @@ describe('OverviewComponent', () => {
 
     const element = await render();
 
-    const headings = Array.from(element.querySelectorAll('eink-section h2')).map((node) =>
+    const headings = Array.from(element.querySelectorAll('.cell.name')).map((node) =>
       node.textContent.trim(),
     );
     expect(headings).toEqual(['Alpha', 'Zed']);
+  });
+
+  it('given the rows preference when rendered then the devices show as a table', async () => {
+    doubles.overviewViewPreference.select('rows');
+    repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
+
+    const element = await render();
+
+    expect(element.querySelector('eink-table')).not.toBeNull();
+    expect(element.querySelector('.cards')).toBeNull();
+  });
+
+  it('given the cards preference when rendered then the devices tile as cards', async () => {
+    doubles.overviewViewPreference.select('cards');
+    repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
+
+    const element = await render();
+
+    expect(element.querySelector('.cards')).not.toBeNull();
+    expect(element.querySelector('eink-table')).toBeNull();
+    expect(element.querySelector('eink-section h2')?.textContent).toContain('Living room');
+  });
+
+  it('given no stored view when rendered then the table is shown by default', async () => {
+    repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
+
+    const element = await render();
+
+    expect(element.querySelector('eink-table')).not.toBeNull();
+  });
+
+  it('given the grid option when chosen then the view switches and the choice is stored', async () => {
+    repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
+    const element = await render();
+
+    element.querySelector<HTMLInputElement>('input[value="cards"]')?.click();
+    fixture.detectChanges();
+
+    expect(doubles.overviewViewPreference.selections).toContain('cards');
+    expect(element.querySelector('.cards')).not.toBeNull();
+    expect(element.querySelector('eink-table')).toBeNull();
+  });
+
+  it('given a stored view when rendered then the preference is read for the active view', async () => {
+    doubles.overviewViewPreference.select('cards');
+    doubles.overviewViewPreference.selections.length = 0;
+    repository.devices = [aDevice({ id: 'a', name: 'Living room' })];
+
+    const element = await render();
+
+    expect(element.querySelector('.cards')).not.toBeNull();
+    expect(element.querySelector<HTMLInputElement>('input[value="cards"]')?.checked).toBe(true);
   });
 });

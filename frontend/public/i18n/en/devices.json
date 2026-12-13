@@ -14,6 +14,11 @@
     "lastSeen": "Last seen",
     "openDevice": "Device",
     "editSchedule": "Edit schedule",
+    "view": {
+      "label": "View",
+      "rows": "List",
+      "cards": "Grid"
+    },
     "empty": {
       "heading": "No device paired yet",
       "description": "Pair your TRMNL to start showing screens.",

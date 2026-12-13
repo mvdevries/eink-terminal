@@ -13,6 +13,10 @@ import {
 } from '../../../application/devices/device-status';
 import { DevicesFeature } from '../../../application/devices/devices.feature';
 import { Clock } from '../../../application/interfaces/clock';
+import {
+  OverviewView,
+  OverviewViewPreference,
+} from '../../../application/interfaces/overview-view-preference';
 import { Device } from '../../../domain/devices/device';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
@@ -21,6 +25,7 @@ import { PageHeaderComponent } from '../../design-system/page-header/page-header
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { SectionComponent } from '../../design-system/section/section.component';
+import { TableComponent } from '../../design-system/table/table.component';
 
 export interface OverviewCard {
   readonly id: string;
@@ -46,6 +51,7 @@ export interface OverviewCard {
     PanelComponent,
     PillComponent,
     SectionComponent,
+    TableComponent,
   ],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.css',
@@ -54,7 +60,9 @@ export interface OverviewCard {
 export class OverviewComponent {
   private readonly feature = inject(DevicesFeature);
   private readonly clock = inject(Clock);
+  private readonly viewPreference = inject(OverviewViewPreference);
 
+  protected readonly view = this.viewPreference.view;
   protected readonly devices = this.feature.devices;
   protected readonly errorKind = computed(() => {
     const state = this.devices();
@@ -74,6 +82,10 @@ export class OverviewComponent {
 
   protected retry(): void {
     void this.feature.load();
+  }
+
+  protected selectView(view: OverviewView): void {
+    this.viewPreference.select(view);
   }
 
   private toCard(device: Device): OverviewCard {
