@@ -2,6 +2,8 @@
 *.swp
 *~
 .idea/
+!/backend/.idea/
+!/backend/.idea/.idea.EinkTerminal/.idea/
 .vscode/
 *.user
 
