@@ -6,5 +6,9 @@ public sealed class EinkTerminalOptions
 
     public string BaseUrl { get; set; } = "http://localhost:5080";
 
+    public string PublicBaseUrl { get; set; } = string.Empty;
+
     public string DataRoot { get; set; } = "/data";
+
+    public string EffectivePublicBaseUrl => string.IsNullOrWhiteSpace(PublicBaseUrl) ? BaseUrl : PublicBaseUrl;
 }

@@ -30,6 +30,9 @@ var api = builder
     .WithHttpHealthCheck("/health/ready");
 
 api.WithEnvironment("EinkTerminal__BaseUrl", api.GetEndpoint("http"));
+var publicBaseUrl = Environment.GetEnvironmentVariable("EINK_PUBLIC_BASEURL");
+if (publicBaseUrl is not null)
+    api.WithEnvironment("EinkTerminal__PublicBaseUrl", publicBaseUrl);
 
 builder
     .AddJavaScriptApp("frontend", "../../../frontend", runScriptName: "start:aspire")

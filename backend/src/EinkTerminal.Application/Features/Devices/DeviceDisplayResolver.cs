@@ -105,7 +105,7 @@ public sealed class DeviceDisplayResolver(
     }
 
     private string ImageUrl(string filename) =>
-        new Uri(new Uri(options.Value.BaseUrl, UriKind.Absolute), $"/api/images/{Uri.EscapeDataString(filename)}").ToString();
+        new Uri(new Uri(options.Value.EffectivePublicBaseUrl, UriKind.Absolute), $"/api/images/{Uri.EscapeDataString(filename)}").ToString();
 
     private sealed record PlacementRenders(Render? Ok, Render? Failed)
     {
