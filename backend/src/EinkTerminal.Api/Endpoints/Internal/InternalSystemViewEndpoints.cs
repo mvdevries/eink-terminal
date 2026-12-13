@@ -27,7 +27,7 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
             case "idle":
                 return Html(SystemViewRenderer.Idle(await IdleMessageAsync(message, settings, cancellationToken)));
             case "pending":
-                return Html(SystemViewRenderer.Pending(options.Value.BaseUrl));
+                return Html(SystemViewRenderer.Pending(options.Value.EffectivePublicBaseUrl));
             case "error":
                 return Html(SystemViewRenderer.Error(reason));
             default:

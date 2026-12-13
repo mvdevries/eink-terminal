@@ -26,10 +26,6 @@
   font-weight: var(--fw-medium);
 }
 
-.tagline {
-  color: var(--c-text-muted);
-}
-
 .content {
   display: flex;
   flex-direction: column;

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EinkTerminal.Api.IntegrationTests.Fixtures;
 
-public sealed class EinkTerminalApi : AppFixture<Program>
+public class EinkTerminalApi : AppFixture<Program>
 {
     public static readonly DateTimeOffset Now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
