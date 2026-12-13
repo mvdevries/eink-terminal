@@ -8,6 +8,7 @@ public static class PlatformFeatures
     {
         services.AddScoped<SystemSettingsProvider>();
         services.AddScoped<SystemSettingsSeeder>();
+        services.AddScoped<ManageSystemSettings>();
 
         return services;
     }

@@ -49,6 +49,22 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         };
     }
 
+    public Result Update(int refreshMinSeconds, int refreshMaxSeconds, int retentionDays, string idleMessage, string timeZone)
+    {
+        var validation = Validate(refreshMinSeconds, refreshMaxSeconds, retentionDays, idleMessage, timeZone);
+        if (validation.IsFailure)
+        {
+            return validation.Error;
+        }
+
+        RefreshMinSeconds = refreshMinSeconds;
+        RefreshMaxSeconds = refreshMaxSeconds;
+        RetentionDays = retentionDays;
+        IdleMessage = idleMessage.Trim();
+        TimeZone = timeZone.Trim();
+        return Result.Success();
+    }
+
     private static Result Validate(int refreshMinSeconds, int refreshMaxSeconds, int retentionDays, string idleMessage, string timeZone)
     {
         if (refreshMinSeconds <= 0)
