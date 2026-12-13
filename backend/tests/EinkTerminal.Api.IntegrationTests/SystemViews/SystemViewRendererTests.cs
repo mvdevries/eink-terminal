@@ -14,6 +14,14 @@ public sealed class SystemViewRendererTests
     }
 
     [Test]
+    public async Task Given_an_idle_message_when_rendering_then_no_eyebrow_label_is_shown()
+    {
+        var html = SystemViewRenderer.Idle("Nothing scheduled today");
+
+        await Assert.That(html.Contains("class=\"eyebrow\"", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
     public async Task Given_html_in_the_idle_message_when_rendering_then_it_is_escaped()
     {
         var html = SystemViewRenderer.Idle("<script>alert(1)</script>");

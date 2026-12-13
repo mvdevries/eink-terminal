@@ -45,7 +45,6 @@ export class AppShellComponent {
     { id: 'schedule', label: this.localized.translate('shell.navigation.schedule'), route: '/schedule' },
     { id: 'apps', label: this.localized.translate('shell.navigation.apps'), route: '/apps' },
     { id: 'history', label: this.localized.translate('shell.navigation.history'), route: '/history' },
-    { id: 'device', label: this.localized.translate('shell.navigation.device'), route: '/device' },
   ]);
 
   protected readonly footerItems = computed<readonly NavItem[]>(() => [

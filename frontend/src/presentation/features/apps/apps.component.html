@@ -16,10 +16,6 @@
     </div>
   </eink-page-header>
 
-  @if (feature.uploadError(); as uploadError) {
-    <p class="error" role="alert">{{ t(errorKey(uploadError)) }}</p>
-  }
-
   @switch (feature.apps().status) {
     @case ('loading') {
       <p class="status" role="status">{{ t('apps.list.loading') }}</p>
@@ -43,9 +39,9 @@
         } @else {
           <eink-table [columns]="columns()" [caption]="t('apps.list.caption')">
             @for (app of state.value; track app.id) {
-              <tr class="row">
+              <tr class="row clickable">
                 <td class="cell">
-                  <a class="name" [routerLink]="['/apps', app.id]">{{ app.name }}</a>
+                  <a class="name clickable-target" [routerLink]="['/apps', app.id]">{{ app.name }}</a>
                   <span class="slug">{{ app.slug }}</span>
                   @if (isBroken(app) && app.lastError) {
                     <span class="last-error">{{ app.lastError }}</span>

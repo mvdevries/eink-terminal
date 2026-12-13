@@ -93,6 +93,21 @@ describe('PairDeviceComponent', () => {
     expect(element.querySelector('.devices')?.textContent).toContain('00:00:00:00:00:AA');
   });
 
+  it('given two pending devices when a row is clicked then that device is selected', async () => {
+    repository.devices = [
+      aDevice({ id: 'pending-1', name: null, macAddress: '00:00:00:00:00:AA', pairingStatus: 'pending' }),
+      aDevice({ id: 'pending-2', name: null, macAddress: '00:00:00:00:00:BB', pairingStatus: 'pending' }),
+    ];
+    await render();
+
+    buttonWithText('00:00:00:00:00:BB').click();
+    await settle();
+
+    const selected = element.querySelector('.device[data-selected]');
+    expect(selected?.textContent).toContain('00:00:00:00:00:BB');
+    expect(selected?.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('given no pending devices when rendered then the none text shows and claiming is disabled', async () => {
     repository.devices = [aDevice({ id: 'claimed-1' })];
 

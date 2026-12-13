@@ -34,7 +34,7 @@ describe('DeviceDetailComponent', () => {
     fixture.detectChanges();
   }
 
-  async function render(id: string | undefined): Promise<void> {
+  async function render(id: string): Promise<void> {
     fixture = TestBed.createComponent(DeviceDetailComponent);
     fixture.componentRef.setInput('id', id);
     element = fixture.nativeElement as HTMLElement;
@@ -193,23 +193,5 @@ describe('DeviceDetailComponent', () => {
 
     expect(repository.removed).toEqual(['d1']);
     expect(navigate).toHaveBeenCalledWith(['/overview']);
-  });
-
-  it('given no id when a claimed device exists then it redirects to that device', async () => {
-    const router = TestBed.inject(Router);
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
-    await render(undefined);
-
-    expect(navigate).toHaveBeenCalledWith(['/device', 'd1'], { replaceUrl: true });
-  });
-
-  it('given no id when no claimed device exists then the empty state offers pairing', async () => {
-    repository.devices = [];
-
-    await render(undefined);
-
-    expect(element.textContent).toContain('devices.detail.noDevice.heading');
-    expect(element.querySelector('a[href="/device/pair"]')).not.toBeNull();
   });
 });

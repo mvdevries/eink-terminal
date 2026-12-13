@@ -93,12 +93,15 @@ describe('AppsFeature', () => {
     expect(feature.apps().status).toBe('failed');
   });
 
-  it('given a file that is not a zip when uploading then it is rejected without calling the server', async () => {
+  it('given a file that is not a zip when uploading then it is rejected and toasted without calling the server', async () => {
     const id = await feature.upload(zip('notes.txt'));
 
     expect(id).toBeUndefined();
     expect(repository.uploadCalls).toBe(0);
-    expect(feature.uploadError()?.code).toBe('app.package.not_zip');
+    expect(toasts.toasts().at(-1)?.kind).toBe('error');
+    expect(toasts.toasts().at(-1)?.messageKey).toBe(
+      appErrorKey({ kind: 'invalid', code: 'app.package.not_zip' }),
+    );
   });
 
   it('given a valid zip when uploading then the new id is returned and the list reloads', async () => {
@@ -110,13 +113,12 @@ describe('AppsFeature', () => {
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.toasts.uploaded');
   });
 
-  it('given a failing upload when uploading then the error code is kept and toasted', async () => {
+  it('given a failing upload when uploading then the error is toasted', async () => {
     repository.uploadFails = true;
 
     const id = await feature.upload(zip('other.zip'));
 
     expect(id).toBeUndefined();
-    expect(feature.uploadError()?.code).toBe('app.file.missing');
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.fileMissing');
   });
 

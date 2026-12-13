@@ -9,7 +9,7 @@ namespace EinkTerminal.Infrastructure.Rendering;
 
 public sealed class EfRenderRepository(DatabaseContext context) : IRenderRepository
 {
-    private const int DefaultRetentionDays = 7;
+    private const int DefaultRetentionDays = 1;
 
     public async Task<Render?> FindFirstOkByContentHashAsync(string contentHash, CancellationToken cancellationToken) =>
         await context.Renders.AsNoTracking()

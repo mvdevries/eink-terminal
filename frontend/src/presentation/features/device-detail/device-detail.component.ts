@@ -25,7 +25,6 @@ import {
   refreshRateDescriptor,
   wifiDescriptor,
 } from '../../../application/devices/device-status';
-import { DevicesFeature } from '../../../application/devices/devices.feature';
 import { Clock } from '../../../application/interfaces/clock';
 import { LanguageProvider } from '../../../application/interfaces/language-provider';
 import { LocalizedText } from '../../i18n/localized-text.service';
@@ -76,13 +75,12 @@ export interface DetailStat {
 })
 export class DeviceDetailComponent {
   private readonly feature = inject(DeviceDetailFeature);
-  private readonly devicesFeature = inject(DevicesFeature);
   private readonly router = inject(Router);
   private readonly clock = inject(Clock);
   private readonly languageProvider = inject(LanguageProvider);
   private readonly text = inject(LocalizedText);
 
-  readonly id = input<string>();
+  readonly id = input.required<string>();
 
   protected readonly device = this.feature.device;
   protected readonly display = this.feature.currentDisplay;
@@ -95,7 +93,6 @@ export class DeviceDetailComponent {
   protected readonly levels = LOG_LEVEL_FILTERS;
   protected readonly nameDraft = signal('');
   protected readonly confirmingDelete = signal(false);
-  protected readonly noDevice = signal(false);
 
   protected readonly loadedDevice = computed(() => {
     const state = this.device();
@@ -269,23 +266,8 @@ export class DeviceDetailComponent {
     return LOG_LEVEL_FILTERS.find((level) => level === value) ?? 'all';
   }
 
-  private async open(id: string | undefined): Promise<void> {
+  private async open(id: string): Promise<void> {
     this.confirmingDelete.set(false);
-    if (id !== undefined) {
-      this.noDevice.set(false);
-      await this.feature.load(id);
-      return;
-    }
-    await this.openFirstClaimedDevice();
-  }
-
-  private async openFirstClaimedDevice(): Promise<void> {
-    await this.devicesFeature.load();
-    const first = this.devicesFeature.claimedDevices()[0];
-    if (first === undefined) {
-      this.noDevice.set(true);
-      return;
-    }
-    await this.router.navigate(['/device', first.id], { replaceUrl: true });
+    await this.feature.load(id);
   }
 }

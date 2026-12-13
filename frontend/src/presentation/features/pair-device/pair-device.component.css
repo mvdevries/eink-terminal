@@ -60,7 +60,6 @@
   gap: var(--space-3);
   padding: var(--space-3);
   border: var(--border-line);
-  background: var(--c-surface);
 }
 
 .device[data-selected] {
@@ -74,7 +73,12 @@
 }
 
 .device-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-weight: var(--fw-semibold);
+  text-align: start;
 }
 
 .detail {

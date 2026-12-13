@@ -14,11 +14,9 @@ export class AppsFeature {
   private readonly toasts = inject(ToastsFeature);
   private readonly appsState = signal<Loadable<readonly AppSummary[]>>(IDLE);
   private readonly uploadingState = signal(false);
-  private readonly uploadErrorState = signal<MgmtError | undefined>(undefined);
 
   readonly apps: Signal<Loadable<readonly AppSummary[]>> = this.appsState.asReadonly();
   readonly uploading: Signal<boolean> = this.uploadingState.asReadonly();
-  readonly uploadError: Signal<MgmtError | undefined> = this.uploadErrorState.asReadonly();
 
   async load(): Promise<void> {
     this.appsState.set({ status: 'loading' });
@@ -29,18 +27,16 @@ export class AppsFeature {
   }
 
   async upload(appPackage: AppPackage): Promise<EntityId | undefined> {
-    this.uploadErrorState.set(undefined);
     const invalid = validatePackage(appPackage);
     if (invalid !== undefined) {
-      this.uploadErrorState.set(invalid);
+      this.showUploadError(invalid);
       return undefined;
     }
     this.uploadingState.set(true);
     const result = await this.repository.upload(appPackage);
     this.uploadingState.set(false);
     if (!result.ok) {
-      this.uploadErrorState.set(result.error);
-      this.toasts.show({ kind: 'error', messageKey: appErrorKey(result.error) });
+      this.showUploadError(result.error);
       return undefined;
     }
     this.toasts.show({
@@ -50,5 +46,9 @@ export class AppsFeature {
     });
     await this.load();
     return result.value.id;
+  }
+
+  private showUploadError(error: MgmtError): void {
+    this.toasts.show({ kind: 'error', messageKey: appErrorKey(error) });
   }
 }

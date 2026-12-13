@@ -16,11 +16,7 @@
 }
 
 .select {
-  block-size: var(--control-height);
   inline-size: 100%;
-  padding: var(--control-padding-input);
-  border: var(--border);
-  background: var(--c-surface);
 }
 
 .grid {

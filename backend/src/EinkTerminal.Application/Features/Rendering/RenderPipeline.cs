@@ -16,7 +16,7 @@ public sealed class RenderPipeline(
     TimeProvider timeProvider,
     ILogger<RenderPipeline> logger) : IRenderPipeline
 {
-    private const int DefaultRetentionDays = 7;
+    private const int DefaultRetentionDays = 1;
     private const int MaxErrorLength = 1024;
 
     public async Task<Render> RenderAsync(RenderTarget target, CancellationToken cancellationToken)

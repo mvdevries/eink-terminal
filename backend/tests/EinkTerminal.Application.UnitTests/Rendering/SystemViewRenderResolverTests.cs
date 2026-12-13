@@ -10,14 +10,14 @@ public sealed class SystemViewRenderResolverTests
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task given_a_pending_view_when_resolving_then_it_renders_a_png_and_returns_its_filename()
+    public async Task given_a_pending_view_when_resolving_then_it_renders_a_png_and_returns_its_render()
     {
         var context = new Context();
 
-        var result = await context.Resolver.ResolveFilenameAsync(SystemView.Pending(), CancellationToken.None);
+        var result = await context.Resolver.ResolveAsync(SystemView.Pending(), CancellationToken.None);
 
         await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Value).StartsWith("pending-");
+        await Assert.That(result.Value.Filename).StartsWith("pending-");
         await Assert.That(context.Client.Calls.Count).IsEqualTo(1);
         await Assert.That(context.Repository.Stored.Count).IsEqualTo(1);
     }
@@ -27,10 +27,10 @@ public sealed class SystemViewRenderResolverTests
     {
         var context = new Context();
 
-        var first = await context.Resolver.ResolveFilenameAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
-        var second = await context.Resolver.ResolveFilenameAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var first = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
 
-        await Assert.That(second.Value).IsEqualTo(first.Value);
+        await Assert.That(second.Value.Id).IsEqualTo(first.Value.Id);
         await Assert.That(context.Client.Calls.Count).IsEqualTo(1);
         await Assert.That(context.Repository.Stored.Count).IsEqualTo(1);
     }
@@ -40,10 +40,10 @@ public sealed class SystemViewRenderResolverTests
     {
         var context = new Context();
 
-        var first = await context.Resolver.ResolveFilenameAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
-        var second = await context.Resolver.ResolveFilenameAsync(SystemView.Idle("Back soon"), CancellationToken.None);
+        var first = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.Idle("Back soon"), CancellationToken.None);
 
-        await Assert.That(second.Value).IsNotEqualTo(first.Value);
+        await Assert.That(second.Value.Filename).IsNotEqualTo(first.Value.Filename);
         await Assert.That(context.Client.Calls.Count).IsEqualTo(2);
     }
 
@@ -52,8 +52,8 @@ public sealed class SystemViewRenderResolverTests
     {
         var context = new Context();
 
-        await context.Resolver.ResolveFilenameAsync(SystemView.Error("view removed"), CancellationToken.None);
-        await context.Resolver.ResolveFilenameAsync(SystemView.Error("view removed"), CancellationToken.None);
+        await context.Resolver.ResolveAsync(SystemView.Error("view removed"), CancellationToken.None);
+        await context.Resolver.ResolveAsync(SystemView.Error("view removed"), CancellationToken.None);
 
         await Assert.That(context.Client.Calls.Count).IsEqualTo(1);
     }
@@ -63,10 +63,10 @@ public sealed class SystemViewRenderResolverTests
     {
         var context = new Context();
 
-        var first = await context.Resolver.ResolveFilenameAsync(SystemView.Error("view removed"), CancellationToken.None);
-        var second = await context.Resolver.ResolveFilenameAsync(SystemView.Error("render timed out"), CancellationToken.None);
+        var first = await context.Resolver.ResolveAsync(SystemView.Error("view removed"), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.Error("render timed out"), CancellationToken.None);
 
-        await Assert.That(second.Value).IsNotEqualTo(first.Value);
+        await Assert.That(second.Value.Filename).IsNotEqualTo(first.Value.Filename);
         await Assert.That(context.Client.Calls.Count).IsEqualTo(2);
     }
 
@@ -75,13 +75,13 @@ public sealed class SystemViewRenderResolverTests
     {
         var context = new Context();
 
-        await context.Resolver.ResolveFilenameAsync(SystemView.Pending(), CancellationToken.None);
+        await context.Resolver.ResolveAsync(SystemView.Pending(), CancellationToken.None);
         foreach (var path in context.Images.Images.Keys.ToList())
         {
             await context.Images.DeleteAsync(path, CancellationToken.None);
         }
 
-        var second = await context.Resolver.ResolveFilenameAsync(SystemView.Pending(), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.Pending(), CancellationToken.None);
 
         await Assert.That(second.IsSuccess).IsTrue();
         await Assert.That(context.Client.Calls.Count).IsEqualTo(2);
@@ -95,7 +95,7 @@ public sealed class SystemViewRenderResolverTests
         var pipeline = new RenderPipeline(repository, new ThrowingRenderClient(), images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
         var resolver = new SystemViewRenderResolver(repository, pipeline, images, new FakeInternalViewUrlBuilder());
 
-        var result = await resolver.ResolveFilenameAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var result = await resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
 
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Error.Code).IsEqualTo("render.system_view_unavailable");

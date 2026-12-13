@@ -43,3 +43,77 @@ eink-field .field[data-invalid] :is(input, select, textarea),
 eink-field :is(input, select, textarea)[aria-invalid='true'] {
   border: var(--border-signal-strong);
 }
+
+select {
+  box-sizing: border-box;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-input);
+  border: var(--border);
+  border-radius: 0;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  cursor: pointer;
+}
+
+select:hover:not(:disabled) {
+  background: var(--c-hover-surface);
+}
+
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  select::picker-icon {
+    margin-inline-start: auto;
+    color: var(--c-text-muted);
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    margin-block-start: var(--space-1);
+    padding: 0;
+    border: var(--border);
+    background: var(--c-surface);
+    color: var(--c-text);
+    box-shadow: var(--shadow-selected);
+  }
+
+  option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    padding: var(--control-padding-input);
+    cursor: pointer;
+  }
+
+  option::checkmark {
+    display: none;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--c-hover-surface);
+    outline: none;
+  }
+
+  option:checked {
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+    font-weight: var(--fw-medium);
+  }
+}

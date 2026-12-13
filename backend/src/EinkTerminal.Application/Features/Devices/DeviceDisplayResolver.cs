@@ -43,27 +43,27 @@ public sealed class DeviceDisplayResolver(
 
     private async Task<Result<DeviceDisplay>> PendingDisplayAsync(int refreshRateSeconds, CancellationToken cancellationToken)
     {
-        var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Pending(), cancellationToken);
-        return filename.IsSuccess
-            ? DeviceDisplayFactory.Pending(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
-            : filename.Error;
+        var render = await systemViewResolver.ResolveAsync(SystemView.Pending(), cancellationToken);
+        return render.IsSuccess
+            ? DeviceDisplayFactory.Pending(render.Value, ImageUrl(render.Value.Filename), refreshRateSeconds)
+            : render.Error;
     }
 
     private async Task<Result<DeviceDisplay>> IdleDisplayAsync(int refreshRateSeconds, CancellationToken cancellationToken)
     {
         var message = await IdleMessageAsync(cancellationToken);
-        var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Idle(message), cancellationToken);
-        return filename.IsSuccess
-            ? DeviceDisplayFactory.Idle(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
-            : filename.Error;
+        var render = await systemViewResolver.ResolveAsync(SystemView.Idle(message), cancellationToken);
+        return render.IsSuccess
+            ? DeviceDisplayFactory.Idle(render.Value, ImageUrl(render.Value.Filename), refreshRateSeconds)
+            : render.Error;
     }
 
     private async Task<Result<DeviceDisplay>> ErrorDisplayAsync(Render failed, int refreshRateSeconds, CancellationToken cancellationToken)
     {
-        var filename = await systemViewResolver.ResolveFilenameAsync(SystemView.Error(failed.Error ?? string.Empty), cancellationToken);
-        return filename.IsSuccess
-            ? DeviceDisplayFactory.Error(ImageUrl(filename.Value), filename.Value, refreshRateSeconds)
-            : filename.Error;
+        var render = await systemViewResolver.ResolveAsync(SystemView.Error(failed.Error ?? string.Empty), cancellationToken);
+        return render.IsSuccess
+            ? DeviceDisplayFactory.Error(render.Value, ImageUrl(render.Value.Filename), refreshRateSeconds)
+            : render.Error;
     }
 
     private async Task<PlacementRenders> ResolvePlacementRendersAsync(ScheduleResolution resolution, CancellationToken cancellationToken)

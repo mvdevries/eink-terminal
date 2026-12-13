@@ -13,14 +13,14 @@ public enum DisplaySelection
 
 public static class DeviceDisplayFactory
 {
-    public static DeviceDisplay Pending(string imageUrl, string filename, int refreshRateSeconds) =>
-        new(DisplayKind.Pending, imageUrl, filename, refreshRateSeconds, null, null);
+    public static DeviceDisplay Pending(Render render, string imageUrl, int refreshRateSeconds) =>
+        new(DisplayKind.Pending, imageUrl, render.Filename, refreshRateSeconds, render.Id.Value, render.CreatedAt);
 
-    public static DeviceDisplay Idle(string imageUrl, string filename, int refreshRateSeconds) =>
-        new(DisplayKind.Idle, imageUrl, filename, refreshRateSeconds, null, null);
+    public static DeviceDisplay Idle(Render render, string imageUrl, int refreshRateSeconds) =>
+        new(DisplayKind.Idle, imageUrl, render.Filename, refreshRateSeconds, render.Id.Value, render.CreatedAt);
 
-    public static DeviceDisplay Error(string imageUrl, string filename, int refreshRateSeconds) =>
-        new(DisplayKind.Error, imageUrl, filename, refreshRateSeconds, null, null);
+    public static DeviceDisplay Error(Render render, string imageUrl, int refreshRateSeconds) =>
+        new(DisplayKind.Error, imageUrl, render.Filename, refreshRateSeconds, render.Id.Value, render.CreatedAt);
 
     public static DeviceDisplay Content(Render render, string imageUrl, int refreshRateSeconds) =>
         new(DisplayKind.Content, imageUrl, render.Filename, refreshRateSeconds, render.Id.Value, render.CreatedAt);

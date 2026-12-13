@@ -7,6 +7,46 @@
   white-space: nowrap;
 }
 
+[einkPageHeaderActions] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.clickable {
+  position: relative;
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: var(--c-hover-surface);
+}
+
+.clickable:active {
+  background: var(--c-pressed-surface);
+}
+
+.clickable:has(.clickable-target:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.clickable-target {
+  color: inherit;
+  text-decoration: none;
+}
+
+.clickable-target:focus-visible {
+  outline: none;
+}
+
+.clickable-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .truncate {
   overflow: hidden;
   text-overflow: ellipsis;

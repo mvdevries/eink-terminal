@@ -12,7 +12,7 @@ public sealed class SystemSettingsTests
 
         await Assert.That(settings.RefreshMinSeconds).IsEqualTo(60);
         await Assert.That(settings.RefreshMaxSeconds).IsEqualTo(3600);
-        await Assert.That(settings.RetentionDays).IsEqualTo(7);
+        await Assert.That(settings.RetentionDays).IsEqualTo(1);
         await Assert.That(settings.IdleMessage).IsEqualTo("No slide scheduled");
         await Assert.That(settings.TimeZone).IsEqualTo("Europe/Amsterdam");
         await Assert.That(settings.Id.Value).IsNotEqualTo(Guid.Empty);

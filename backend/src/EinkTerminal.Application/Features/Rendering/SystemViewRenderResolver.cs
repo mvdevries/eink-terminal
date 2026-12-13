@@ -12,8 +12,9 @@ public sealed class SystemViewRenderResolver(
 {
     private const int Width = SlideCompositionHtml.FullWidth;
     private const int Height = SlideCompositionHtml.FullHeight;
+    private const int TemplateVersion = 2;
 
-    public async Task<Result<string>> ResolveFilenameAsync(SystemView view, CancellationToken cancellationToken)
+    public async Task<Result<Render>> ResolveAsync(SystemView view, CancellationToken cancellationToken)
     {
         var url = view.Url(urlBuilder);
         var contentKey = SystemViewContentKey(url);
@@ -28,11 +29,11 @@ public sealed class SystemViewRenderResolver(
         var target = new RenderTarget(url, contentKey, view.Slug, null, null, Width, Height);
         var render = await pipeline.RenderAsync(target, cancellationToken);
         return render.Status == RenderStatus.Ok
-            ? render.Filename
+            ? render
             : RenderErrors.SystemViewUnavailable;
     }
 
-    private async Task<string?> FindCachedAsync(string contentHash, CancellationToken cancellationToken)
+    private async Task<Render?> FindCachedAsync(string contentHash, CancellationToken cancellationToken)
     {
         var existing = await repository.FindFirstOkByContentHashAsync(contentHash, cancellationToken);
         if (existing?.ImagePath is not { } imagePath)
@@ -47,8 +48,8 @@ public sealed class SystemViewRenderResolver(
         }
 
         await stream.DisposeAsync();
-        return existing.Filename;
+        return existing;
     }
 
-    private static string SystemViewContentKey(Uri url) => $"{url}|{Width}x{Height}";
+    private static string SystemViewContentKey(Uri url) => $"{url}|{Width}x{Height}|v{TemplateVersion}";
 }

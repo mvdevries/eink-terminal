@@ -1,190 +1,174 @@
 <ng-container *transloco="let t">
-  @if (noDevice()) {
-    <eink-page-header [eyebrow]="t('devices.detail.eyebrow')" [title]="t('devices.detail.title')" />
-    <eink-empty-state
-      [heading]="t('devices.detail.noDevice.heading')"
-      [description]="t('devices.detail.noDevice.description')"
+  @if (loadedDevice(); as current) {
+    <eink-page-header
+      [eyebrow]="t('devices.detail.eyebrow') + ' · ' + current.model + ' · ' + current.macAddress"
+      [title]="title() ?? ''"
     >
-      <a einkEmptyAction class="action" routerLink="/device/pair">{{
-        t('devices.detail.noDevice.action')
-      }}</a>
-    </eink-empty-state>
-  } @else {
-    @if (loadedDevice(); as current) {
-      <eink-page-header
-        [eyebrow]="t('devices.detail.eyebrow') + ' · ' + current.model + ' · ' + current.macAddress"
-        [title]="title() ?? ''"
-      >
-        <div einkPageHeaderActions>
-          <a class="action secondary" routerLink="/device/pair">{{ t('devices.detail.pairNew') }}</a>
-        </div>
-      </eink-page-header>
+      <div einkPageHeaderActions>
+        <a class="action secondary" routerLink="/device/pair">{{ t('devices.detail.pairNew') }}</a>
+      </div>
+    </eink-page-header>
 
-      <div class="layout">
-        <div class="column">
-          <eink-section
-            [heading]="t('devices.detail.nowShowing')"
-            [meta]="
-              renderedAt()
-                ? t('devices.detail.rendered', { time: renderedAt() })
-                : t('devices.detail.noRender')
-            "
-          >
-            <eink-device-preview
-              [hero]="true"
-              [imageUrl]="previewUrl()"
-              [alt]="t('devices.detail.previewAlt', { name: title() })"
-            />
-          </eink-section>
+    <div class="layout">
+      <div class="column">
+        <eink-section
+          [heading]="t('devices.detail.nowShowing')"
+          [meta]="
+            renderedAt() ? t('devices.detail.rendered', { time: renderedAt() }) : t('devices.detail.noRender')
+          "
+        >
+          <eink-device-preview
+            [hero]="true"
+            [imageUrl]="previewUrl()"
+            [alt]="t('devices.detail.previewAlt', { name: title() })"
+          />
+        </eink-section>
 
-          <dl class="stats">
+        <dl class="stats">
+          <div class="stat">
+            <dt class="label">{{ t('devices.detail.status') }}</dt>
+            <dd class="value">
+              @if (health(); as currentHealth) {
+                <eink-pill [variant]="healthVariant()">{{ t('devices.health.' + currentHealth) }}</eink-pill>
+              }
+            </dd>
+          </div>
+          @for (stat of stats(); track stat.id) {
             <div class="stat">
-              <dt class="label">{{ t('devices.detail.status') }}</dt>
+              <dt class="label">{{ t(stat.labelKey) }}</dt>
               <dd class="value">
-                @if (health(); as currentHealth) {
-                  <eink-pill [variant]="healthVariant()">{{
-                    t('devices.health.' + currentHealth)
-                  }}</eink-pill>
+                @if (stat.text; as text) {
+                  {{ text }}
+                } @else if (stat.value; as descriptor) {
+                  {{ t(descriptor.key, descriptor.parameters) }}
+                } @else {
+                  {{ t('devices.value.unknown') }}
                 }
               </dd>
             </div>
-            @for (stat of stats(); track stat.id) {
-              <div class="stat">
-                <dt class="label">{{ t(stat.labelKey) }}</dt>
-                <dd class="value">
-                  @if (stat.text; as text) {
-                    {{ text }}
-                  } @else if (stat.value; as descriptor) {
-                    {{ t(descriptor.key, descriptor.parameters) }}
-                  } @else {
-                    {{ t('devices.value.unknown') }}
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-        </div>
+          }
+        </dl>
+      </div>
 
-        <div class="column">
-          <eink-section [heading]="t('devices.detail.behaviour')">
-            <eink-panel>
-              <form class="form" (submit)="submitRename($event)">
-                <eink-field
-                  controlId="device-name"
-                  [label]="t('devices.detail.name')"
-                  [helpText]="t('devices.detail.nameHelp')"
-                  [errorText]="actionErrorKey() ? t(actionErrorKey() ?? '') : undefined"
-                >
-                  <input
-                    id="device-name"
-                    type="text"
-                    autocomplete="off"
-                    [value]="nameDraft()"
-                    (input)="updateName($event)"
-                  />
-                </eink-field>
-                <eink-button type="submit" [busy]="renaming()">{{ t('devices.detail.rename') }}</eink-button>
-              </form>
-            </eink-panel>
-          </eink-section>
+      <div class="column">
+        <eink-section [heading]="t('devices.detail.behaviour')">
+          <eink-panel>
+            <form class="form" (submit)="submitRename($event)">
+              <eink-field
+                controlId="device-name"
+                [label]="t('devices.detail.name')"
+                [helpText]="t('devices.detail.nameHelp')"
+                [errorText]="actionErrorKey() ? t(actionErrorKey() ?? '') : undefined"
+              >
+                <input
+                  id="device-name"
+                  type="text"
+                  autocomplete="off"
+                  [value]="nameDraft()"
+                  (input)="updateName($event)"
+                />
+              </eink-field>
+              <eink-button type="submit" [busy]="renaming()">{{ t('devices.detail.rename') }}</eink-button>
+            </form>
+          </eink-panel>
+        </eink-section>
 
-          <eink-section [heading]="t('devices.detail.schedule')">
-            <eink-panel variant="sunken">
-              <div class="row">
-                @if (current.scheduleId) {
-                  <span>{{ t('devices.detail.scheduleLinked') }}</span>
-                  <a class="link" routerLink="/schedule">{{ t('devices.detail.openSchedule') }}</a>
-                } @else {
-                  <span>{{ t('devices.detail.scheduleMissing') }}</span>
-                }
-              </div>
-            </eink-panel>
-          </eink-section>
-
-          <eink-section [heading]="t('devices.detail.logs.heading')">
-            <div class="filter">
-              <label class="label" for="log-level">{{ t('devices.detail.logs.filter') }}</label>
-              <select id="log-level" [value]="level()" (change)="chooseLevel($event)">
-                @for (option of levels; track option) {
-                  <option [value]="option" [selected]="option === level()">
-                    {{ t('devices.detail.logs.' + option) }}
-                  </option>
-                }
-              </select>
+        <eink-section [heading]="t('devices.detail.schedule')">
+          <eink-panel variant="sunken">
+            <div class="row">
+              @if (current.scheduleId) {
+                <span>{{ t('devices.detail.scheduleLinked') }}</span>
+                <a class="link" routerLink="/schedule">{{ t('devices.detail.openSchedule') }}</a>
+              } @else {
+                <span>{{ t('devices.detail.scheduleMissing') }}</span>
+              }
             </div>
-            @switch (logs().status) {
-              @case ('loading') {
-                <p class="muted" role="status">{{ t('devices.detail.logs.loading') }}</p>
-              }
-              @case ('failed') {
-                <p class="muted" role="alert">
-                  {{ t('devices.detail.logs.failed') }} ({{ t('errors.' + logsErrorKind()) }})
-                </p>
-              }
-              @case ('loaded') {
-                @if (logRows().length === 0) {
-                  <p class="muted">{{ t('devices.detail.logs.empty') }}</p>
-                } @else {
-                  <eink-table [columns]="columns()" [caption]="t('devices.detail.logs.caption')">
-                    @for (row of logRows(); track row.id) {
-                      <tr>
-                        <td class="cell mono">{{ row.time }}</td>
-                        <td class="cell mono">{{ row.level }}</td>
-                        <td class="cell">{{ row.message }}</td>
-                      </tr>
-                    }
-                  </eink-table>
-                }
-              }
-            }
-          </eink-section>
+          </eink-panel>
+        </eink-section>
 
-          <div class="danger-zone">
-            @if (confirmingDelete()) {
-              <eink-panel>
-                <div class="confirm" role="alertdialog" aria-labelledby="delete-heading">
-                  <h3 id="delete-heading" class="confirm-heading">
-                    {{ t('devices.detail.delete.heading') }}
-                  </h3>
-                  <p class="muted">{{ t('devices.detail.delete.description') }}</p>
-                  <div class="row">
-                    <eink-button (activated)="cancelDelete()">{{
-                      t('devices.detail.delete.cancel')
-                    }}</eink-button>
-                    <eink-button variant="danger" [busy]="removing()" (activated)="confirmDelete()">
-                      {{ t('devices.detail.delete.confirm') }}
-                    </eink-button>
-                  </div>
-                </div>
-              </eink-panel>
-            } @else {
-              <eink-button variant="danger" (activated)="askDelete()">
-                {{ t('devices.detail.delete.action') }}
-              </eink-button>
-            }
+        <eink-section [heading]="t('devices.detail.logs.heading')">
+          <div class="filter">
+            <label class="label" for="log-level">{{ t('devices.detail.logs.filter') }}</label>
+            <select id="log-level" [value]="level()" (change)="chooseLevel($event)">
+              @for (option of levels; track option) {
+                <option [value]="option" [selected]="option === level()">
+                  {{ t('devices.detail.logs.' + option) }}
+                </option>
+              }
+            </select>
           </div>
+          @switch (logs().status) {
+            @case ('loading') {
+              <p class="muted" role="status">{{ t('devices.detail.logs.loading') }}</p>
+            }
+            @case ('failed') {
+              <p class="muted" role="alert">
+                {{ t('devices.detail.logs.failed') }} ({{ t('errors.' + logsErrorKind()) }})
+              </p>
+            }
+            @case ('loaded') {
+              @if (logRows().length === 0) {
+                <p class="muted">{{ t('devices.detail.logs.empty') }}</p>
+              } @else {
+                <eink-table [columns]="columns()" [caption]="t('devices.detail.logs.caption')">
+                  @for (row of logRows(); track row.id) {
+                    <tr>
+                      <td class="cell mono">{{ row.time }}</td>
+                      <td class="cell mono">{{ row.level }}</td>
+                      <td class="cell">{{ row.message }}</td>
+                    </tr>
+                  }
+                </eink-table>
+              }
+            }
+          }
+        </eink-section>
+
+        <div class="danger-zone">
+          @if (confirmingDelete()) {
+            <eink-panel>
+              <div class="confirm" role="alertdialog" aria-labelledby="delete-heading">
+                <h3 id="delete-heading" class="confirm-heading">
+                  {{ t('devices.detail.delete.heading') }}
+                </h3>
+                <p class="muted">{{ t('devices.detail.delete.description') }}</p>
+                <div class="row">
+                  <eink-button (activated)="cancelDelete()">{{
+                    t('devices.detail.delete.cancel')
+                  }}</eink-button>
+                  <eink-button variant="danger" [busy]="removing()" (activated)="confirmDelete()">
+                    {{ t('devices.detail.delete.confirm') }}
+                  </eink-button>
+                </div>
+              </div>
+            </eink-panel>
+          } @else {
+            <eink-button variant="danger" (activated)="askDelete()">
+              {{ t('devices.detail.delete.action') }}
+            </eink-button>
+          }
         </div>
       </div>
-    } @else if (device().status === 'failed') {
-      <eink-page-header [eyebrow]="t('devices.detail.eyebrow')" [title]="t('devices.detail.title')" />
-      @if (errorKind() === 'notFound') {
-        <eink-empty-state
-          [heading]="t('devices.detail.notFound.heading')"
-          [description]="t('devices.detail.notFound.description')"
-        >
-          <a einkEmptyAction class="action" routerLink="/overview">{{ t('devices.overview.title') }}</a>
-        </eink-empty-state>
-      } @else {
-        <eink-panel>
-          <div class="row">
-            <p class="muted" role="alert">{{ t('errors.' + errorKind()) }}</p>
-            <eink-button (activated)="retry()">{{ t('devices.detail.retry') }}</eink-button>
-          </div>
-        </eink-panel>
-      }
+    </div>
+  } @else if (device().status === 'failed') {
+    <eink-page-header [eyebrow]="t('devices.detail.eyebrow')" [title]="t('devices.detail.title')" />
+    @if (errorKind() === 'notFound') {
+      <eink-empty-state
+        [heading]="t('devices.detail.notFound.heading')"
+        [description]="t('devices.detail.notFound.description')"
+      >
+        <a einkEmptyAction class="action" routerLink="/overview">{{ t('devices.overview.title') }}</a>
+      </eink-empty-state>
     } @else {
-      <eink-page-header [eyebrow]="t('devices.detail.eyebrow')" [title]="t('devices.detail.title')" />
-      <p class="muted" role="status">{{ t('devices.detail.loading') }}</p>
+      <eink-panel>
+        <div class="row">
+          <p class="muted" role="alert">{{ t('errors.' + errorKind()) }}</p>
+          <eink-button (activated)="retry()">{{ t('devices.detail.retry') }}</eink-button>
+        </div>
+      </eink-panel>
     }
+  } @else {
+    <eink-page-header [eyebrow]="t('devices.detail.eyebrow')" [title]="t('devices.detail.title')" />
+    <p class="muted" role="status">{{ t('devices.detail.loading') }}</p>
   }
 </ng-container>

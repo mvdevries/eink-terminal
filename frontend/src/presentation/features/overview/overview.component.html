@@ -36,115 +36,47 @@
           }}</a>
         </eink-empty-state>
       } @else {
-        <fieldset class="view-toggle">
-          <legend class="visually-hidden">{{ t('devices.overview.view.label') }}</legend>
-          <label class="view-option" [attr.data-selected]="view() === 'rows' || null">
-            <input
-              class="view-input"
-              type="radio"
-              name="overview-view"
-              value="rows"
-              [checked]="view() === 'rows'"
-              (change)="selectView('rows')"
-            />
-            <span class="view-label">{{ t('devices.overview.view.rows') }}</span>
-          </label>
-          <label class="view-option" [attr.data-selected]="view() === 'cards' || null">
-            <input
-              class="view-input"
-              type="radio"
-              name="overview-view"
-              value="cards"
-              [checked]="view() === 'cards'"
-              (change)="selectView('cards')"
-            />
-            <span class="view-label">{{ t('devices.overview.view.cards') }}</span>
-          </label>
-        </fieldset>
-
-        @if (view() === 'rows') {
-          <eink-table
-            [caption]="t('devices.overview.title')"
-            [columns]="[
-              { id: 'thumb', label: '' },
-              { id: 'name', label: t('devices.overview.openDevice') },
-              { id: 'status', label: t('devices.detail.status') },
-              { id: 'battery', label: t('devices.overview.battery') },
-              { id: 'nextRefresh', label: t('devices.overview.nextRefresh') },
-              { id: 'lastSeen', label: t('devices.overview.lastSeen') },
-              { id: 'open', label: '', align: 'end' },
-            ]"
-          >
-            @for (card of cards(); track card.id) {
-              <tr class="row">
-                <td class="cell">
-                  <span class="thumb">
-                    <eink-device-preview
-                      [imageUrl]="card.previewUrl"
-                      [alt]="t('devices.overview.previewAlt', { name: card.name })"
-                    />
-                  </span>
-                </td>
-                <td class="cell name">{{ card.name }}</td>
-                <td class="cell">
-                  <eink-pill [variant]="card.healthVariant">{{
-                    t('devices.health.' + card.health)
-                  }}</eink-pill>
-                </td>
-                <td class="cell data">{{ t(card.battery.key, card.battery.parameters) }}</td>
-                <td class="cell data">{{ t(card.nextRefresh.key, card.nextRefresh.parameters) }}</td>
-                <td class="cell data">{{ t(card.lastSeen.key, card.lastSeen.parameters) }}</td>
-                <td class="cell end">
-                  <a class="link" [routerLink]="['/device', card.id]">
-                    {{ t('devices.overview.openDevice') }}
-                  </a>
-                </td>
-              </tr>
-            }
-          </eink-table>
-        } @else {
-          <div class="cards">
-            @for (card of cards(); track card.id) {
-              <article class="card" [attr.aria-label]="card.name">
-                <eink-section
-                  [heading]="card.name"
-                  [meta]="card.model + ' · ' + t('devices.overview.screenSpec')"
-                >
-                  <a einkSectionLink class="link" [routerLink]="['/device', card.id]">
-                    {{ t('devices.overview.openDevice') }}
-                  </a>
-                  <eink-device-preview
-                    [hero]="true"
-                    [imageUrl]="card.previewUrl"
-                    [alt]="t('devices.overview.previewAlt', { name: card.name })"
-                  />
-                  <dl class="stats">
-                    <div class="stat">
-                      <dt class="label">{{ t('devices.detail.status') }}</dt>
-                      <dd class="value">
-                        <eink-pill [variant]="card.healthVariant">{{
-                          t('devices.health.' + card.health)
-                        }}</eink-pill>
-                      </dd>
-                    </div>
-                    <div class="stat">
-                      <dt class="label">{{ t('devices.overview.battery') }}</dt>
-                      <dd class="value">{{ t(card.battery.key, card.battery.parameters) }}</dd>
-                    </div>
-                    <div class="stat">
-                      <dt class="label">{{ t('devices.overview.nextRefresh') }}</dt>
-                      <dd class="value">{{ t(card.nextRefresh.key, card.nextRefresh.parameters) }}</dd>
-                    </div>
-                    <div class="stat">
-                      <dt class="label">{{ t('devices.overview.lastSeen') }}</dt>
-                      <dd class="value">{{ t(card.lastSeen.key, card.lastSeen.parameters) }}</dd>
-                    </div>
-                  </dl>
-                </eink-section>
-              </article>
-            }
-          </div>
-        }
+        <div class="cards">
+          @for (card of cards(); track card.id) {
+            <article class="card clickable" [attr.aria-label]="card.name">
+              <eink-section
+                [heading]="card.name"
+                [meta]="card.model + ' · ' + t('devices.overview.screenSpec')"
+              >
+                <a einkSectionLink class="clickable-target" [routerLink]="['/device', card.id]">
+                  <span class="visually-hidden">{{ card.name }}</span>
+                </a>
+                <eink-device-preview
+                  [hero]="true"
+                  [imageUrl]="card.previewUrl"
+                  [alt]="t('devices.overview.previewAlt', { name: card.name })"
+                />
+                <dl class="stats">
+                  <div class="stat">
+                    <dt class="label">{{ t('devices.detail.status') }}</dt>
+                    <dd class="value">
+                      <eink-pill [variant]="card.healthVariant">{{
+                        t('devices.health.' + card.health)
+                      }}</eink-pill>
+                    </dd>
+                  </div>
+                  <div class="stat">
+                    <dt class="label">{{ t('devices.overview.battery') }}</dt>
+                    <dd class="value">{{ t(card.battery.key, card.battery.parameters) }}</dd>
+                  </div>
+                  <div class="stat">
+                    <dt class="label">{{ t('devices.overview.nextRefresh') }}</dt>
+                    <dd class="value">{{ t(card.nextRefresh.key, card.nextRefresh.parameters) }}</dd>
+                  </div>
+                  <div class="stat">
+                    <dt class="label">{{ t('devices.overview.lastSeen') }}</dt>
+                    <dd class="value">{{ t(card.lastSeen.key, card.lastSeen.parameters) }}</dd>
+                  </div>
+                </dl>
+              </eink-section>
+            </article>
+          }
+        </div>
         <a class="link" routerLink="/schedule">{{ t('devices.overview.editSchedule') }}</a>
       }
     }

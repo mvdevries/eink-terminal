@@ -7,49 +7,52 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 
 public sealed class DeviceDisplayFactoryTests
 {
-    private const string IdleFilename = "idle-hash-0001";
-    private const string PendingFilename = "pending-hash-0001";
-    private const string ErrorFilename = "error-hash-0001";
     private const string IdleUrl = "http://localhost:5080/api/images/idle-hash-0001";
     private const string PendingUrl = "http://localhost:5080/api/images/pending-hash-0001";
     private const string ErrorUrl = "http://localhost:5080/api/images/error-hash-0001";
     private const string ContentUrl = "http://localhost:5080/api/images/slide-hash-0001";
 
     [Test]
-    public async Task given_a_pending_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
+    public async Task given_a_pending_render_when_building_a_display_then_it_carries_the_render_details()
     {
-        var display = DeviceDisplayFactory.Pending(PendingUrl, PendingFilename, 60);
+        var render = SystemRender("pending-hash-0001");
+
+        var display = DeviceDisplayFactory.Pending(render, PendingUrl, 60);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Pending);
         await Assert.That(display.ImageUrl).IsEqualTo(PendingUrl);
-        await Assert.That(display.Filename).IsEqualTo(PendingFilename);
+        await Assert.That(display.Filename).IsEqualTo(render.Filename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(60);
-        await Assert.That(display.RenderId).IsNull();
-        await Assert.That(display.RenderedAt).IsNull();
+        await Assert.That(display.RenderId).IsEqualTo(render.Id.Value);
+        await Assert.That(display.RenderedAt).IsEqualTo(render.CreatedAt);
     }
 
     [Test]
-    public async Task given_an_idle_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
+    public async Task given_an_idle_render_when_building_a_display_then_it_carries_the_render_details()
     {
-        var display = DeviceDisplayFactory.Idle(IdleUrl, IdleFilename, 3600);
+        var render = SystemRender("idle-hash-0001");
+
+        var display = DeviceDisplayFactory.Idle(render, IdleUrl, 3600);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Idle);
         await Assert.That(display.ImageUrl).IsEqualTo(IdleUrl);
-        await Assert.That(display.Filename).IsEqualTo(IdleFilename);
+        await Assert.That(display.Filename).IsEqualTo(render.Filename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(3600);
-        await Assert.That(display.RenderId).IsNull();
+        await Assert.That(display.RenderId).IsEqualTo(render.Id.Value);
     }
 
     [Test]
-    public async Task given_an_error_image_when_building_a_display_then_it_carries_the_filename_without_a_render()
+    public async Task given_an_error_render_when_building_a_display_then_it_carries_the_render_details()
     {
-        var display = DeviceDisplayFactory.Error(ErrorUrl, ErrorFilename, 120);
+        var render = SystemRender("error-hash-0001");
+
+        var display = DeviceDisplayFactory.Error(render, ErrorUrl, 120);
 
         await Assert.That(display.Kind).IsEqualTo(DisplayKind.Error);
         await Assert.That(display.ImageUrl).IsEqualTo(ErrorUrl);
-        await Assert.That(display.Filename).IsEqualTo(ErrorFilename);
+        await Assert.That(display.Filename).IsEqualTo(render.Filename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(120);
-        await Assert.That(display.RenderId).IsNull();
+        await Assert.That(display.RenderId).IsEqualTo(render.Id.Value);
     }
 
     [Test]
@@ -109,6 +112,9 @@ public sealed class DeviceDisplayFactoryTests
 
     private static Render SucceededRender() =>
         Render.Succeeded(null, SlideViewId.New(), 800, 480, "image.png", "hash", "slide-hash-0001", 1, DateTimeOffset.UnixEpoch);
+
+    private static Render SystemRender(string filename) =>
+        Render.Succeeded(null, null, 800, 480, "image.png", "hash", filename, 1, DateTimeOffset.UnixEpoch);
 
     private static Render FailedRender() =>
         Render.Failed(null, SlideViewId.New(), 800, 480, "boom", 1, DateTimeOffset.UnixEpoch);

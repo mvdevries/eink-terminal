@@ -107,11 +107,11 @@ Given('a pending device with the address {string}', async ({ page }, address: st
 });
 
 Then('I see the device card {string}', async ({ page }, name: string) => {
-  await expect(page.getByRole('cell', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('article', { name, exact: true })).toBeVisible();
 });
 
 When('I open the device {string}', async ({ page }, name: string) => {
-  await page.getByRole('row', { name }).getByRole('link').click();
+  await page.getByRole('article', { name, exact: true }).click();
 });
 
 Then('I am on the detail screen of {string}', async ({ page }, name: string) => {

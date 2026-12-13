@@ -54,9 +54,16 @@
             } @else {
               <ul class="devices">
                 @for (row of rows(); track row.id) {
-                  <li class="device" [attr.data-selected]="row.selected || null">
+                  <li class="device clickable" [attr.data-selected]="row.selected || null">
                     <div class="device-text">
-                      <span class="device-name">{{ row.macAddress }}</span>
+                      <button
+                        type="button"
+                        class="device-name clickable-target"
+                        [attr.aria-pressed]="row.selected"
+                        (click)="select(row.id)"
+                      >
+                        {{ row.macAddress }}
+                      </button>
                       <span class="detail">
                         {{
                           t('devices.pair.step2.details', {
@@ -67,9 +74,6 @@
                         }}
                       </span>
                     </div>
-                    <eink-button [disabled]="row.selected" (activated)="select(row.id)">
-                      {{ t('devices.pair.step2.select') }}
-                    </eink-button>
                   </li>
                 }
               </ul>

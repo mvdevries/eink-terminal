@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { appErrorKey } from '../../../application/apps/app-errors';
 import { AppsFeature } from '../../../application/apps/apps.feature';
 import { AppSummary } from '../../../domain/apps/app';
 import { ButtonComponent } from '../../design-system/button/button.component';
@@ -32,8 +31,6 @@ export class AppsComponent implements OnInit {
   protected readonly feature = inject(AppsFeature);
   private readonly router = inject(Router);
   private readonly localized = inject(LocalizedText);
-
-  protected readonly errorKey = appErrorKey;
 
   protected readonly columns = computed<readonly TableColumn[]>(() => [
     { id: 'app', label: this.localized.translate('apps.list.app') },

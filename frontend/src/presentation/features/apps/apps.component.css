@@ -11,11 +11,6 @@
   color: var(--c-text-muted);
 }
 
-.error {
-  margin-block-end: var(--space-4);
-  color: var(--c-signal);
-}
-
 .failure {
   display: flex;
   align-items: center;

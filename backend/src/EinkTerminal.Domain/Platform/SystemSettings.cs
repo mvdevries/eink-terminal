@@ -6,7 +6,7 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
 {
     public const int DefaultRefreshMinSeconds = 60;
     public const int DefaultRefreshMaxSeconds = 3600;
-    public const int DefaultRetentionDays = 7;
+    public const int DefaultRetentionDays = 1;
     public const string DefaultIdleMessage = "No slide scheduled";
     public const string DefaultTimeZone = "Europe/Amsterdam";
 

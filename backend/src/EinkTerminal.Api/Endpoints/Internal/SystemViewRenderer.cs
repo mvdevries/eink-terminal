@@ -16,23 +16,28 @@ public static class SystemViewRenderer
         ".detail{font-family:'IBM Plex Mono',monospace;font-size:18px;color:#000;word-break:break-all;max-width:640px}";
 
     public static string Idle(string message) =>
-        Build("Idle", message, null, null);
+        Build("Idle", null, message, null, null);
 
     public static string Pending(string? managementUrl) =>
-        Build("Pending", "Waiting for approval", "This device has registered and is waiting to be approved in the management console.", managementUrl);
+        Build("Pending", "Pending", "Waiting for approval", "This device has registered and is waiting to be approved in the management console.", managementUrl);
 
     public static string Error(string? reason) =>
-        Build("Error", "Render failed", "The current slide could not be rendered.", reason);
+        Build("Error", "Error", "Render failed", "The current slide could not be rendered.", reason);
 
-    private static string Build(string eyebrow, string heading, string? paragraph, string? detail)
+    private static string Build(string title, string? eyebrow, string heading, string? paragraph, string? detail)
     {
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">");
         builder.Append("<meta name=\"viewport\" content=\"width=800, height=480\">");
-        builder.Append("<title>").Append(Encode(eyebrow)).Append("</title>");
+        builder.Append("<title>").Append(Encode(title)).Append("</title>");
         builder.Append("<style>").Append(Css).Append("</style></head><body>");
         builder.Append("<main class=\"view\">");
-        builder.Append("<p class=\"eyebrow\">").Append(Encode(eyebrow)).Append("</p>");
+
+        if (!string.IsNullOrWhiteSpace(eyebrow))
+        {
+            builder.Append("<p class=\"eyebrow\">").Append(Encode(eyebrow)).Append("</p>");
+        }
+
         builder.Append("<h1>").Append(Encode(heading)).Append("</h1>");
 
         if (!string.IsNullOrWhiteSpace(paragraph))

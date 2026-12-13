@@ -12,13 +12,7 @@
     "battery": "Battery",
     "nextRefresh": "Next refresh",
     "lastSeen": "Last seen",
-    "openDevice": "Device",
     "editSchedule": "Edit schedule",
-    "view": {
-      "label": "View",
-      "rows": "List",
-      "cards": "Grid"
-    },
     "empty": {
       "heading": "No device paired yet",
       "description": "Pair your TRMNL to start showing screens.",
@@ -56,11 +50,6 @@
     "notFound": {
       "heading": "Device not found",
       "description": "It may have been deleted."
-    },
-    "noDevice": {
-      "heading": "No device to show",
-      "description": "Pair a device first.",
-      "action": "Pair a device"
     },
     "logs": {
       "heading": "Recent requests",
@@ -110,8 +99,7 @@
       "none": "No new devices yet",
       "loading": "Looking for devices",
       "failed": "The device list could not be loaded",
-      "details": "friendly id {{friendlyId}} · fw {{version}} · seen {{time}}",
-      "select": "Select"
+      "details": "friendly id {{friendlyId}} · fw {{version}} · seen {{time}}"
     },
     "step3": {
       "heading": "Name it",

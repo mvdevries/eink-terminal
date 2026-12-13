@@ -12,13 +12,7 @@
     "battery": "Batterij",
     "nextRefresh": "Volgende verversing",
     "lastSeen": "Laatst gezien",
-    "openDevice": "Apparaat",
     "editSchedule": "Schema bewerken",
-    "view": {
-      "label": "Weergave",
-      "rows": "Lijst",
-      "cards": "Rooster"
-    },
     "empty": {
       "heading": "Nog geen apparaat gekoppeld",
       "description": "Koppel je TRMNL om schermen te tonen.",
@@ -56,11 +50,6 @@
     "notFound": {
       "heading": "Apparaat niet gevonden",
       "description": "Het is mogelijk verwijderd."
-    },
-    "noDevice": {
-      "heading": "Geen apparaat om te tonen",
-      "description": "Koppel eerst een apparaat.",
-      "action": "Apparaat koppelen"
     },
     "logs": {
       "heading": "Recente verzoeken",
@@ -110,8 +99,7 @@
       "none": "Nog geen nieuwe apparaten",
       "loading": "Apparaten zoeken",
       "failed": "De apparatenlijst kon niet worden geladen",
-      "details": "friendly id {{friendlyId}} · fw {{version}} · gezien {{time}}",
-      "select": "Kiezen"
+      "details": "friendly id {{friendlyId}} · fw {{version}} · gezien {{time}}"
     },
     "step3": {
       "heading": "Geef het een naam",
