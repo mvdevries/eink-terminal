@@ -1,21 +1,67 @@
 {
   "slug": "woonwerk",
   "name": "WoonWerk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "views": [
-    { "key": "full", "name": "Reistijd", "template": "full", "entry": "views/full.html" }
+    {
+      "key": "full",
+      "name": "Reistijd",
+      "template": "full",
+      "entry": "views/full.html"
+    }
   ],
   "settings": [
-    { "key": "origin", "label": "Vertrekpunt (adres of breedte,lengte)", "type": "string", "required": true },
-    { "key": "destination", "label": "Aankomstpunt (adres of breedte,lengte)", "type": "string", "required": true },
-    { "key": "originLabel", "label": "Naam vertrekpunt", "type": "string", "default": "Thuis" },
-    { "key": "destinationLabel", "label": "Naam aankomstpunt", "type": "string", "default": "Werk" },
-    { "key": "utcOffsetHours", "label": "Tijdzone (uren t.o.v. UTC)", "type": "number", "min": -12, "max": 14, "default": 1 }
+    {
+      "key": "origin",
+      "label": "Vertrekpunt (adres of breedte,lengte)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "destination",
+      "label": "Aankomstpunt (adres of breedte,lengte)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "originLabel",
+      "label": "Naam vertrekpunt",
+      "type": "string",
+      "default": "Thuis"
+    },
+    {
+      "key": "destinationLabel",
+      "label": "Naam aankomstpunt",
+      "type": "string",
+      "default": "Werk"
+    },
+    {
+      "key": "roads",
+      "label": "Vaste wegen van de hoofdroute (bv. A10,A4,A13)",
+      "type": "string"
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Tijdzone (uren t.o.v. UTC)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    }
   ],
   "secrets": [
-    { "key": "apiKey", "label": "TomTom-API-sleutel" }
+    {
+      "key": "apiKey",
+      "label": "TomTom-API-sleutel"
+    }
   ],
-  "data": { "entry": "data.js", "ttl": 300, "allowedHosts": ["api.tomtom.com"] },
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHosts": [
+      "api.tomtom.com"
+    ]
+  },
   "files": [
     "views/full.html",
     "assets/style.css",

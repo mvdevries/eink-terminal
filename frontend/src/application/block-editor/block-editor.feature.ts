@@ -8,8 +8,6 @@ import { IDLE, Loadable } from '../loadable';
 import { BlockValidation, isValidBlock, validateBlock } from '../schedule/schedule-calculations';
 import { ToastsFeature } from '../toasts/toasts.feature';
 
-export type SlideMove = 'earlier' | 'later';
-
 const NO_BLOCK_ERROR: MgmtError = { kind: 'notFound', code: 'block.not_found' };
 
 @Injectable({ providedIn: 'root' })
@@ -101,7 +99,7 @@ export class BlockEditorFeature {
     return updated !== undefined;
   }
 
-  async moveSlide(slideId: EntityId, move: SlideMove): Promise<boolean> {
+  async moveSlideTo(slideId: EntityId, targetIndex: number): Promise<boolean> {
     const dayPlan = this.loadedDayPlan();
     const block = this.block();
     if (dayPlan === undefined || block === undefined) {
@@ -111,11 +109,11 @@ export class BlockEditorFeature {
       .sort((first, second) => first.order - second.order)
       .map((slide) => slide.id);
     const index = ids.indexOf(slideId);
-    const swapWith = ids[move === 'earlier' ? index - 1 : index + 1];
-    if (index < 0 || swapWith === undefined) {
+    if (index < 0 || index === targetIndex || targetIndex < 0 || targetIndex >= ids.length) {
       return false;
     }
-    const reordered = ids.map((id) => (id === slideId ? swapWith : id === swapWith ? slideId : id));
+    const remaining = ids.filter((id) => id !== slideId);
+    const reordered = [...remaining.slice(0, targetIndex), slideId, ...remaining.slice(targetIndex)];
     const updated = await this.run(() => this.repository.reorderSlides(dayPlan.id, block.id, reordered));
     return updated !== undefined;
   }

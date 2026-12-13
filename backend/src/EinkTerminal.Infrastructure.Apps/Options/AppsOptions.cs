@@ -44,5 +44,7 @@ public sealed class AppsOptions
 
     public int DataScriptMaxFetchResponseBytes { get; set; } = 1024 * 1024;
 
+    public long DataScriptMaxRequestBodyBytes { get; set; } = 64 * 1024;
+
     public IReadOnlyList<string> AllowedDataHosts { get; set; } = [];
 }

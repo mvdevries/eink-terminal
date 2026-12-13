@@ -17,6 +17,7 @@ export class SlideRowComponent {
   readonly imageUrl = input<string>();
   readonly imageAlt = input.required<string>();
   readonly selected = input(false);
+  readonly tone = input<number>();
   readonly removeLabel = input.required<string>();
   readonly opened = output();
   readonly removed = output();

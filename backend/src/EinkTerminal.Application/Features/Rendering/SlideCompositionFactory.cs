@@ -23,24 +23,39 @@ public static class SlideCompositionFactory
     }
 
     public static IReadOnlyList<RenderTarget> ToTargets(ResolvedSlide slide, Uri slideUrl) =>
+        ToTargets(slide, slideUrl, []);
+
+    public static IReadOnlyList<RenderTarget> ToTargets(ResolvedSlide slide, Uri slideUrl, IReadOnlyList<JsonDocument> data) =>
         slide.Layout == Layout.Split
-            ? [ToSplitTarget(slide, slideUrl)]
+            ? [ToSplitTarget(slide, slideUrl, data)]
             : slide.Placements
-                .Select(placement => ToTarget(placement, slideUrl))
+                .Select((placement, index) => ToTarget(placement, slideUrl, DataAt(data, index)))
                 .ToList();
 
-    private static RenderTarget ToSplitTarget(ResolvedSlide slide, Uri slideUrl)
+    private static JsonDocument? DataAt(IReadOnlyList<JsonDocument> data, int index) =>
+        index < data.Count ? data[index] : null;
+
+    private static string ContentHashOf(SlidePlacement placement, JsonDocument? data)
     {
-        var ordered = slide.Placements.OrderBy(placement => placement.Position).ToList();
+        var settingsHash = SlideSettings.Hash(placement.EffectiveSettings);
+        return data is null ? settingsHash : $"{settingsHash}:{ContentHash.Compute(data.RootElement.GetRawText())}";
+    }
+
+    private static RenderTarget ToSplitTarget(ResolvedSlide slide, Uri slideUrl, IReadOnlyList<JsonDocument> data)
+    {
+        var ordered = slide.Placements
+            .Select((placement, index) => (placement, data: DataAt(data, index)))
+            .OrderBy(entry => entry.placement.Position)
+            .ToList();
         var parts = ordered
-            .Select(placement => new RenderContentPart(
-                placement.ViewId,
-                SlideSettings.Hash(placement.EffectiveSettings),
-                placement.Width,
-                placement.Height))
+            .Select(entry => new RenderContentPart(
+                entry.placement.ViewId,
+                ContentHashOf(entry.placement, entry.data),
+                entry.placement.Width,
+                entry.placement.Height))
             .ToList();
         var contentKey = RenderContentKey.ForComposite(parts, SlideCompositionHtml.FullWidth, SlideCompositionHtml.FullHeight);
-        var primary = ordered[0];
+        var primary = ordered[0].placement;
 
         return new RenderTarget(
             slideUrl,
@@ -52,10 +67,9 @@ public static class SlideCompositionFactory
             SlideCompositionHtml.FullHeight);
     }
 
-    private static RenderTarget ToTarget(SlidePlacement placement, Uri slideUrl)
+    private static RenderTarget ToTarget(SlidePlacement placement, Uri slideUrl, JsonDocument? data)
     {
-        var settingsHash = SlideSettings.Hash(placement.EffectiveSettings);
-        var contentKey = RenderContentKey.For(placement.ViewId, settingsHash, placement.Width, placement.Height);
+        var contentKey = RenderContentKey.For(placement.ViewId, ContentHashOf(placement, data), placement.Width, placement.Height);
 
         return new RenderTarget(
             slideUrl,

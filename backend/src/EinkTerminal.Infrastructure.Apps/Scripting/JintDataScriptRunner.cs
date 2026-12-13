@@ -73,9 +73,11 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
             _options.AllowedDataHosts,
             allowedHosts,
             _options.DataScriptMaxFetchResponseBytes,
-            cancellationToken);
+            cancellationToken,
+            _options.DataScriptMaxRequestBodyBytes);
 
         engine.SetValue("__httpGetText", (Func<string, string, string>)bridge.GetText);
+        engine.SetValue("__httpRequest", (Func<string, string, string, string?, string>)bridge.Request);
         engine.SetValue("__settingsJson", JsonSerializer.Serialize(settings));
         engine.SetValue("__secretsJson", JsonSerializer.Serialize(secrets));
         engine.Execute(ContextBootstrap);
@@ -162,5 +164,9 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         "function __headersJson(o) { return (o && o.headers) ? JSON.stringify(o.headers) : '{}'; } " +
         "var __ctx = { settings: JSON.parse(__settingsJson), secrets: JSON.parse(__secretsJson), " +
         "http: { getText: function (u, o) { return __httpGetText(u, __headersJson(o)); }, " +
-        "getJson: function (u, o) { return JSON.parse(__httpGetText(u, __headersJson(o))); } } };";
+        "getJson: function (u, o) { return JSON.parse(__httpGetText(u, __headersJson(o))); }, " +
+        "request: function (r) { r = r || {}; return JSON.parse(__httpRequest(String(r.method || 'GET'), String(r.url), " +
+        "__headersJson(r), __requestBody(r.body))); } } }; " +
+        "function __requestBody(b) { if (b === undefined || b === null) { return null; } " +
+        "return typeof b === 'string' ? b : JSON.stringify(b); }";
 }

@@ -22,9 +22,9 @@ public sealed class Schedule : AggregateRoot<ScheduleId>
 
     public Result SetDays(IReadOnlyList<ScheduleDayAssignment> assignments)
     {
-        if (assignments.Select(assignment => assignment.Weekday).Distinct().Count() != assignments.Count)
+        if (assignments.Distinct().Count() != assignments.Count)
         {
-            return SchedulingErrors.DuplicateWeekday();
+            return SchedulingErrors.DuplicateAssignment();
         }
 
         _days.Clear();
@@ -36,6 +36,9 @@ public sealed class Schedule : AggregateRoot<ScheduleId>
         return Result.Success();
     }
 
-    public DayPlanId? DayPlanFor(DayOfWeek weekday) =>
-        _days.SingleOrDefault(day => day.Weekday == weekday)?.DayPlanId;
+    public IReadOnlyList<DayPlanId> DayPlansFor(DayOfWeek weekday) =>
+        _days.Where(day => day.Weekday == weekday).Select(day => day.DayPlanId).ToList();
+
+    public IReadOnlyList<DayOfWeek> WeekdaysOf(DayPlanId dayPlanId) =>
+        _days.Where(day => day.DayPlanId == dayPlanId).Select(day => day.Weekday).ToList();
 }

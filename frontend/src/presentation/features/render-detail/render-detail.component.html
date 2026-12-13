@@ -3,7 +3,20 @@
     [title]="t('rendering.detail.title')"
     [breadcrumbs]="breadcrumbs()"
     [breadcrumbLabel]="t('rendering.detail.breadcrumbLabel')"
-  />
+  >
+    @if (loadedRender(); as current) {
+      <div einkPageHeaderActions class="header-actions">
+        @if (imageUrl() !== undefined) {
+          <eink-button (activated)="download(current.filename)">
+            {{ t('rendering.detail.downloadPng') }}
+          </eink-button>
+        }
+        <eink-button variant="primary" [busy]="renderingNow()" (activated)="renderNow(current)">
+          {{ t('rendering.detail.reRender') }}
+        </eink-button>
+      </div>
+    }
+  </eink-page-header>
 
   @switch (render().status) {
     @case ('loading') {
@@ -47,11 +60,6 @@
               <eink-button [disabled]="current.nextId === null" (activated)="goTo(current.nextId)">
                 {{ t('rendering.detail.next') }}
               </eink-button>
-              @if (imageUrl() !== undefined) {
-                <eink-button (activated)="download(current.filename)">
-                  {{ t('rendering.detail.downloadPng') }}
-                </eink-button>
-              }
             </div>
           </div>
 
@@ -75,9 +83,6 @@
               </dl>
             </eink-panel>
             <div class="rerender">
-              <eink-button variant="primary" [busy]="renderingNow()" (activated)="renderNow(current)">
-                {{ t('rendering.detail.reRender') }}
-              </eink-button>
               <p class="note">{{ t('rendering.detail.reRenderNote') }}</p>
             </div>
           </aside>

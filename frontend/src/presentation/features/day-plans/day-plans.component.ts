@@ -56,8 +56,12 @@ export class DayPlansComponent implements OnInit {
     return [
       { id: 'plan', label: translate('scheduling.dayPlans.plan') },
       { id: 'strip', label: translate('scheduling.dayPlans.dayRange') },
-      ...WEEKDAYS.map((weekday) => ({ id: weekday, label: translate(`common.weekdays.${weekday}`) })),
-      { id: 'actions', label: translate('scheduling.dayPlans.actions') },
+      ...WEEKDAYS.map((weekday) => ({
+        id: weekday,
+        label: translate(`common.weekdays.${weekday}`),
+        align: 'center' as const,
+      })),
+      { id: 'actions', label: translate('scheduling.dayPlans.actions'), align: 'end' },
     ];
   }
 
@@ -73,8 +77,12 @@ export class DayPlansComponent implements OnInit {
     return isAssigned(this.schedule.assignments(), weekday, dayPlanId);
   }
 
-  protected assign(weekday: Weekday, dayPlanId: EntityId): void {
-    this.schedule.assignDayPlan(weekday, dayPlanId);
+  protected assign(weekday: Weekday, dayPlanId: EntityId, event: Event): void {
+    const accepted = this.schedule.toggleDayPlan(weekday, dayPlanId);
+    const target = event.target;
+    if (!accepted && target instanceof HTMLInputElement) {
+      target.checked = false;
+    }
   }
 
   protected saveAssignments(): void {

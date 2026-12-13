@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BlockEditorFeature, SlideMove } from '../../../application/block-editor/block-editor.feature';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { BlockEditorFeature } from '../../../application/block-editor/block-editor.feature';
 import { ViewCatalog } from '../../../application/block-editor/view-catalog';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
 import {
@@ -33,10 +34,13 @@ import {
   DEFAULT_INTERVAL_MINUTES,
   NEW_BLOCK_SEGMENT,
   SlideRowModel,
+  blockChanged,
   buildSlideRows,
   buildStrip,
   intervalChoices,
+  toneOfSlide,
 } from './block-editor.view-model';
+import { LocalizedText } from '../../i18n/localized-text.service';
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -52,6 +56,9 @@ const SECONDS_PER_MINUTE = 60;
     FieldComponent,
     SectionComponent,
     SlideRowComponent,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle,
   ],
   templateUrl: './block-editor.component.html',
   styleUrl: './block-editor.component.css',
@@ -60,6 +67,7 @@ const SECONDS_PER_MINUTE = 60;
 export class BlockEditorComponent {
   private readonly feature = inject(BlockEditorFeature);
   private readonly schedule = inject(ScheduleFeature);
+  private readonly localized = inject(LocalizedText);
   private readonly catalog = inject(ViewCatalog);
   private readonly router = inject(Router);
   private initializedFor: string | undefined;
@@ -88,6 +96,10 @@ export class BlockEditorComponent {
     intervalSeconds: this.intervalMinutes() * SECONDS_PER_MINUTE,
     rotation: this.rotation(),
   }));
+  protected readonly changed = computed(() => {
+    const block = this.block();
+    return this.isNew() || (block !== undefined && blockChanged(block, this.blockInput()));
+  });
   protected readonly validation = computed<BlockValidation>(() =>
     this.submitted() ? this.feature.validate(this.blockInput()) : {},
   );
@@ -95,9 +107,14 @@ export class BlockEditorComponent {
     const options = this.catalog.options();
     return buildSlideRows(this.block(), options.status === 'loaded' ? options.value : []);
   });
+  protected readonly toneOfSlide = toneOfSlide;
   protected readonly strip = computed(() => {
     const dayPlan = this.dayPlan();
-    return dayPlan.status === 'loaded' ? buildStrip(dayPlan.value, this.block()?.id) : [];
+    return dayPlan.status === 'loaded'
+      ? buildStrip(dayPlan.value, this.block()?.id, (position) =>
+          this.localized.translate('scheduling.block.slideAlt', { position }),
+        )
+      : [];
   });
   protected readonly cycleMinutes = computed(() => {
     const block = this.block();
@@ -160,8 +177,11 @@ export class BlockEditorComponent {
     void this.feature.deleteSlide(row.id);
   }
 
-  protected moveSlide(row: SlideRowModel, move: SlideMove): void {
-    void this.feature.moveSlide(row.id, move);
+  protected dropSlide(event: CdkDragDrop<readonly SlideRowModel[]>): void {
+    const row = this.slideRows()[event.previousIndex];
+    if (row !== undefined && event.previousIndex !== event.currentIndex) {
+      void this.feature.moveSlideTo(row.id, event.currentIndex);
+    }
   }
 
   private valueOf(event: Event): string {

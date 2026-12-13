@@ -275,14 +275,36 @@ function chooseStart(setting, nowHour) {
   if (fixed === 7 || fixed === 13 || fixed === 22) {
     return fixed;
   }
-  if (nowHour < 11) {
-    return 7;
-  }
-  return nowHour < 19 ? 13 : 22;
+  return Math.max(0, Math.floor(nowHour) - 1);
 }
 
 function round2(value) {
   return Math.round(value * 100) / 100;
+}
+
+function mergeAllDay(items) {
+  var merged = [];
+  items.forEach(function (item) {
+    var previous = merged[merged.length - 1];
+    var continues = previous
+      && previous.occurrence === item.occurrence
+      && previous.col + previous.span === item.col
+      && previous.extra === 0
+      && item.extra === 0;
+    if (continues) {
+      previous.span += 1;
+    } else {
+      merged.push({ col: item.col, span: item.span, occurrence: item.occurrence, extra: item.extra });
+    }
+  });
+  return merged.map(function (item) {
+    return {
+      col: item.col,
+      span: item.span,
+      title: item.occurrence.title + (item.extra > 0 ? ' +' + item.extra : ''),
+      kind: item.occurrence.kind
+    };
+  });
 }
 
 function buildColumns(occurrences, todayStart, startHour) {
@@ -320,10 +342,11 @@ function buildColumns(occurrences, todayStart, startHour) {
       events.push(item);
     });
     if (dayAllDay.length) {
-      allDay.push({ col: c, title: dayAllDay[0].title + (dayAllDay.length > 1 ? ' +' + (dayAllDay.length - 1) : ''), kind: dayAllDay[0].kind });
+      dayAllDay.sort(function (a, b) { return a.start - b.start; });
+      allDay.push({ col: c, span: 1, occurrence: dayAllDay[0], extra: dayAllDay.length - 1 });
     }
   }
-  return { columns: columns, events: events, allDay: allDay };
+  return { columns: columns, events: events, allDay: mergeAllDay(allDay) };
 }
 
 function fetchCalendars(calendars, ctx) {

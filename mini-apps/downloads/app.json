@@ -1,0 +1,62 @@
+{
+  "slug": "downloads",
+  "name": "Downloads",
+  "version": "1.0.1",
+  "views": [
+    {
+      "key": "full",
+      "name": "Downloads",
+      "template": "full",
+      "entry": "views/full.html"
+    }
+  ],
+  "settings": [
+    {
+      "key": "rpcUrl",
+      "label": "Transmission-adres (host:poort of volledige RPC-URL)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Tijdzone (uren t.o.v. UTC, zonder zomertijd)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    },
+    {
+      "key": "summerTime",
+      "label": "Europese zomertijd toepassen",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "secrets": [
+    {
+      "key": "username",
+      "label": "Transmission-gebruikersnaam (leeg = geen inlog)"
+    },
+    {
+      "key": "password",
+      "label": "Transmission-wachtwoord"
+    }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHostSettings": [
+      "rpcUrl"
+    ]
+  },
+  "files": [
+    "views/full.html",
+    "assets/style.css",
+    "assets/dom.js",
+    "assets/header.js",
+    "assets/view.js",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "data.js"
+  ]
+}

@@ -8,7 +8,8 @@
   var ALTERNATIVE_Y = [116, 192];
   var START_X = 40;
   var END_X = 750;
-  var BRANCH_X = [120, 200];
+  var BLOCK_HEIGHT = 26;
+  var BRANCH_RUN = 40;
   var JAM_THRESHOLD_MINUTES = 5;
 
   function el(tag, className, text) {
@@ -93,9 +94,56 @@
     return node;
   }
 
-  function branch(y) {
-    var path = 'M' + BRANCH_X[0] + ' ' + MAIN_Y + ' C' + BRANCH_X[0] + ' ' + (y - 17) + ' ' + (BRANCH_X[0] + 8) + ' ' + y + ' ' + (BRANCH_X[0] + 40) + ' ' + y + ' L' + END_X + ' ' + y;
+  function xAt(fraction) {
+    return Math.round(START_X + Math.max(0, Math.min(1, fraction)) * (END_X - START_X));
+  }
+
+  function branchX(alternative, index) {
+    var fallback = START_X + 80 + index * 40;
+    var x = typeof alternative.branchFraction === 'number' ? xAt(alternative.branchFraction) : fallback;
+    return Math.max(START_X + 12, Math.min(END_X - 160, x));
+  }
+
+  function branch(x, y) {
+    var path = 'M' + x + ' ' + MAIN_Y + ' C' + x + ' ' + (y - 17) + ' ' + (x + 8) + ' ' + y + ' ' + (x + BRANCH_RUN) + ' ' + y + ' L' + END_X + ' ' + y;
     return svg('path', { d: path, fill: 'none', stroke: '#000', 'stroke-width': 4 });
+  }
+
+  function text(x, y, value, size, weight, anchor) {
+    var node = svg('text', { x: x, y: y, 'text-anchor': anchor || 'middle', 'font-size': size, 'font-weight': weight, 'font-family': 'Inter, Helvetica, Arial, sans-serif' });
+    node.textContent = value;
+    return node;
+  }
+
+  function roadBlock(chart, segment) {
+    var x0 = xAt(segment.startFraction);
+    var x1 = xAt(segment.endFraction);
+    var width = Math.max(2, x1 - x0);
+    chart.appendChild(svg('rect', {
+      x: x0, y: MAIN_Y - BLOCK_HEIGHT / 2, width: width, height: BLOCK_HEIGHT,
+      fill: segment.jam ? 'url(#hatch)' : '#fff', stroke: '#000', 'stroke-width': 3
+    }));
+    var center = x0 + width / 2;
+    if (width >= 34) {
+      if (segment.jam) {
+        chart.appendChild(svg('rect', { x: center - 20, y: MAIN_Y - 9, width: 40, height: 18, fill: '#fff', stroke: '#000', 'stroke-width': 1.5 }));
+      }
+      chart.appendChild(text(center, MAIN_Y + 5, segment.road, 13, 800));
+    }
+    var minutesText = segment.minutes + ' min' + (segment.delayMinutes > 0 ? ' (+' + segment.delayMinutes + ')' : '');
+    chart.appendChild(text(center, MAIN_Y - BLOCK_HEIGHT / 2 - 6, width >= 34 ? minutesText : segment.road + ' ' + segment.minutes + '′', 11, 700));
+  }
+
+  function mainRoute(chart, data) {
+    var segments = data.segments || [];
+    if (segments.length === 0) {
+      chart.appendChild(svg('line', { x1: START_X, y1: MAIN_Y, x2: END_X, y2: MAIN_Y, stroke: '#000', 'stroke-width': 6 }));
+      return;
+    }
+    chart.appendChild(svg('line', { x1: START_X, y1: MAIN_Y, x2: END_X, y2: MAIN_Y, stroke: '#000', 'stroke-width': 4 }));
+    segments.filter(function (segment) { return segment.road; }).forEach(function (segment) {
+      roadBlock(chart, segment);
+    });
   }
 
   function map(data) {
@@ -107,14 +155,15 @@
     pattern.appendChild(svg('rect', { width: 3, height: 6, fill: '#000' }));
     defs.appendChild(pattern);
     chart.appendChild(defs);
-    chart.appendChild(svg('line', { x1: START_X, y1: MAIN_Y, x2: END_X, y2: MAIN_Y, stroke: '#000', 'stroke-width': 6 }));
-    if (data.delay >= JAM_THRESHOLD_MINUTES) {
+    data.alternatives.forEach(function (alternative, index) {
+      chart.appendChild(branch(branchX(alternative, index), ALTERNATIVE_Y[index]));
+      chart.appendChild(stop(END_X, ALTERNATIVE_Y[index], 9, '#000'));
+      chart.appendChild(text(END_X + 12, ALTERNATIVE_Y[index] - 16, 'aankomst ' + alternative.arrival, 12, 700, 'end'));
+    });
+    mainRoute(chart, data);
+    if (!data.segments && data.delay >= JAM_THRESHOLD_MINUTES) {
       chart.appendChild(svg('rect', { x: 300, y: MAIN_Y - 9, width: 240, height: 18, fill: 'url(#hatch)', stroke: '#000', 'stroke-width': 2 }));
     }
-    data.alternatives.forEach(function (alternative, index) {
-      chart.appendChild(branch(ALTERNATIVE_Y[index]));
-      chart.appendChild(stop(END_X, ALTERNATIVE_Y[index], 9, '#000'));
-    });
     chart.appendChild(stop(START_X, MAIN_Y, 10, '#000'));
     chart.appendChild(stop(END_X, MAIN_Y, 10, '#000'));
     chart.appendChild(label(START_X, 16, data.originLabel));
@@ -133,7 +182,6 @@
     var row = el('div', 'alternative');
     row.style.top = (MAP_TOP + ALTERNATIVE_Y[index] + 6) + 'px';
     row.appendChild(el('span', 'alternative-delta', alternative.difference));
-    row.appendChild(el('span', 'alternative-arrival', 'aankomst ' + alternative.arrival));
     row.appendChild(el('span', 'alternative-minutes', alternative.minutes + ' min'));
     return row;
   }
@@ -175,9 +223,11 @@
     root.appendChild(header(data));
     root.appendChild(summary(data));
     root.appendChild(map(data));
-    root.appendChild(chip(data.road, 525, MAIN_Y));
+    if (!data.segments) {
+      root.appendChild(chip(data.road, 525, MAIN_Y));
+    }
     data.alternatives.forEach(function (alternative, index) {
-      root.appendChild(chip(alternative.road, 310, ALTERNATIVE_Y[index]));
+      root.appendChild(chip(alternative.road, branchX(alternative, index) + BRANCH_RUN + 60, ALTERNATIVE_Y[index]));
       root.appendChild(alternativeRow(alternative, index));
     });
     root.appendChild(el('div', 'rule'));

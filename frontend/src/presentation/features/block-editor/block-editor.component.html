@@ -14,7 +14,7 @@
           t('scheduling.block.delete')
         }}</eink-button>
       }
-      <eink-button variant="primary" [busy]="busy()" (activated)="save()">{{
+      <eink-button variant="primary" [busy]="busy()" [disabled]="!changed()" (activated)="save()">{{
         t('scheduling.block.save')
       }}</eink-button>
     </div>
@@ -32,7 +32,7 @@
       <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
     </eink-empty-state>
   } @else if (plan.status === 'loaded') {
-    <eink-day-strip [blocks]="strip()" />
+    <eink-day-strip size="tall" [blocks]="strip()" />
 
     <div class="fields">
       <eink-field
@@ -87,11 +87,33 @@
         @if (slideRows().length === 0) {
           <p class="warning" role="status">{{ t('scheduling.block.noSlidesWarning') }}</p>
         }
-        <ol class="slides">
+        <ol
+          class="slides"
+          cdkDropList
+          [cdkDropListData]="slideRows()"
+          (cdkDropListDropped)="dropSlide($event)"
+        >
           @for (row of slideRows(); track row.id) {
-            <li class="slide">
+            <li class="slide" cdkDrag [cdkDragDisabled]="busy()">
+              <button
+                type="button"
+                class="handle"
+                cdkDragHandle
+                [attr.aria-label]="t('scheduling.block.dragSlide', { position: row.position })"
+                [attr.title]="t('scheduling.block.dragSlide', { position: row.position })"
+              >
+                <svg class="grip" viewBox="0 0 12 18" aria-hidden="true" focusable="false">
+                  <circle cx="3" cy="3" r="1.5" />
+                  <circle cx="9" cy="3" r="1.5" />
+                  <circle cx="3" cy="9" r="1.5" />
+                  <circle cx="9" cy="9" r="1.5" />
+                  <circle cx="3" cy="15" r="1.5" />
+                  <circle cx="9" cy="15" r="1.5" />
+                </svg>
+              </button>
               <eink-slide-row
                 [position]="row.position"
+                [tone]="toneOfSlide(row.position)"
                 [title]="row.viewNames.join(' | ')"
                 [sources]="row.sources.join(' | ')"
                 [layoutLabel]="t('common.layout.' + row.layout)"
@@ -99,14 +121,6 @@
                 [removeLabel]="t('scheduling.block.removeSlide')"
                 (removed)="removeSlide(row)"
               />
-              <div class="move">
-                <eink-button [disabled]="row.first || busy()" (activated)="moveSlide(row, 'earlier')">{{
-                  t('scheduling.block.moveEarlier')
-                }}</eink-button>
-                <eink-button [disabled]="row.last || busy()" (activated)="moveSlide(row, 'later')">{{
-                  t('scheduling.block.moveLater')
-                }}</eink-button>
-              </div>
             </li>
           }
         </ol>

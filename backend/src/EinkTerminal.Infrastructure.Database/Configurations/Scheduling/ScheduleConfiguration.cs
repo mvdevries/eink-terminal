@@ -19,7 +19,7 @@ public sealed class ScheduleConfiguration : IEntityTypeConfiguration<Schedule>
             day.HasKey(value => value.Id);
             day.Property(value => value.Weekday).HasConversion<string>().HasMaxLength(16);
             day.HasOne<DayPlan>().WithMany().HasForeignKey(value => value.DayPlanId).OnDelete(DeleteBehavior.Restrict);
-            day.HasIndex("ScheduleId", nameof(ScheduleDay.Weekday)).IsUnique();
+            day.HasIndex("ScheduleId", nameof(ScheduleDay.Weekday), nameof(ScheduleDay.DayPlanId)).IsUnique();
         });
         builder.Ignore(schedule => schedule.Events);
     }

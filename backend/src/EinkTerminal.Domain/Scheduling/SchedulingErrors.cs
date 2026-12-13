@@ -13,8 +13,14 @@ public static class SchedulingErrors
     public static Error DayPlanInUse() =>
         Error.Conflict("day_plan.in_use", "The day plan is still linked to a weekday.");
 
-    public static Error DuplicateWeekday() =>
-        Error.Invalid("schedule.duplicate_weekday", "Each weekday may be assigned only once.");
+    public static Error DuplicateAssignment() =>
+        Error.Invalid("schedule.duplicate_assignment", "A day plan may be assigned to a weekday only once.");
+
+    public static Error OverlappingDayPlans() =>
+        Error.Invalid("schedule.overlapping_day_plans", "Day plans on the same weekday must not overlap in time.");
+
+    public static Error BlockOverlapsOtherDayPlan() =>
+        Error.Invalid("block.overlaps_other_day_plan", "The block overlaps a block of another day plan on the same weekday.");
 
     public static Error UnknownDayPlan() =>
         Error.Invalid("schedule.unknown_day_plan", "A weekday references a day plan that does not belong to this schedule.");

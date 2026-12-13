@@ -19,23 +19,41 @@ public sealed class ScheduleBehaviorTests
         ]);
 
         await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(schedule.DayPlanFor(DayOfWeek.Monday)!.Value).IsEqualTo(workday);
-        await Assert.That(schedule.DayPlanFor(DayOfWeek.Saturday)!.Value).IsEqualTo(weekend);
-        await Assert.That(schedule.DayPlanFor(DayOfWeek.Sunday).HasValue).IsFalse();
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Monday)).IsEquivalentTo([workday]);
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Saturday)).IsEquivalentTo([weekend]);
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Sunday).Count).IsEqualTo(0);
     }
 
     [Test]
-    public async Task given_a_repeated_weekday_when_setting_days_then_it_fails()
+    public async Task given_two_plans_on_one_weekday_when_setting_days_then_both_are_assigned()
     {
         var schedule = Schedule.Create(DeviceId.New());
+        var morning = DayPlanId.New();
+        var evening = DayPlanId.New();
 
         var result = schedule.SetDays(
         [
-            new ScheduleDayAssignment(DayOfWeek.Monday, DayPlanId.New()),
-            new ScheduleDayAssignment(DayOfWeek.Monday, DayPlanId.New()),
+            new ScheduleDayAssignment(DayOfWeek.Monday, morning),
+            new ScheduleDayAssignment(DayOfWeek.Monday, evening),
         ]);
 
-        await Assert.That(result.Error.Code).IsEqualTo("schedule.duplicate_weekday");
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Monday)).IsEquivalentTo([morning, evening]);
+    }
+
+    [Test]
+    public async Task given_the_same_plan_twice_on_one_weekday_when_setting_days_then_it_fails()
+    {
+        var schedule = Schedule.Create(DeviceId.New());
+        var plan = DayPlanId.New();
+
+        var result = schedule.SetDays(
+        [
+            new ScheduleDayAssignment(DayOfWeek.Monday, plan),
+            new ScheduleDayAssignment(DayOfWeek.Monday, plan),
+        ]);
+
+        await Assert.That(result.Error.Code).IsEqualTo("schedule.duplicate_assignment");
     }
 
     [Test]
@@ -49,7 +67,7 @@ public sealed class ScheduleBehaviorTests
         schedule.SetDays([new ScheduleDayAssignment(DayOfWeek.Tuesday, second)]);
 
         await Assert.That(schedule.Days.Count).IsEqualTo(1);
-        await Assert.That(schedule.DayPlanFor(DayOfWeek.Monday).HasValue).IsFalse();
-        await Assert.That(schedule.DayPlanFor(DayOfWeek.Tuesday)!.Value).IsEqualTo(second);
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Monday).Count).IsEqualTo(0);
+        await Assert.That(schedule.DayPlansFor(DayOfWeek.Tuesday)).IsEquivalentTo([second]);
     }
 }

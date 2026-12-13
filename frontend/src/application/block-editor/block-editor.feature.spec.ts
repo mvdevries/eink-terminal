@@ -99,19 +99,28 @@ describe('BlockEditorFeature', () => {
     expect(repository.dayPlans[0]?.blocks.map((block) => block.id)).toEqual(['block-1']);
   });
 
-  it('given three slides when moving the middle one later then the order of the last two swaps', async () => {
+  it('given three slides when dragging the middle one to the end then it becomes the last', async () => {
     await feature.load('plan-1', 'block-1');
 
-    const moved = await feature.moveSlide('slide-2', 'later');
+    const moved = await feature.moveSlideTo('slide-2', 2);
 
     expect(moved).toBe(true);
     expect(repository.lastReorder).toEqual(['slide-1', 'slide-3', 'slide-2']);
   });
 
-  it('given the first slide when moving it earlier then nothing is sent', async () => {
+  it('given three slides when dragging the last one to the start then it becomes the first', async () => {
     await feature.load('plan-1', 'block-1');
 
-    const moved = await feature.moveSlide('slide-1', 'earlier');
+    const moved = await feature.moveSlideTo('slide-3', 0);
+
+    expect(moved).toBe(true);
+    expect(repository.lastReorder).toEqual(['slide-3', 'slide-1', 'slide-2']);
+  });
+
+  it('given a slide when dropping it on its own place then nothing is sent', async () => {
+    await feature.load('plan-1', 'block-1');
+
+    const moved = await feature.moveSlideTo('slide-1', 0);
 
     expect(moved).toBe(false);
     expect(repository.calls).not.toContain('reorderSlides');

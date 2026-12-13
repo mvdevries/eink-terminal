@@ -34,7 +34,9 @@ const APP_CODE_KEYS: Readonly<Record<string, string>> = {
 const SCHEDULING_CODE_KEYS: Readonly<Record<string, string>> = {
   'schedule.not_found': 'scheduling.errors.schedule_not_found',
   'schedule.not_loaded': 'scheduling.errors.schedule_not_loaded',
-  'schedule.duplicate_weekday': 'scheduling.errors.duplicate_weekday',
+  'schedule.duplicate_assignment': 'scheduling.errors.duplicate_assignment',
+  'schedule.overlapping_day_plans': 'scheduling.errors.overlapping_day_plans',
+  'block.overlaps_other_day_plan': 'scheduling.errors.block_overlaps_other_day_plan',
   'schedule.unknown_day_plan': 'scheduling.errors.unknown_day_plan',
   'day_plan.not_found': 'scheduling.errors.day_plan_not_found',
   'day_plan.in_use': 'scheduling.errors.day_plan_in_use',

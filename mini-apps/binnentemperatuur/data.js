@@ -116,14 +116,17 @@ function readRoom(get, devices, room, start, offsetHours) {
   var temperature = capabilityNumber(device, 'measure_temperature');
   var offline = !device || device.available === false || temperature === null;
   var series = offline ? [] : hourlySeries(readHistory(get, room.device), start);
-  var target = capabilityNumber(device, 'target_temperature');
   var modeCapability = capability(device, 'thermostat_mode');
+  var thermostatOff = !!(modeCapability && modeCapability.value === 'off');
+  var target = thermostatOff ? null : capabilityNumber(device, 'target_temperature');
   var heating = !!(modeCapability && modeCapability.value === 'heat');
   var state = '';
   var mode = 'ok';
   if (offline) {
     state = offlineSince(device, offsetHours);
     mode = 'off';
+  } else if (thermostatOff) {
+    state = 'verwarming uit';
   } else if (heating) {
     state = 'verwarmt';
     mode = 'on';

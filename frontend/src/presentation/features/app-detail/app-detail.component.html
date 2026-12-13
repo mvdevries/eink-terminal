@@ -8,7 +8,33 @@
           [title]="app.name"
           [breadcrumbLabel]="t('apps.detail.breadcrumbLabel')"
           [breadcrumbs]="[{ label: t('apps.detail.eyebrow'), route: '/apps' }, { label: title(app) }]"
-        />
+        >
+          <div einkPageHeaderActions>
+            <span [attr.title]="feature.removalBlocked() ? t('apps.detail.deleteBlocked') : null">
+              <eink-button
+                variant="danger"
+                [disabled]="feature.removalBlocked() || confirmingDelete()"
+                (activated)="askDelete()"
+              >
+                {{ t('apps.detail.delete') }}
+              </eink-button>
+            </span>
+          </div>
+        </eink-page-header>
+
+        @if (confirmingDelete()) {
+          <eink-panel variant="sunken">
+            <div class="confirm" role="alertdialog" aria-labelledby="delete-confirm-text">
+              <p id="delete-confirm-text">{{ t('apps.detail.deleteConfirm', { name: app.name }) }}</p>
+              <div class="row-actions">
+                <eink-button (activated)="cancelDelete()">{{ t('common.actions.cancel') }}</eink-button>
+                <eink-button variant="danger" [busy]="feature.removing()" (activated)="confirmDelete()">
+                  {{ t('apps.detail.deleteConfirmAction') }}
+                </eink-button>
+              </div>
+            </div>
+          </eink-panel>
+        }
 
         @if (app.status === 'broken') {
           <div class="broken" role="alert">
@@ -85,29 +111,6 @@
               </div>
               @if (feature.uploading()) {
                 <p class="muted" role="status">{{ t('apps.detail.updating') }}</p>
-              }
-            </eink-section>
-
-            <eink-section [heading]="t('apps.detail.delete')">
-              @if (feature.removalBlocked()) {
-                <p class="muted">{{ t('apps.detail.deleteBlocked') }}</p>
-              }
-              @if (confirmingDelete()) {
-                <eink-panel variant="sunken">
-                  <div class="confirm" role="alertdialog" aria-labelledby="delete-confirm-text">
-                    <p id="delete-confirm-text">{{ t('apps.detail.deleteConfirm', { name: app.name }) }}</p>
-                    <div class="row-actions">
-                      <eink-button (activated)="cancelDelete()">{{ t('common.actions.cancel') }}</eink-button>
-                      <eink-button variant="danger" [busy]="feature.removing()" (activated)="confirmDelete()">
-                        {{ t('apps.detail.deleteConfirmAction') }}
-                      </eink-button>
-                    </div>
-                  </div>
-                </eink-panel>
-              } @else {
-                <eink-button variant="danger" [disabled]="feature.removalBlocked()" (activated)="askDelete()">
-                  {{ t('apps.detail.delete') }}
-                </eink-button>
               }
             </eink-section>
           </div>

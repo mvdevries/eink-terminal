@@ -8,7 +8,7 @@ import {
   slideInputOf,
   templateOf,
 } from '../../../application/block-editor/add-slide.feature';
-import { ViewCatalog, ViewOption } from '../../../application/block-editor/view-catalog';
+import { ViewCatalog, ViewOption, appValueOf } from '../../../application/block-editor/view-catalog';
 import { SettingField } from '../../../domain/apps/app';
 import { EntityId } from '../../../domain/common/values';
 import { Layout, ViewPosition } from '../../../domain/scheduling/day-plan';
@@ -121,6 +121,32 @@ export class AddSlideComponent implements OnInit {
             },
           };
     });
+  }
+
+  protected appValue(option: ViewOption, field: SettingField): string | undefined {
+    return appValueOf(option, field);
+  }
+
+  protected settingHelp(
+    translate: (key: string, params?: object) => string,
+    option: ViewOption,
+    field: SettingField,
+  ): string {
+    const value = appValueOf(option, field);
+    return value === undefined
+      ? translate('scheduling.addSlide.settingHelp')
+      : translate('scheduling.addSlide.settingHelpWithValue', { value });
+  }
+
+  protected appDefaultLabel(
+    translate: (key: string, params?: object) => string,
+    option: ViewOption,
+    field: SettingField,
+  ): string {
+    const value = appValueOf(option, field);
+    return value === undefined
+      ? translate('scheduling.addSlide.appDefault')
+      : translate('scheduling.addSlide.appDefaultWithValue', { value });
   }
 
   protected inputTypeOf(field: SettingField): string {

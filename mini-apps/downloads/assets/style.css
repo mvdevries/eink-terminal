@@ -1,0 +1,44 @@
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { width: 800px; height: 480px; overflow: hidden; font-family: "Inter", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; color: #000; }
+#frame { position: relative; width: 800px; height: 480px; background: #fff; }
+#canvas { position: absolute; left: 2px; top: 2px; width: 796px; height: 476px; overflow: hidden; }
+#header { position: absolute; left: 0; top: 0; }
+#content { position: absolute; left: 0; top: 0; width: 796px; height: 476px; }
+
+.speeds { position: absolute; left: 0; top: 40px; width: 796px; height: 34px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #000; }
+.speed-pair { display: flex; align-items: center; gap: 18px; font-size: 18px; font-weight: 800; }
+.summary { font-size: 13px; font-weight: 700; color: #555; }
+
+.rows { position: absolute; left: 12px; top: 82px; width: 772px; height: 388px; display: grid; align-content: start; }
+.rows.single { grid-template-columns: 1fr; grid-auto-rows: 72px; gap: 6px 8px; }
+.rows.double { grid-template-columns: 1fr 1fr; grid-auto-rows: 60px; gap: 4px 8px; }
+.row { padding: 5px 10px 0; border: 2px solid #000; border-radius: 6px; overflow: hidden; min-width: 0; }
+.row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.single .name { font-size: 16px; }
+.double .name { font-size: 13px; }
+.percent { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.bar { position: relative; height: 13px; margin-top: 4px; border: 2px solid #000; border-radius: 4px; background: #fff; overflow: hidden; }
+.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #555; }
+.bar-fill.lead { background: #000; }
+.row-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.row-foot .rates { color: #555; overflow: hidden; text-overflow: ellipsis; }
+
+.empty { position: absolute; left: 0; top: 74px; width: 796px; height: 402px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.empty-title { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+.empty-note { font-size: 15px; font-weight: 600; color: #555; }
+.empty-stats { margin-top: 14px; display: flex; gap: 28px; font-size: 14px; font-weight: 700; }
+.empty-stat { border-top: 3px solid #000; padding-top: 6px; }
+.empty-stat b { font-weight: 800; }
+
+.offline { position: absolute; left: 0; top: 74px; width: 796px; height: 402px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.offline-title { font-size: 26px; font-weight: 800; }
+.offline-note { font-size: 15px; font-weight: 600; color: #555; }

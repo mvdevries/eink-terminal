@@ -32,3 +32,7 @@
 .head[data-align='end'] {
   text-align: end;
 }
+
+.head[data-align='center'] {
+  text-align: center;
+}

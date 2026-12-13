@@ -74,24 +74,63 @@ describe('ScheduleFeature', () => {
     expect(overview.status === 'failed' && overview.error.kind).toBe('unavailable');
   });
 
-  it('given a loaded schedule when staging another plan for a day then the assignments change and are dirty', async () => {
+  it('given a loaded schedule when adding a second plan to a day then both plans are on that day and it is dirty', async () => {
     await feature.open();
 
-    feature.assignDayPlan('saturday', 'plan-2');
+    const accepted = feature.toggleDayPlan('saturday', 'plan-2');
 
-    expect(feature.assignments().find((day) => day.weekday === 'saturday')?.dayPlanId).toBe('plan-2');
+    expect(accepted).toBe(true);
+    expect(
+      feature
+        .assignments()
+        .filter((day) => day.weekday === 'saturday')
+        .map((day) => day.dayPlanId),
+    ).toEqual(['plan-1', 'plan-2']);
     expect(feature.dirty()).toBe(true);
   });
 
-  it('given staged assignments when saving then all seven days are sent and the draft is cleared', async () => {
+  it('given a plan on a day when toggling it then it is removed from that day', async () => {
     await feature.open();
-    feature.assignDayPlan('sunday', 'plan-2');
+
+    feature.toggleDayPlan('monday', 'plan-1');
+
+    expect(feature.assignments().some((day) => day.weekday === 'monday')).toBe(false);
+    expect(feature.dirty()).toBe(true);
+  });
+
+  it('given a plan that overlaps the plan on a day when adding it then it is refused with an error toast', async () => {
+    repository.dayPlans = [
+      ...repository.dayPlans,
+      aDayPlan('plan-3', 'Overlap', [aBlock('block-3', '08:30', '10:00')]),
+    ];
+    await feature.open();
+
+    const accepted = feature.toggleDayPlan('monday', 'plan-3');
+
+    expect(accepted).toBe(false);
+    expect(
+      feature
+        .assignments()
+        .filter((day) => day.weekday === 'monday')
+        .map((day) => day.dayPlanId),
+    ).toEqual(['plan-1']);
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'scheduling.errors.overlapping_day_plans',
+    });
+  });
+
+  it('given staged assignments when saving then every assignment is sent and the draft is cleared', async () => {
+    await feature.open();
+    feature.toggleDayPlan('sunday', 'plan-2');
 
     const saved = await feature.saveAssignments();
 
     expect(saved).toBe(true);
-    expect(repository.lastDays.length).toBe(7);
-    expect(repository.lastDays.find((day) => day.weekday === 'sunday')?.dayPlanId).toBe('plan-2');
+    expect(repository.lastDays.length).toBe(8);
+    expect(
+      repository.lastDays.filter((day) => day.weekday === 'sunday').map((day) => day.dayPlanId),
+    ).toContain('plan-2');
     expect(feature.dirty()).toBe(false);
   });
 
@@ -99,7 +138,7 @@ describe('ScheduleFeature', () => {
     repository.schedule = { ...repository.schedule, days: [] };
     await feature.open();
 
-    feature.assignDayPlan('saturday', 'plan-2');
+    feature.toggleDayPlan('saturday', 'plan-2');
 
     expect(feature.assignments()).toEqual([{ weekday: 'saturday', dayPlanId: 'plan-2' }]);
     expect(feature.dirty()).toBe(true);
@@ -108,8 +147,8 @@ describe('ScheduleFeature', () => {
   it('given a schedule without any days when saving staged days then exactly those days are sent', async () => {
     repository.schedule = { ...repository.schedule, days: [] };
     await feature.open();
-    feature.assignDayPlan('saturday', 'plan-2');
-    feature.assignDayPlan('monday', 'plan-1');
+    feature.toggleDayPlan('saturday', 'plan-2');
+    feature.toggleDayPlan('monday', 'plan-1');
 
     const saved = await feature.saveAssignments();
 
@@ -121,17 +160,18 @@ describe('ScheduleFeature', () => {
     expect(feature.dirty()).toBe(false);
   });
 
-  it('given a staged plan equal to the saved plan when checking then it is not dirty', async () => {
+  it('given a plan removed and added again when checking then it is not dirty', async () => {
     await feature.open();
 
-    feature.assignDayPlan('monday', 'plan-1');
+    feature.toggleDayPlan('monday', 'plan-1');
+    feature.toggleDayPlan('monday', 'plan-1');
 
     expect(feature.dirty()).toBe(false);
   });
 
   it('given a failing save when saving assignments then an error toast is shown and nothing is saved', async () => {
     await feature.open();
-    feature.assignDayPlan('sunday', 'plan-2');
+    feature.toggleDayPlan('sunday', 'plan-2');
     repository.failure = { kind: 'conflict', code: 'http_409' };
 
     const saved = await feature.saveAssignments();

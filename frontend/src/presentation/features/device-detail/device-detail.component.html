@@ -5,9 +5,30 @@
       [title]="title() ?? ''"
     >
       <div einkPageHeaderActions>
-        <a class="action secondary" routerLink="/device/pair">{{ t('devices.detail.pairNew') }}</a>
+        <eink-button variant="danger" [disabled]="confirmingDelete()" (activated)="askDelete()">
+          {{ t('devices.detail.delete.action') }}
+        </eink-button>
       </div>
     </eink-page-header>
+
+    @if (confirmingDelete()) {
+      <div class="danger-zone">
+        <eink-panel>
+          <div class="confirm" role="alertdialog" aria-labelledby="delete-heading">
+            <h3 id="delete-heading" class="confirm-heading">
+              {{ t('devices.detail.delete.heading') }}
+            </h3>
+            <p class="muted">{{ t('devices.detail.delete.description') }}</p>
+            <div class="row">
+              <eink-button (activated)="cancelDelete()">{{ t('devices.detail.delete.cancel') }}</eink-button>
+              <eink-button variant="danger" [busy]="removing()" (activated)="confirmDelete()">
+                {{ t('devices.detail.delete.confirm') }}
+              </eink-button>
+            </div>
+          </div>
+        </eink-panel>
+      </div>
+    }
 
     <div class="layout">
       <div class="column">
@@ -121,31 +142,6 @@
             }
           }
         </eink-section>
-
-        <div class="danger-zone">
-          @if (confirmingDelete()) {
-            <eink-panel>
-              <div class="confirm" role="alertdialog" aria-labelledby="delete-heading">
-                <h3 id="delete-heading" class="confirm-heading">
-                  {{ t('devices.detail.delete.heading') }}
-                </h3>
-                <p class="muted">{{ t('devices.detail.delete.description') }}</p>
-                <div class="row">
-                  <eink-button (activated)="cancelDelete()">{{
-                    t('devices.detail.delete.cancel')
-                  }}</eink-button>
-                  <eink-button variant="danger" [busy]="removing()" (activated)="confirmDelete()">
-                    {{ t('devices.detail.delete.confirm') }}
-                  </eink-button>
-                </div>
-              </div>
-            </eink-panel>
-          } @else {
-            <eink-button variant="danger" (activated)="askDelete()">
-              {{ t('devices.detail.delete.action') }}
-            </eink-button>
-          }
-        </div>
       </div>
     </div>
   } @else if (device().status === 'failed') {

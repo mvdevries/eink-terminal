@@ -62,3 +62,34 @@
   background: var(--c-signal);
   color: var(--c-on-signal);
 }
+
+.position[data-tone] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--space-6);
+  padding-block: var(--space-hair);
+  border: var(--border);
+  color: var(--c-text);
+}
+
+.position[data-tone='0'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.position[data-tone='1'] {
+  background:
+    linear-gradient(var(--c-page), var(--c-page)) center / 70% 70% no-repeat,
+    var(--hatch),
+    var(--c-page);
+}
+
+.position[data-tone='2'] {
+  background: var(--c-signal);
+  color: var(--c-on-signal);
+}
+
+.position[data-tone='3'] {
+  background: var(--c-night);
+}

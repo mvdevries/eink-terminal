@@ -19,8 +19,8 @@
     "now": "now"
   },
   "layout": {
-    "full": "full",
-    "half": "half",
-    "split": "split"
+    "full": "Full screen",
+    "half": "Half screen",
+    "split": "Left + right"
   }
 }

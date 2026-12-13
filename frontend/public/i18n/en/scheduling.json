@@ -27,10 +27,9 @@
     "actions": "Actions",
     "summary": "Blocks {{blocks}} · Views {{views}}",
     "assign": "{{weekday}}: {{plan}}",
-    "unused": "unused",
     "rename": "Rename",
-    "onePerWeekday": "One plan per weekday",
-    "onePerWeekdayDescription": "Every weekday uses exactly one plan. Edit a plan once and it changes on every day that uses it.",
+    "onePerWeekday": "Several plans per weekday",
+    "onePerWeekdayDescription": "A weekday can use several plans, as long as their blocks do not overlap in time. Edit a plan once and it changes on every day that uses it.",
     "gapsAndSleep": "Gaps and sleep",
     "gapsAndSleepDescription": "Between blocks the device shows the fallback clock. During sleep hours it does not refresh.",
     "toasts": {
@@ -70,13 +69,12 @@
     "noSlidesWarning": "This block has no slides, so the device shows nothing useful during this window.",
     "slideAlt": "Preview of slide {{position}}",
     "removeSlide": "Remove",
-    "moveEarlier": "Move up",
-    "moveLater": "Move down",
     "addSlide": "Add slide",
     "toasts": {
       "saved": "Block saved",
       "deleted": "Block deleted"
-    }
+    },
+    "dragSlide": "Drag slide {{position}} to another place"
   },
   "addSlide": {
     "title": "Add slide",
@@ -100,7 +98,9 @@
     "add": "Add slide",
     "toasts": {
       "added": "Slide added"
-    }
+    },
+    "settingHelpWithValue": "Leave empty for the app setting: {{value}}",
+    "appDefaultWithValue": "App setting ({{value}})"
   },
   "errors": {
     "block_overlap": "This block overlaps another block in the day plan",
@@ -110,7 +110,6 @@
     "name_required": "Enter a name",
     "no_device": "No device is paired yet, so there is no schedule to show",
     "view_required": "Choose a view for every position",
-    "duplicate_weekday": "Each weekday can use only one plan",
     "unknown_day_plan": "That day plan does not belong to this schedule",
     "invalid_full_layout": "A full slide needs exactly one view",
     "invalid_split_layout": "A split slide needs a left and a right view",
@@ -119,6 +118,9 @@
     "schedule_not_loaded": "The schedule has not loaded yet. Wait a moment or refresh the page.",
     "day_plan_not_found": "This day plan no longer exists. Refresh the page.",
     "block_not_found": "This block no longer exists. Refresh the page.",
-    "slide_not_found": "This slide no longer exists. Refresh the page."
+    "slide_not_found": "This slide no longer exists. Refresh the page.",
+    "duplicate_assignment": "That plan is already on that weekday",
+    "overlapping_day_plans": "These plans overlap in time on the same weekday. Change the times or pick another plan.",
+    "block_overlaps_other_day_plan": "This block overlaps a block of another plan on the same weekday."
   }
 }

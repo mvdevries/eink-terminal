@@ -1,5 +1,5 @@
 <div class="row" [attr.data-selected]="selected() || null">
-  <span class="position">{{ positionLabel() }}</span>
+  <span class="position" [attr.data-tone]="tone() ?? null">{{ positionLabel() }}</span>
   <eink-device-preview class="preview" [imageUrl]="imageUrl()" [alt]="imageAlt()" />
   <button type="button" class="open" (click)="opened.emit()">
     <span class="title">{{ title() }}</span>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type TableAlignment = 'start' | 'end';
+export type TableAlignment = 'start' | 'end' | 'center';
 
 export interface TableColumn {
   readonly id: string;

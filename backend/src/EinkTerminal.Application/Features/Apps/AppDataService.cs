@@ -65,6 +65,17 @@ public sealed class AppDataService(
         return scriptResult.Value;
     }
 
+    public async Task<JsonDocument?> GetCachedDataAsync(Guid appId, CancellationToken cancellationToken)
+    {
+        var id = new AppId(appId);
+        var cache = await context.AppDataCaches
+            .AsNoTracking()
+            .Where(entry => entry.AppId == id)
+            .OrderByDescending(entry => entry.FetchedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        return cache?.Data;
+    }
+
     private async Task<Result<JsonDocument>> RunScriptAsync(
         App app,
         string dataEntry,

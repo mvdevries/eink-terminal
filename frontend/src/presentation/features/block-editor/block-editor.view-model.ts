@@ -1,9 +1,19 @@
 import { formatBlockRange } from '../../../domain/scheduling/time-of-day';
 import { ViewOption } from '../../../application/block-editor/view-catalog';
 import { EntityId } from '../../../domain/common/values';
-import { Block, DayPlan, Slide } from '../../../domain/scheduling/day-plan';
-import { fillOfBlock, sortedBlocks, spanOfBlock } from '../../../application/schedule/schedule-calculations';
-import { DayStripBlock } from '../../design-system/day-strip/day-strip.component';
+import { Block, BlockInput, DayPlan, Slide } from '../../../domain/scheduling/day-plan';
+import {
+  fillOfBlock,
+  normalizeTime,
+  sortedBlocks,
+  spanOfBlock,
+} from '../../../application/schedule/schedule-calculations';
+import {
+  DAY_STRIP_TONES,
+  DayStripBlock,
+  DayStripSegment,
+  DayStripTone,
+} from '../../design-system/day-strip/day-strip.component';
 
 export interface SlideRowModel {
   readonly id: EntityId;
@@ -48,12 +58,65 @@ export function buildSlideRows(
   });
 }
 
-export function buildStrip(dayPlan: DayPlan, currentBlockId: EntityId | undefined): readonly DayStripBlock[] {
+const MAX_SEGMENTS_PER_BLOCK = 480;
+
+export function toneOfSlide(position: number): DayStripTone {
+  return ((position - 1) % DAY_STRIP_TONES) as DayStripTone;
+}
+
+export function rotationSegments(
+  block: Block,
+  span: { readonly startMinutes: number; readonly endMinutes: number },
+  slideLabel: (position: number) => string,
+): readonly DayStripSegment[] {
+  const slideCount = block.slides.length;
+  const interval = block.intervalSeconds / 60;
+  if (slideCount === 0 || interval <= 0) {
+    return [];
+  }
+  const count = Math.ceil((span.endMinutes - span.startMinutes) / interval);
+  if (count > MAX_SEGMENTS_PER_BLOCK) {
+    return [];
+  }
+  return Array.from({ length: count }, (_, index) => {
+    const position = (index % slideCount) + 1;
+    const startMinutes = span.startMinutes + index * interval;
+    return {
+      startMinutes,
+      endMinutes: Math.min(span.endMinutes, startMinutes + interval),
+      tone: toneOfSlide(position),
+      label: slideLabel(position),
+    };
+  });
+}
+
+export function buildStrip(
+  dayPlan: DayPlan,
+  currentBlockId: EntityId | undefined,
+  slideLabel: (position: number) => string = String,
+): readonly DayStripBlock[] {
   return sortedBlocks(dayPlan.blocks).flatMap((block) => {
     const span = spanOfBlock(block);
     const fill = block.id === currentBlockId ? 'night' : fillOfBlock(block);
     return span === undefined
       ? []
-      : [{ id: block.id, label: formatBlockRange(block.start, block.end), fill, ...span }];
+      : [
+          {
+            id: block.id,
+            label: formatBlockRange(block.start, block.end),
+            fill,
+            ...span,
+            segments: rotationSegments(block, span, slideLabel),
+          },
+        ];
   });
+}
+
+export function blockChanged(block: Block, input: BlockInput): boolean {
+  return (
+    normalizeTime(block.start) !== normalizeTime(input.start) ||
+    normalizeTime(block.end) !== normalizeTime(input.end) ||
+    block.intervalSeconds !== input.intervalSeconds ||
+    block.rotation !== input.rotation
+  );
 }

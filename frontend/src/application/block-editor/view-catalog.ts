@@ -1,7 +1,7 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { SettingField, Template } from '../../domain/apps/app';
 import { MgmtError } from '../../domain/common/mgmt-error';
-import { EntityId } from '../../domain/common/values';
+import { EntityId, JsonValue } from '../../domain/common/values';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { IDLE, Loadable } from '../loadable';
 import { ToastsFeature } from '../toasts/toasts.feature';
@@ -14,6 +14,22 @@ export interface ViewOption {
   readonly appName: string;
   readonly appSlug: string;
   readonly settingsSchema: readonly SettingField[];
+  readonly appSettings?: JsonValue | null;
+}
+
+function isRecord(value: JsonValue | null | undefined): value is Readonly<Record<string, JsonValue>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function asText(value: JsonValue): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+export function appValueOf(option: ViewOption, field: SettingField): string | undefined {
+  const settings = option.appSettings;
+  const stored = isRecord(settings) && field.key in settings ? settings[field.key] : null;
+  const value = stored ?? field.default;
+  return value === null || value === '' ? undefined : asText(value);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -53,6 +69,7 @@ export class ViewCatalog {
             appName: app.value.name,
             appSlug: app.value.slug,
             settingsSchema: app.value.settingsSchema,
+            appSettings: app.value.settings,
           }))
         : [],
     );

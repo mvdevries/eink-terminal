@@ -7,4 +7,9 @@ public interface IAppDataHttpClient
         IReadOnlyDictionary<string, string> headers,
         long maxBytes,
         CancellationToken cancellationToken);
+
+    Task<AppDataResponse> SendAsync(
+        AppDataRequest request,
+        long maxBytes,
+        CancellationToken cancellationToken);
 }

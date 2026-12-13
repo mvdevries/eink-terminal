@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Application.Features.Scheduling;
 using EinkTerminal.Domain.Devices;
@@ -12,6 +13,7 @@ public sealed class RenderPlan(
     ScheduleResolver scheduleResolver,
     SlideResolver slideResolver,
     IInternalViewUrlBuilder urlBuilder,
+    ISlideDataSource dataSource,
     TimeProvider timeProvider) : IRenderPlan
 {
     public async Task<IReadOnlyList<RenderTarget>> GetCurrentAndNextAsync(CancellationToken cancellationToken)
@@ -35,9 +37,9 @@ public sealed class RenderPlan(
         var slides = new Dictionary<SlideId, Slide>();
         foreach (var deviceId in deviceIds)
         {
-            var current = await scheduleResolver.ResolveForDeviceAsync(deviceId, now, cancellationToken);
+            var current = await scheduleResolver.ResolveForDeviceAsync(deviceId, now, cancellationToken, refreshData: true);
             var nextMoment = now.AddSeconds(current.RefreshRateSeconds);
-            var next = await scheduleResolver.ResolveForDeviceAsync(deviceId, nextMoment, cancellationToken);
+            var next = await scheduleResolver.ResolveForDeviceAsync(deviceId, nextMoment, cancellationToken, refreshData: true);
 
             foreach (var slide in SlideSelection.CurrentAndNext(current, next))
             {
@@ -59,8 +61,9 @@ public sealed class RenderPlan(
         {
             var resolved = await slideResolver.ResolveAsync(slide, cancellationToken);
             var slideUrl = urlBuilder.ForSlide(slide.Id);
+            var data = await LoadDataAsync(resolved, cancellationToken);
 
-            foreach (var target in SlideCompositionFactory.ToTargets(resolved, slideUrl))
+            foreach (var target in SlideCompositionFactory.ToTargets(resolved, slideUrl, data))
             {
                 if (target.SlideViewId is { } slideViewId && seen.Add(slideViewId))
                 {
@@ -70,5 +73,18 @@ public sealed class RenderPlan(
         }
 
         return targets;
+    }
+
+    private async Task<IReadOnlyList<JsonDocument>> LoadDataAsync(
+        ResolvedSlide resolved,
+        CancellationToken cancellationToken)
+    {
+        var data = new List<JsonDocument>(resolved.Placements.Count);
+        foreach (var placement in resolved.Placements)
+        {
+            data.Add(await dataSource.GetDataAsync(placement.AppId, cancellationToken));
+        }
+
+        return data;
     }
 }

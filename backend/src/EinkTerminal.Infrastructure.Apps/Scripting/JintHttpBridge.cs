@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.Json;
+
 namespace EinkTerminal.Infrastructure.Apps.Scripting;
 
 public sealed class JintHttpBridge(
@@ -5,9 +8,64 @@ public sealed class JintHttpBridge(
     IReadOnlyCollection<string> globalAllowedHosts,
     IReadOnlyCollection<string> appAllowedHosts,
     long maxResponseBytes,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken,
+    long maxRequestBodyBytes = JintHttpBridge.DefaultMaxRequestBodyBytes)
 {
+    public const long DefaultMaxRequestBodyBytes = 64 * 1024;
+
+    private static readonly HttpMethod[] SupportedMethods = [HttpMethod.Get, HttpMethod.Post];
+
     public string GetText(string url, string headersJson)
+    {
+        var uri = AllowedUri(url);
+        var headers = AppDataHeaders.Parse(headersJson);
+
+        return httpClient.GetTextAsync(uri, headers, maxResponseBytes, cancellationToken).GetAwaiter().GetResult();
+    }
+
+    public string Request(string method, string url, string headersJson, string? body)
+    {
+        var httpMethod = SupportedMethod(method);
+        var uri = AllowedUri(url);
+        var headers = AppDataHeaders.Parse(headersJson);
+        EnsureBodyFits(body);
+
+        var request = new AppDataRequest(httpMethod, uri, headers, body);
+        var response = httpClient.SendAsync(request, maxResponseBytes, cancellationToken).GetAwaiter().GetResult();
+
+        return SerializeResponse(response);
+    }
+
+    private static HttpMethod SupportedMethod(string method)
+    {
+        foreach (var supported in SupportedMethods)
+        {
+            if (string.Equals(supported.Method, method, StringComparison.OrdinalIgnoreCase))
+            {
+                return supported;
+            }
+        }
+
+        throw new InvalidOperationException("The data script used an unsupported HTTP method.");
+    }
+
+    private void EnsureBodyFits(string? body)
+    {
+        if (body is not null && Encoding.UTF8.GetByteCount(body) > maxRequestBodyBytes)
+        {
+            throw new InvalidOperationException("The data script request body exceeded the allowed size.");
+        }
+    }
+
+    private static string SerializeResponse(AppDataResponse response) =>
+        JsonSerializer.Serialize(new
+        {
+            status = response.Status,
+            headers = response.Headers,
+            body = response.Body,
+        });
+
+    private Uri AllowedUri(string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
@@ -24,9 +82,7 @@ public sealed class JintHttpBridge(
             throw new AppDataHostException(uri.Host);
         }
 
-        var headers = AppDataHeaders.Parse(headersJson);
-
-        return httpClient.GetTextAsync(uri, headers, maxResponseBytes, cancellationToken).GetAwaiter().GetResult();
+        return uri;
     }
 
     private bool IsAllowed(string host) =>

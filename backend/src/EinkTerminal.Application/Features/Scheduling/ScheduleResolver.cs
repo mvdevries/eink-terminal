@@ -5,12 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EinkTerminal.Application.Features.Scheduling;
 
-public sealed class ScheduleResolver(DatabaseContext context)
+public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver skipResolver)
 {
     public async Task<ScheduleResolution> ResolveForDeviceAsync(
         DeviceId deviceId,
         DateTimeOffset now,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool refreshData = false)
     {
         var settings = await ReadSettingsAsync(cancellationToken);
 
@@ -25,8 +26,9 @@ public sealed class ScheduleResolver(DatabaseContext context)
             .Where(plan => plan.ScheduleId == schedule.Id)
             .ToListAsync(cancellationToken);
         var lookup = plans.ToDictionary(plan => plan.Id);
+        var skipped = await skipResolver.FindSkippedAsync(plans, refreshData, cancellationToken);
 
-        return Scheduler.Resolve(schedule, lookup, now, settings);
+        return Scheduler.Resolve(schedule, lookup, now, settings, skipped);
     }
 
     private async Task<SchedulerSettings> ReadSettingsAsync(CancellationToken cancellationToken)

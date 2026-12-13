@@ -18,7 +18,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212163327_DeviceTelemetryAndAccessTokenLength";
+    public override string LastMigrationId => "20261213192951_MultipleDayPlansPerWeekday";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -761,7 +761,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
 
                         b1.HasIndex("DayPlanId");
 
-                        b1.HasIndex("ScheduleId", "Weekday")
+                        b1.HasIndex("ScheduleId", "Weekday", "DayPlanId")
                             .IsUnique();
 
                         b1.ToTable("ScheduleDays");

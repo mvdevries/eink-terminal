@@ -78,7 +78,7 @@
                   <eink-field
                     [controlId]="'setting-' + choice.position + '-' + field.key"
                     [label]="field.label"
-                    [helpText]="t('scheduling.addSlide.settingHelp')"
+                    [helpText]="settingHelp(t, selected, field)"
                   >
                     @if (field.options !== null || field.type === 'boolean') {
                       <select
@@ -86,7 +86,7 @@
                         [id]="'setting-' + choice.position + '-' + field.key"
                         (change)="updateSetting(choice.position, field, $event)"
                       >
-                        <option value="">{{ t('scheduling.addSlide.appDefault') }}</option>
+                        <option value="">{{ appDefaultLabel(t, selected, field) }}</option>
                         @for (value of field.options ?? ['true', 'false']; track value) {
                           <option [value]="value" [selected]="choice.settings[field.key] === value">
                             {{ value }}
@@ -99,6 +99,7 @@
                         [id]="'setting-' + choice.position + '-' + field.key"
                         [type]="inputTypeOf(field)"
                         [value]="choice.settings[field.key] ?? ''"
+                        [attr.placeholder]="appValue(selected, field) ?? null"
                         (input)="updateSetting(choice.position, field, $event)"
                       />
                     }

@@ -73,8 +73,7 @@
             @for (weekday of weekdays; track weekday) {
               <td class="cell choice">
                 <input
-                  type="radio"
-                  [name]="'weekday-' + weekday"
+                  type="checkbox"
                   [checked]="isAssigned(weekday, row.id)"
                   [attr.aria-label]="
                     t('scheduling.dayPlans.assign', {
@@ -82,15 +81,12 @@
                       plan: row.name,
                     })
                   "
-                  (change)="assign(weekday, row.id)"
+                  (change)="assign(weekday, row.id, $event)"
                 />
               </td>
             }
             <td class="cell">
               <div class="row-actions">
-                @if (!row.used) {
-                  <span class="unused">{{ t('scheduling.dayPlans.unused') }}</span>
-                }
                 <a
                   class="link"
                   [routerLink]="['/schedule/blocks', row.editBlockId]"

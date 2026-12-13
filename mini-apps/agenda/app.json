@@ -1,21 +1,35 @@
 {
   "slug": "agenda",
   "name": "Agenda",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "views": [
-    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
+    {
+      "key": "full",
+      "name": "Volledig",
+      "template": "full",
+      "entry": "views/full.html"
+    }
   ],
   "settings": [
     {
       "key": "windowStart",
       "label": "Starttijd van het tijdvenster",
       "type": "select",
-      "options": ["auto", "7", "13", "22"],
+      "options": [
+        "auto",
+        "7",
+        "13",
+        "22"
+      ],
       "default": "auto"
     }
   ],
   "secrets": [
-    { "key": "calendars", "label": "Agenda's (naam en iCal-URL)", "type": "dictionary" }
+    {
+      "key": "calendars",
+      "label": "Agenda's (naam en iCal-URL)",
+      "type": "dictionary"
+    }
   ],
   "data": {
     "entry": "data.js",

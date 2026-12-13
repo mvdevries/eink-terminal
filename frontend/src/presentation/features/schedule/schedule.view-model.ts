@@ -89,13 +89,15 @@ export function buildDayColumns(
   now: NowMarker | undefined,
 ): readonly DayColumn[] {
   return WEEKDAYS.map((weekday) => {
-    const dayPlanId = assignments.find((day) => day.weekday === weekday)?.dayPlanId ?? '';
-    const plan = dayPlans.find((candidate) => candidate.id === dayPlanId);
+    const plans = assignments
+      .filter((day) => day.weekday === weekday)
+      .map((day) => dayPlans.find((candidate) => candidate.id === day.dayPlanId))
+      .filter((plan): plan is DayPlan => plan !== undefined);
     return {
       weekday,
-      dayPlanId,
-      planName: plan?.name ?? '',
-      blocks: plan === undefined ? [] : positionBlocks(plan),
+      dayPlanId: plans[0]?.id ?? '',
+      planName: plans.map((plan) => plan.name).join(' + '),
+      blocks: plans.flatMap((plan) => positionBlocks(plan)),
       today: now?.weekday === weekday,
       nowPercent: nowLinePercent(now),
     };

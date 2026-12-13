@@ -27,10 +27,9 @@
     "actions": "Acties",
     "summary": "Blokken {{blocks}} · Views {{views}}",
     "assign": "{{weekday}}: {{plan}}",
-    "unused": "ongebruikt",
     "rename": "Hernoemen",
-    "onePerWeekday": "Eén plan per weekdag",
-    "onePerWeekdayDescription": "Elke weekdag gebruikt precies één plan. Pas een plan één keer aan en het verandert op elke dag die het gebruikt.",
+    "onePerWeekday": "Meerdere plannen per weekdag",
+    "onePerWeekdayDescription": "Een weekdag kan meerdere plannen gebruiken, zolang hun blokken elkaar in tijd niet overlappen. Pas een plan één keer aan en het verandert op elke dag die het gebruikt.",
     "gapsAndSleep": "Gaten en slapen",
     "gapsAndSleepDescription": "Tussen blokken toont het apparaat de klok als terugval. In de slaaptijden ververst het niet.",
     "toasts": {
@@ -70,13 +69,12 @@
     "noSlidesWarning": "Dit blok heeft geen slides, dus het apparaat toont in dit tijdvenster niets zinnigs.",
     "slideAlt": "Voorbeeld van slide {{position}}",
     "removeSlide": "Verwijderen",
-    "moveEarlier": "Omhoog",
-    "moveLater": "Omlaag",
     "addSlide": "Slide toevoegen",
     "toasts": {
       "saved": "Blok opgeslagen",
       "deleted": "Blok verwijderd"
-    }
+    },
+    "dragSlide": "Sleep slide {{position}} naar een andere plek"
   },
   "addSlide": {
     "title": "Slide toevoegen",
@@ -100,7 +98,9 @@
     "add": "Slide toevoegen",
     "toasts": {
       "added": "Slide toegevoegd"
-    }
+    },
+    "settingHelpWithValue": "Leeg laten = instelling van de app: {{value}}",
+    "appDefaultWithValue": "Instelling van de app ({{value}})"
   },
   "errors": {
     "block_overlap": "Dit blok overlapt een ander blok in het dagplan",
@@ -110,7 +110,6 @@
     "name_required": "Vul een naam in",
     "no_device": "Er is nog geen apparaat gekoppeld, dus er is geen rooster om te tonen",
     "view_required": "Kies een view voor elke plek",
-    "duplicate_weekday": "Elke weekdag kan maar één plan gebruiken",
     "unknown_day_plan": "Dat dagplan hoort niet bij dit rooster",
     "invalid_full_layout": "Een volledige slide heeft precies één view nodig",
     "invalid_split_layout": "Een gesplitste slide heeft een linker- en een rechterview nodig",
@@ -119,6 +118,9 @@
     "schedule_not_loaded": "Het rooster is nog niet geladen. Wacht even of ververs de pagina.",
     "day_plan_not_found": "Dit dagplan bestaat niet meer. Ververs de pagina.",
     "block_not_found": "Dit blok bestaat niet meer. Ververs de pagina.",
-    "slide_not_found": "Deze slide bestaat niet meer. Ververs de pagina."
+    "slide_not_found": "Deze slide bestaat niet meer. Ververs de pagina.",
+    "duplicate_assignment": "Een plan staat al op die weekdag",
+    "overlapping_day_plans": "Deze plannen overlappen elkaar in tijd op dezelfde weekdag. Pas de tijden aan of kies een ander plan.",
+    "block_overlaps_other_day_plan": "Dit blok overlapt met een blok van een ander plan op dezelfde weekdag."
   }
 }

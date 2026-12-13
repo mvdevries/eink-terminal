@@ -8,18 +8,21 @@ public static class Scheduler
         Schedule schedule,
         IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans,
         DateTimeOffset now,
-        SchedulerSettings settings)
+        SchedulerSettings settings,
+        IReadOnlySet<SlideId>? skippedSlides = null)
     {
         var weekday = now.DayOfWeek;
         var time = TimeOnly.FromTimeSpan(now.TimeOfDay);
         var nowSeconds = now.TimeOfDay.TotalSeconds;
 
-        var plan = PlanFor(schedule, dayPlans, weekday);
-        var covering = plan is null ? null : CoveringBlock(plan, time);
+        var covering = CoveringBlock(PlansFor(schedule, dayPlans, weekday), time);
 
         if (covering is not null)
         {
-            var slides = covering.Slides.OrderBy(slide => slide.Order).ToList();
+            var slides = covering.Slides
+                .Where(slide => skippedSlides is null || !skippedSlides.Contains(slide.Id))
+                .OrderBy(slide => slide.Order)
+                .ToList();
             if (slides.Count > 0)
             {
                 return ResolveActiveSlide(covering, slides, now, nowSeconds, settings);
@@ -67,19 +70,14 @@ public static class Scheduler
         return ScheduleResolution.OnSlide(block.Id, active, settings.Clamp(untilChange));
     }
 
-    private static DayPlan? PlanFor(Schedule schedule, IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans, DayOfWeek weekday)
-    {
-        var dayPlanId = schedule.DayPlanFor(weekday);
-        if (dayPlanId is null)
-        {
-            return null;
-        }
+    private static IReadOnlyList<DayPlan> PlansFor(Schedule schedule, IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans, DayOfWeek weekday) =>
+        schedule.DayPlansFor(weekday)
+            .Select(dayPlanId => dayPlans.GetValueOrDefault(dayPlanId))
+            .OfType<DayPlan>()
+            .ToList();
 
-        return dayPlans.TryGetValue(dayPlanId.Value, out var plan) ? plan : null;
-    }
-
-    private static Block? CoveringBlock(DayPlan plan, TimeOnly time) =>
-        plan.Blocks
+    private static Block? CoveringBlock(IReadOnlyList<DayPlan> plans, TimeOnly time) =>
+        plans.SelectMany(plan => plan.Blocks)
             .Where(block => block.Covers(time))
             .OrderBy(block => block.Start)
             .FirstOrDefault();
@@ -94,13 +92,7 @@ public static class Scheduler
         for (var offset = 0; offset <= 7; offset++)
         {
             var day = (DayOfWeek)(((int)weekday + offset) % 7);
-            var plan = PlanFor(schedule, dayPlans, day);
-            if (plan is null)
-            {
-                continue;
-            }
-
-            foreach (var block in plan.Blocks)
+            foreach (var block in PlansFor(schedule, dayPlans, day).SelectMany(plan => plan.Blocks))
             {
                 var delta = (offset * SecondsPerDay) + SecondsOf(block.Start) - nowSeconds;
                 if (delta <= 0)

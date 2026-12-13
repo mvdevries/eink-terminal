@@ -228,4 +228,56 @@ public sealed class SchedulerTests
         await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo((7 * 86_400) - (3 * 3600));
     }
+
+    [Test]
+    public async Task given_two_plans_on_one_day_when_resolving_in_each_window_then_each_plan_supplies_its_block()
+    {
+        var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 1, "Morning");
+        var evening = PlanWithSlides(new TimeOnly(18, 0), new TimeOnly(22, 0), 3600, Rotation.Sequence, 1, "Evening");
+        var (schedule, plans) = Week([(DayOfWeek.Monday, morning), (DayOfWeek.Monday, evening)]);
+
+        var atMorning = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 9), Settings);
+        var atEvening = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 19), Settings);
+
+        await Assert.That(atMorning.BlockId).IsEqualTo(morning.Blocks[0].Id);
+        await Assert.That(atEvening.BlockId).IsEqualTo(evening.Blocks[0].Id);
+    }
+
+    [Test]
+    public async Task given_two_plans_on_one_day_when_between_them_then_the_refresh_counts_down_to_the_second_plan()
+    {
+        var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 1, "Morning");
+        var evening = PlanWithSlides(new TimeOnly(18, 0), new TimeOnly(22, 0), 3600, Rotation.Sequence, 1, "Evening");
+        var (schedule, plans) = Week([(DayOfWeek.Monday, morning), (DayOfWeek.Monday, evening)]);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 17, 30), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.Clamp(1800));
+    }
+
+    [Test]
+    public async Task given_a_skipped_slide_when_resolving_then_the_rotation_uses_the_remaining_slides()
+    {
+        var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+        var slides = plan.Blocks[0].Slides;
+        var skipped = new HashSet<SlideId> { slides[1].Id };
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 10, 30), Settings, skipped);
+
+        await Assert.That(resolution.Slide!.Id).IsEqualTo(slides[2].Id);
+    }
+
+    [Test]
+    public async Task given_every_slide_skipped_when_resolving_then_the_device_is_idle()
+    {
+        var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 2);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+        var skipped = plan.Blocks[0].Slides.Select(slide => slide.Id).ToHashSet();
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 10), Settings, skipped);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+    }
 }

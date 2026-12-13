@@ -27,6 +27,11 @@ public sealed class BlocksHandler(DatabaseContext context)
             return block.Error;
         }
 
+        if (await OverlapsOtherDayPlansAsync(plan, cancellationToken))
+        {
+            return SchedulingErrors.BlockOverlapsOtherDayPlan();
+        }
+
         await context.SaveChangesAsync(cancellationToken);
         return plan;
     }
@@ -52,6 +57,11 @@ public sealed class BlocksHandler(DatabaseContext context)
             return result.Error;
         }
 
+        if (await OverlapsOtherDayPlansAsync(plan, cancellationToken))
+        {
+            return SchedulingErrors.BlockOverlapsOtherDayPlan();
+        }
+
         await context.SaveChangesAsync(cancellationToken);
         return plan;
     }
@@ -72,6 +82,33 @@ public sealed class BlocksHandler(DatabaseContext context)
 
         await context.SaveChangesAsync(cancellationToken);
         return plan;
+    }
+
+    private async Task<bool> OverlapsOtherDayPlansAsync(DayPlan plan, CancellationToken cancellationToken)
+    {
+        var schedule = await context.Schedules
+            .AsNoTracking()
+            .SingleOrDefaultAsync(value => value.Id == plan.ScheduleId, cancellationToken);
+        if (schedule is null)
+        {
+            return false;
+        }
+
+        var otherIds = schedule.WeekdaysOf(plan.Id)
+            .SelectMany(schedule.DayPlansFor)
+            .Where(id => id != plan.Id)
+            .Distinct()
+            .ToList();
+        if (otherIds.Count == 0)
+        {
+            return false;
+        }
+
+        var others = await context.DayPlans
+            .AsNoTracking()
+            .Where(other => otherIds.Contains(other.Id))
+            .ToListAsync(cancellationToken);
+        return others.Any(other => DayPlanOverlap.Overlap(plan, other));
     }
 
     private async Task<DayPlan?> FindAsync(DayPlanId dayPlanId, CancellationToken cancellationToken) =>

@@ -114,6 +114,41 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
+    public async Task Given_the_same_slide_with_changed_data_when_building_targets_then_the_content_key_changes()
+    {
+        var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [FullPlacement("{\"color\":\"blue\"}")]);
+
+        var before = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"now\":\"13:30\"}")])[0].ContentKey;
+        var after = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"now\":\"20:18\"}")])[0].ContentKey;
+
+        await Assert.That(after).IsNotEqualTo(before);
+    }
+
+    [Test]
+    public async Task Given_the_same_slide_with_the_same_data_when_building_targets_then_the_content_key_is_stable()
+    {
+        var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [FullPlacement("{\"color\":\"blue\"}")]);
+
+        var first = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"now\":\"13:30\"}")])[0].ContentKey;
+        var second = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"now\":\"13:30\"}")])[0].ContentKey;
+
+        await Assert.That(second).IsEqualTo(first);
+    }
+
+    [Test]
+    public async Task Given_a_split_slide_with_changed_data_in_one_half_when_building_targets_then_the_content_key_changes()
+    {
+        var left = HalfPlacement(ViewPosition.Left, "left", "{}");
+        var right = HalfPlacement(ViewPosition.Right, "right", "{}");
+        var slide = new ResolvedSlide(SlideId.New(), Layout.Split, [left, right]);
+
+        var before = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"a\":1}"), JsonDocument.Parse("{\"b\":1}")])[0].ContentKey;
+        var after = SlideCompositionFactory.ToTargets(slide, SlideUrl, [JsonDocument.Parse("{\"a\":1}"), JsonDocument.Parse("{\"b\":2}")])[0].ContentKey;
+
+        await Assert.That(after).IsNotEqualTo(before);
+    }
+
+    [Test]
     public async Task Given_a_split_slide_when_building_a_composition_then_both_halves_carry_their_own_entry_url_and_position()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{\"color\":\"blue\"}");

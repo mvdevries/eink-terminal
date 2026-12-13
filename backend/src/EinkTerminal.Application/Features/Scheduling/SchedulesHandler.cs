@@ -30,14 +30,19 @@ public sealed class SchedulesHandler(DatabaseContext context)
             return Error.NotFound("schedule.not_found", "The schedule was not found.");
         }
 
-        var ownPlanIds = await context.DayPlans
+        var ownPlans = await context.DayPlans
+            .Include(plan => plan.Blocks)
             .Where(plan => plan.ScheduleId == scheduleId)
-            .Select(plan => plan.Id)
-            .ToListAsync(cancellationToken);
+            .ToDictionaryAsync(plan => plan.Id, cancellationToken);
 
-        if (assignments.Any(assignment => !ownPlanIds.Contains(assignment.DayPlanId)))
+        if (assignments.Any(assignment => !ownPlans.ContainsKey(assignment.DayPlanId)))
         {
             return SchedulingErrors.UnknownDayPlan();
+        }
+
+        if (DayPlanOverlap.HasConflict(assignments, ownPlans))
+        {
+            return SchedulingErrors.OverlappingDayPlans();
         }
 
         var result = schedule.SetDays(assignments);

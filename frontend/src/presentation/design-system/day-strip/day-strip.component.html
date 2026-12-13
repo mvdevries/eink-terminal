@@ -1,4 +1,4 @@
-<div class="strip">
+<div class="strip" [attr.data-size]="size()">
   @for (block of blocks(); track block.id) {
     <span
       class="segment"
@@ -7,6 +7,15 @@
       [style.inset-inline-start.%]="(block.startMinutes / minutesPerDay) * 100"
       [style.inline-size.%]="((block.endMinutes - block.startMinutes) / minutesPerDay) * 100"
     ></span>
+    @for (part of block.segments ?? []; track $index) {
+      <span
+        class="part"
+        [attr.data-tone]="part.tone"
+        [attr.title]="part.label"
+        [style.inset-inline-start.%]="(part.startMinutes / minutesPerDay) * 100"
+        [style.inline-size.%]="((part.endMinutes - part.startMinutes) / minutesPerDay) * 100"
+      ></span>
+    }
   }
   @let now = nowMinutes();
   @if (now !== undefined) {

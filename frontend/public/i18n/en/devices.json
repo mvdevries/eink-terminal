@@ -24,7 +24,6 @@
     "title": "Device",
     "loading": "Loading device",
     "retry": "Try again",
-    "pairNew": "Pair new device",
     "nowShowing": "Now showing",
     "rendered": "rendered {{time}}",
     "noRender": "Nothing rendered yet",

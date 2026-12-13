@@ -9,7 +9,7 @@ import { DevicesFeature } from '../devices/devices.feature';
 import { Clock } from '../interfaces/clock';
 import { IDLE, Loadable } from '../loadable';
 import { ToastsFeature } from '../toasts/toasts.feature';
-import { minutesOfDate, weekdayOfDate } from './schedule-calculations';
+import { blocksOverlap, minutesOfDate, spanOfBlock, weekdayOfDate } from './schedule-calculations';
 
 export interface ScheduleOverview {
   readonly schedule: Schedule;
@@ -23,8 +23,27 @@ export interface NowMarker {
 
 const NO_DEVICE_ERROR: MgmtError = { kind: 'notFound', code: 'no_device' };
 
-function savedDayPlanFor(schedule: Schedule, weekday: Weekday): EntityId | undefined {
-  return schedule.days.find((day) => day.weekday === weekday)?.dayPlanId;
+const OVERLAPPING_DAY_PLANS_ERROR: MgmtError = { kind: 'invalid', code: 'schedule.overlapping_day_plans' };
+
+function savedDayPlansFor(schedule: Schedule, weekday: Weekday): readonly EntityId[] {
+  return schedule.days.filter((day) => day.weekday === weekday).map((day) => day.dayPlanId);
+}
+
+function sameSet(first: readonly EntityId[], second: readonly EntityId[]): boolean {
+  return first.length === second.length && first.every((id) => second.includes(id));
+}
+
+function plansOverlap(first: DayPlan, second: DayPlan): boolean {
+  return first.blocks.some((block) => {
+    const span = spanOfBlock(block);
+    return (
+      span !== undefined &&
+      second.blocks.some((other) => {
+        const otherSpan = spanOfBlock(other);
+        return otherSpan !== undefined && blocksOverlap(span, otherSpan);
+      })
+    );
+  });
 }
 
 function pickDevice(devices: readonly Device[]): Device | undefined {
@@ -39,7 +58,7 @@ export class ScheduleFeature {
   private readonly clock = inject(Clock);
   private readonly scheduleState = signal<Loadable<Schedule>>(IDLE);
   private readonly dayPlansState = signal<Loadable<readonly DayPlan[]>>(IDLE);
-  private readonly draftState = signal<Readonly<Partial<Record<Weekday, EntityId>>>>({});
+  private readonly draftState = signal<Readonly<Partial<Record<Weekday, readonly EntityId[]>>>>({});
   private readonly savingState = signal(false);
   private readonly nowState = signal<NowMarker | undefined>(undefined);
 
@@ -69,10 +88,12 @@ export class ScheduleFeature {
       return [];
     }
     const draft = this.draftState();
-    return WEEKDAYS.flatMap((weekday) => {
-      const dayPlanId = draft[weekday] ?? savedDayPlanFor(schedule.value, weekday);
-      return dayPlanId === undefined ? [] : [{ weekday, dayPlanId }];
-    });
+    return WEEKDAYS.flatMap((weekday) =>
+      (draft[weekday] ?? savedDayPlansFor(schedule.value, weekday)).map((dayPlanId) => ({
+        weekday,
+        dayPlanId,
+      })),
+    );
   });
 
   readonly dirty: Signal<boolean> = computed(() => {
@@ -83,7 +104,7 @@ export class ScheduleFeature {
     const draft = this.draftState();
     return WEEKDAYS.some((weekday) => {
       const staged = draft[weekday];
-      return staged !== undefined && staged !== savedDayPlanFor(schedule.value, weekday);
+      return staged !== undefined && !sameSet(staged, savedDayPlansFor(schedule.value, weekday));
     });
   });
 
@@ -107,8 +128,41 @@ export class ScheduleFeature {
     await this.loadSchedule(deviceId, true);
   }
 
-  assignDayPlan(weekday: Weekday, dayPlanId: EntityId): void {
-    this.draftState.update((draft) => ({ ...draft, [weekday]: dayPlanId }));
+  toggleDayPlan(weekday: Weekday, dayPlanId: EntityId): boolean {
+    const current = this.plansOn(weekday);
+    if (current.includes(dayPlanId)) {
+      this.stage(
+        weekday,
+        current.filter((id) => id !== dayPlanId),
+      );
+      return true;
+    }
+    if (this.overlapsPlansOn(weekday, dayPlanId)) {
+      this.toasts.showError(OVERLAPPING_DAY_PLANS_ERROR);
+      return false;
+    }
+    this.stage(weekday, [...current, dayPlanId]);
+    return true;
+  }
+
+  private plansOn(weekday: Weekday): readonly EntityId[] {
+    return this.assignments()
+      .filter((day) => day.weekday === weekday)
+      .map((day) => day.dayPlanId);
+  }
+
+  private stage(weekday: Weekday, dayPlanIds: readonly EntityId[]): void {
+    this.draftState.update((draft) => ({ ...draft, [weekday]: dayPlanIds }));
+  }
+
+  private overlapsPlansOn(weekday: Weekday, dayPlanId: EntityId): boolean {
+    const dayPlans = this.dayPlansState();
+    if (dayPlans.status !== 'loaded') {
+      return false;
+    }
+    const candidate = dayPlans.value.find((plan) => plan.id === dayPlanId);
+    const others = dayPlans.value.filter((plan) => this.plansOn(weekday).includes(plan.id));
+    return candidate !== undefined && others.some((other) => plansOverlap(candidate, other));
   }
 
   dayPlanOfBlock(blockId: EntityId): DayPlan | undefined {

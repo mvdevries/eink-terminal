@@ -56,7 +56,7 @@
     ];
     allDay.forEach(function (item) {
       nodes.push(h('div', {
-        style: abs('top:71px;height:17px;box-sizing:border-box;border-radius:3px;padding:1px 3px;font-size:11px;font-weight:700;line-height:13px;white-space:nowrap;overflow:hidden;left:' + (GUTTER + item.col * COLUMN_WIDTH + 3) + 'px;width:' + (COLUMN_WIDTH - 6) + 'px;' + KIND_STYLE[item.kind])
+        style: abs('top:71px;height:17px;box-sizing:border-box;border-radius:3px;padding:1px 3px;font-size:11px;font-weight:700;line-height:13px;white-space:nowrap;overflow:hidden;left:' + (GUTTER + item.col * COLUMN_WIDTH + 3) + 'px;width:' + ((item.span || 1) * COLUMN_WIDTH - 6) + 'px;' + KIND_STYLE[item.kind])
       }, [h('span', { text: item.title, style: 'display:block;overflow:hidden;text-overflow:ellipsis' })]));
     });
     return nodes;
@@ -73,7 +73,7 @@
       if (i < windowHours) {
         nodes.push(h('div', {
           text: pad(hour % 24) + ':00',
-          style: abs('left:0;width:52px;text-align:right;font-size:11px;font-weight:700;color:#555;top:' + (y + 3) + 'px;' + (midnight ? 'color:#000;' : ''))
+          style: abs('left:0;width:52px;height:14px;line-height:14px;text-align:right;font-size:11px;font-weight:700;color:#555;top:' + (y - 7) + 'px;' + (midnight ? 'color:#000;' : ''))
         }));
       }
     }

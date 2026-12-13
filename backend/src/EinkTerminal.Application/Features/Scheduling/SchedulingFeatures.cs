@@ -9,5 +9,6 @@ public static class SchedulingFeatures
         .AddScoped<DayPlansHandler>()
         .AddScoped<BlocksHandler>()
         .AddScoped<SlidesHandler>()
+        .AddScoped<SlideSkipResolver>()
         .AddScoped<ScheduleResolver>();
 }

@@ -19,8 +19,8 @@
     "now": "nu"
   },
   "layout": {
-    "full": "vol",
-    "half": "half",
-    "split": "gesplitst"
+    "full": "Volledig scherm",
+    "half": "Half scherm",
+    "split": "Links + rechts"
   }
 }
