@@ -1,3 +1,4 @@
+import { ToastsFeature } from '../../../application/toasts/toasts.feature';
 import { Injectable } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -57,13 +58,17 @@ describe('OverviewComponent', () => {
     expect(element.querySelector('a[href="/device/pair"]')).not.toBeNull();
   });
 
-  it('given a failing list when rendered then the error and a retry button show', async () => {
+  it('given a failing list when rendered then a calm failure text, a retry button and an error toast show', async () => {
     repository.listResult = failure(UNAVAILABLE);
 
     const element = await render();
 
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('errors.unavailable');
+    expect(element.textContent).toContain('errors.loadFailed');
     expect(element.textContent).toContain('devices.overview.retry');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.unavailable',
+    });
   });
 
   it('given a failing list when retried and the list recovers then the devices show', async () => {

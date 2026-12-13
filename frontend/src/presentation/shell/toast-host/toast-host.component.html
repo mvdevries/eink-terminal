@@ -4,6 +4,10 @@
       class="toast"
       [attr.data-kind]="toast.kind"
       [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+      (mouseenter)="feature.pause(toast.id)"
+      (mouseleave)="feature.resume(toast.id)"
+      (focusin)="feature.pause(toast.id)"
+      (focusout)="feature.resume(toast.id)"
     >
       <span class="message">{{ message(toast) }}</span>
       @if (toast.detail; as detail) {

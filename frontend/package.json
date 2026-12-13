@@ -10,7 +10,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config dev/config/proxy.conf.mjs",
-    "start:aspire": "npm i && ng serve --port ${PORT:-4300} --proxy-config dev/config/proxy.conf.mjs",
+    "start:aspire": "npm i && ng serve --port ${PORT:-4306} --proxy-config dev/config/proxy.conf.mjs",
     "build": "ng build",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

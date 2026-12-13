@@ -9,7 +9,6 @@ import {
   templateOf,
 } from '../../../application/block-editor/add-slide.feature';
 import { ViewCatalog, ViewOption } from '../../../application/block-editor/view-catalog';
-import { schedulingErrorKey } from '../../../application/schedule/scheduling-error';
 import { SettingField } from '../../../domain/apps/app';
 import { EntityId } from '../../../domain/common/values';
 import { Layout, ViewPosition } from '../../../domain/scheduling/day-plan';
@@ -56,8 +55,7 @@ export class AddSlideComponent implements OnInit {
 
   protected readonly options = this.catalog.options;
   protected readonly busy = this.feature.busy;
-  protected readonly actionError = this.feature.error;
-  protected readonly errorKey = schedulingErrorKey;
+  protected readonly viewRequired = this.feature.viewRequired;
   protected readonly draft = signal<SlideDraft>(INITIAL_DRAFT);
   protected readonly layouts: readonly Layout[] = ['full', 'split'];
   protected readonly backLink = computed(() => ['/schedule/blocks', this.blockId()]);

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { DevicesFeature } from '../devices/devices.feature';
 import { TestDoubles, createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { ScheduleFeature } from './schedule.feature';
 import {
   FakeDevicesFeature,
@@ -94,7 +95,41 @@ describe('ScheduleFeature', () => {
     expect(feature.dirty()).toBe(false);
   });
 
-  it('given a failing save when saving assignments then the error is kept and nothing is saved', async () => {
+  it('given a schedule without any days when staging a plan for a day then it is assigned and dirty', async () => {
+    repository.schedule = { ...repository.schedule, days: [] };
+    await feature.open();
+
+    feature.assignDayPlan('saturday', 'plan-2');
+
+    expect(feature.assignments()).toEqual([{ weekday: 'saturday', dayPlanId: 'plan-2' }]);
+    expect(feature.dirty()).toBe(true);
+  });
+
+  it('given a schedule without any days when saving staged days then exactly those days are sent', async () => {
+    repository.schedule = { ...repository.schedule, days: [] };
+    await feature.open();
+    feature.assignDayPlan('saturday', 'plan-2');
+    feature.assignDayPlan('monday', 'plan-1');
+
+    const saved = await feature.saveAssignments();
+
+    expect(saved).toBe(true);
+    expect(repository.lastDays).toEqual([
+      { weekday: 'monday', dayPlanId: 'plan-1' },
+      { weekday: 'saturday', dayPlanId: 'plan-2' },
+    ]);
+    expect(feature.dirty()).toBe(false);
+  });
+
+  it('given a staged plan equal to the saved plan when checking then it is not dirty', async () => {
+    await feature.open();
+
+    feature.assignDayPlan('monday', 'plan-1');
+
+    expect(feature.dirty()).toBe(false);
+  });
+
+  it('given a failing save when saving assignments then an error toast is shown and nothing is saved', async () => {
     await feature.open();
     feature.assignDayPlan('sunday', 'plan-2');
     repository.failure = { kind: 'conflict', code: 'http_409' };
@@ -102,7 +137,10 @@ describe('ScheduleFeature', () => {
     const saved = await feature.saveAssignments();
 
     expect(saved).toBe(false);
-    expect(feature.actionError()?.kind).toBe('conflict');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.conflict',
+    });
     expect(feature.dirty()).toBe(true);
   });
 

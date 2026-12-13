@@ -79,8 +79,13 @@ class FakeAppRepository extends AppRepository {
     this.app = buildApp({ settings });
     return Promise.resolve(success(this.app));
   }
+  storedSecrets: AppSecrets = {};
+  getSecrets() {
+    return Promise.resolve(success(this.storedSecrets));
+  }
   updateSecrets(_id: string, secrets: AppSecrets) {
     this.secretCalls.push(secrets);
+    this.storedSecrets = secrets;
     this.app = buildApp({ secretKeysSet: Object.keys(secrets) });
     return Promise.resolve(success(undefined));
   }
@@ -142,14 +147,32 @@ describe('AppDetailFeature', () => {
     expect(feature.saving()).toBe(false);
   });
 
-  it('given a typed secret when saving then only that value is sent and the field is cleared', async () => {
+  it('given a typed secret when saving then only that value is sent and it stays visible', async () => {
     feature.setSecretValue('token', 'sample-value');
 
     await feature.saveSecrets();
 
     expect(repository.secretCalls).toEqual([{ token: 'sample-value' }]);
-    expect(feature.secretValues()).toEqual({ token: '' });
+    expect(feature.secretValues()).toEqual({ token: 'sample-value' });
     expect(feature.isSecretSet('token')).toBe(true);
+  });
+
+  it('given a stored secret when the app loads then its value is filled in', async () => {
+    repository.storedSecrets = { token: 'stored-value' };
+
+    await feature.load('app-1');
+
+    expect(feature.secretValues()).toEqual({ token: 'stored-value' });
+  });
+
+  it('given a stored secret that is not changed when saving then nothing is sent', async () => {
+    repository.storedSecrets = { token: 'stored-value' };
+    await feature.load('app-1');
+
+    const saved = await feature.saveSecrets();
+
+    expect(saved).toBe(false);
+    expect(repository.secretCalls).toEqual([]);
   });
 
   it('given no typed secret when saving then nothing is sent and nothing is marked set', async () => {
@@ -160,18 +183,18 @@ describe('AppDetailFeature', () => {
     expect(feature.isSecretSet('token')).toBe(false);
   });
 
-  it('given a non-zip file when updating then no upload happens and an invalid error is kept', async () => {
+  it('given a non-zip file when updating then no upload happens and the field shows the error', async () => {
     const updated = await feature.updatePackage(zip('notes.txt'));
 
     expect(updated).toBe(false);
-    expect(feature.uploadError()?.code).toBe('app.package.not_zip');
+    expect(feature.packageError()?.code).toBe('app.package.not_zip');
   });
 
   it('given an empty zip when updating then it is rejected', async () => {
     const updated = await feature.updatePackage(zip('app.zip', 0));
 
     expect(updated).toBe(false);
-    expect(feature.uploadError()?.code).toBe('app.package.empty');
+    expect(feature.packageError()?.code).toBe('app.package.empty');
   });
 
   it('given a valid zip when updating then the app is replaced in place', async () => {
@@ -182,13 +205,16 @@ describe('AppDetailFeature', () => {
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.toasts.updated');
   });
 
-  it('given a failing update when updating then the translated error code is shown', async () => {
+  it('given a failing update when updating then the translated error code is shown as a toast', async () => {
     repository.uploadFails = true;
 
     await feature.updatePackage(zip('app.zip'));
 
-    expect(feature.uploadError()?.code).toBe('app.manifest.unreadable');
-    expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.manifestInvalid');
+    expect(feature.packageError()).toBeUndefined();
+    expect(toasts.toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'apps.errors.manifestInvalid',
+    });
   });
 
   it('given an app that is used when removing then deletion is blocked and the repository is not called', async () => {

@@ -2,6 +2,7 @@ using System.Text.Json;
 using EinkTerminal.Api.IntegrationTests.Fixtures;
 using EinkTerminal.Api.IntegrationTests.Support;
 using EinkTerminal.Application.Features.Devices;
+using EinkTerminal.Application.Features.Scheduling;
 using EinkTerminal.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -72,6 +73,20 @@ public sealed class DeviceFlowSteps(
         var result = await scope.ServiceProvider.GetRequiredService<ManageDevices>().ClaimAsync(stored.Id.Value, naam, CancellationToken.None);
 
         await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Then("heeft het device een leeg rooster")]
+    public async Task ThenHeeftHetDeviceEenLeegRooster()
+    {
+        var stored = await database.QueryAsync(context =>
+            context.Devices.SingleAsync(candidate => candidate.MacAddress == scenario.MacAddress));
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<SchedulesHandler>().GetByDeviceAsync(stored.Id, CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.Days.Count).IsEqualTo(0);
+        await Assert.That(stored.ScheduleId).IsEqualTo(result.Value.Id);
     }
 
     [Then("toont het device zijn eigen scherm")]

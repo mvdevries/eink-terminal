@@ -61,10 +61,6 @@
   border-color: var(--c-signal);
 }
 
-.form-error {
-  color: var(--c-signal);
-}
-
 @media (max-width: 48rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

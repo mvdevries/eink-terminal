@@ -26,14 +26,6 @@
   color: var(--c-text-muted);
 }
 
-.error {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border);
-  border-color: var(--c-signal);
-  color: var(--c-signal);
-}
-
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-8) * 2), 1fr));

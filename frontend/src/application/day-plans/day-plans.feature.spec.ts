@@ -9,6 +9,7 @@ import {
   aDevice,
 } from '../schedule/scheduling-test-support';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { DayPlansFeature } from './day-plans.feature';
 
 describe('DayPlansFeature', () => {
@@ -39,7 +40,8 @@ describe('DayPlansFeature', () => {
     const created = await feature.create('   ');
 
     expect(created).toBeUndefined();
-    expect(feature.error()?.code).toBe('day_plan.empty_name');
+    expect(feature.nameError()?.code).toBe('day_plan.empty_name');
+    expect(TestBed.inject(ToastsFeature).toasts()).toEqual([]);
     expect(repository.calls).not.toContain('createDayPlan');
   });
 
@@ -53,11 +55,29 @@ describe('DayPlansFeature', () => {
     );
   });
 
-  it('given a plan that is assigned to a weekday when removing then it is blocked', async () => {
+  it('given a device without a schedule when creating then a toast names the missing schedule', async () => {
+    repository.failure = { kind: 'notFound', code: 'schedule.not_found' };
+    await schedule.open();
+    repository.failure = undefined;
+
+    const created = await feature.create('Weekend');
+
+    expect(created).toBeUndefined();
+    expect(repository.calls).not.toContain('createDayPlan');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'scheduling.errors.schedule_not_found',
+    });
+  });
+
+  it('given a plan that is assigned to a weekday when removing then it is blocked with an error toast', async () => {
     const removed = await feature.remove('plan-1');
 
     expect(removed).toBe(false);
-    expect(feature.error()?.code).toBe('day_plan.in_use');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'scheduling.errors.day_plan_in_use',
+    });
     expect(repository.calls).not.toContain('deleteDayPlan');
   });
 
@@ -75,12 +95,24 @@ describe('DayPlansFeature', () => {
     expect(repository.dayPlans.find((plan) => plan.id === 'plan-9')?.name).toBe('Vacation');
   });
 
-  it('given a failing repository when renaming then the error is kept', async () => {
+  it('given a failing repository when renaming then the error is shown as a toast', async () => {
     repository.failure = { kind: 'notFound', code: 'http_404' };
 
     const renamed = await feature.rename('plan-9', 'Vacation');
 
     expect(renamed).toBe(false);
-    expect(feature.error()?.kind).toBe('notFound');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.notFound',
+    });
+  });
+
+  it('given the server rejects the name when renaming then it is shown at the name field', async () => {
+    repository.failure = { kind: 'invalid', code: 'day_plan.empty_name' };
+
+    const renamed = await feature.rename('plan-9', 'Vacation');
+
+    expect(renamed).toBe(false);
+    expect(feature.nameError()?.code).toBe('day_plan.empty_name');
   });
 });

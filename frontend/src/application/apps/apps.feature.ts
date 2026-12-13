@@ -1,11 +1,9 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { AppPackage, AppSummary } from '../../domain/apps/app';
-import { MgmtError } from '../../domain/common/mgmt-error';
 import { EntityId } from '../../domain/common/values';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { IDLE, Loadable } from '../loadable';
 import { ToastsFeature } from '../toasts/toasts.feature';
-import { appErrorKey } from './app-errors';
 import { validatePackage } from './app-upload';
 
 @Injectable({ providedIn: 'root' })
@@ -21,22 +19,25 @@ export class AppsFeature {
   async load(): Promise<void> {
     this.appsState.set({ status: 'loading' });
     const result = await this.repository.list();
-    this.appsState.set(
-      result.ok ? { status: 'loaded', value: result.value } : { status: 'failed', error: result.error },
-    );
+    if (!result.ok) {
+      this.appsState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
+      return;
+    }
+    this.appsState.set({ status: 'loaded', value: result.value });
   }
 
   async upload(appPackage: AppPackage): Promise<EntityId | undefined> {
     const invalid = validatePackage(appPackage);
     if (invalid !== undefined) {
-      this.showUploadError(invalid);
+      this.toasts.showError(invalid);
       return undefined;
     }
     this.uploadingState.set(true);
     const result = await this.repository.upload(appPackage);
     this.uploadingState.set(false);
     if (!result.ok) {
-      this.showUploadError(result.error);
+      this.toasts.showError(result.error);
       return undefined;
     }
     this.toasts.show({
@@ -46,9 +47,5 @@ export class AppsFeature {
     });
     await this.load();
     return result.value.id;
-  }
-
-  private showUploadError(error: MgmtError): void {
-    this.toasts.show({ kind: 'error', messageKey: appErrorKey(error) });
   }
 }

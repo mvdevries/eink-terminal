@@ -1,3 +1,4 @@
+import { formatBlockRange } from '../../../domain/scheduling/time-of-day';
 import { EntityId } from '../../../domain/common/values';
 import { DayPlan } from '../../../domain/scheduling/day-plan';
 import { ScheduleDay, Weekday } from '../../../domain/scheduling/schedule';
@@ -26,7 +27,14 @@ function stripOf(plan: DayPlan): readonly DayStripBlock[] {
     const span = spanOfBlock(block);
     return span === undefined
       ? []
-      : [{ id: block.id, label: `${block.start}–${block.end}`, fill: fillOfBlock(block), ...span }];
+      : [
+          {
+            id: block.id,
+            label: formatBlockRange(block.start, block.end),
+            fill: fillOfBlock(block),
+            ...span,
+          },
+        ];
   });
 }
 

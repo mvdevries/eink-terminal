@@ -74,6 +74,25 @@ public sealed class App : AggregateRoot<AppId>
         _views.AddRange(views);
     }
 
+    public void SyncViews(IReadOnlyList<View> definitions)
+    {
+        var keys = definitions.Select(definition => definition.Key).ToHashSet(StringComparer.Ordinal);
+        _views.RemoveAll(view => !keys.Contains(view.Key));
+
+        foreach (var definition in definitions)
+        {
+            var existing = _views.Find(view => view.Key == definition.Key);
+            if (existing is null)
+            {
+                _views.Add(definition);
+            }
+            else
+            {
+                existing.UpdateFrom(definition);
+            }
+        }
+    }
+
     public void SetSettings(JsonDocument? settings) => Settings = settings;
 
     public void SetSecret(string key, string protectedValue)

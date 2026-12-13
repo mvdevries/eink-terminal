@@ -36,6 +36,11 @@ public static class AppSettingsValidator
             {
                 return AppErrors.SettingOutOfRange(field.Key);
             }
+
+            if (present && AppDictionary.IsDictionaryField(field) && !AppDictionary.IsValid(value))
+            {
+                return AppErrors.SettingNotADictionary(field.Key);
+            }
         }
 
         return Result.Success();

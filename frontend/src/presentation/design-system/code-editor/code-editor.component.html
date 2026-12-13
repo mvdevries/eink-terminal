@@ -1,0 +1,17 @@
+<div class="editor">
+  <pre
+    #highlight
+    class="highlight"
+    aria-hidden="true"
+  ><code>@for (token of tokens(); track $index) {<span [attr.data-kind]="token.kind">{{ token.text }}</span>}&#32;</code></pre>
+  <textarea
+    class="input"
+    spellcheck="false"
+    autocomplete="off"
+    [id]="controlId()"
+    [rows]="rows()"
+    [value]="value()"
+    (input)="change($event)"
+    (scroll)="syncScroll($event)"
+  ></textarea>
+</div>

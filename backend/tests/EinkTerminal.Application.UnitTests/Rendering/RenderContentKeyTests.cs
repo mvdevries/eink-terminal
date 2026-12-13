@@ -92,4 +92,12 @@ public sealed class RenderContentKeyTests
         await Assert.That(key.Contains("800x480", StringComparison.Ordinal)).IsTrue();
         await Assert.That(key.Contains("400x480", StringComparison.Ordinal)).IsTrue();
     }
+
+    [Test]
+    public async Task given_a_view_when_building_its_key_then_the_image_encoding_version_is_part_of_it()
+    {
+        var key = RenderContentKey.For(ViewId.New(), "abc", 800, 480);
+
+        await Assert.That(key.EndsWith($"|e{RenderEncoding.Version}", StringComparison.Ordinal)).IsTrue();
+    }
 }

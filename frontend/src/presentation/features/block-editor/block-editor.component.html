@@ -28,14 +28,10 @@
       <a einkEmptyAction class="action" routerLink="/schedule">{{ t('scheduling.block.backToSchedule') }}</a>
     </eink-empty-state>
   } @else if (plan.status === 'failed') {
-    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')" [description]="t(errorKey(plan.error))">
+    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
       <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
     </eink-empty-state>
   } @else if (plan.status === 'loaded') {
-    @if (actionError(); as error) {
-      <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
-    }
-
     <eink-day-strip [blocks]="strip()" />
 
     <div class="fields">
@@ -49,6 +45,7 @@
       <eink-field
         controlId="block-end"
         [label]="t('scheduling.block.end')"
+        [helpText]="t('scheduling.block.endHelp')"
         [errorText]="validation().end ? t('scheduling.block.validation.' + validation().end) : undefined"
       >
         <input id="block-end" class="control" type="time" [value]="end()" (input)="updateEnd($event)" />

@@ -1,3 +1,4 @@
+import { ToastsFeature } from '../../../application/toasts/toasts.feature';
 import { Injectable } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -117,12 +118,16 @@ describe('PairDeviceComponent', () => {
     expect(element.querySelector<HTMLInputElement>('#pair-name')!.disabled).toBe(true);
   });
 
-  it('given a failing list when rendered then the failure text shows', async () => {
+  it('given a failing list when rendered then the failure text and an error toast show', async () => {
     repository.listResult = failure(UNAVAILABLE);
 
     await render();
 
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('devices.pair.step2.failed');
+    expect(element.textContent).toContain('devices.pair.step2.failed');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.unavailable',
+    });
   });
 
   it('given a named pending device when claimed then it is claimed and finishing is enabled', async () => {

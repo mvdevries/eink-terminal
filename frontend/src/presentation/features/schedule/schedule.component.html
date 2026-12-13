@@ -23,13 +23,27 @@
     </div>
 
     <div class="grid" [attr.aria-label]="t('scheduling.schedule.gridLabel')">
-      <div class="hours" aria-hidden="true">
-        @for (label of hourLabels; track label.text) {
-          <span class="hour" [style.inset-block-start.%]="label.percent">{{ label.text }}</span>
-        }
+      <div class="day hours" aria-hidden="true">
+        <div class="day-header hours-header">
+          <span class="day-name">&#160;</span>
+          <span class="day-plan">&#160;</span>
+        </div>
+        <div class="hours-track">
+          @for (label of hourLabels; track label.text) {
+            <span class="hour" [style.inset-block-start.%]="label.percent">{{ label.text }}</span>
+          }
+          @if (nowPercent() !== undefined) {
+            <span class="now now-hours" [style.inset-block-start.%]="nowPercent()"></span>
+          }
+        </div>
       </div>
       @for (column of columns(); track column.weekday) {
-        <section class="day" [attr.aria-label]="t('common.weekdays.' + column.weekday)">
+        <section
+          class="day"
+          [attr.data-today]="column.today || null"
+          [attr.aria-current]="column.today ? 'date' : null"
+          [attr.aria-label]="t('common.weekdays.' + column.weekday)"
+        >
           <header class="day-header">
             <h2 class="day-name">{{ t('common.weekdays.' + column.weekday) }}</h2>
             <span class="day-plan">{{ column.planName }}</span>
@@ -55,8 +69,14 @@
               </div>
             }
             @if (column.nowPercent !== undefined) {
-              <span class="now" [style.inset-block-start.%]="column.nowPercent">
-                <eink-pill variant="live">{{ t('common.status.now') }}</eink-pill>
+              <span
+                class="now"
+                [attr.data-today]="column.today || null"
+                [style.inset-block-start.%]="column.nowPercent"
+              >
+                @if (column.today) {
+                  <eink-pill variant="live">{{ t('common.status.now') }}</eink-pill>
+                }
               </span>
             }
           </div>
@@ -64,10 +84,7 @@
       }
     </div>
   } @else if (state.status === 'failed') {
-    <eink-empty-state
-      [heading]="t('scheduling.schedule.errorTitle')"
-      [description]="t(errorKey(state.error))"
-    >
+    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
       <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
     </eink-empty-state>
   } @else {

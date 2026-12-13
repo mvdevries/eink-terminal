@@ -19,14 +19,14 @@
     </div>
   </eink-page-header>
 
-  @if (actionError(); as error) {
-    <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
-  }
-
   @if (editing(); as current) {
     <eink-panel variant="sunken">
       <form class="name-form" (submit)="$event.preventDefault(); submitName()">
-        <eink-field controlId="day-plan-name" [label]="t('scheduling.dayPlans.nameLabel')">
+        <eink-field
+          controlId="day-plan-name"
+          [label]="t('scheduling.dayPlans.nameLabel')"
+          [errorText]="nameError() ? t('scheduling.errors.name_required') : undefined"
+        >
           <input
             id="day-plan-name"
             class="input"
@@ -121,10 +121,7 @@
       </div>
     </div>
   } @else if (state.status === 'failed') {
-    <eink-empty-state
-      [heading]="t('scheduling.schedule.errorTitle')"
-      [description]="t(errorKey(state.error))"
-    >
+    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
       <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
     </eink-empty-state>
   } @else {

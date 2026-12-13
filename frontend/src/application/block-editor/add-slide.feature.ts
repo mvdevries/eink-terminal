@@ -1,5 +1,4 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
-import { MgmtError } from '../../domain/common/mgmt-error';
 import { EntityId, JsonValue } from '../../domain/common/values';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { Layout, SlideInput, SlideViewInput, ViewPosition } from '../../domain/scheduling/day-plan';
@@ -15,8 +14,6 @@ export interface SlideDraft {
   readonly layout: Layout;
   readonly placements: Readonly<Partial<Record<ViewPosition, SlidePlacement>>>;
 }
-
-const MISSING_VIEW_ERROR: MgmtError = { kind: 'invalid', code: 'view_required' };
 
 export function positionsOf(layout: Layout): readonly ViewPosition[] {
   return layout === 'full' ? ['full'] : ['left', 'right'];
@@ -70,13 +67,13 @@ export class AddSlideFeature {
   private readonly repository = inject(ScheduleRepository);
   private readonly toasts = inject(ToastsFeature);
   private readonly busyState = signal(false);
-  private readonly errorState = signal<MgmtError | undefined>(undefined);
+  private readonly viewRequiredState = signal(false);
 
   readonly busy: Signal<boolean> = this.busyState.asReadonly();
-  readonly error: Signal<MgmtError | undefined> = this.errorState.asReadonly();
+  readonly viewRequired: Signal<boolean> = this.viewRequiredState.asReadonly();
 
-  clearError(): void {
-    this.errorState.set(undefined);
+  clearViewRequired(): void {
+    this.viewRequiredState.set(false);
   }
 
   async add(
@@ -86,19 +83,18 @@ export class AddSlideFeature {
     options: readonly ViewOption[],
   ): Promise<boolean> {
     const input = slideInputOf(draft, options);
+    this.viewRequiredState.set(input === undefined);
     if (input === undefined) {
-      this.errorState.set(MISSING_VIEW_ERROR);
       return false;
     }
     if (this.busyState()) {
       return false;
     }
     this.busyState.set(true);
-    this.errorState.set(undefined);
     const result = await this.repository.addSlide(dayPlanId, blockId, input);
     this.busyState.set(false);
     if (!result.ok) {
-      this.errorState.set(result.error);
+      this.toasts.showError(result.error);
       return false;
     }
     this.toasts.show({ kind: 'success', messageKey: 'scheduling.addSlide.toasts.added' });

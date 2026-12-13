@@ -5,12 +5,13 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:15180",
+      "applicationUrl": "http://localhost:4300",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
-        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19180",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20180",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:4301",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:4302",
+        "ASPIRE_DASHBOARD_MCP_ENDPOINT_URL": "http://localhost:4303",
         "ASPIRE_ALLOW_UNSECURED_TRANSPORT": "true"
       }
     }

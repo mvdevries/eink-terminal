@@ -56,10 +56,6 @@ export class OverviewComponent {
   private readonly clock = inject(Clock);
 
   protected readonly devices = this.feature.devices;
-  protected readonly errorKind = computed(() => {
-    const state = this.devices();
-    return state.status === 'failed' ? state.error.kind : 'unexpected';
-  });
   protected readonly pendingCount = computed(() => this.feature.pendingDevices().length);
   protected readonly cards = computed(() =>
     this.feature.claimedDevices().map((device) => this.toCard(device)),

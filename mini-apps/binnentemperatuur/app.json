@@ -1,0 +1,96 @@
+{
+  "slug": "binnentemperatuur",
+  "name": "Binnentemperatuur",
+  "version": "1.1.1",
+  "views": [
+    {
+      "key": "full",
+      "name": "Binnentemperatuur",
+      "template": "full",
+      "entry": "views/full.html"
+    }
+  ],
+  "settings": [
+    {
+      "key": "homeyHost",
+      "label": "Homey-adres (IP-adres of hostnaam)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "rooms",
+      "label": "Kamers (naam en Homey-apparaat-id, maximaal drie)",
+      "type": "dictionary",
+      "required": true
+    },
+    {
+      "key": "outside",
+      "label": "Buitensensor (Homey-apparaat-id, leeg = Open-Meteo)",
+      "type": "string"
+    },
+    {
+      "key": "latitude",
+      "label": "Breedtegraad (voor buitentemperatuur)",
+      "type": "number",
+      "min": -90,
+      "max": 90,
+      "default": 52.3789
+    },
+    {
+      "key": "longitude",
+      "label": "Lengtegraad (voor buitentemperatuur)",
+      "type": "number",
+      "min": -180,
+      "max": 180,
+      "default": 4.9003
+    },
+    {
+      "key": "scaleLow",
+      "label": "Schaal onder (graden)",
+      "type": "number",
+      "min": -10,
+      "max": 40,
+      "default": 14
+    },
+    {
+      "key": "scaleHigh",
+      "label": "Schaal boven (graden)",
+      "type": "number",
+      "min": -10,
+      "max": 50,
+      "default": 22
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Tijdzone (uren t.o.v. UTC)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    }
+  ],
+  "secrets": [
+    {
+      "key": "token",
+      "label": "Homey-API-sleutel"
+    }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHosts": [
+      "api.open-meteo.com"
+    ],
+    "allowedHostSettings": [
+      "homeyHost"
+    ]
+  },
+  "files": [
+    "views/full.html",
+    "assets/style.css",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "assets/view.js",
+    "data.js"
+  ]
+}

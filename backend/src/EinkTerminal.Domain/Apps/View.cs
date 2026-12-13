@@ -27,4 +27,11 @@ public sealed class View : Entity<ViewId>
             Entry = entry,
         };
     }
+
+    internal void UpdateFrom(View definition)
+    {
+        Name = definition.Name;
+        Template = definition.Template;
+        Entry = definition.Entry;
+    }
 }

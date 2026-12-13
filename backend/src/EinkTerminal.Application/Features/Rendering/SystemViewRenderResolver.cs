@@ -51,5 +51,5 @@ public sealed class SystemViewRenderResolver(
         return existing;
     }
 
-    private static string SystemViewContentKey(Uri url) => $"{url}|{Width}x{Height}|v{TemplateVersion}";
+    private static string SystemViewContentKey(Uri url) => $"{url}|{Width}x{Height}|v{TemplateVersion}|e{RenderEncoding.Version}";
 }

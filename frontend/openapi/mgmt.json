@@ -1,2677 +1,2720 @@
 {
-    "openapi": "3.2.0",
-    "info": {
-        "title": "EinkTerminal.Api | mgmt",
-        "version": "1.0.0"
+  "openapi": "3.2.0",
+  "info": {
+    "title": "EinkTerminal.Api | mgmt",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4304"
+    }
+  ],
+  "paths": {
+    "/mgmt/devices/{deviceId}/schedule": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "GetSchedule",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "servers": [
-        {
-            "url": "http://127.0.0.1:5181"
+    "/mgmt/schedules/{id}/days": {
+      "put": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "SetScheduleDays",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetScheduleDaysRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          }
         }
-    ],
-    "paths": {
-        "/mgmt/devices/{deviceId}/schedule": {
-            "get": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "GetSchedule",
-                "parameters": [
-                    {
-                        "name": "deviceId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ScheduleResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/schedules/{id}/days": {
-            "put": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "SetScheduleDays",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SetScheduleDaysRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ScheduleResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/schedules/{id}/day-plans": {
-            "get": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "GetDayPlans",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/DayPlanSummaryResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "CreateDayPlan",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateDayPlanRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}": {
-            "get": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "GetDayPlan",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "RenameDayPlan",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RenameDayPlanRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "DeleteDayPlan",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}/blocks": {
-            "post": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "AddBlock",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/BlockRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}/blocks/{blockId}": {
-            "put": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "UpdateBlock",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/BlockRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "DeleteBlock",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}/blocks/{blockId}/slides": {
-            "post": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "AddSlide",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SlideRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}/blocks/{blockId}/slides/{slideId}": {
-            "put": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "UpdateSlide",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "slideId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SlideRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "DeleteSlide",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "slideId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/day-plans/{id}/blocks/{blockId}/slides/order": {
-            "put": {
-                "tags": [
-                    "Scheduling"
-                ],
-                "operationId": "ReorderSlides",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "blockId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ReorderRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DayPlanResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/renders": {
-            "get": {
-                "tags": [
-                    "Renders"
-                ],
-                "operationId": "GetRenders",
-                "parameters": [
-                    {
-                        "name": "status",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "appId",
-                        "in": "query",
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "cursor",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "take",
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RenderPageResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Renders"
-                ],
-                "operationId": "RenderNow",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/OnDemandRenderRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RenderResponse"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    }
-                }
-            }
-        },
-        "/mgmt/renders/{id}": {
-            "get": {
-                "tags": [
-                    "Renders"
-                ],
-                "operationId": "GetRender",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RenderResponse"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found"
-                    }
-                }
-            }
-        },
-        "/mgmt/renders/{id}/image": {
-            "get": {
-                "tags": [
-                    "Renders"
-                ],
-                "operationId": "GetRenderImage",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK"
-                    },
-                    "404": {
-                        "description": "Not Found"
-                    }
-                }
-            }
-        },
-        "/mgmt/settings": {
-            "get": {
-                "tags": [
-                    "Settings"
-                ],
-                "operationId": "GetSettings",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SettingsResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "tags": [
-                    "Settings"
-                ],
-                "operationId": "UpdateSettings",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateSettingsRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SettingsResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/auth/status": {
-            "get": {
-                "tags": [
-                    "Auth"
-                ],
-                "operationId": "GetAuthStatus",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AuthStatusResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/auth/setup": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "operationId": "Setup",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SetupRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/auth/login": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "operationId": "Login",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/LoginRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/auth/logout": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "operationId": "Logout",
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/auth/password": {
-            "post": {
-                "tags": [
-                    "Auth"
-                ],
-                "operationId": "ChangePassword",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ChangePasswordRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/api-tokens": {
-            "get": {
-                "tags": [
-                    "ApiTokens"
-                ],
-                "operationId": "GetApiTokens",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ApiTokenResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "ApiTokens"
-                ],
-                "operationId": "CreateApiToken",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateApiTokenRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CreatedApiTokenResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/api-tokens/{id}": {
-            "delete": {
-                "tags": [
-                    "ApiTokens"
-                ],
-                "operationId": "RevokeApiToken",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/devices": {
-            "get": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "GetDevices",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/DeviceResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/devices/{id}": {
-            "get": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "GetDevice",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DeviceResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "UpdateDevice",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateDeviceRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DeviceResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "DeleteDevice",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/devices/{id}/claim": {
-            "post": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "ClaimDevice",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ClaimDeviceRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DeviceResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/devices/{id}/logs": {
-            "get": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "GetDeviceLogs",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    },
-                    {
-                        "name": "level",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/DeviceLogResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/devices/{id}/current": {
-            "get": {
-                "tags": [
-                    "Devices"
-                ],
-                "operationId": "GetCurrentDisplay",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CurrentDisplayResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/apps": {
-            "get": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "GetApps",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/AppSummaryResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "UploadApp",
-                "requestBody": {
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "required": [
-                                    "file"
-                                ],
-                                "type": "object",
-                                "properties": {
-                                    "file": {
-                                        "$ref": "#/components/schemas/IFormFile"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AppResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/apps/{id}": {
-            "get": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "GetApp",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AppResponse"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found"
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "DeleteApp",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/mgmt/apps/{id}/settings": {
-            "put": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "UpdateAppSettings",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateAppSettingsRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/AppResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/mgmt/apps/{id}/secrets": {
-            "put": {
-                "tags": [
-                    "Apps"
-                ],
-                "operationId": "UpdateAppSecrets",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateAppSecretsRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        }
+      }
     },
-    "components": {
-        "schemas": {
-            "ApiTokenResponse": {
-                "required": [
-                    "id",
-                    "name",
-                    "keyId",
-                    "createdAt",
-                    "lastUsedAt"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "keyId": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "lastUsedAt": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "date-time"
-                    }
-                }
-            },
-            "AppResponse": {
-                "required": [
-                    "id",
-                    "slug",
-                    "name",
-                    "version",
-                    "status",
-                    "lastError",
-                    "views",
-                    "files",
-                    "settingsSchema",
-                    "secretsSchema",
-                    "settings",
-                    "secretKeysSet",
-                    "source",
-                    "usedIn",
-                    "dataTtlSeconds"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "slug": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "version": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/AppStatus"
-                    },
-                    "lastError": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "views": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ViewResponse"
-                        }
-                    },
-                    "files": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "settingsSchema": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/SettingFieldResponse"
-                        }
-                    },
-                    "secretsSchema": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/SettingFieldResponse"
-                        }
-                    },
-                    "settings": {
-                        "oneOf": [
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "$ref": "#/components/schemas/JsonElement"
-                            }
-                        ]
-                    },
-                    "secretKeysSet": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "source": {
-                        "$ref": "#/components/schemas/AppSourceResponse"
-                    },
-                    "usedIn": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/UsedInResponse"
-                        }
-                    },
-                    "dataTtlSeconds": {
-                        "type": [
-                            "null",
-                            "integer"
-                        ],
-                        "format": "int32"
-                    }
-                }
-            },
-            "AppSourceResponse": {
-                "required": [
-                    "type",
-                    "originalFileName",
-                    "importedAt"
-                ],
-                "type": "object",
-                "properties": {
-                    "type": {
-                        "$ref": "#/components/schemas/SourceType"
-                    },
-                    "originalFileName": {
-                        "type": "string"
-                    },
-                    "importedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
-            "AppStatus": {
-                "enum": [
-                    "ok",
-                    "broken"
-                ]
-            },
-            "AppSummaryResponse": {
-                "required": [
-                    "id",
-                    "slug",
-                    "name",
-                    "version",
-                    "status",
-                    "lastError",
-                    "viewCount",
-                    "usedInCount"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "slug": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "version": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/AppStatus"
-                    },
-                    "lastError": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "viewCount": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "usedInCount": {
-                        "type": "integer",
-                        "format": "int32"
-                    }
-                }
-            },
-            "AuthStatusResponse": {
-                "required": [
-                    "setupRequired",
-                    "authenticated",
-                    "username"
-                ],
-                "type": "object",
-                "properties": {
-                    "setupRequired": {
-                        "type": "boolean"
-                    },
-                    "authenticated": {
-                        "type": "boolean"
-                    },
-                    "username": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    }
-                }
-            },
-            "BlockRequest": {
-                "required": [
-                    "start",
-                    "end",
-                    "intervalSeconds",
-                    "rotation"
-                ],
-                "type": "object",
-                "properties": {
-                    "start": {
-                        "type": "string",
-                        "format": "time"
-                    },
-                    "end": {
-                        "type": "string",
-                        "format": "time"
-                    },
-                    "intervalSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "rotation": {
-                        "$ref": "#/components/schemas/Rotation"
-                    }
-                }
-            },
-            "BlockResponse": {
-                "required": [
-                    "id",
-                    "start",
-                    "end",
-                    "intervalSeconds",
-                    "order",
-                    "rotation",
-                    "slides"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "start": {
-                        "type": "string",
-                        "format": "time"
-                    },
-                    "end": {
-                        "type": "string",
-                        "format": "time"
-                    },
-                    "intervalSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "order": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "rotation": {
-                        "$ref": "#/components/schemas/Rotation"
-                    },
-                    "slides": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/SlideResponse"
-                        }
-                    }
-                }
-            },
-            "ChangePasswordRequest": {
-                "required": [
-                    "currentPassword",
-                    "newPassword"
-                ],
-                "type": "object",
-                "properties": {
-                    "currentPassword": {
-                        "type": "string"
-                    },
-                    "newPassword": {
-                        "type": "string"
-                    }
-                }
-            },
-            "ClaimDeviceRequest": {
-                "required": [
-                    "name"
-                ],
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    }
-                }
-            },
-            "CreateApiTokenRequest": {
-                "required": [
-                    "name"
-                ],
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    }
-                }
-            },
-            "CreatedApiTokenResponse": {
-                "required": [
-                    "id",
-                    "name",
-                    "keyId",
-                    "secret"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "keyId": {
-                        "type": "string"
-                    },
-                    "secret": {
-                        "type": "string"
-                    }
-                }
-            },
-            "CreateDayPlanRequest": {
-                "required": [
-                    "name"
-                ],
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    }
-                }
-            },
-            "CurrentDisplayResponse": {
-                "required": [
-                    "renderId",
-                    "filename",
-                    "renderedAt",
-                    "refreshRateSeconds",
-                    "kind"
-                ],
-                "type": "object",
-                "properties": {
-                    "renderId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "filename": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "renderedAt": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "date-time"
-                    },
-                    "refreshRateSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "kind": {
-                        "type": "string"
-                    }
-                }
-            },
-            "DayOfWeek": {
-                "enum": [
-                    "sunday",
-                    "monday",
-                    "tuesday",
-                    "wednesday",
-                    "thursday",
-                    "friday",
-                    "saturday"
-                ]
-            },
-            "DayPlanResponse": {
-                "required": [
-                    "id",
-                    "name",
-                    "blocks"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "blocks": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/BlockResponse"
-                        }
-                    }
-                }
-            },
-            "DayPlanSummaryResponse": {
-                "required": [
-                    "id",
-                    "name",
-                    "usedOn"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "usedOn": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/DayOfWeek"
-                        }
-                    }
-                }
-            },
-            "DeviceLogResponse": {
-                "required": [
-                    "id",
-                    "timestamp",
-                    "level",
-                    "message"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "level": {
-                        "type": "string"
-                    },
-                    "message": {
-                        "type": "string"
-                    }
-                }
-            },
-            "DeviceResponse": {
-                "required": [
-                    "id",
-                    "macAddress",
-                    "name",
-                    "model",
-                    "friendlyId",
-                    "pairingStatus",
-                    "batteryPercent",
-                    "wifiRssi",
-                    "firmwareVersion",
-                    "refreshRateSeconds",
-                    "lastSeenAt",
-                    "sleepUntil",
-                    "scheduleId"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "macAddress": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "model": {
-                        "type": "string"
-                    },
-                    "friendlyId": {
-                        "type": "string"
-                    },
-                    "pairingStatus": {
-                        "$ref": "#/components/schemas/PairingStatus"
-                    },
-                    "batteryPercent": {
-                        "type": [
-                            "null",
-                            "integer"
-                        ],
-                        "format": "int32"
-                    },
-                    "wifiRssi": {
-                        "type": [
-                            "null",
-                            "integer"
-                        ],
-                        "format": "int32"
-                    },
-                    "firmwareVersion": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "refreshRateSeconds": {
-                        "type": [
-                            "null",
-                            "integer"
-                        ],
-                        "format": "int32"
-                    },
-                    "lastSeenAt": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "date-time"
-                    },
-                    "sleepUntil": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "date-time"
-                    },
-                    "scheduleId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "IFormFile": {
-                "type": "string",
-                "format": "binary"
-            },
-            "JsonElement": {},
-            "Layout": {
-                "enum": [
-                    "full",
-                    "split"
-                ]
-            },
-            "LoginRequest": {
-                "required": [
-                    "username",
-                    "password"
-                ],
-                "type": "object",
-                "properties": {
-                    "username": {
-                        "type": "string"
-                    },
-                    "password": {
-                        "type": "string"
-                    }
-                }
-            },
-            "OnDemandRenderRequest": {
-                "required": [
-                    "slideId",
-                    "slideViewId",
-                    "viewId",
-                    "settings"
-                ],
-                "type": "object",
-                "properties": {
-                    "slideId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "slideViewId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "viewId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "settings": {
-                        "oneOf": [
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "$ref": "#/components/schemas/JsonElement"
-                            }
-                        ]
-                    }
-                }
-            },
-            "PairingStatus": {
-                "enum": [
-                    "pending",
-                    "claimed"
-                ]
-            },
-            "RenameDayPlanRequest": {
-                "required": [
-                    "name"
-                ],
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    }
-                }
-            },
-            "RenderPageResponse": {
-                "required": [
-                    "items",
-                    "nextCursor"
-                ],
-                "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/RenderSummaryResponse"
-                        }
-                    },
-                    "nextCursor": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    }
-                }
-            },
-            "RenderResponse": {
-                "required": [
-                    "id",
-                    "viewId",
-                    "slideViewId",
-                    "width",
-                    "height",
-                    "contentHash",
-                    "filename",
-                    "durationMs",
-                    "status",
-                    "error",
-                    "createdAt",
-                    "expiresAt",
-                    "previousId",
-                    "nextId"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "viewId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "slideViewId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "width": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "height": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "contentHash": {
-                        "type": "string"
-                    },
-                    "filename": {
-                        "type": "string"
-                    },
-                    "durationMs": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/RenderStatus"
-                    },
-                    "error": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "expiresAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "previousId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "nextId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "RenderStatus": {
-                "enum": [
-                    "ok",
-                    "failed"
-                ]
-            },
-            "RenderSummaryResponse": {
-                "required": [
-                    "id",
-                    "viewId",
-                    "appName",
-                    "viewName",
-                    "status",
-                    "durationMs",
-                    "createdAt"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "viewId": {
-                        "type": [
-                            "null",
-                            "string"
-                        ],
-                        "format": "uuid"
-                    },
-                    "appName": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "viewName": {
-                        "type": [
-                            "null",
-                            "string"
-                        ]
-                    },
-                    "status": {
-                        "$ref": "#/components/schemas/RenderStatus"
-                    },
-                    "durationMs": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
-            "ReorderRequest": {
-                "required": [
-                    "ids"
-                ],
-                "type": "object",
-                "properties": {
-                    "ids": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                }
-            },
-            "Rotation": {
-                "enum": [
-                    "sequence",
-                    "shuffle"
-                ]
-            },
-            "ScheduleDayRequest": {
-                "required": [
-                    "weekday",
-                    "dayPlanId"
-                ],
-                "type": "object",
-                "properties": {
-                    "weekday": {
-                        "$ref": "#/components/schemas/DayOfWeek"
-                    },
-                    "dayPlanId": {
-                        "type": "string",
-                        "format": "uuid"
-                    }
-                }
-            },
-            "ScheduleDayResponse": {
-                "required": [
-                    "weekday",
-                    "dayPlanId"
-                ],
-                "type": "object",
-                "properties": {
-                    "weekday": {
-                        "$ref": "#/components/schemas/DayOfWeek"
-                    },
-                    "dayPlanId": {
-                        "type": "string",
-                        "format": "uuid"
-                    }
-                }
-            },
-            "ScheduleResponse": {
-                "required": [
-                    "id",
-                    "deviceId",
-                    "days"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "deviceId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "days": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ScheduleDayResponse"
-                        }
-                    }
-                }
-            },
-            "SetScheduleDaysRequest": {
-                "required": [
-                    "days"
-                ],
-                "type": "object",
-                "properties": {
-                    "days": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ScheduleDayRequest"
-                        }
-                    }
-                }
-            },
-            "SettingFieldResponse": {
-                "required": [
-                    "key",
-                    "label",
-                    "type",
-                    "required",
-                    "default",
-                    "options",
-                    "min",
-                    "max"
-                ],
-                "type": "object",
-                "properties": {
-                    "key": {
-                        "type": "string"
-                    },
-                    "label": {
-                        "type": "string"
-                    },
-                    "type": {
-                        "type": "string"
-                    },
-                    "required": {
-                        "type": "boolean"
-                    },
-                    "default": {
-                        "oneOf": [
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "$ref": "#/components/schemas/JsonElement"
-                            }
-                        ]
-                    },
-                    "options": {
-                        "type": [
-                            "null",
-                            "array"
-                        ],
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "min": {
-                        "type": [
-                            "null",
-                            "number"
-                        ],
-                        "format": "double"
-                    },
-                    "max": {
-                        "type": [
-                            "null",
-                            "number"
-                        ],
-                        "format": "double"
-                    }
-                }
-            },
-            "SettingsResponse": {
-                "required": [
-                    "refreshMinSeconds",
-                    "refreshMaxSeconds",
-                    "retentionDays",
-                    "idleMessage",
-                    "timeZone",
-                    "baseUrl"
-                ],
-                "type": "object",
-                "properties": {
-                    "refreshMinSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "refreshMaxSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "retentionDays": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "idleMessage": {
-                        "type": "string"
-                    },
-                    "timeZone": {
-                        "type": "string"
-                    },
-                    "baseUrl": {
-                        "type": "string"
-                    }
-                }
-            },
-            "SetupRequest": {
-                "required": [
-                    "username",
-                    "password"
-                ],
-                "type": "object",
-                "properties": {
-                    "username": {
-                        "type": "string"
-                    },
-                    "password": {
-                        "type": "string"
-                    }
-                }
-            },
-            "SlideRequest": {
-                "required": [
-                    "layout",
-                    "views"
-                ],
-                "type": "object",
-                "properties": {
-                    "layout": {
-                        "$ref": "#/components/schemas/Layout"
-                    },
-                    "views": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/SlideViewRequest"
-                        }
-                    }
-                }
-            },
-            "SlideResponse": {
-                "required": [
-                    "id",
-                    "order",
-                    "layout",
-                    "views"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "order": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "layout": {
-                        "$ref": "#/components/schemas/Layout"
-                    },
-                    "views": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/SlideViewResponse"
-                        }
-                    }
-                }
-            },
-            "SlideViewRequest": {
-                "required": [
-                    "position",
-                    "viewId",
-                    "settings"
-                ],
-                "type": "object",
-                "properties": {
-                    "position": {
-                        "$ref": "#/components/schemas/ViewPosition"
-                    },
-                    "viewId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "settings": {
-                        "oneOf": [
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "$ref": "#/components/schemas/JsonElement"
-                            }
-                        ]
-                    }
-                }
-            },
-            "SlideViewResponse": {
-                "required": [
-                    "id",
-                    "position",
-                    "viewId",
-                    "settings"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "position": {
-                        "$ref": "#/components/schemas/ViewPosition"
-                    },
-                    "viewId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "settings": {
-                        "oneOf": [
-                            {
-                                "type": "null"
-                            },
-                            {
-                                "$ref": "#/components/schemas/JsonElement"
-                            }
-                        ]
-                    }
-                }
-            },
-            "SourceType": {
-                "enum": [
-                    "zip"
-                ]
-            },
-            "Template": {
-                "enum": [
-                    "full",
-                    "half"
-                ]
-            },
-            "UpdateAppSecretsRequest": {
-                "required": [
-                    "secrets"
-                ],
-                "type": "object",
-                "properties": {
-                    "secrets": {
-                        "type": "object",
-                        "additionalProperties": {
-                            "type": "string"
-                        }
-                    }
-                }
-            },
-            "UpdateAppSettingsRequest": {
-                "required": [
-                    "settings"
-                ],
-                "type": "object",
-                "properties": {
-                    "settings": {
-                        "$ref": "#/components/schemas/JsonElement"
-                    }
-                }
-            },
-            "UpdateDeviceRequest": {
-                "required": [
-                    "name"
-                ],
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    }
-                }
-            },
-            "UpdateSettingsRequest": {
-                "required": [
-                    "refreshMinSeconds",
-                    "refreshMaxSeconds",
-                    "retentionDays",
-                    "idleMessage",
-                    "timeZone"
-                ],
-                "type": "object",
-                "properties": {
-                    "refreshMinSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "refreshMaxSeconds": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "retentionDays": {
-                        "type": "integer",
-                        "format": "int32"
-                    },
-                    "idleMessage": {
-                        "type": "string"
-                    },
-                    "timeZone": {
-                        "type": "string"
-                    }
-                }
-            },
-            "UsedInResponse": {
-                "required": [
-                    "dayPlanId",
-                    "dayPlanName",
-                    "blockId",
-                    "slideId",
-                    "viewKey"
-                ],
-                "type": "object",
-                "properties": {
-                    "dayPlanId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "dayPlanName": {
-                        "type": "string"
-                    },
-                    "blockId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "slideId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "viewKey": {
-                        "type": "string"
-                    }
-                }
-            },
-            "ViewPosition": {
-                "enum": [
-                    "full",
-                    "left",
-                    "right"
-                ]
-            },
-            "ViewResponse": {
-                "required": [
-                    "id",
-                    "key",
-                    "name",
-                    "template"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "key": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "template": {
-                        "$ref": "#/components/schemas/Template"
-                    }
-                }
+    "/mgmt/schedules/{id}/day-plans": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "GetDayPlans",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayPlanSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
         }
+      },
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "CreateDayPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDayPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "tags": [
-        {
-            "name": "ApiTokens"
-        },
-        {
-            "name": "Apps"
-        },
-        {
-            "name": "Auth"
-        },
-        {
-            "name": "Devices"
-        },
-        {
-            "name": "Renders"
-        },
-        {
-            "name": "Scheduling"
-        },
-        {
-            "name": "Settings"
+    "/mgmt/day-plans/{id}": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "GetDayPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
         }
-    ]
+      },
+      "put": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "RenameDayPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDayPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "DeleteDayPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/day-plans/{id}/blocks": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "AddBlock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/day-plans/{id}/blocks/{blockId}": {
+      "put": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "UpdateBlock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "DeleteBlock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/day-plans/{id}/blocks/{blockId}/slides": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "AddSlide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/day-plans/{id}/blocks/{blockId}/slides/{slideId}": {
+      "put": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "UpdateSlide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "slideId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "DeleteSlide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "slideId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/day-plans/{id}/blocks/{blockId}/slides/order": {
+      "put": {
+        "tags": [
+          "Scheduling"
+        ],
+        "operationId": "ReorderSlides",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/renders": {
+      "get": {
+        "tags": [
+          "Renders"
+        ],
+        "operationId": "GetRenders",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderPageResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Renders"
+        ],
+        "operationId": "RenderNow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnDemandRenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/mgmt/renders/{id}": {
+      "get": {
+        "tags": [
+          "Renders"
+        ],
+        "operationId": "GetRender",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/mgmt/renders/{id}/image": {
+      "get": {
+        "tags": [
+          "Renders"
+        ],
+        "operationId": "GetRenderImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/mgmt/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "operationId": "GetSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "operationId": "UpdateSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/auth/status": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "GetAuthStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/auth/setup": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Setup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/auth/password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "ChangePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/api-tokens": {
+      "get": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "GetApiTokens",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApiTokenResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "CreateApiToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/api-tokens/{id}": {
+      "delete": {
+        "tags": [
+          "ApiTokens"
+        ],
+        "operationId": "RevokeApiToken",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/devices": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "GetDevices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/devices/{id}": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "GetDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "UpdateDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "DeleteDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/devices/{id}/claim": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "ClaimDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/devices/{id}/logs": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "GetDeviceLogs",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceLogResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/devices/{id}/current": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "GetCurrentDisplay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentDisplayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/apps": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "GetApps",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "UploadApp",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/apps/{id}": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "GetApp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "DeleteApp",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/mgmt/apps/{id}/settings": {
+      "put": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "UpdateAppSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAppSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/apps/{id}/secrets": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "GetAppSecrets",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppSecretsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "UpdateAppSecrets",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAppSecretsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiTokenResponse": {
+        "required": [
+          "id",
+          "name",
+          "keyId",
+          "createdAt",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AppResponse": {
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "version",
+          "status",
+          "lastError",
+          "views",
+          "files",
+          "settingsSchema",
+          "secretsSchema",
+          "settings",
+          "secretKeysSet",
+          "source",
+          "usedIn",
+          "dataTtlSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppStatus"
+          },
+          "lastError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ViewResponse"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "settingsSchema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingFieldResponse"
+            }
+          },
+          "secretsSchema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingFieldResponse"
+            }
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "secretKeysSet": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "$ref": "#/components/schemas/AppSourceResponse"
+          },
+          "usedIn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedInResponse"
+            }
+          },
+          "dataTtlSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AppSecretsResponse": {
+        "required": [
+          "secrets"
+        ],
+        "type": "object",
+        "properties": {
+          "secrets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AppSourceResponse": {
+        "required": [
+          "type",
+          "originalFileName",
+          "importedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "originalFileName": {
+            "type": "string"
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AppStatus": {
+        "enum": [
+          "ok",
+          "broken"
+        ]
+      },
+      "AppSummaryResponse": {
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "version",
+          "status",
+          "lastError",
+          "viewCount",
+          "usedInCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppStatus"
+          },
+          "lastError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "viewCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usedInCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AuthStatusResponse": {
+        "required": [
+          "setupRequired",
+          "authenticated",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "setupRequired": {
+            "type": "boolean"
+          },
+          "authenticated": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BlockRequest": {
+        "required": [
+          "start",
+          "end",
+          "intervalSeconds",
+          "rotation"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "end": {
+            "type": "string",
+            "format": "time"
+          },
+          "intervalSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/Rotation"
+          }
+        }
+      },
+      "BlockResponse": {
+        "required": [
+          "id",
+          "start",
+          "end",
+          "intervalSeconds",
+          "order",
+          "rotation",
+          "slides"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "end": {
+            "type": "string",
+            "format": "time"
+          },
+          "intervalSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rotation": {
+            "$ref": "#/components/schemas/Rotation"
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideResponse"
+            }
+          }
+        }
+      },
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ClaimDeviceRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateApiTokenRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatedApiTokenResponse": {
+        "required": [
+          "id",
+          "name",
+          "keyId",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateDayPlanRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CurrentDisplayResponse": {
+        "required": [
+          "renderId",
+          "filename",
+          "renderedAt",
+          "refreshRateSeconds",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "renderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "filename": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "renderedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "refreshRateSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      },
+      "DayOfWeek": {
+        "enum": [
+          "sunday",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday"
+        ]
+      },
+      "DayPlanResponse": {
+        "required": [
+          "id",
+          "name",
+          "blocks"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockResponse"
+            }
+          }
+        }
+      },
+      "DayPlanSummaryResponse": {
+        "required": [
+          "id",
+          "name",
+          "usedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "usedOn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
+          }
+        }
+      },
+      "DeviceLogResponse": {
+        "required": [
+          "id",
+          "timestamp",
+          "level",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "level": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DeviceResponse": {
+        "required": [
+          "id",
+          "macAddress",
+          "name",
+          "model",
+          "friendlyId",
+          "pairingStatus",
+          "batteryPercent",
+          "wifiRssi",
+          "firmwareVersion",
+          "refreshRateSeconds",
+          "lastSeenAt",
+          "sleepUntil",
+          "scheduleId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "macAddress": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "friendlyId": {
+            "type": "string"
+          },
+          "pairingStatus": {
+            "$ref": "#/components/schemas/PairingStatus"
+          },
+          "batteryPercent": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "wifiRssi": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "firmwareVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "refreshRateSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "lastSeenAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "sleepUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "scheduleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "JsonElement": {},
+      "Layout": {
+        "enum": [
+          "full",
+          "split"
+        ]
+      },
+      "LoginRequest": {
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "OnDemandRenderRequest": {
+        "required": [
+          "slideId",
+          "slideViewId",
+          "viewId",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "slideId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "slideViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "viewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        }
+      },
+      "PairingStatus": {
+        "enum": [
+          "pending",
+          "claimed"
+        ]
+      },
+      "RenameDayPlanRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "RenderPageResponse": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderSummaryResponse"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RenderResponse": {
+        "required": [
+          "id",
+          "viewId",
+          "slideViewId",
+          "width",
+          "height",
+          "contentHash",
+          "filename",
+          "durationMs",
+          "status",
+          "error",
+          "createdAt",
+          "expiresAt",
+          "previousId",
+          "nextId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "slideViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RenderStatus"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nextId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RenderStatus": {
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "RenderSummaryResponse": {
+        "required": [
+          "id",
+          "viewId",
+          "appName",
+          "viewName",
+          "status",
+          "durationMs",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "appName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "viewName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RenderStatus"
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReorderRequest": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "Rotation": {
+        "enum": [
+          "sequence",
+          "shuffle"
+        ]
+      },
+      "ScheduleDayRequest": {
+        "required": [
+          "weekday",
+          "dayPlanId"
+        ],
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "dayPlanId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ScheduleDayResponse": {
+        "required": [
+          "weekday",
+          "dayPlanId"
+        ],
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "dayPlanId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ScheduleResponse": {
+        "required": [
+          "id",
+          "deviceId",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayResponse"
+            }
+          }
+        }
+      },
+      "SetScheduleDaysRequest": {
+        "required": [
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayRequest"
+            }
+          }
+        }
+      },
+      "SettingFieldResponse": {
+        "required": [
+          "key",
+          "label",
+          "type",
+          "required",
+          "default",
+          "options",
+          "min",
+          "max"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "options": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "min": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "max": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SettingsResponse": {
+        "required": [
+          "refreshMinSeconds",
+          "refreshMaxSeconds",
+          "retentionDays",
+          "idleMessage",
+          "timeZone",
+          "baseUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshMinSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "refreshMaxSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idleMessage": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "SetupRequest": {
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "SlideRequest": {
+        "required": [
+          "layout",
+          "views"
+        ],
+        "type": "object",
+        "properties": {
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideViewRequest"
+            }
+          }
+        }
+      },
+      "SlideResponse": {
+        "required": [
+          "id",
+          "order",
+          "layout",
+          "views"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideViewResponse"
+            }
+          }
+        }
+      },
+      "SlideViewRequest": {
+        "required": [
+          "position",
+          "viewId",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "position": {
+            "$ref": "#/components/schemas/ViewPosition"
+          },
+          "viewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        }
+      },
+      "SlideViewResponse": {
+        "required": [
+          "id",
+          "position",
+          "viewId",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "$ref": "#/components/schemas/ViewPosition"
+          },
+          "viewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        }
+      },
+      "SourceType": {
+        "enum": [
+          "zip"
+        ]
+      },
+      "Template": {
+        "enum": [
+          "full",
+          "half"
+        ]
+      },
+      "UpdateAppSecretsRequest": {
+        "required": [
+          "secrets"
+        ],
+        "type": "object",
+        "properties": {
+          "secrets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateAppSettingsRequest": {
+        "required": [
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "UpdateDeviceRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateSettingsRequest": {
+        "required": [
+          "refreshMinSeconds",
+          "refreshMaxSeconds",
+          "retentionDays",
+          "idleMessage",
+          "timeZone"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshMinSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "refreshMaxSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "retentionDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idleMessage": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        }
+      },
+      "UsedInResponse": {
+        "required": [
+          "dayPlanId",
+          "dayPlanName",
+          "blockId",
+          "slideId",
+          "viewKey"
+        ],
+        "type": "object",
+        "properties": {
+          "dayPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayPlanName": {
+            "type": "string"
+          },
+          "blockId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slideId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewKey": {
+            "type": "string"
+          }
+        }
+      },
+      "ViewPosition": {
+        "enum": [
+          "full",
+          "left",
+          "right"
+        ]
+      },
+      "ViewResponse": {
+        "required": [
+          "id",
+          "key",
+          "name",
+          "template"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/Template"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "ApiTokens"
+    },
+    {
+      "name": "Apps"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Devices"
+    },
+    {
+      "name": "Renders"
+    },
+    {
+      "name": "Scheduling"
+    },
+    {
+      "name": "Settings"
+    }
+  ]
 }

@@ -7,6 +7,7 @@ import { Api } from './generated/api';
 import { deleteApp } from './generated/fn/apps/delete-app';
 import { getApp } from './generated/fn/apps/get-app';
 import { getApps } from './generated/fn/apps/get-apps';
+import { getAppSecrets } from './generated/fn/apps/get-app-secrets';
 import { updateAppSecrets } from './generated/fn/apps/update-app-secrets';
 import { updateAppSettings } from './generated/fn/apps/update-app-settings';
 import { uploadApp } from './generated/fn/apps/upload-app';
@@ -36,6 +37,10 @@ export class MgmtAppRepository extends AppRepository {
 
   updateSettings(id: EntityId, settings: JsonValue): Promise<Result<App>> {
     return toResult(async () => toApp(await this.api.invoke(updateAppSettings, { id, body: { settings } })));
+  }
+
+  getSecrets(id: EntityId): Promise<Result<AppSecrets>> {
+    return toResult(async () => ({ ...(await this.api.invoke(getAppSecrets, { id })).secrets }));
   }
 
   updateSecrets(id: EntityId, secrets: AppSecrets): Promise<Result<void>> {

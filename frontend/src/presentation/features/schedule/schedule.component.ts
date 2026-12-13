@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { schedulingErrorKey } from '../../../application/schedule/scheduling-error';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
 import { EntityId } from '../../../domain/common/values';
 import { ButtonComponent } from '../../design-system/button/button.component';
@@ -9,7 +8,7 @@ import { EmptyStateComponent } from '../../design-system/empty-state/empty-state
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { ScheduleBlockComponent } from '../../design-system/schedule-block/schedule-block.component';
-import { buildDayColumns, buildHourLabels, buildPlanChips } from './schedule.view-model';
+import { buildDayColumns, buildHourLabels, buildPlanChips, nowLinePercent } from './schedule.view-model';
 
 @Component({
   selector: 'eink-schedule',
@@ -31,8 +30,8 @@ export class ScheduleComponent implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly overview = this.feature.overview;
-  protected readonly errorKey = schedulingErrorKey;
   protected readonly hourLabels = buildHourLabels();
+  protected readonly nowPercent = computed(() => nowLinePercent(this.feature.now()));
   protected readonly columns = computed(() => {
     const overview = this.overview();
     return overview.status === 'loaded'

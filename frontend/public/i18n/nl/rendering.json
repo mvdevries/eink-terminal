@@ -55,5 +55,12 @@
     "toasts": {
       "rendered": "Render klaar"
     }
+  },
+  "errors": {
+    "notFound": "Deze render bestaat niet meer. Ververs de pagina.",
+    "imageNotFound": "Het beeld van deze render is niet meer beschikbaar.",
+    "slideRequired": "Kies een slide om te renderen.",
+    "systemViewUnavailable": "Dit systeemscherm kan nu niet worden gerenderd.",
+    "invalidStatus": "Deze render heeft een onbekende status."
   }
 }

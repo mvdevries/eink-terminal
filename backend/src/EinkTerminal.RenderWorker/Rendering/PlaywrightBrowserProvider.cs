@@ -29,7 +29,7 @@ public sealed class PlaywrightBrowserProvider : IBrowserProvider
             browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
             {
                 Headless = true,
-                Args = new[] { "--disable-gpu", "--no-sandbox" }
+                Args = new[] { "--disable-gpu", "--no-sandbox", "--font-render-hinting=full" }
             });
 
             return browser;

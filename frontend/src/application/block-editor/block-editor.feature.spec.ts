@@ -3,6 +3,7 @@ import { ScheduleRepository } from '../../domain/repositories/schedule-repositor
 import { BlockInput } from '../../domain/scheduling/day-plan';
 import { FakeScheduleRepository, aBlock, aDayPlan, aSlide } from '../schedule/scheduling-test-support';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { BlockEditorFeature } from './block-editor.feature';
 
 function input(start: string, end: string): BlockInput {
@@ -76,14 +77,17 @@ describe('BlockEditorFeature', () => {
     expect(saved).toBe('block-new');
   });
 
-  it('given a server rejection when saving then the error is kept', async () => {
+  it('given a server rejection when saving then the error is shown as a toast', async () => {
     await feature.load('plan-1', 'block-1');
     repository.failure = { kind: 'conflict', code: 'block.overlaps' };
 
     const saved = await feature.saveBlock(input('07:00', '10:00'));
 
     expect(saved).toBeUndefined();
-    expect(feature.error()?.code).toBe('block.overlaps');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'scheduling.errors.block_overlap',
+    });
   });
 
   it('given a block when deleting it then the plan no longer holds it', async () => {

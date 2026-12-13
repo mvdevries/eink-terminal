@@ -1,6 +1,7 @@
 import { SettingField } from '../../domain/apps/app';
 import {
   emptySecretValues,
+  initialSecretValues,
   initialSettingValues,
   toSettings,
   typedSecrets,
@@ -102,10 +103,72 @@ describe('settings form', () => {
     expect(validateSecrets(schema, { token: '' }, [])['token']?.key).toBe('apps.validation.required');
   });
 
-  it('given secret values when collecting then only typed values are included', () => {
-    const secrets = typedSecrets({ token: 'sample-value', other: '' });
+  it('given secret values when collecting then every schema key is sent and an empty one clears it', () => {
+    const schema = [field({ key: 'token' }), field({ key: 'other' })];
 
-    expect(secrets).toEqual({ token: 'sample-value' });
+    const secrets = typedSecrets(schema, { token: 'sample-value', other: '' });
+
+    expect(secrets).toEqual({ token: 'sample-value', other: '' });
+  });
+
+  it('given a dictionary secret when collecting then it is sent as a json object', () => {
+    const schema = [field({ key: 'feeds', type: 'dictionary' })];
+
+    const secrets = typedSecrets(schema, { feeds: [{ name: 'Work', value: 'https://example.com/a.ics' }] });
+
+    expect(secrets).toEqual({ feeds: '{"Work":"https://example.com/a.ics"}' });
+  });
+
+  it('given revealed secrets when building initial values then text and dictionaries are filled in', () => {
+    const schema = [field({ key: 'token' }), field({ key: 'feeds', type: 'dictionary' })];
+
+    const values = initialSecretValues(schema, {
+      token: 'sample-value',
+      feeds: '{"Work":"https://example.com/a.ics"}',
+    });
+
+    expect(values).toEqual({
+      token: 'sample-value',
+      feeds: [{ name: 'Work', value: 'https://example.com/a.ics' }],
+    });
+  });
+
+  it('given a dictionary setting when building values and collecting them then the object round-trips', () => {
+    const schema = [field({ key: 'labels', type: 'dictionary' })];
+
+    const values = initialSettingValues(schema, { labels: { Work: 'blue' } });
+
+    expect(values).toEqual({ labels: [{ name: 'Work', value: 'blue' }] });
+    expect(toSettings(schema, values)).toEqual({ labels: { Work: 'blue' } });
+  });
+
+  it('given a dictionary row without a value when validating then the field asks for complete rows', () => {
+    const schema = [field({ key: 'labels', type: 'dictionary' })];
+
+    const errors = validateSettings(schema, { labels: [{ name: 'Work', value: '' }] });
+
+    expect(errors['labels']?.key).toBe('apps.validation.dictionaryIncomplete');
+  });
+
+  it('given duplicate dictionary names when validating then the field rejects them', () => {
+    const schema = [field({ key: 'labels', type: 'dictionary' })];
+
+    const errors = validateSettings(schema, {
+      labels: [
+        { name: 'Work', value: 'a' },
+        { name: 'Work', value: 'b' },
+      ],
+    });
+
+    expect(errors['labels']?.key).toBe('apps.validation.dictionaryDuplicate');
+  });
+
+  it('given a stored empty value with a default when building values then the default is used', () => {
+    const schema = [field({ key: 'start', type: 'select', options: ['auto', '7'], default: 'auto' })];
+
+    const values = initialSettingValues(schema, { start: null });
+
+    expect(values).toEqual({ start: 'auto' });
   });
 
   it('given a secrets schema when building empty values then every key starts empty', () => {

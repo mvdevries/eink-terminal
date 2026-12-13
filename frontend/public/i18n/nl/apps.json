@@ -35,14 +35,14 @@
     "usedIn": "Gebruikt in",
     "notUsed": "Niet gebruikt in een slide.",
     "update": "App bijwerken",
-    "updateLabel": "Nieuwe versie (zip)",
+    "updateLabel": "Nieuwe versie uploaden (zip)",
     "updateHelp": "Upload een zip met dezelfde slug om ter plekke bij te werken. Instellingen en secrets blijven behouden.",
     "updating": "App bijwerken...",
     "settings": "Instellingen",
     "noSettings": "Deze app heeft geen instellingen.",
     "saveSettings": "Instellingen opslaan",
     "secrets": "Secrets",
-    "secretsHelp": "Secrets worden versleuteld opgeslagen en nooit opnieuw getoond. Laat een veld leeg om de huidige waarde te behouden.",
+    "secretsHelp": "Secrets worden versleuteld opgeslagen. Met het oogje maak je een waarde zichtbaar; maak je een veld leeg en sla je op, dan wordt die waarde gewist.",
     "noSecrets": "Deze app heeft geen secrets.",
     "saveSecrets": "Secrets opslaan",
     "secretSet": "Ingesteld",
@@ -50,7 +50,16 @@
     "delete": "App verwijderen",
     "deleteBlocked": "Deze app wordt in slides gebruikt. Pas die slides eerst aan.",
     "deleteConfirm": "{{name}} en de bijbehorende bestanden verwijderen? Dit kan niet ongedaan worden gemaakt.",
-    "deleteConfirmAction": "Ja, app verwijderen"
+    "deleteConfirmAction": "Ja, app verwijderen",
+    "secretShow": "Toon waarde",
+    "secretHide": "Verberg waarde",
+    "dictionary": {
+      "name": "Naam",
+      "value": "Waarde",
+      "add": "Regel toevoegen",
+      "remove": "Verwijderen",
+      "empty": "Nog geen regels."
+    }
   },
   "errors": {
     "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",
@@ -63,7 +72,9 @@
     "fileInvalid": "Een bestand in dit pakket is niet toegestaan",
     "invalidSettings": "De instellingen zijn niet geldig",
     "dataScriptFailed": "Het datascript van deze app is mislukt",
-    "unknown": "De app kon niet geïnstalleerd worden. Controleer het pakket en probeer het opnieuw."
+    "unknown": "De app kon niet geïnstalleerd worden. Controleer het pakket en probeer het opnieuw.",
+    "notFound": "Deze app bestaat niet meer. Ververs de pagina.",
+    "dictionaryInvalid": "Een lijst moet bestaan uit namen met een tekstwaarde."
   },
   "toasts": {
     "uploaded": "{{name}} geïnstalleerd",
@@ -78,6 +89,8 @@
     "min": "Minimaal {{min}}",
     "max": "Maximaal {{max}}",
     "json": "Vul geldige JSON in",
-    "select": "Kies een van de opties"
+    "select": "Kies een van de opties",
+    "dictionaryIncomplete": "Vul bij elke regel een naam en een waarde in.",
+    "dictionaryDuplicate": "Elke naam mag maar één keer voorkomen."
   }
 }

@@ -43,6 +43,9 @@
             @if (choice.available.length === 0) {
               <p class="hint">{{ t('scheduling.addSlide.noViews') }}</p>
             }
+            @if (viewRequired() && !choice.selected) {
+              <p class="error" role="alert">{{ t('scheduling.errors.view_required') }}</p>
+            }
             @for (option of choice.available; track option.viewId) {
               <eink-choice
                 kind="radio"
@@ -106,15 +109,8 @@
           </fieldset>
         }
       </div>
-
-      @if (actionError(); as error) {
-        <p class="error" role="alert">{{ t(errorKey(error)) }}</p>
-      }
     } @else if (state.status === 'failed') {
-      <eink-empty-state
-        [heading]="t('scheduling.schedule.errorTitle')"
-        [description]="t(errorKey(state.error))"
-      >
+      <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
         <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
       </eink-empty-state>
     } @else {

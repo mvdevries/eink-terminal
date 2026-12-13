@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayPlansFeature } from '../../../application/day-plans/day-plans.feature';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
-import { schedulingErrorKey } from '../../../application/schedule/scheduling-error';
 import { EntityId } from '../../../domain/common/values';
 import { WEEKDAYS, Weekday } from '../../../domain/scheduling/schedule';
 import { ButtonComponent } from '../../design-system/button/button.component';
@@ -42,8 +41,7 @@ export class DayPlansComponent implements OnInit {
   protected readonly saving = this.schedule.saving;
   protected readonly dirty = this.schedule.dirty;
   protected readonly busy = this.feature.busy;
-  protected readonly actionError = computed(() => this.feature.error() ?? this.schedule.actionError());
-  protected readonly errorKey = schedulingErrorKey;
+  protected readonly nameError = this.feature.nameError;
   protected readonly weekdays = WEEKDAYS;
   protected readonly editing = signal<NameEditing | undefined>(undefined);
   protected readonly nameDraft = signal('');
@@ -84,19 +82,19 @@ export class DayPlansComponent implements OnInit {
   }
 
   protected startCreate(): void {
-    this.feature.clearError();
+    this.feature.clearNameError();
     this.nameDraft.set('');
     this.editing.set({ kind: 'create' });
   }
 
   protected startRename(row: DayPlanRow): void {
-    this.feature.clearError();
+    this.feature.clearNameError();
     this.nameDraft.set(row.name);
     this.editing.set({ kind: 'rename', id: row.id });
   }
 
   protected cancelEditing(): void {
-    this.feature.clearError();
+    this.feature.clearNameError();
     this.editing.set(undefined);
   }
 

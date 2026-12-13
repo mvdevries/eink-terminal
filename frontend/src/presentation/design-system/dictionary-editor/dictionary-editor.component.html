@@ -1,0 +1,47 @@
+<div class="dictionary">
+  @if (rows().length === 0) {
+    <p class="empty">{{ labels().empty }}</p>
+  } @else {
+    <div class="header" aria-hidden="true">
+      <span>{{ labels().name }}</span>
+      <span>{{ labels().value }}</span>
+    </div>
+  }
+  @for (row of rows(); track $index) {
+    <div class="row">
+      <input
+        class="control"
+        type="text"
+        autocomplete="off"
+        [id]="nameId($index)"
+        [value]="row.name"
+        [attr.aria-label]="labels().name"
+        (input)="changeName($index, $event)"
+      />
+      @if (masked()) {
+        <eink-secret-input
+          [controlId]="valueId($index)"
+          [value]="row.value"
+          [ariaLabel]="labels().value"
+          [showLabel]="labels().show"
+          [hideLabel]="labels().hide"
+          (valueChange)="changeValue($index, $event)"
+        />
+      } @else {
+        <input
+          class="control"
+          type="text"
+          autocomplete="off"
+          [id]="valueId($index)"
+          [value]="row.value"
+          [attr.aria-label]="labels().value"
+          (input)="changeValueFromInput($index, $event)"
+        />
+      }
+      <button type="button" class="remove" (click)="removeRow($index)">{{ labels().remove }}</button>
+    </div>
+  }
+  <div class="actions">
+    <eink-button variant="add" (activated)="addRow()">{{ labels().add }}</eink-button>
+  </div>
+</div>

@@ -8,7 +8,7 @@ public interface IDataScriptRunner
     Task<Result<JsonDocument>> RunAsync(
         string script,
         JsonDocument settings,
-        IReadOnlyDictionary<string, string> secrets,
+        JsonDocument secrets,
         IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken);
 }

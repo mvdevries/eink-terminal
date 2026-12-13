@@ -1,4 +1,6 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
+import { MgmtError } from '../../domain/common/mgmt-error';
+import { errorMessageKey } from '../errors/error-message-key';
 import { Clock, TimerHandle } from '../interfaces/clock';
 
 export type ToastKind = 'success' | 'error';
@@ -18,7 +20,7 @@ export interface Toast extends ToastRequest {
 }
 
 export const SUCCESS_TOAST_DURATION_MS = 4000;
-export const ERROR_TOAST_MINIMUM_DURATION_MS = 5000;
+export const ERROR_TOAST_DURATION_MS = 10_000;
 
 interface ToastTimer {
   readonly handle: TimerHandle | undefined;
@@ -27,7 +29,21 @@ interface ToastTimer {
 }
 
 function durationFor(kind: ToastKind): number {
-  return kind === 'error' ? ERROR_TOAST_MINIMUM_DURATION_MS : SUCCESS_TOAST_DURATION_MS;
+  return kind === 'error' ? ERROR_TOAST_DURATION_MS : SUCCESS_TOAST_DURATION_MS;
+}
+
+function sameParameters(first?: TranslationParameters, second?: TranslationParameters): boolean {
+  return JSON.stringify(first ?? {}) === JSON.stringify(second ?? {});
+}
+
+function isSameError(toast: Toast, request: ToastRequest): boolean {
+  return (
+    toast.kind === 'error' &&
+    request.kind === 'error' &&
+    toast.messageKey === request.messageKey &&
+    toast.detail === request.detail &&
+    sameParameters(toast.parameters, request.parameters)
+  );
 }
 
 @Injectable({ providedIn: 'root' })
@@ -40,9 +56,16 @@ export class ToastsFeature {
   readonly toasts: Signal<readonly Toast[]> = this.toastsState.asReadonly();
 
   show(request: ToastRequest): void {
+    if (this.toastsState().some((toast) => isSameError(toast, request))) {
+      return;
+    }
     const toast: Toast = { ...request, id: this.nextId++, durationMs: durationFor(request.kind) };
     this.toastsState.update((toasts) => [...toasts, toast]);
     this.startTimer(toast.id, toast.durationMs);
+  }
+
+  showError(error: MgmtError): void {
+    this.show({ kind: 'error', messageKey: errorMessageKey(error) });
   }
 
   pause(id: number): void {

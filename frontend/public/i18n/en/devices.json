@@ -140,5 +140,12 @@
     "dbm": "{{value}} dBm",
     "everySeconds": "Every {{count}} s",
     "everyMinutes": "Every {{count}} min"
+  },
+  "errors": {
+    "notFound": "This device no longer exists. Refresh the page.",
+    "alreadyClaimed": "This device is already paired.",
+    "tooManyPending": "Too many new devices are waiting to be paired. Pair or remove some first.",
+    "nameRequired": "Enter a name for the device.",
+    "nameTooLong": "The device name is too long."
   }
 }

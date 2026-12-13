@@ -4,12 +4,14 @@ import { CurrentDisplay, Device } from '../../domain/devices/device';
 import { DeviceRepository } from '../../domain/repositories/device-repository';
 import { RenderRepository } from '../../domain/repositories/render-repository';
 import { IDLE, Loadable } from '../loadable';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { sortDevices } from './device-status';
 import { PreviewUrls } from './preview-urls';
 
 @Injectable({ providedIn: 'root' })
 export class DevicesFeature {
   private readonly repository = inject(DeviceRepository);
+  private readonly toasts = inject(ToastsFeature);
   private readonly renders = inject(RenderRepository);
   private readonly previews = new PreviewUrls();
   private readonly devicesState = signal<Loadable<readonly Device[]>>(IDLE);
@@ -33,6 +35,7 @@ export class DevicesFeature {
     const result = await this.repository.list();
     if (!result.ok) {
       this.devicesState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
       return;
     }
     const sorted = sortDevices(result.value);

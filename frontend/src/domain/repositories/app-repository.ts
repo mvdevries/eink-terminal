@@ -8,5 +8,6 @@ export abstract class AppRepository {
   abstract upload(appPackage: AppPackage): Promise<Result<App>>;
   abstract remove(id: EntityId): Promise<Result<void>>;
   abstract updateSettings(id: EntityId, settings: JsonValue): Promise<Result<App>>;
+  abstract getSecrets(id: EntityId): Promise<Result<AppSecrets>>;
   abstract updateSecrets(id: EntityId, secrets: AppSecrets): Promise<Result<void>>;
 }

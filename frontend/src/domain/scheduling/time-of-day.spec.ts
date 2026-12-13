@@ -1,4 +1,11 @@
-import { blockLengthInMinutes, formatTimeOfDay, minutesAfterMidnight } from './time-of-day';
+import {
+  blockLengthInMinutes,
+  endMinutesAfterMidnight,
+  formatBlockEnd,
+  formatBlockRange,
+  formatTimeOfDay,
+  minutesAfterMidnight,
+} from './time-of-day';
 
 describe('minutesAfterMidnight', () => {
   it('given a time with seconds when reading it then the minutes after midnight are returned', () => {
@@ -63,5 +70,41 @@ describe('blockLengthInMinutes', () => {
     const length = blockLengthInMinutes('22:00', 'later');
 
     expect(length).toBeUndefined();
+  });
+});
+
+describe('endMinutesAfterMidnight', () => {
+  it('given midnight as an end when reading it then it is the end of the day', () => {
+    const minutes = endMinutesAfterMidnight('00:00:00');
+
+    expect(minutes).toBe(1440);
+  });
+
+  it('given a regular end when reading it then the minutes after midnight are returned', () => {
+    const minutes = endMinutesAfterMidnight('23:59');
+
+    expect(minutes).toBe(1439);
+  });
+});
+
+describe('formatBlockEnd', () => {
+  it('given midnight as an end when formatting it then it shows 24:00', () => {
+    const label = formatBlockEnd('00:00:00');
+
+    expect(label).toBe('24:00');
+  });
+
+  it('given a regular end with seconds when formatting it then hours and minutes show', () => {
+    const label = formatBlockEnd('17:30:00');
+
+    expect(label).toBe('17:30');
+  });
+});
+
+describe('formatBlockRange', () => {
+  it('given a block until midnight when formatting the range then it ends at 24:00', () => {
+    const label = formatBlockRange('18:00:00', '00:00:00');
+
+    expect(label).toBe('18:00–24:00');
   });
 });

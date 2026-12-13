@@ -60,7 +60,7 @@ public sealed class ImportAppHandler(
         }
 
         existing.MarkOk(model.Name, model.Version, stage.RawManifest!);
-        existing.ReplaceViews(views);
+        existing.SyncViews(views);
         existing.PruneSecrets(model.SecretsSchema.Select(field => field.Key).ToHashSet());
         existing.SetSettings(AppSettingsJson.Prune(existing.Settings, model.SettingsSchema));
         return existing;

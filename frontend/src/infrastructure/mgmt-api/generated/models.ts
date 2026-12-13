@@ -3,6 +3,7 @@
 
 export type { ApiTokenResponse } from './models/api-token-response';
 export type { AppResponse } from './models/app-response';
+export type { AppSecretsResponse } from './models/app-secrets-response';
 export type { AppSourceResponse } from './models/app-source-response';
 export type { AppStatus } from './models/app-status';
 export type { AppSummaryResponse } from './models/app-summary-response';

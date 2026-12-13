@@ -33,6 +33,37 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
+    public async Task given_an_end_at_midnight_when_adding_a_block_then_it_runs_until_the_end_of_the_day()
+    {
+        var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
+
+        var result = plan.AddBlock(new TimeOnly(18, 0), TimeOnly.MinValue, 300, Rotation.Sequence);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    public async Task given_a_start_and_end_at_midnight_when_adding_a_block_then_it_covers_the_whole_day()
+    {
+        var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
+
+        var result = plan.AddBlock(TimeOnly.MinValue, TimeOnly.MinValue, 300, Rotation.Sequence);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    public async Task given_a_block_until_midnight_when_adding_a_later_overlapping_block_then_it_fails()
+    {
+        var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
+        plan.AddBlock(new TimeOnly(18, 0), TimeOnly.MinValue, 300, Rotation.Sequence);
+
+        var result = plan.AddBlock(new TimeOnly(23, 0), new TimeOnly(23, 30), 300, Rotation.Sequence);
+
+        await Assert.That(result.Error.Code).IsEqualTo("block.overlaps");
+    }
+
+    [Test]
     public async Task given_a_non_positive_interval_when_adding_a_block_then_it_fails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;

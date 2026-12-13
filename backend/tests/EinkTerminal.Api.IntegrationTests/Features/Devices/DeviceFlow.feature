@@ -14,3 +14,9 @@ Scenario: Een nieuw device meldt zich, wordt geclaimd en krijgt zijn scherm
     And het device het scherm ophaalt via "/api/display/current" met underscore-headers
     Then is de HTTP-statuscode 200
     And toont het device zijn eigen scherm
+
+Scenario: Een geclaimd device heeft een leeg rooster
+    Given een nieuw device met een onbekend MAC-adres
+    When het device zich meldt via "/api/setup"
+    And de eigenaar het device claimt als "Keuken"
+    Then heeft het device een leeg rooster

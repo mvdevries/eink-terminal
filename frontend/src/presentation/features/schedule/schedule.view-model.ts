@@ -1,3 +1,4 @@
+import { formatBlockRange } from '../../../domain/scheduling/time-of-day';
 import { EntityId } from '../../../domain/common/values';
 import { DayPlan } from '../../../domain/scheduling/day-plan';
 import { ScheduleDay, WEEKDAYS, Weekday } from '../../../domain/scheduling/schedule';
@@ -10,7 +11,7 @@ import {
 } from '../../../application/schedule/schedule-calculations';
 import { NowMarker } from '../../../application/schedule/schedule.feature';
 
-export const GRID_START_MINUTES = 6 * 60;
+export const GRID_START_MINUTES = 0;
 export const GRID_END_MINUTES = 24 * 60;
 export const GRID_HOUR_STEP = 2;
 
@@ -33,6 +34,7 @@ export interface DayColumn {
   readonly dayPlanId: EntityId;
   readonly planName: string;
   readonly blocks: readonly PositionedBlock[];
+  readonly today: boolean;
   readonly nowPercent: number | undefined;
 }
 
@@ -63,7 +65,7 @@ function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
       {
         id: block.id,
         dayPlanId: plan.id,
-        label: `${block.start.slice(0, 5)}–${block.end.slice(0, 5)}`,
+        label: formatBlockRange(block.start, block.end),
         slideCount: block.slides.length,
         intervalMinutes: intervalMinutesOfBlock(block),
         fill: fillOfBlock(block),
@@ -74,8 +76,8 @@ function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
   });
 }
 
-function nowPercentFor(weekday: Weekday, now: NowMarker | undefined): number | undefined {
-  if (now?.weekday !== weekday || now.minutes < GRID_START_MINUTES || now.minutes > GRID_END_MINUTES) {
+export function nowLinePercent(now: NowMarker | undefined): number | undefined {
+  if (now === undefined || now.minutes < GRID_START_MINUTES || now.minutes > GRID_END_MINUTES) {
     return undefined;
   }
   return percentOfGrid(now.minutes);
@@ -94,7 +96,8 @@ export function buildDayColumns(
       dayPlanId,
       planName: plan?.name ?? '',
       blocks: plan === undefined ? [] : positionBlocks(plan),
-      nowPercent: nowPercentFor(weekday, now),
+      today: now?.weekday === weekday,
+      nowPercent: nowLinePercent(now),
     };
   });
 }

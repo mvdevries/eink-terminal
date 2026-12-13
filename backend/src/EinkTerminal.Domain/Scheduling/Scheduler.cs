@@ -25,7 +25,7 @@ public static class Scheduler
                 return ResolveActiveSlide(covering, slides, now, nowSeconds, settings);
             }
 
-            var untilBlockEnd = SecondsOf(covering.End) - nowSeconds;
+            var untilBlockEnd = covering.EndSeconds - nowSeconds;
             return ScheduleResolution.Idle(settings.Clamp(untilBlockEnd));
         }
 
@@ -52,7 +52,7 @@ public static class Scheduler
             ? slides[ShufflePermutation(count, Seed(now, block.Id))[position]]
             : slides[position];
 
-        var untilBlockEnd = SecondsOf(block.End) - nowSeconds;
+        var untilBlockEnd = block.EndSeconds - nowSeconds;
         double untilChange;
         if (count > 1)
         {
@@ -80,7 +80,7 @@ public static class Scheduler
 
     private static Block? CoveringBlock(DayPlan plan, TimeOnly time) =>
         plan.Blocks
-            .Where(block => block.Start <= time && time < block.End)
+            .Where(block => block.Covers(time))
             .OrderBy(block => block.Start)
             .FirstOrDefault();
 

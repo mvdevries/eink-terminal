@@ -1,10 +1,11 @@
 {
-  "invalid": "Die invoer is niet geldig",
-  "unauthorized": "Inloggen is vereist",
-  "forbidden": "Geen toegang",
-  "notFound": "Niet gevonden",
-  "conflict": "Dat botst met de huidige staat",
-  "notImplemented": "Nog niet beschikbaar",
-  "unavailable": "De server is niet bereikbaar",
-  "unexpected": "Er ging iets mis"
+  "invalid": "Die invoer is niet geldig. Controleer de gegevens en probeer het opnieuw.",
+  "unauthorized": "Je bent niet (meer) ingelogd. Log opnieuw in.",
+  "forbidden": "Je hebt geen toegang tot dit onderdeel.",
+  "notFound": "Dit onderdeel bestaat niet (meer). Ververs de pagina.",
+  "conflict": "Dit botst met de huidige staat. Ververs de pagina en probeer het opnieuw.",
+  "notImplemented": "Dit is nog niet beschikbaar.",
+  "unavailable": "De server is niet bereikbaar. Controleer of de server draait en probeer het opnieuw.",
+  "unexpected": "Er ging iets mis op de server. Probeer het opnieuw.",
+  "loadFailed": "Dit kon niet worden geladen."
 }

@@ -1,7 +1,7 @@
 {
   "slug": "weer",
   "name": "Weer",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "views": [
     { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
   ],

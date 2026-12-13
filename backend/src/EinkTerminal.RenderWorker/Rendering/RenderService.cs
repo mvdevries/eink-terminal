@@ -11,8 +11,11 @@ public sealed class RenderService
 
     public async Task<EncodedImage> RenderAsync(RenderRequest request, CancellationToken cancellationToken)
     {
-        var screenshot = await screenshotRenderer.CaptureAsync(request, cancellationToken);
-        var grayscale = PngImageDecoder.Decode(screenshot);
-        return TwoBitImageEncoder.Encode(grayscale, RenderContract.MaxImageBytes);
+        var capture = await screenshotRenderer.CaptureAsync(request, cancellationToken);
+        var grayscale = PngImageDecoder.Decode(capture.Screenshot);
+        var mask = capture.DitherMaskScreenshot is { } isolated
+            ? DitherMask.FromIsolatedCapture(PngImageDecoder.Decode(isolated))
+            : null;
+        return TwoBitImageEncoder.Encode(grayscale, mask, RenderContract.MaxImageBytes);
     }
 }

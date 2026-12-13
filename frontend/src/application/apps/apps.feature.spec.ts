@@ -4,7 +4,6 @@ import { failure, success } from '../../domain/common/result';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
 import { ToastsFeature } from '../toasts/toasts.feature';
-import { appErrorKey } from './app-errors';
 import { AppsFeature } from './apps.feature';
 
 const SUMMARY: AppSummary = {
@@ -30,6 +29,9 @@ class FakeAppRepository extends AppRepository {
     );
   }
   get() {
+    return Promise.reject(new Error('unused'));
+  }
+  getSecrets() {
     return Promise.reject(new Error('unused'));
   }
   upload() {
@@ -91,6 +93,7 @@ describe('AppsFeature', () => {
     await feature.load();
 
     expect(feature.apps().status).toBe('failed');
+    expect(toasts.toasts().at(-1)).toMatchObject({ kind: 'error', messageKey: 'errors.unavailable' });
   });
 
   it('given a file that is not a zip when uploading then it is rejected and toasted without calling the server', async () => {
@@ -99,9 +102,7 @@ describe('AppsFeature', () => {
     expect(id).toBeUndefined();
     expect(repository.uploadCalls).toBe(0);
     expect(toasts.toasts().at(-1)?.kind).toBe('error');
-    expect(toasts.toasts().at(-1)?.messageKey).toBe(
-      appErrorKey({ kind: 'invalid', code: 'app.package.not_zip' }),
-    );
+    expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.invalidPackage');
   });
 
   it('given a valid zip when uploading then the new id is returned and the list reloads', async () => {
@@ -120,10 +121,5 @@ describe('AppsFeature', () => {
 
     expect(id).toBeUndefined();
     expect(toasts.toasts().at(-1)?.messageKey).toBe('apps.errors.fileMissing');
-  });
-
-  it('given an unknown error code when translating then the generic kind text is used', () => {
-    expect(appErrorKey({ kind: 'unavailable', code: 'whatever' })).toBe('errors.unavailable');
-    expect(appErrorKey({ kind: 'conflict', code: 'app.in_use' })).toBe('apps.errors.appInUse');
   });
 });

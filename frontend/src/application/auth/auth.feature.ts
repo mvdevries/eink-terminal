@@ -4,10 +4,13 @@ import { MgmtError } from '../../domain/common/mgmt-error';
 import { Result } from '../../domain/common/result';
 import { AuthRepository } from '../../domain/repositories/auth-repository';
 import { IDLE, Loadable } from '../loadable';
+import { ToastsFeature } from '../toasts/toasts.feature';
+import { isInvalidCredentials, signInErrorKey } from './auth-error-keys';
 
 @Injectable({ providedIn: 'root' })
 export class AuthFeature {
   private readonly repository = inject(AuthRepository);
+  private readonly toasts = inject(ToastsFeature);
   private readonly statusState = signal<Loadable<AuthStatus>>(IDLE);
   private readonly busyState = signal(false);
   private readonly errorState = signal<MgmtError | undefined>(undefined);
@@ -19,9 +22,12 @@ export class AuthFeature {
   async loadStatus(): Promise<void> {
     this.statusState.set({ status: 'loading' });
     const result = await this.repository.getStatus();
-    this.statusState.set(
-      result.ok ? { status: 'loaded', value: result.value } : { status: 'failed', error: result.error },
-    );
+    if (!result.ok) {
+      this.statusState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
+      return;
+    }
+    this.statusState.set({ status: 'loaded', value: result.value });
   }
 
   clearError(): void {
@@ -34,6 +40,9 @@ export class AuthFeature {
       () => {
         this.authenticatedAs(credentials.username);
       },
+      (error) => {
+        this.toasts.showError(error);
+      },
     );
   }
 
@@ -42,6 +51,9 @@ export class AuthFeature {
       () => this.repository.signIn(credentials),
       () => {
         this.authenticatedAs(credentials.username);
+      },
+      (error) => {
+        this.toasts.show({ kind: 'error', messageKey: signInErrorKey(error) });
       },
     );
   }
@@ -60,6 +72,9 @@ export class AuthFeature {
     return this.perform(
       () => this.repository.changePassword(change),
       () => undefined,
+      (error) => {
+        this.showPasswordChangeFailure(error);
+      },
     );
   }
 
@@ -70,13 +85,25 @@ export class AuthFeature {
     });
   }
 
-  private async perform(operation: () => Promise<Result<void>>, onSuccess: () => void): Promise<boolean> {
+  private showPasswordChangeFailure(error: MgmtError): void {
+    if (isInvalidCredentials(error)) {
+      this.errorState.set(error);
+      return;
+    }
+    this.toasts.showError(error);
+  }
+
+  private async perform(
+    operation: () => Promise<Result<void>>,
+    onSuccess: () => void,
+    onFailure: (error: MgmtError) => void,
+  ): Promise<boolean> {
     this.busyState.set(true);
     this.errorState.set(undefined);
     const result = await operation();
     this.busyState.set(false);
     if (!result.ok) {
-      this.errorState.set(result.error);
+      onFailure(result.error);
       return false;
     }
     onSuccess();

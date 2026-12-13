@@ -1,3 +1,4 @@
+import { ToastsFeature } from '../../../application/toasts/toasts.feature';
 import { Injectable } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -126,13 +127,17 @@ describe('DeviceDetailComponent', () => {
     expect(element.textContent).toContain('devices.detail.notFound.heading');
   });
 
-  it('given a failing device when rendered then the error and retry show', async () => {
+  it('given a failing device when rendered then a calm failure text, a retry and an error toast show', async () => {
     repository.getResult = failure(UNAVAILABLE);
 
     await render('d1');
 
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('errors.unavailable');
+    expect(element.textContent).toContain('errors.loadFailed');
     expect(element.textContent).toContain('devices.detail.retry');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.unavailable',
+    });
   });
 
   it('given an edited name when renamed then the repository receives the new name', async () => {

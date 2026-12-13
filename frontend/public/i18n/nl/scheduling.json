@@ -51,6 +51,7 @@
     "backToSchedule": "Terug naar het rooster",
     "start": "Start",
     "end": "Einde",
+    "endHelp": "Kies 00:00 om het blok tot middernacht (24:00) te laten lopen.",
     "validation": {
       "invalidStart": "Vul een geldige starttijd in",
       "invalidEnd": "Vul een geldige eindtijd in",
@@ -113,6 +114,11 @@
     "unknown_day_plan": "Dat dagplan hoort niet bij dit rooster",
     "invalid_full_layout": "Een volledige slide heeft precies één view nodig",
     "invalid_split_layout": "Een gesplitste slide heeft een linker- en een rechterview nodig",
-    "incomplete_order": "De slidevolgorde moet elke slide precies één keer bevatten"
+    "incomplete_order": "De slidevolgorde moet elke slide precies één keer bevatten",
+    "schedule_not_found": "Dit apparaat heeft nog geen rooster. Koppel het apparaat opnieuw om een rooster te krijgen.",
+    "schedule_not_loaded": "Het rooster is nog niet geladen. Wacht even of ververs de pagina.",
+    "day_plan_not_found": "Dit dagplan bestaat niet meer. Ververs de pagina.",
+    "block_not_found": "Dit blok bestaat niet meer. Ververs de pagina.",
+    "slide_not_found": "Deze slide bestaat niet meer. Ververs de pagina."
   }
 }

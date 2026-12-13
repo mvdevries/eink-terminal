@@ -35,14 +35,14 @@
     "usedIn": "Used in",
     "notUsed": "Not used in any slide.",
     "update": "Update app",
-    "updateLabel": "New version (zip)",
+    "updateLabel": "Upload new version (zip)",
     "updateHelp": "Upload a zip with the same slug to update in place. Settings and secrets are kept.",
     "updating": "Updating app...",
     "settings": "Settings",
     "noSettings": "This app has no settings.",
     "saveSettings": "Save settings",
     "secrets": "Secrets",
-    "secretsHelp": "Secrets are stored encrypted and never shown again. Leave a field empty to keep its current value.",
+    "secretsHelp": "Secrets are stored encrypted. Use the eye to reveal a value; clearing a field and saving removes that value.",
     "noSecrets": "This app has no secrets.",
     "saveSecrets": "Save secrets",
     "secretSet": "Set",
@@ -50,7 +50,16 @@
     "delete": "Delete app",
     "deleteBlocked": "This app is used in slides. Change those slides first.",
     "deleteConfirm": "Delete {{name}} and its files? This cannot be undone.",
-    "deleteConfirmAction": "Yes, delete app"
+    "deleteConfirmAction": "Yes, delete app",
+    "secretShow": "Show value",
+    "secretHide": "Hide value",
+    "dictionary": {
+      "name": "Name",
+      "value": "Value",
+      "add": "Add row",
+      "remove": "Remove",
+      "empty": "No rows yet."
+    }
   },
   "errors": {
     "appInUse": "This app is used in slides and cannot be deleted",
@@ -63,7 +72,9 @@
     "fileInvalid": "A file in this package is not allowed",
     "invalidSettings": "The settings are not valid",
     "dataScriptFailed": "The data script of this app failed",
-    "unknown": "The app could not be installed. Check the package and try again."
+    "unknown": "The app could not be installed. Check the package and try again.",
+    "notFound": "This app no longer exists. Refresh the page.",
+    "dictionaryInvalid": "A list must consist of names with a text value."
   },
   "toasts": {
     "uploaded": "{{name}} installed",
@@ -78,6 +89,8 @@
     "min": "Must be at least {{min}}",
     "max": "Must be at most {{max}}",
     "json": "Enter valid JSON",
-    "select": "Choose one of the options"
+    "select": "Choose one of the options",
+    "dictionaryIncomplete": "Enter a name and a value on every row.",
+    "dictionaryDuplicate": "Each name may appear only once."
   }
 }

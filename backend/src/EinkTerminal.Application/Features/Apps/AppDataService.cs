@@ -49,7 +49,10 @@ public sealed class AppDataService(
             return cache.Data;
         }
 
-        var allowedHosts = AppManifestSchema.ReadDataAllowedHosts(manifest);
+        var allowedHosts = AppDataHosts.Combine(
+            AppManifestSchema.ReadDataAllowedHosts(manifest),
+            AppManifestSchema.ReadDataAllowedHostSettings(manifest),
+            effectiveSettings);
         var scriptResult = await RunScriptAsync(app, dataEntry, allowedHosts, effectiveSettings, cancellationToken);
 
         if (scriptResult.IsFailure)
@@ -76,9 +79,10 @@ public sealed class AppDataService(
             return AppErrors.FileMissing(dataEntry);
         }
 
-        var secrets = app.Secrets.ToDictionary(
-            secret => secret.Key,
-            secret => protector.Unprotect(secret.ProtectedValue));
+        var secretSchema = AppManifestSchema.ReadSecrets(app.Manifest.RootElement);
+        var secrets = AppSecretValues.ForScript(
+            app.Secrets.ToDictionary(secret => secret.Key, secret => protector.Unprotect(secret.ProtectedValue)),
+            secretSchema);
 
         return await scriptRunner.RunAsync(script, effectiveSettings, secrets, allowedHosts, cancellationToken);
     }

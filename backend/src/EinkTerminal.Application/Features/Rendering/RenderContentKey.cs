@@ -8,7 +8,7 @@ public static class RenderContentKey
     public static string For(ViewId viewId, string settingsHash, int width, int height) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"{viewId.Value:N}|{settingsHash}|{width}x{height}");
+            $"{viewId.Value:N}|{settingsHash}|{width}x{height}|e{RenderEncoding.Version}");
 
     public static string ForComposite(IReadOnlyList<RenderContentPart> parts, int width, int height)
     {

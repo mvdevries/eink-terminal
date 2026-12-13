@@ -49,6 +49,12 @@ public static class AppErrors
     public static Error SettingNotInSchema(string key) =>
         Error.Invalid("app.setting.unknown", $"The setting '{key}' is not part of the app schema.");
 
+    public static Error SettingNotADictionary(string key) =>
+        Error.Invalid("app.setting.dictionary_invalid", $"The setting '{key}' must be a list of names with text values.");
+
+    public static Error SecretNotADictionary(string key) =>
+        Error.Invalid("app.secret.dictionary_invalid", $"The secret '{key}' must be a list of names with text values.");
+
     public static Error SecretNotInSchema(string key) =>
         Error.Invalid("app.secret.unknown", $"The secret '{key}' is not part of the app schema.");
 

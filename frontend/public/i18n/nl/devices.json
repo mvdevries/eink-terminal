@@ -140,5 +140,12 @@
     "dbm": "{{value}} dBm",
     "everySeconds": "Elke {{count}} s",
     "everyMinutes": "Elke {{count}} min"
+  },
+  "errors": {
+    "notFound": "Dit apparaat bestaat niet meer. Ververs de pagina.",
+    "alreadyClaimed": "Dit apparaat is al gekoppeld.",
+    "tooManyPending": "Er wachten te veel nieuwe apparaten op koppeling. Koppel of verwijder er eerst een paar.",
+    "nameRequired": "Vul een naam in voor het apparaat.",
+    "nameTooLong": "De naam van het apparaat is te lang."
   }
 }

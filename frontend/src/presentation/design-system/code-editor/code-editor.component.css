@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.editor {
+  position: relative;
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.highlight,
+.input {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.highlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--c-text);
+  pointer-events: none;
+}
+
+.input {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--c-text);
+  resize: vertical;
+}
+
+.input::selection {
+  background: var(--c-hover-surface);
+  color: transparent;
+}
+
+[data-kind='key'] {
+  font-weight: var(--fw-semibold);
+}
+
+[data-kind='string'] {
+  color: var(--c-signal);
+}
+
+[data-kind='number'],
+[data-kind='literal'] {
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-muted);
+}
+
+[data-kind='punctuation'] {
+  color: var(--c-text-muted);
+}

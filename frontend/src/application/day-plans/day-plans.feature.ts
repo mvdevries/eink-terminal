@@ -8,7 +8,7 @@ import { ToastsFeature } from '../toasts/toasts.feature';
 
 const NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'day_plan.empty_name' };
 const DAY_PLAN_IN_USE_ERROR: MgmtError = { kind: 'conflict', code: 'day_plan.in_use' };
-const NOT_LOADED_ERROR: MgmtError = { kind: 'unexpected', code: 'unexpected' };
+const NOT_LOADED_ERROR: MgmtError = { kind: 'unexpected', code: 'schedule.not_loaded' };
 
 @Injectable({ providedIn: 'root' })
 export class DayPlansFeature {
@@ -16,24 +16,23 @@ export class DayPlansFeature {
   private readonly scheduleFeature = inject(ScheduleFeature);
   private readonly toasts = inject(ToastsFeature);
   private readonly busyState = signal(false);
-  private readonly errorState = signal<MgmtError | undefined>(undefined);
+  private readonly nameErrorState = signal<MgmtError | undefined>(undefined);
 
   readonly busy: Signal<boolean> = this.busyState.asReadonly();
-  readonly error: Signal<MgmtError | undefined> = this.errorState.asReadonly();
+  readonly nameError: Signal<MgmtError | undefined> = this.nameErrorState.asReadonly();
 
-  clearError(): void {
-    this.errorState.set(undefined);
+  clearNameError(): void {
+    this.nameErrorState.set(undefined);
   }
 
   async create(name: string): Promise<EntityId | undefined> {
-    const trimmed = name.trim();
-    const schedule = this.scheduleFeature.schedule();
-    if (trimmed === '') {
-      this.errorState.set(NAME_REQUIRED_ERROR);
+    const trimmed = this.validName(name);
+    if (trimmed === undefined) {
       return undefined;
     }
+    const schedule = this.scheduleFeature.schedule();
     if (schedule.status !== 'loaded') {
-      this.errorState.set(NOT_LOADED_ERROR);
+      this.toasts.showError(schedule.status === 'failed' ? schedule.error : NOT_LOADED_ERROR);
       return undefined;
     }
     const created = await this.run(() => this.repository.createDayPlan(schedule.value.id, trimmed));
@@ -46,9 +45,8 @@ export class DayPlansFeature {
   }
 
   async rename(dayPlanId: EntityId, name: string): Promise<boolean> {
-    const trimmed = name.trim();
-    if (trimmed === '') {
-      this.errorState.set(NAME_REQUIRED_ERROR);
+    const trimmed = this.validName(name);
+    if (trimmed === undefined) {
       return false;
     }
     const renamed = await this.run(() => this.repository.renameDayPlan(dayPlanId, trimmed));
@@ -63,7 +61,7 @@ export class DayPlansFeature {
   async remove(dayPlanId: EntityId): Promise<boolean> {
     const inUse = this.scheduleFeature.assignments().some((day) => day.dayPlanId === dayPlanId);
     if (inUse) {
-      this.errorState.set(DAY_PLAN_IN_USE_ERROR);
+      this.toasts.showError(DAY_PLAN_IN_USE_ERROR);
       return false;
     }
     const removed = await this.run(() => this.repository.deleteDayPlan(dayPlanId));
@@ -75,6 +73,12 @@ export class DayPlansFeature {
     return true;
   }
 
+  private validName(name: string): string | undefined {
+    const trimmed = name.trim();
+    this.nameErrorState.set(trimmed === '' ? NAME_REQUIRED_ERROR : undefined);
+    return trimmed === '' ? undefined : trimmed;
+  }
+
   private async run<Value>(
     action: () => Promise<Result<Value>>,
   ): Promise<{ readonly value: Value } | undefined> {
@@ -82,13 +86,20 @@ export class DayPlansFeature {
       return undefined;
     }
     this.busyState.set(true);
-    this.errorState.set(undefined);
     const result = await action();
     this.busyState.set(false);
     if (!result.ok) {
-      this.errorState.set(result.error);
+      this.showFailure(result.error);
       return undefined;
     }
     return { value: result.value };
+  }
+
+  private showFailure(error: MgmtError): void {
+    if (error.code === NAME_REQUIRED_ERROR.code) {
+      this.nameErrorState.set(error);
+      return;
+    }
+    this.toasts.showError(error);
   }
 }

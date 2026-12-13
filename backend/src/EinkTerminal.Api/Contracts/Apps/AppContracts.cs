@@ -49,3 +49,5 @@ public sealed record UsedInResponse(Guid DayPlanId, string DayPlanName, Guid Blo
 public sealed record UpdateAppSettingsRequest(JsonElement Settings);
 
 public sealed record UpdateAppSecretsRequest(IReadOnlyDictionary<string, string?> Secrets);
+
+public sealed record AppSecretsResponse(IReadOnlyDictionary<string, string> Secrets);

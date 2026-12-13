@@ -17,9 +17,12 @@ export class SettingsFeature {
   async load(): Promise<void> {
     this.settingsState.set({ status: 'loading' });
     const result = await this.repository.get();
-    this.settingsState.set(
-      result.ok ? { status: 'loaded', value: result.value } : { status: 'failed', error: result.error },
-    );
+    if (!result.ok) {
+      this.settingsState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
+      return;
+    }
+    this.settingsState.set({ status: 'loaded', value: result.value });
   }
 
   async save(change: SettingsChange): Promise<boolean> {
@@ -30,7 +33,7 @@ export class SettingsFeature {
     const result = await this.repository.update(change);
     this.savingState.set(false);
     if (!result.ok) {
-      this.toasts.show({ kind: 'error', messageKey: `errors.${result.error.kind}` });
+      this.toasts.showError(result.error);
       return false;
     }
     this.settingsState.set({ status: 'loaded', value: result.value });

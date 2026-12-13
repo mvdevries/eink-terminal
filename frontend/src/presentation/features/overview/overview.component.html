@@ -12,7 +12,7 @@
     @case ('failed') {
       <eink-panel>
         <div class="failure">
-          <p class="status" role="alert">{{ t('errors.' + errorKind()) }}</p>
+          <p class="status">{{ t('errors.loadFailed') }}</p>
           <eink-button (activated)="retry()">{{ t('devices.overview.retry') }}</eink-button>
         </div>
       </eink-panel>

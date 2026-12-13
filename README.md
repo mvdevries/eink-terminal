@@ -46,7 +46,7 @@ stories (`docs/stories/`).
 
 ## Lokaal draaien
 
-Start alles met Aspire; de beheer-UI draait op poort 4300.
+Start alles met Aspire; de beheer-UI draait op poort 4306.
 
 ```bash
 cd backend

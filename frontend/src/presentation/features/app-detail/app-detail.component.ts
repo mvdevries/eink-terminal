@@ -1,16 +1,29 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { appErrorKey } from '../../../application/apps/app-errors';
+import { errorMessageKey } from '../../../application/errors/error-message-key';
 import { AppDetailFeature } from '../../../application/app-detail/app-detail.feature';
-import { FieldErrors, FormValue, FormValues } from '../../../application/app-detail/settings-form';
+import {
+  DictionaryEntries,
+  FieldErrors,
+  FormValue,
+  FormValues,
+  isDictionaryField,
+  isDictionaryValue,
+} from '../../../application/app-detail/settings-form';
 import { App, SettingField } from '../../../domain/apps/app';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';
+import { CodeEditorComponent } from '../../design-system/code-editor/code-editor.component';
+import {
+  DictionaryEditorComponent,
+  DictionaryEditorLabels,
+} from '../../design-system/dictionary-editor/dictionary-editor.component';
 import { FieldComponent } from '../../design-system/field/field.component';
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
+import { SecretInputComponent } from '../../design-system/secret-input/secret-input.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
 
@@ -21,7 +34,10 @@ import { LocalizedText } from '../../i18n/localized-text.service';
     PageHeaderComponent,
     ButtonComponent,
     ChoiceComponent,
+    CodeEditorComponent,
+    DictionaryEditorComponent,
     FieldComponent,
+    SecretInputComponent,
     PanelComponent,
     PillComponent,
     SectionComponent,
@@ -37,8 +53,17 @@ export class AppDetailComponent {
   private readonly router = inject(Router);
   private readonly localized = inject(LocalizedText);
 
-  protected readonly errorKey = appErrorKey;
   protected readonly confirmingDelete = signal(false);
+  protected readonly isDictionaryField = isDictionaryField;
+  protected readonly dictionaryLabels = computed<DictionaryEditorLabels>(() => ({
+    name: this.localized.translate('apps.detail.dictionary.name'),
+    value: this.localized.translate('apps.detail.dictionary.value'),
+    add: this.localized.translate('apps.detail.dictionary.add'),
+    remove: this.localized.translate('apps.detail.dictionary.remove'),
+    show: this.localized.translate('apps.detail.secretShow'),
+    hide: this.localized.translate('apps.detail.secretHide'),
+    empty: this.localized.translate('apps.detail.dictionary.empty'),
+  }));
 
   constructor() {
     effect(() => {
@@ -68,8 +93,8 @@ export class AppDetailComponent {
   }
 
   protected uploadErrorText(): string | undefined {
-    const error = this.feature.uploadError();
-    return error === undefined ? undefined : this.localized.translate(appErrorKey(error));
+    const error = this.feature.packageError();
+    return error === undefined ? undefined : this.localized.translate(errorMessageKey(error));
   }
 
   protected secretHelp(field: SettingField): string {
@@ -80,6 +105,31 @@ export class AppDetailComponent {
 
   protected optionsOf(field: SettingField): readonly string[] {
     return field.options ?? [];
+  }
+
+  protected offersEmptyOption(field: SettingField): boolean {
+    return !field.required && field.default === null;
+  }
+
+  protected dictionaryValue(values: FormValues, key: string): DictionaryEntries {
+    const value = values[key];
+    return isDictionaryValue(value) ? value : [];
+  }
+
+  protected changeDictionarySetting(key: string, rows: DictionaryEntries): void {
+    this.feature.setSettingValue(key, rows);
+  }
+
+  protected changeDictionarySecret(key: string, rows: DictionaryEntries): void {
+    this.feature.setSecretValue(key, rows);
+  }
+
+  protected changeSettingText(key: string, value: string): void {
+    this.feature.setSettingValue(key, value);
+  }
+
+  protected changeSecretText(key: string, value: string): void {
+    this.feature.setSecretValue(key, value);
   }
 
   protected changeSetting(key: string, event: Event): void {
@@ -95,13 +145,6 @@ export class AppDetailComponent {
 
   protected changeFlag(key: string, value: FormValue): void {
     this.feature.setSettingValue(key, value);
-  }
-
-  protected changeSecret(key: string, event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLInputElement) {
-      this.feature.setSecretValue(key, target.value);
-    }
   }
 
   protected submitSettings(event: Event): void {

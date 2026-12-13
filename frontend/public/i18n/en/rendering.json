@@ -55,5 +55,12 @@
     "toasts": {
       "rendered": "Render finished"
     }
+  },
+  "errors": {
+    "notFound": "This render no longer exists. Refresh the page.",
+    "imageNotFound": "The image of this render is no longer available.",
+    "slideRequired": "Choose a slide to render.",
+    "systemViewUnavailable": "This system screen cannot be rendered right now.",
+    "invalidStatus": "This render has an unknown status."
   }
 }

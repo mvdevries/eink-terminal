@@ -1,7 +1,38 @@
 import { SettingField } from '../../domain/apps/app';
 import { JsonValue } from '../../domain/common/values';
 
-export type FormValue = string | boolean;
+export interface DictionaryEntry {
+  readonly name: string;
+  readonly value: string;
+}
+
+export type DictionaryEntries = readonly DictionaryEntry[];
+
+export type FormValue = string | boolean | DictionaryEntries;
+
+const DICTIONARY_TYPE = 'dictionary';
+
+export function isDictionaryField(field: SettingField): boolean {
+  return field.type === DICTIONARY_TYPE;
+}
+
+export function isDictionaryValue(value: FormValue | undefined): value is DictionaryEntries {
+  return Array.isArray(value);
+}
+
+function entriesOf(value: JsonValue | undefined): DictionaryEntries {
+  if (!isRecord(value ?? null)) {
+    return [];
+  }
+  return Object.entries(value as Readonly<Record<string, JsonValue>>).map(([name, entry]) => ({
+    name,
+    value: typeof entry === 'string' ? entry : '',
+  }));
+}
+
+function objectOf(entries: DictionaryEntries): Readonly<Record<string, string>> {
+  return Object.fromEntries(entries.map((entry) => [entry.name.trim(), entry.value]));
+}
 
 export type FormValues = Readonly<Record<string, FormValue>>;
 
@@ -17,7 +48,10 @@ function isRecord(value: JsonValue | null): value is Readonly<Record<string, Jso
 }
 
 function initialValue(field: SettingField, stored: JsonValue | undefined): FormValue {
-  const value = stored === undefined ? field.default : stored;
+  const value = stored ?? field.default;
+  if (isDictionaryField(field)) {
+    return entriesOf(value ?? undefined);
+  }
   if (field.type === 'boolean') {
     return value === true;
   }
@@ -42,11 +76,45 @@ export function initialSettingValues(
 }
 
 export function emptySecretValues(schema: readonly SettingField[]): FormValues {
-  return Object.fromEntries(schema.map((field) => [field.key, '']));
+  return Object.fromEntries(schema.map((field) => [field.key, isDictionaryField(field) ? [] : '']));
+}
+
+function parsedSecret(text: string | undefined): JsonValue | undefined {
+  if (text === undefined) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text) as JsonValue;
+  } catch {
+    return undefined;
+  }
+}
+
+export function initialSecretValues(
+  schema: readonly SettingField[],
+  secrets: Readonly<Record<string, string>>,
+): FormValues {
+  return Object.fromEntries(
+    schema.map((field) => [
+      field.key,
+      isDictionaryField(field) ? entriesOf(parsedSecret(secrets[field.key])) : (secrets[field.key] ?? ''),
+    ]),
+  );
 }
 
 function isBlank(value: FormValue | undefined): boolean {
+  if (isDictionaryValue(value)) {
+    return value.length === 0;
+  }
   return typeof value === 'string' ? value.trim() === '' : value === undefined;
+}
+
+function validateDictionary(entries: DictionaryEntries): FieldError | undefined {
+  if (entries.some((entry) => entry.name.trim() === '' || entry.value.trim() === '')) {
+    return { key: 'apps.validation.dictionaryIncomplete' };
+  }
+  const names = entries.map((entry) => entry.name.trim());
+  return new Set(names).size === names.length ? undefined : { key: 'apps.validation.dictionaryDuplicate' };
 }
 
 function validateNumber(field: SettingField, text: string): FieldError | undefined {
@@ -97,6 +165,9 @@ function validateField(field: SettingField, value: FormValue | undefined): Field
   if (isBlank(value)) {
     return field.required ? { key: 'apps.validation.required' } : undefined;
   }
+  if (isDictionaryValue(value)) {
+    return validateDictionary(value);
+  }
   return validateTyped(field, value ?? '');
 }
 
@@ -114,8 +185,13 @@ export function validateSecrets(
   keysSet: readonly string[],
 ): FieldErrors {
   const entries = schema.flatMap((field) => {
-    const missing = field.required && !keysSet.includes(field.key) && isBlank(values[field.key]);
-    return missing ? [[field.key, { key: 'apps.validation.required' }] as const] : [];
+    const value = values[field.key];
+    const missing = field.required && !keysSet.includes(field.key) && isBlank(value);
+    if (missing) {
+      return [[field.key, { key: 'apps.validation.required' }] as const];
+    }
+    const invalid = isDictionaryValue(value) ? validateDictionary(value) : undefined;
+    return invalid === undefined ? [] : [[field.key, invalid] as const];
   });
   return Object.fromEntries(entries);
 }
@@ -123,6 +199,9 @@ export function validateSecrets(
 function toJson(field: SettingField, value: FormValue | undefined): JsonValue {
   if (field.type === 'boolean') {
     return value === true;
+  }
+  if (isDictionaryValue(value)) {
+    return value.length === 0 ? null : objectOf(value);
   }
   const text = typeof value === 'string' ? value : '';
   if (text.trim() === '') {
@@ -141,9 +220,26 @@ export function toSettings(schema: readonly SettingField[], values: FormValues):
   return Object.fromEntries(schema.map((field) => [field.key, toJson(field, values[field.key])]));
 }
 
-export function typedSecrets(values: FormValues): Readonly<Record<string, string>> {
-  const entries = Object.entries(values).flatMap(([key, value]) =>
-    typeof value === 'string' && value !== '' ? [[key, value] as const] : [],
-  );
-  return Object.fromEntries(entries);
+function secretText(value: FormValue | undefined): string {
+  if (isDictionaryValue(value)) {
+    return value.length === 0 ? '' : JSON.stringify(objectOf(value));
+  }
+  return typeof value === 'string' ? value : '';
+}
+
+export function typedSecrets(
+  schema: readonly SettingField[],
+  values: FormValues,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(schema.map((field) => [field.key, secretText(values[field.key])]));
+}
+
+export function changedSecrets(
+  schema: readonly SettingField[],
+  values: FormValues,
+  saved: FormValues,
+): Readonly<Record<string, string>> {
+  const current = typedSecrets(schema, values);
+  const before = typedSecrets(schema, saved);
+  return Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== before[key]));
 }

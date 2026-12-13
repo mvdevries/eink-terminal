@@ -18,7 +18,6 @@ import {
   intervalMinutesOfBlock,
   normalizeTime,
 } from '../../../application/schedule/schedule-calculations';
-import { schedulingErrorKey } from '../../../application/schedule/scheduling-error';
 import { EntityId } from '../../../domain/common/values';
 import { Block, BlockInput, Rotation } from '../../../domain/scheduling/day-plan';
 import { ButtonComponent } from '../../design-system/button/button.component';
@@ -70,8 +69,6 @@ export class BlockEditorComponent {
 
   protected readonly dayPlan = this.feature.dayPlan;
   protected readonly busy = this.feature.busy;
-  protected readonly actionError = this.feature.error;
-  protected readonly errorKey = schedulingErrorKey;
   protected readonly unresolved = signal(false);
   protected readonly submitted = signal(false);
   protected readonly start = signal(DEFAULT_BLOCK_START);

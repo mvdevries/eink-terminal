@@ -24,6 +24,8 @@ public sealed class AppsEndpoints : IEndpoint
         group.MapPut("apps/{id:guid}/settings", UpdateAppSettings)
             .WithName("UpdateAppSettings").Produces<AppResponse>();
 
+        group.MapGet("apps/{id:guid}/secrets", GetAppSecrets)
+            .WithName("GetAppSecrets").Produces<AppSecretsResponse>();
         group.MapPut("apps/{id:guid}/secrets", UpdateAppSecrets)
             .WithName("UpdateAppSecrets").Produces(StatusCodes.Status204NoContent);
     }
@@ -72,6 +74,18 @@ public sealed class AppsEndpoints : IEndpoint
 
         return result.IsSuccess
             ? Results.Ok(AppContractMapper.ToResponse(result.Value))
+            : AppEndpointResults.Problem(result.Error);
+    }
+
+    private static async Task<IResult> GetAppSecrets(
+        Guid id,
+        RevealAppSecretsHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(id, cancellationToken);
+
+        return result.IsSuccess
+            ? Results.Ok(new AppSecretsResponse(result.Value))
             : AppEndpointResults.Problem(result.Error);
     }
 

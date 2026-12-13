@@ -107,14 +107,18 @@ describe('PairingFeature', () => {
     expect(feature.claimError()).toEqual(PAIRING_NAME_REQUIRED_ERROR);
   });
 
-  it('given a failing claim when claimed then the error is kept and no device is claimed', async () => {
+  it('given a failing claim when claimed then an error toast shows and no device is claimed', async () => {
     await feature.load();
     repository.claimResult = failure(UNAVAILABLE);
 
     const claimed = await feature.claim('pending-1', 'Hallway');
 
     expect(claimed).toBe(false);
-    expect(feature.claimError()).toEqual(UNAVAILABLE);
+    expect(feature.claimError()).toBeUndefined();
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.unavailable',
+    });
     expect(feature.claimedDevice()).toBeUndefined();
   });
 });

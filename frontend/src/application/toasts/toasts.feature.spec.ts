@@ -1,11 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TestDoubles, createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
-import {
-  ERROR_TOAST_MINIMUM_DURATION_MS,
-  SUCCESS_TOAST_DURATION_MS,
-  Toast,
-  ToastsFeature,
-} from './toasts.feature';
+import { ERROR_TOAST_DURATION_MS, SUCCESS_TOAST_DURATION_MS, Toast, ToastsFeature } from './toasts.feature';
 
 describe('ToastsFeature', () => {
   let doubles: TestDoubles;
@@ -39,11 +34,58 @@ describe('ToastsFeature', () => {
     ]);
   });
 
-  it('given an error request when shown then it lasts at least five seconds', () => {
-    feature.show({ kind: 'error', messageKey: 'errors.actionFailed', detail: 'Timed out' });
+  it('given an error request when shown then it lasts ten seconds', () => {
+    feature.show({ kind: 'error', messageKey: 'errors.unexpected', detail: 'Timed out' });
 
-    expect(toastAt(0).durationMs).toBeGreaterThanOrEqual(ERROR_TOAST_MINIMUM_DURATION_MS);
+    expect(ERROR_TOAST_DURATION_MS).toBe(10_000);
+    expect(toastAt(0).durationMs).toBe(ERROR_TOAST_DURATION_MS);
     expect(toastAt(0).detail).toBe('Timed out');
+  });
+
+  it('given an error toast when almost ten seconds pass then it stays', () => {
+    feature.show({ kind: 'error', messageKey: 'errors.unexpected' });
+
+    doubles.clock.advanceBy(ERROR_TOAST_DURATION_MS - 1);
+
+    expect(feature.toasts().length).toBe(1);
+  });
+
+  it('given an error toast when ten seconds pass then it disappears', () => {
+    feature.show({ kind: 'error', messageKey: 'errors.unexpected' });
+
+    doubles.clock.advanceBy(ERROR_TOAST_DURATION_MS);
+
+    expect(feature.toasts()).toEqual([]);
+  });
+
+  it('given a server error when shown as error then the message key of its code is used', () => {
+    feature.showError({ kind: 'notFound', code: 'schedule.not_found' });
+
+    expect(toastAt(0).kind).toBe('error');
+    expect(toastAt(0).messageKey).toBe('scheduling.errors.schedule_not_found');
+    expect(toastAt(0).durationMs).toBe(ERROR_TOAST_DURATION_MS);
+  });
+
+  it('given an unknown error code when shown as error then the generic key of its kind is used', () => {
+    feature.showError({ kind: 'unavailable', code: 'http_0' });
+
+    expect(toastAt(0).messageKey).toBe('errors.unavailable');
+  });
+
+  it('given a visible error toast when the same error is shown again then it is not stacked', () => {
+    feature.showError({ kind: 'unavailable', code: 'http_0' });
+
+    feature.showError({ kind: 'unavailable', code: 'http_503' });
+
+    expect(feature.toasts().length).toBe(1);
+  });
+
+  it('given a visible success toast when the same success is shown again then both are queued', () => {
+    feature.show({ kind: 'success', messageKey: 'a' });
+
+    feature.show({ kind: 'success', messageKey: 'a' });
+
+    expect(feature.toasts().length).toBe(2);
   });
 
   it('given two toasts when shown then both are queued in order with distinct ids', () => {

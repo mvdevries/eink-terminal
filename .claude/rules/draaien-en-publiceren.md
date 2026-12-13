@@ -2,8 +2,8 @@
 
 - **Draai de stack lokaal via de Aspire-AppHost** (`cd backend && dotnet run --project src/AppHost`):
   Postgres, de Api, de RenderWorker en de frontend-dev samen. De frontend-dev draait met
-  `start:aspire` (poort `${PORT:-4300}`) en proxyt `/mgmt` + `/api` naar
-  `services__api__http__0 ?? http://localhost:5080`.
+  `start:aspire` (poort `${PORT:-4306}`) en proxyt `/mgmt` + `/api` naar
+  `services__api__http__0 ?? http://localhost:4304`.
 - **Alleen checker-subagents draaien iets** (build, test, lint, typecheck, verify-scripts, de
   Aspire-stack of de app). De lead en bouwagents draaien niets (zie `orchestratie.md`). Start een
   langdurig proces (`dotnet run`, `ng serve`) als achtergrondtaak, niet in een terminalpaneel.

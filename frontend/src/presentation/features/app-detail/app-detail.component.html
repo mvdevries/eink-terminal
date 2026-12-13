@@ -63,21 +63,26 @@
             </div>
 
             <eink-section [heading]="t('apps.detail.update')">
-              <eink-field
-                controlId="app-update-file"
-                [label]="t('apps.detail.updateLabel')"
-                [helpText]="t('apps.detail.updateHelp')"
-                [errorText]="uploadErrorText()"
-              >
+              <div class="update">
+                <p class="muted">{{ t('apps.detail.updateHelp') }}</p>
                 <input
-                  id="app-update-file"
-                  class="file"
+                  #updatePicker
+                  class="visually-hidden"
                   type="file"
                   accept=".zip,application/zip"
-                  [disabled]="feature.uploading()"
+                  tabindex="-1"
+                  aria-hidden="true"
                   (change)="chooseFile($event)"
                 />
-              </eink-field>
+                <div class="update-actions">
+                  <eink-button [busy]="feature.uploading()" (activated)="updatePicker.click()">
+                    {{ feature.uploading() ? t('apps.list.uploading') : t('apps.detail.updateLabel') }}
+                  </eink-button>
+                </div>
+                @if (uploadErrorText(); as message) {
+                  <p class="update-error" role="alert">{{ message }}</p>
+                }
+              </div>
               @if (feature.uploading()) {
                 <p class="muted" role="status">{{ t('apps.detail.updating') }}</p>
               }
@@ -135,7 +140,9 @@
                             [value]="textValue(feature.settingValues(), field.key)"
                             (change)="changeSetting(field.key, $event)"
                           >
-                            <option value=""></option>
+                            @if (offersEmptyOption(field)) {
+                              <option value=""></option>
+                            }
                             @for (option of optionsOf(field); track option) {
                               <option
                                 [value]="option"
@@ -156,14 +163,20 @@
                           ></textarea>
                         }
                         @case ('json') {
-                          <textarea
-                            class="control area mono"
-                            rows="6"
-                            spellcheck="false"
-                            [id]="'setting-' + field.key"
+                          <eink-code-editor
+                            [controlId]="'setting-' + field.key"
+                            [rows]="10"
                             [value]="textValue(feature.settingValues(), field.key)"
-                            (input)="changeSetting(field.key, $event)"
-                          ></textarea>
+                            (valueChange)="changeSettingText(field.key, $event)"
+                          />
+                        }
+                        @case ('dictionary') {
+                          <eink-dictionary-editor
+                            [controlId]="'setting-' + field.key"
+                            [rows]="dictionaryValue(feature.settingValues(), field.key)"
+                            [labels]="dictionaryLabels()"
+                            (rowsChange)="changeDictionarySetting(field.key, $event)"
+                          />
                         }
                         @case ('number') {
                           <input
@@ -211,14 +224,23 @@
                     [helpText]="secretHelp(field)"
                     [errorText]="errorText(feature.secretErrors(), field.key)"
                   >
-                    <input
-                      class="control"
-                      type="password"
-                      autocomplete="new-password"
-                      [id]="'secret-' + field.key"
-                      [value]="textValue(feature.secretValues(), field.key)"
-                      (input)="changeSecret(field.key, $event)"
-                    />
+                    @if (isDictionaryField(field)) {
+                      <eink-dictionary-editor
+                        [controlId]="'secret-' + field.key"
+                        [rows]="dictionaryValue(feature.secretValues(), field.key)"
+                        [labels]="dictionaryLabels()"
+                        [masked]="true"
+                        (rowsChange)="changeDictionarySecret(field.key, $event)"
+                      />
+                    } @else {
+                      <eink-secret-input
+                        [controlId]="'secret-' + field.key"
+                        [value]="textValue(feature.secretValues(), field.key)"
+                        [showLabel]="t('apps.detail.secretShow')"
+                        [hideLabel]="t('apps.detail.secretHide')"
+                        (valueChange)="changeSecretText(field.key, $event)"
+                      />
+                    }
                   </eink-field>
                 }
                 @if (app.secretsSchema.length > 0) {
@@ -235,7 +257,7 @@
     @case ('failed') {
       <eink-page-header [eyebrow]="t('apps.detail.eyebrow')" [title]="t('apps.detail.title')" />
       <eink-panel>
-        <p role="alert">{{ t(state.status === 'failed' ? errorKey(state.error) : 'errors.unexpected') }}</p>
+        <p>{{ t('errors.loadFailed') }}</p>
       </eink-panel>
     }
     @default {

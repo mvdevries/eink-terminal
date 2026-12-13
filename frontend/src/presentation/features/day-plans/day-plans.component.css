@@ -10,14 +10,6 @@
   gap: var(--space-3);
 }
 
-.error {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border);
-  border-color: var(--c-signal);
-  color: var(--c-signal);
-}
-
 .name-form {
   display: flex;
   align-items: flex-end;

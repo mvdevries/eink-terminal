@@ -36,5 +36,11 @@
   },
   "toasts": {
     "saved": "Settings saved"
+  },
+  "errors": {
+    "refreshInvalid": "The refresh times are not valid.",
+    "retentionInvalid": "The retention period is not valid.",
+    "idleMessageInvalid": "The idle screen text is not valid.",
+    "timeZoneInvalid": "That time zone is unknown."
   }
 }

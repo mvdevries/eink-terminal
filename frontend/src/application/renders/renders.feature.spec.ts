@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
 import { Result, failure, success } from '../../domain/common/result';
 import { EntityId } from '../../domain/common/values';
 import {
@@ -55,7 +56,12 @@ describe('RendersFeature', () => {
 
   beforeEach(() => {
     repository = new FakeRenderRepository();
-    TestBed.configureTestingModule({ providers: [{ provide: RenderRepository, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: RenderRepository, useValue: repository },
+        ...provideTestDoubles(createTestDoubles()),
+      ],
+    });
     feature = TestBed.inject(RendersFeature);
   });
 

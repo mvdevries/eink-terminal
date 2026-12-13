@@ -4,7 +4,7 @@ public sealed class EinkTerminalOptions
 {
     public const string SectionName = "EinkTerminal";
 
-    public string BaseUrl { get; set; } = "http://localhost:5080";
+    public string BaseUrl { get; set; } = "http://localhost:4304";
 
     public string PublicBaseUrl { get; set; } = string.Empty;
 

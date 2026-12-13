@@ -1,7 +1,11 @@
 import { TimeOfDay } from '../../domain/common/values';
 import { Block, BlockInput, DayPlan } from '../../domain/scheduling/day-plan';
 import { Weekday } from '../../domain/scheduling/schedule';
-import { formatTimeOfDay, minutesAfterMidnight } from '../../domain/scheduling/time-of-day';
+import {
+  endMinutesAfterMidnight,
+  formatTimeOfDay,
+  minutesAfterMidnight,
+} from '../../domain/scheduling/time-of-day';
 
 export type BlockFillKind = 'morning' | 'focus' | 'evening' | 'night';
 
@@ -44,7 +48,7 @@ export function minutesOfDate(date: Date): number {
 
 export function spanOfBlock(block: Pick<Block, 'start' | 'end'>): BlockSpan | undefined {
   const startMinutes = minutesAfterMidnight(block.start);
-  const endMinutes = minutesAfterMidnight(block.end);
+  const endMinutes = endMinutesAfterMidnight(block.end);
   return startMinutes === undefined || endMinutes === undefined ? undefined : { startMinutes, endMinutes };
 }
 
@@ -87,7 +91,7 @@ export function blocksOverlap(first: BlockSpan, second: BlockSpan): boolean {
 
 function validateTimes(input: BlockInput, others: readonly Block[]): BlockValidation {
   const start = minutesAfterMidnight(input.start);
-  const end = minutesAfterMidnight(input.end);
+  const end = endMinutesAfterMidnight(input.end);
   if (start === undefined) {
     return { start: 'invalidStart' };
   }

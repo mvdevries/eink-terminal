@@ -58,7 +58,7 @@
                 controlId="device-name"
                 [label]="t('devices.detail.name')"
                 [helpText]="t('devices.detail.nameHelp')"
-                [errorText]="actionErrorKey() ? t(actionErrorKey() ?? '') : undefined"
+                [errorText]="nameErrorKey() ? t(nameErrorKey() ?? '') : undefined"
               >
                 <input
                   id="device-name"
@@ -102,9 +102,7 @@
               <p class="muted" role="status">{{ t('devices.detail.logs.loading') }}</p>
             }
             @case ('failed') {
-              <p class="muted" role="alert">
-                {{ t('devices.detail.logs.failed') }} ({{ t('errors.' + logsErrorKind()) }})
-              </p>
+              <p class="muted">{{ t('devices.detail.logs.failed') }}</p>
             }
             @case ('loaded') {
               @if (logRows().length === 0) {
@@ -162,7 +160,7 @@
     } @else {
       <eink-panel>
         <div class="row">
-          <p class="muted" role="alert">{{ t('errors.' + errorKind()) }}</p>
+          <p class="muted">{{ t('errors.loadFailed') }}</p>
           <eink-button (activated)="retry()">{{ t('devices.detail.retry') }}</eink-button>
         </div>
       </eink-panel>

@@ -4,11 +4,17 @@ var WINDOW_HOURS = 8;
 var DAY_NAMES = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 var MONTH_NAMES = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 var RULE_DAYS = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
-var CALENDARS = [
-  { secret: 'icsWork', kind: 'x' },
-  { secret: 'icsPrive', kind: 'p' },
-  { secret: 'icsVerjaardagen', kind: 'v' }
-];
+var KINDS = ['x', 'p', 'v'];
+
+function configuredCalendars(ctx) {
+  var feeds = ctx.secrets.calendars;
+  if (!feeds || typeof feeds !== 'object') {
+    return [];
+  }
+  return Object.keys(feeds).map(function (name, index) {
+    return { name: name, url: String(feeds[name] || ''), kind: KINDS[index % KINDS.length] };
+  });
+}
 
 function lastSunday(year, month) {
   var last = new Date(Date.UTC(year, month + 1, 0));
@@ -320,16 +326,16 @@ function buildColumns(occurrences, todayStart, startHour) {
   return { columns: columns, events: events, allDay: allDay };
 }
 
-function fetchCalendars(ctx) {
+function fetchCalendars(calendars, ctx) {
   var all = [];
   var configured = 0;
-  CALENDARS.forEach(function (calendar) {
-    var url = String(ctx.secrets[calendar.secret] || '').replace(/^webcal:\/\//i, 'https://');
+  calendars.forEach(function (calendar) {
+    var url = calendar.url.replace(/^webcal:\/\//i, 'https://');
     if (!url) {
       return;
     }
     if (url.indexOf('https://') !== 0) {
-      throw new Error('Calendar URL must use https: ' + calendar.secret);
+      throw new Error('Calendar URL must use https: ' + calendar.name);
     }
     configured++;
     parseCalendar(ctx.http.getText(url), calendar).forEach(function (event) {
@@ -343,7 +349,8 @@ function fetchCalendars(ctx) {
 }
 
 function data(ctx) {
-  var events = fetchCalendars(ctx);
+  var calendars = configuredCalendars(ctx);
+  var events = fetchCalendars(calendars, ctx);
   var now = toWall(Date.now());
   var todayStart = now - (now % DAY);
   var nowHour = (now - todayStart) / HOUR;
@@ -363,6 +370,9 @@ function data(ctx) {
     nextDayNote: startHour + WINDOW_HOURS > 24,
     columns: built.columns,
     allDay: built.allDay,
-    events: built.events
+    events: built.events,
+    calendars: calendars.map(function (calendar) {
+      return { name: calendar.name, kind: calendar.kind };
+    })
   };
 }

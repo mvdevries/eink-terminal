@@ -82,24 +82,36 @@ describe('DeviceDetailFeature', () => {
     expect(feature.renaming()).toBe(false);
   });
 
-  it('given an empty name when renamed then nothing is sent and the error is set', async () => {
+  it('given an empty name when renamed then nothing is sent and the name field shows the error', async () => {
     await feature.load('d1');
 
     const renamed = await feature.rename('   ');
 
     expect(renamed).toBe(false);
     expect(repository.renamed).toEqual([]);
-    expect(feature.actionError()).toEqual(NAME_REQUIRED_ERROR);
+    expect(feature.nameError()).toEqual(NAME_REQUIRED_ERROR);
+    expect(toasts.toasts()).toHaveLength(0);
   });
 
-  it('given a failing rename when renamed then the error is kept and no toast is shown', async () => {
+  it('given a failing rename when renamed then the error is shown as a toast', async () => {
     await feature.load('d1');
     repository.renameResult = failure(UNAVAILABLE);
 
     const renamed = await feature.rename('Office');
 
     expect(renamed).toBe(false);
-    expect(feature.actionError()).toEqual(UNAVAILABLE);
+    expect(feature.nameError()).toBeUndefined();
+    expect(toasts.toasts().at(-1)).toMatchObject({ kind: 'error', messageKey: 'errors.unavailable' });
+  });
+
+  it('given the server rejects a too long name when renamed then the name field shows the error', async () => {
+    await feature.load('d1');
+    repository.renameResult = failure({ kind: 'invalid', code: 'device.name_too_long' });
+
+    const renamed = await feature.rename('Office');
+
+    expect(renamed).toBe(false);
+    expect(feature.nameError()?.code).toBe('device.name_too_long');
     expect(toasts.toasts()).toHaveLength(0);
   });
 
@@ -113,14 +125,14 @@ describe('DeviceDetailFeature', () => {
     expect(toasts.toasts()[0]?.messageKey).toBe('devices.detail.toasts.removed');
   });
 
-  it('given a failing removal when removed then it reports false with the error', async () => {
+  it('given a failing removal when removed then it reports false with an error toast', async () => {
     await feature.load('d1');
     repository.removeResult = failure(UNAVAILABLE);
 
     const removed = await feature.remove();
 
     expect(removed).toBe(false);
-    expect(feature.actionError()).toEqual(UNAVAILABLE);
+    expect(toasts.toasts().at(-1)).toMatchObject({ kind: 'error', messageKey: 'errors.unavailable' });
   });
 
   it('given nothing loaded when removed then nothing happens', async () => {

@@ -30,8 +30,15 @@ public sealed class JintHttpBridge(
     }
 
     private bool IsAllowed(string host) =>
-        MatchesAny(host, globalAllowedHosts)
-        && (appAllowedHosts.Count == 0 || MatchesAny(host, appAllowedHosts));
+        PassesServerAllowlist(host) && PassesAppAllowlist(host) && HasAnyAllowlist();
+
+    private bool PassesServerAllowlist(string host) =>
+        globalAllowedHosts.Count == 0 || MatchesAny(host, globalAllowedHosts);
+
+    private bool PassesAppAllowlist(string host) =>
+        appAllowedHosts.Count == 0 || MatchesAny(host, appAllowedHosts);
+
+    private bool HasAnyAllowlist() => globalAllowedHosts.Count > 0 || appAllowedHosts.Count > 0;
 
     private static bool MatchesAny(string host, IReadOnlyCollection<string> hosts)
     {

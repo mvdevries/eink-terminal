@@ -25,14 +25,18 @@ public sealed class UpdateAppSecretsHandler(DatabaseContext context, ISecretProt
         }
 
         var schema = AppManifestSchema.ReadSecrets(app.Manifest.RootElement)
-            .Select(field => field.Key)
-            .ToHashSet();
+            .ToDictionary(field => field.Key);
 
-        foreach (var key in secrets.Keys)
+        foreach (var (key, value) in secrets)
         {
-            if (!schema.Contains(key))
+            if (!schema.TryGetValue(key, out var field))
             {
                 return AppErrors.SecretNotInSchema(key);
+            }
+
+            if (!string.IsNullOrEmpty(value) && AppDictionary.IsDictionaryField(field) && !AppDictionary.IsValidText(value))
+            {
+                return AppErrors.SecretNotADictionary(key);
             }
         }
 

@@ -5,6 +5,12 @@
   var TOP = 92;
   var HOUR_HEIGHT = 44;
 
+  var SWATCH_STYLE = {
+    x: 'border:2px solid #000;background:#000',
+    p: 'border:2px solid #000;background:repeating-linear-gradient(45deg,#aaa 0 1.5px,#fff 1.5px 9px)',
+    v: 'border:1.5px solid #000;background:repeating-linear-gradient(135deg,#aaa 0 1.5px,#fff 1.5px 9px)'
+  };
+
   var KIND_STYLE = {
     x: 'background:#000;color:#fff;border:2px solid #000;',
     p: 'background:repeating-linear-gradient(45deg,#aaa 0 1.5px,#fff 1.5px 9px);color:#000;border:2px solid #000;',
@@ -121,18 +127,21 @@
     ]);
   }
 
+  function legend(data) {
+    return (data.calendars || []).map(function (calendar) {
+      return legendItem(SWATCH_STYLE[calendar.kind], calendar.name);
+    });
+  }
+
   function footer(data) {
     return h('div', {
       style: abs('left:0;top:450px;width:796px;height:26px;box-sizing:border-box;border-top:2px solid #000;padding:0 12px;display:flex;align-items:center;gap:18px;font-size:12px;font-weight:600')
-    }, [
-      legendItem('border:2px solid #000;background:#000', 'Werk'),
-      legendItem('border:2px solid #000;background:repeating-linear-gradient(45deg,#aaa 0 1.5px,#fff 1.5px 9px)', 'Privé'),
-      legendItem('border:1.5px solid #000;background:repeating-linear-gradient(135deg,#aaa 0 1.5px,#fff 1.5px 9px)', 'Verjaardagen'),
+    }, legend(data).concat([
       h('span', {
         text: data.nextDayNote ? 'na 00:00 = nacht na die dag' : '↑ eerder begonnen · ↓ loopt door',
         style: 'margin-left:auto;color:#555'
       })
-    ]);
+    ]));
   }
 
   function render(data) {

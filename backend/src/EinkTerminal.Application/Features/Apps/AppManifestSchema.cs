@@ -66,6 +66,22 @@ public static class AppManifestSchema
         return result;
     }
 
+    public static IReadOnlyList<string> ReadDataAllowedHostSettings(JsonElement manifest)
+    {
+        if (!manifest.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Object
+            || !data.TryGetProperty("allowedHostSettings", out var keys)
+            || keys.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return keys.EnumerateArray()
+            .Where(key => key.ValueKind == JsonValueKind.String)
+            .Select(key => key.GetString()!)
+            .ToList();
+    }
+
     public static string? ReadDataEntry(JsonElement manifest)
     {
         if (manifest.TryGetProperty("data", out var data)

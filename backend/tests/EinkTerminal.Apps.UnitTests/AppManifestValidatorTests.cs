@@ -115,4 +115,61 @@ public sealed class AppManifestValidatorTests
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
     }
+
+    [Test]
+    public async Task given_a_dictionary_setting_and_secret_when_validated_then_it_is_valid()
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Settings = [new ManifestField { Key = "labels", Type = "dictionary" }],
+            Secrets = [new ManifestField { Key = "feeds", Type = "dictionary" }],
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    public async Task given_an_unknown_secret_type_when_validated_then_it_is_invalid()
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Secrets = [new ManifestField { Key = "feeds", Type = "number" }],
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
+    }
+
+    [Test]
+    public async Task given_a_host_setting_that_is_a_text_setting_when_validated_then_it_is_valid()
+    {
+        var valid = TestData.ValidManifest();
+        var manifest = valid with
+        {
+            Settings = [new ManifestField { Key = "hub", Type = "string" }],
+            Data = (valid.Data ?? new ManifestData()) with { AllowedHostSettings = ["hub"] },
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    public async Task given_a_host_setting_that_does_not_exist_when_validated_then_it_is_invalid()
+    {
+        var valid = TestData.ValidManifest();
+        var manifest = valid with
+        {
+            Data = (valid.Data ?? new ManifestData()) with { AllowedHostSettings = ["missing"] },
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
+    }
 }

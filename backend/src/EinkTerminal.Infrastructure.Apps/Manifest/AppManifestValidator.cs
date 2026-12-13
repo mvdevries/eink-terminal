@@ -11,7 +11,9 @@ namespace EinkTerminal.Infrastructure.Apps.Manifest;
 public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
 {
     private static readonly string[] AllowedSettingTypes =
-        ["string", "number", "boolean", "select", "textarea", "json"];
+        ["string", "number", "boolean", "select", "textarea", "json", "dictionary"];
+
+    private static readonly string[] AllowedSecretTypes = ["string", "dictionary"];
 
     private readonly AppsOptions _options = options.Value;
 
@@ -69,7 +71,7 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
             return viewsResult.Error;
         }
 
-        var dataResult = ValidateData(manifest.Data, files);
+        var dataResult = ValidateData(manifest.Data, files, manifest.Settings);
 
         if (dataResult.IsFailure)
         {
@@ -77,6 +79,10 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
         }
 
         var schemaResult = ValidateSchema(manifest.Settings);
+        if (schemaResult.IsSuccess)
+        {
+            schemaResult = ValidateSecretSchema(manifest.Secrets);
+        }
 
         if (schemaResult.IsFailure)
         {
@@ -149,11 +155,16 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
         return validated;
     }
 
-    private static Result ValidateData(ManifestData? data, IReadOnlyList<string> files)
+    private static Result ValidateData(ManifestData? data, IReadOnlyList<string> files, IReadOnlyList<ManifestField>? settings)
     {
         if (data?.Entry is null)
         {
             return Result.Success();
+        }
+
+        if (!HostSettingsAreTextSettings(data.AllowedHostSettings, settings))
+        {
+            return AppErrors.ManifestFieldInvalid("data.allowedHostSettings");
         }
 
         var entry = AppPaths.Normalize(data.Entry);
@@ -185,6 +196,44 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
             if (field.Type is not null && Array.IndexOf(AllowedSettingTypes, field.Type) < 0)
             {
                 return AppErrors.ManifestFieldInvalid("settings[].type");
+            }
+        }
+
+        return Result.Success();
+    }
+
+    private static bool HostSettingsAreTextSettings(IReadOnlyList<string>? hostSettings, IReadOnlyList<ManifestField>? settings)
+    {
+        if (hostSettings is null || hostSettings.Count == 0)
+        {
+            return true;
+        }
+
+        var textSettings = (settings ?? [])
+            .Where(field => field.Key is not null && (field.Type ?? "string") == "string")
+            .Select(field => field.Key!)
+            .ToHashSet();
+
+        return hostSettings.All(textSettings.Contains);
+    }
+
+    private static Result ValidateSecretSchema(IReadOnlyList<ManifestField>? secrets)
+    {
+        if (secrets is null)
+        {
+            return Result.Success();
+        }
+
+        foreach (var field in secrets)
+        {
+            if (string.IsNullOrWhiteSpace(field.Key))
+            {
+                return AppErrors.ManifestFieldMissing("secrets[].key");
+            }
+
+            if (field.Type is not null && Array.IndexOf(AllowedSecretTypes, field.Type) < 0)
+            {
+                return AppErrors.ManifestFieldInvalid("secrets[].type");
             }
         }
 

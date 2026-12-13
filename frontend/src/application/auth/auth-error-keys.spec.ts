@@ -1,16 +1,16 @@
-import { authErrorKey, signInErrorKey } from './auth-error-keys';
+import { isInvalidCredentials, signInErrorKey } from './auth-error-keys';
 
-describe('authErrorKey', () => {
-  it('given a known error code when mapped then the code specific key is returned', () => {
-    const key = authErrorKey({ kind: 'invalid', code: 'auth.invalid_credentials' });
+describe('isInvalidCredentials', () => {
+  it('given the invalid credentials code when checked then it matches', () => {
+    const matches = isInvalidCredentials({ kind: 'invalid', code: 'auth.invalid_credentials' });
 
-    expect(key).toBe('auth.errors.currentPasswordIncorrect');
+    expect(matches).toBe(true);
   });
 
-  it('given an unknown error code when mapped then the key of the error kind is returned', () => {
-    const key = authErrorKey({ kind: 'unavailable', code: 'http_503' });
+  it('given another code when checked then it does not match', () => {
+    const matches = isInvalidCredentials({ kind: 'invalid', code: 'auth.password.too_short' });
 
-    expect(key).toBe('errors.unavailable');
+    expect(matches).toBe(false);
   });
 });
 

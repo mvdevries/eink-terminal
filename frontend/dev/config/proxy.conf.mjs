@@ -1,4 +1,4 @@
-const target = process.env['services__api__http__0'] ?? 'http://localhost:5080';
+const target = process.env['services__api__http__0'] ?? 'http://localhost:4304';
 
 const entry = {
   target,

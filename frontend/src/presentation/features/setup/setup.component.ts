@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { authErrorKey } from '../../../application/auth/auth-error-keys';
 import { AuthFeature } from '../../../application/auth/auth.feature';
 import { passwordIssue } from '../../../application/auth/password-rules';
 import { ButtonComponent } from '../../design-system/button/button.component';
@@ -44,11 +43,6 @@ export class SetupComponent {
       ? this.localized.translate('auth.errors.passwordMismatch')
       : undefined,
   );
-
-  protected readonly serverError = computed(() => {
-    const error = this.auth.error();
-    return error === undefined ? undefined : this.localized.translate(authErrorKey(error));
-  });
 
   constructor() {
     this.auth.clearError();

@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.dictionary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.header,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.header {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--c-text-muted);
+}
+
+.control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-height);
+  padding: var(--control-padding-input);
+  border: var(--border);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+
+.remove {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--c-text-muted);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--c-signal);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--c-text-muted);
+}
+
+.actions {
+  display: flex;
+}

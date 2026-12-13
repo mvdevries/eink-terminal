@@ -17,13 +17,13 @@ Het scenario maakt het account aan, dus de database moet **vers** zijn (geen acc
    cd backend && dotnet run --project src/AppHost
    ```
 
-2. Noteer de URL van de frontend in het Aspire-dashboard (poort `${PORT:-4300}`).
+2. Noteer de URL van de frontend in het Aspire-dashboard (poort `${PORT:-4306}`).
 
 3. Draai de smoke:
 
    ```
    cd frontend
-   EINK_BASE_URL=http://localhost:4300/ npm run test:e2e:real
+   EINK_BASE_URL=http://localhost:4306/ npm run test:e2e:real
    ```
 
 Draai opnieuw? Begin dan weer met een verse database; op een server met een bestaand account

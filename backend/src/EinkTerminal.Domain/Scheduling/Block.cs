@@ -4,6 +4,8 @@ namespace EinkTerminal.Domain.Scheduling;
 
 public sealed class Block : Entity<BlockId>
 {
+    private const double SecondsPerDay = 24 * 60 * 60;
+
     private readonly List<Slide> _slides = [];
 
     private Block()
@@ -113,7 +115,22 @@ public sealed class Block : Entity<BlockId>
         return Result.Success();
     }
 
-    internal bool Overlaps(TimeOnly start, TimeOnly end) => Start < end && start < End;
+    internal double StartSeconds => SecondsOf(Start);
+
+    internal double EndSeconds => SecondsOfEnd(End);
+
+    internal bool Covers(TimeOnly time)
+    {
+        var seconds = SecondsOf(time);
+        return StartSeconds <= seconds && seconds < EndSeconds;
+    }
+
+    internal bool Overlaps(TimeOnly start, TimeOnly end) =>
+        StartSeconds < SecondsOfEnd(end) && SecondsOf(start) < EndSeconds;
+
+    private static double SecondsOf(TimeOnly time) => time.ToTimeSpan().TotalSeconds;
+
+    private static double SecondsOfEnd(TimeOnly end) => end == TimeOnly.MinValue ? SecondsPerDay : SecondsOf(end);
 
     private void Renumber()
     {
@@ -129,7 +146,7 @@ public sealed class Block : Entity<BlockId>
 
     private static Result ValidateWindow(TimeOnly start, TimeOnly end, int intervalSeconds)
     {
-        if (end <= start)
+        if (SecondsOfEnd(end) <= SecondsOf(start))
         {
             return SchedulingErrors.InvalidTimeRange();
         }

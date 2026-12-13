@@ -10,8 +10,7 @@ import { ToastsFeature } from '../toasts/toasts.feature';
 
 export type SlideMove = 'earlier' | 'later';
 
-const INVALID_BLOCK_ERROR: MgmtError = { kind: 'invalid', code: 'block.invalid_time_range' };
-const NO_BLOCK_ERROR: MgmtError = { kind: 'notFound', code: 'notFound' };
+const NO_BLOCK_ERROR: MgmtError = { kind: 'notFound', code: 'block.not_found' };
 
 @Injectable({ providedIn: 'root' })
 export class BlockEditorFeature {
@@ -20,11 +19,9 @@ export class BlockEditorFeature {
   private readonly dayPlanState = signal<Loadable<DayPlan>>(IDLE);
   private readonly blockIdState = signal<EntityId | undefined>(undefined);
   private readonly busyState = signal(false);
-  private readonly errorState = signal<MgmtError | undefined>(undefined);
 
   readonly dayPlan: Signal<Loadable<DayPlan>> = this.dayPlanState.asReadonly();
   readonly busy: Signal<boolean> = this.busyState.asReadonly();
-  readonly error: Signal<MgmtError | undefined> = this.errorState.asReadonly();
 
   readonly block: Signal<Block | undefined> = computed(() => {
     const dayPlan = this.dayPlanState();
@@ -42,22 +39,20 @@ export class BlockEditorFeature {
 
   async load(dayPlanId: EntityId, blockId: EntityId | undefined): Promise<void> {
     this.blockIdState.set(blockId);
-    this.errorState.set(undefined);
     if (this.dayPlanState().status !== 'loaded') {
       this.dayPlanState.set({ status: 'loading' });
     }
     const result = await this.repository.getDayPlan(dayPlanId);
-    this.dayPlanState.set(
-      result.ok ? { status: 'loaded', value: result.value } : { status: 'failed', error: result.error },
-    );
+    if (!result.ok) {
+      this.dayPlanState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
+      return;
+    }
+    this.dayPlanState.set({ status: 'loaded', value: result.value });
   }
 
   validate(input: BlockInput): BlockValidation {
     return validateBlock(input, this.otherBlocks());
-  }
-
-  clearError(): void {
-    this.errorState.set(undefined);
   }
 
   async saveBlock(input: BlockInput): Promise<EntityId | undefined> {
@@ -66,7 +61,6 @@ export class BlockEditorFeature {
       return undefined;
     }
     if (!isValidBlock(this.validate(input))) {
-      this.errorState.set(INVALID_BLOCK_ERROR);
       return undefined;
     }
     const blockId = this.blockIdState();
@@ -86,7 +80,7 @@ export class BlockEditorFeature {
     const dayPlan = this.loadedDayPlan();
     const blockId = this.blockIdState();
     if (dayPlan === undefined || blockId === undefined) {
-      this.errorState.set(NO_BLOCK_ERROR);
+      this.toasts.showError(NO_BLOCK_ERROR);
       return false;
     }
     const updated = await this.run(() => this.repository.deleteBlock(dayPlan.id, blockId));
@@ -141,11 +135,10 @@ export class BlockEditorFeature {
       return undefined;
     }
     this.busyState.set(true);
-    this.errorState.set(undefined);
     const result = await action();
     this.busyState.set(false);
     if (!result.ok) {
-      this.errorState.set(result.error);
+      this.toasts.showError(result.error);
       return undefined;
     }
     this.dayPlanState.set({ status: 'loaded', value: result.value });

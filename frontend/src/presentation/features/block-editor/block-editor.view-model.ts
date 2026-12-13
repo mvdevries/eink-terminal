@@ -1,3 +1,4 @@
+import { formatBlockRange } from '../../../domain/scheduling/time-of-day';
 import { ViewOption } from '../../../application/block-editor/view-catalog';
 import { EntityId } from '../../../domain/common/values';
 import { Block, DayPlan, Slide } from '../../../domain/scheduling/day-plan';
@@ -51,6 +52,8 @@ export function buildStrip(dayPlan: DayPlan, currentBlockId: EntityId | undefine
   return sortedBlocks(dayPlan.blocks).flatMap((block) => {
     const span = spanOfBlock(block);
     const fill = block.id === currentBlockId ? 'night' : fillOfBlock(block);
-    return span === undefined ? [] : [{ id: block.id, label: `${block.start}–${block.end}`, fill, ...span }];
+    return span === undefined
+      ? []
+      : [{ id: block.id, label: formatBlockRange(block.start, block.end), fill, ...span }];
   });
 }

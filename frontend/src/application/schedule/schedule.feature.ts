@@ -4,7 +4,7 @@ import { EntityId } from '../../domain/common/values';
 import { Device } from '../../domain/devices/device';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { DayPlan } from '../../domain/scheduling/day-plan';
-import { Schedule, ScheduleDay, Weekday } from '../../domain/scheduling/schedule';
+import { Schedule, ScheduleDay, WEEKDAYS, Weekday } from '../../domain/scheduling/schedule';
 import { DevicesFeature } from '../devices/devices.feature';
 import { Clock } from '../interfaces/clock';
 import { IDLE, Loadable } from '../loadable';
@@ -23,6 +23,10 @@ export interface NowMarker {
 
 const NO_DEVICE_ERROR: MgmtError = { kind: 'notFound', code: 'no_device' };
 
+function savedDayPlanFor(schedule: Schedule, weekday: Weekday): EntityId | undefined {
+  return schedule.days.find((day) => day.weekday === weekday)?.dayPlanId;
+}
+
 function pickDevice(devices: readonly Device[]): Device | undefined {
   return devices.find((device) => device.pairingStatus === 'claimed') ?? devices[0];
 }
@@ -37,13 +41,11 @@ export class ScheduleFeature {
   private readonly dayPlansState = signal<Loadable<readonly DayPlan[]>>(IDLE);
   private readonly draftState = signal<Readonly<Partial<Record<Weekday, EntityId>>>>({});
   private readonly savingState = signal(false);
-  private readonly actionErrorState = signal<MgmtError | undefined>(undefined);
   private readonly nowState = signal<NowMarker | undefined>(undefined);
 
   readonly schedule: Signal<Loadable<Schedule>> = this.scheduleState.asReadonly();
   readonly dayPlans: Signal<Loadable<readonly DayPlan[]>> = this.dayPlansState.asReadonly();
   readonly saving: Signal<boolean> = this.savingState.asReadonly();
-  readonly actionError: Signal<MgmtError | undefined> = this.actionErrorState.asReadonly();
   readonly now: Signal<NowMarker | undefined> = this.nowState.asReadonly();
 
   readonly overview: Signal<Loadable<ScheduleOverview>> = computed(() => {
@@ -67,7 +69,10 @@ export class ScheduleFeature {
       return [];
     }
     const draft = this.draftState();
-    return schedule.value.days.map((day) => ({ ...day, dayPlanId: draft[day.weekday] ?? day.dayPlanId }));
+    return WEEKDAYS.flatMap((weekday) => {
+      const dayPlanId = draft[weekday] ?? savedDayPlanFor(schedule.value, weekday);
+      return dayPlanId === undefined ? [] : [{ weekday, dayPlanId }];
+    });
   });
 
   readonly dirty: Signal<boolean> = computed(() => {
@@ -75,10 +80,11 @@ export class ScheduleFeature {
     if (schedule.status !== 'loaded') {
       return false;
     }
-    const assignments = this.assignments();
-    return schedule.value.days.some(
-      (day) => assignments.find((assigned) => assigned.weekday === day.weekday)?.dayPlanId !== day.dayPlanId,
-    );
+    const draft = this.draftState();
+    return WEEKDAYS.some((weekday) => {
+      const staged = draft[weekday];
+      return staged !== undefined && staged !== savedDayPlanFor(schedule.value, weekday);
+    });
   });
 
   async open(): Promise<void> {
@@ -118,21 +124,16 @@ export class ScheduleFeature {
       return false;
     }
     this.savingState.set(true);
-    this.actionErrorState.set(undefined);
     const result = await this.repository.setDays(schedule.value.id, this.assignments());
     this.savingState.set(false);
     if (!result.ok) {
-      this.actionErrorState.set(result.error);
+      this.toasts.showError(result.error);
       return false;
     }
     this.scheduleState.set({ status: 'loaded', value: result.value });
     this.draftState.set({});
     this.toasts.show({ kind: 'success', messageKey: 'scheduling.dayPlans.toasts.assignmentsSaved' });
     return true;
-  }
-
-  clearActionError(): void {
-    this.actionErrorState.set(undefined);
   }
 
   private markLoading(): void {
@@ -192,5 +193,6 @@ export class ScheduleFeature {
   private fail(error: MgmtError): void {
     this.scheduleState.set({ status: 'failed', error });
     this.dayPlansState.set({ status: 'failed', error });
+    this.toasts.showError(error);
   }
 }

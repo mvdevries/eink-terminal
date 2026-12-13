@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiTokenRepository } from '../../domain/repositories/api-token-repository';
+import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { ApiTokensFeature } from './api-tokens.feature';
 import { FakeApiTokenRepository } from './fake-api-token-repository';
 
@@ -9,7 +11,12 @@ describe('ApiTokensFeature', () => {
 
   beforeEach(() => {
     repository = new FakeApiTokenRepository();
-    TestBed.configureTestingModule({ providers: [{ provide: ApiTokenRepository, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ApiTokenRepository, useValue: repository },
+        ...provideTestDoubles(createTestDoubles()),
+      ],
+    });
     feature = TestBed.inject(ApiTokensFeature);
   });
 
@@ -49,13 +56,16 @@ describe('ApiTokensFeature', () => {
     expect(JSON.stringify(feature.tokens())).not.toContain('secret-value');
   });
 
-  it('given a failing create when created then the error is exposed and no secret is shown', async () => {
+  it('given a failing create when created then the error is shown as a toast and no secret is shown', async () => {
     repository.failure = { kind: 'invalid', code: 'auth.api_token.name_required' };
 
     const created = await feature.create('');
 
     expect(created).toBe(false);
-    expect(feature.error()).toEqual(repository.failure);
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'auth.errors.tokenNameRequired',
+    });
     expect(feature.createdToken()).toBeUndefined();
     expect(feature.busy()).toBe(false);
   });

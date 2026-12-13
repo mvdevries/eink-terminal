@@ -7,6 +7,7 @@ public sealed class JintHttpBridgeHostAllowlistTests
 {
     private static readonly string[] AllowedHosts = ["example.com"];
     private static readonly string[] NoAppHosts = [];
+    private static readonly string[] NoServerHosts = [];
 
     [Test]
     [Arguments("https://example.com.evil.com/x")]
@@ -60,6 +61,41 @@ public sealed class JintHttpBridgeHostAllowlistTests
         var bridge = new JintHttpBridge(http, ["example.com"], ["api.example.com"], 1024, CancellationToken.None);
 
         await Assert.That(() => bridge.GetText(url, "{}")).Throws<AppDataHostException>();
+        await Assert.That(http.Requests.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments("https://adventofcode.com/2026/x")]
+    [Arguments("https://api.adventofcode.com/x")]
+    public async Task given_only_an_app_allowlist_when_fetching_inside_it_then_the_request_is_sent(string url)
+    {
+        var http = new FakeAppDataHttpClient("{}");
+        var bridge = new JintHttpBridge(http, NoServerHosts, ["adventofcode.com"], 1024, CancellationToken.None);
+
+        bridge.GetText(url, "{}");
+
+        await Assert.That(http.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("https://evil.com/x")]
+    [Arguments("https://adventofcode.com.evil.com/x")]
+    public async Task given_only_an_app_allowlist_when_fetching_outside_it_then_the_host_is_rejected(string url)
+    {
+        var http = new FakeAppDataHttpClient("{}");
+        var bridge = new JintHttpBridge(http, NoServerHosts, ["adventofcode.com"], 1024, CancellationToken.None);
+
+        await Assert.That(() => bridge.GetText(url, "{}")).Throws<AppDataHostException>();
+        await Assert.That(http.Requests.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task given_no_allowlist_at_all_when_fetching_then_the_host_is_rejected()
+    {
+        var http = new FakeAppDataHttpClient("{}");
+        var bridge = new JintHttpBridge(http, NoServerHosts, NoAppHosts, 1024, CancellationToken.None);
+
+        await Assert.That(() => bridge.GetText("https://example.com/x", "{}")).Throws<AppDataHostException>();
         await Assert.That(http.Requests.Count).IsEqualTo(0);
     }
 }

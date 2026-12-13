@@ -30,9 +30,6 @@
             (input)="updatePassword($event)"
           />
         </eink-field>
-        @if (serverError(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
         <eink-button variant="primary" type="submit" [busy]="busy()">{{
           t('auth.signIn.submit')
         }}</eink-button>

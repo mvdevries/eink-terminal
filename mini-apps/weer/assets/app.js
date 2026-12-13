@@ -4,6 +4,18 @@
   var fmt = window.dom.formatNumber;
   var COLUMN_START = 68;
   var COLUMN_WIDTH = 104;
+  var HOUR_STEP = 18;
+  var HOUR_BAR_WIDTH = 14;
+  var DITHER = 'data-eink-dither';
+
+  function crisp(value) {
+    return Math.round(value) + 0.5;
+  }
+
+  function dithered(attributes) {
+    attributes[DITHER] = '';
+    return attributes;
+  }
 
   function abs(css) {
     return 'position:absolute;' + css;
@@ -22,8 +34,8 @@
 
   function tileIcon(children, extraStyle) {
     return s('svg', {
-      width: 26,
-      height: 26,
+      width: 24,
+      height: 24,
       viewBox: '0 0 24 24',
       fill: 'none',
       stroke: '#000',
@@ -86,39 +98,42 @@
     };
     var rmax = Math.max(1, Math.max.apply(null, rain));
     var clampX = function (x) {
-      return Math.min(214, Math.max(14, x));
+      return Math.min(212, Math.max(14, x));
     };
-    var svg = s('svg', { width: 226, height: 142, viewBox: '0 0 228 142', style: 'display:block;margin-top:4px', 'aria-hidden': 'true' });
-    svg.appendChild(s('line', { x1: 0, y1: 118, x2: 228, y2: 118, stroke: '#000', 'stroke-width': 1.5 }));
+    var hourX = function (i) {
+      return i * HOUR_STEP + HOUR_BAR_WIDTH / 2;
+    };
+    var svg = s('svg', { width: 226, height: 142, viewBox: '0 0 226 142', style: 'display:block;margin-top:4px', 'aria-hidden': 'true' });
+    svg.appendChild(s('line', { x1: 0, y1: 118, x2: 226, y2: 118, stroke: '#000', 'stroke-width': 2 }));
     for (var k = 0; k < 11; k++) {
-      var gx = ((k + 1) * 19.5 - 2.75).toFixed(2);
-      svg.appendChild(s('line', { x1: gx, y1: 14, x2: gx, y2: 118, stroke: '#aaa', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+      var gx = (k + 1) * HOUR_STEP - 1.5;
+      svg.appendChild(s('line', { x1: gx, y1: 14, x2: gx, y2: 117, stroke: '#aaa', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
     }
     rain.forEach(function (value, i) {
       var barHeight = Math.round(value / rmax * 34);
       if (barHeight > 0) {
-        svg.appendChild(s('rect', { x: i * 19.5, y: 118 - barHeight, width: 14, height: barHeight, fill: '#aaa' }));
+        svg.appendChild(s('rect', { x: i * HOUR_STEP, y: 117 - barHeight, width: HOUR_BAR_WIDTH, height: barHeight, fill: '#aaa' }));
       }
     });
-    svg.appendChild(s('polyline', {
-      points: temps.map(function (t, i) { return (7 + i * 19.5).toFixed(1) + ',' + hy(t).toFixed(1); }).join(' '),
+    svg.appendChild(s('polyline', dithered({
+      points: temps.map(function (t, i) { return crisp(hourX(i)) + ',' + crisp(hy(t)); }).join(' '),
       fill: 'none',
       stroke: '#000',
       'stroke-width': 3,
       'stroke-linejoin': 'round'
-    }));
+    })));
     var iMax = temps.indexOf(hmax);
     var iMin = temps.lastIndexOf(hmin);
     [
-      { x: clampX(7 + iMax * 19.5), y: hy(hmax) - 8, t: hmax + '°' },
-      { x: clampX(7 + iMin * 19.5), y: Math.min(112, hy(hmin) + 18), t: hmin + '°' }
+      { x: clampX(hourX(iMax)), y: hy(hmax) - 8, t: hmax + '°' },
+      { x: clampX(hourX(iMin)), y: Math.min(112, hy(hmin) + 18), t: hmin + '°' }
     ].forEach(function (mark) {
-      svg.appendChild(s('text', { x: mark.x, y: mark.y, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, 'font-family': 'Inter, sans-serif', text: mark.t }));
+      svg.appendChild(s('text', { x: Math.round(mark.x), y: Math.round(mark.y), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, 'font-family': 'Inter, sans-serif', text: mark.t }));
     });
     [1, 4, 7, 10].forEach(function (i) {
-      var x = (7 + i * 19.5).toFixed(1);
-      svg.appendChild(s('line', { x1: x, y1: 118, x2: x, y2: 127, stroke: '#000', 'stroke-width': 3 }));
-      svg.appendChild(s('text', { x: x, y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#555', 'font-family': 'Inter, sans-serif', text: ((hourly.startHour + i) % 24) + 'u' }));
+      var x = crisp(hourX(i));
+      svg.appendChild(s('line', { x1: x, y1: 119, x2: x, y2: 127, stroke: '#000', 'stroke-width': 3 }));
+      svg.appendChild(s('text', { x: Math.round(hourX(i)), y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#555', 'font-family': 'Inter, sans-serif', text: ((hourly.startHour + i) % 24) + 'u' }));
     });
     return h('div', {
       style: abs('left:546px;top:46px;width:238px;height:164px;border-left:2px solid #000;box-sizing:border-box;padding-left:10px')
@@ -139,18 +154,18 @@
     return [
       h('div', { style: abs('left:12px;top:296px;width:54px') }, [
         h('div', { text: 'temp', style: 'font-size:11px;font-weight:800;line-height:14px' }),
-        legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#000', 'stroke-width': 3 })], 'max', 6),
+        legendLine([s('line', { x1: 0, y1: 2.5, x2: 16, y2: 2.5, stroke: '#000', 'stroke-width': 3 })], 'max', 6),
         legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '4 2' })], 'min', 6)
       ]),
-      h('div', { style: abs('left:12px;top:402px;width:54px') }, [
+      h('div', { style: abs('left:12px;top:404px;width:54px') }, [
         h('div', { style: 'font-size:11px;font-weight:800;line-height:14px' }, [
           'wind ',
           h('span', { text: 'Bft', style: 'color:#555;font-weight:700' })
         ]),
-        legendLine([s('line', { x1: 0, y1: 3, x2: 16, y2: 3, stroke: '#000', 'stroke-width': 3 })], 'wind', 6),
+        legendLine([s('line', { x1: 0, y1: 2.5, x2: 16, y2: 2.5, stroke: '#000', 'stroke-width': 3 })], 'wind', 6),
         legendLine([s('rect', { x: 0, y: 0, width: 16, height: 8, fill: '#aaa' })], 'vlaag', 8)
       ]),
-      h('div', { style: abs('left:12px;top:453px;width:56px;white-space:nowrap;font-size:11px;font-weight:800;line-height:14px') }, [
+      h('div', { style: abs('left:12px;top:451px;width:56px;white-space:nowrap;font-size:11px;font-weight:800;line-height:14px') }, [
         data.rowLabel + ' ',
         h('span', { text: data.rowUnit, style: 'color:#555;font-weight:700' })
       ])
@@ -162,11 +177,11 @@
     var hi = Math.max.apply(null, days.map(function (d) { return d.max; }));
     var lo = Math.min.apply(null, days.map(function (d) { return d.min; }));
     var ty = function (t) {
-      return 304 + (hi - t) / Math.max(1, hi - lo) * 62;
+      return 304 + (hi - t) / Math.max(1, hi - lo) * 56;
     };
     var gmax = Math.max(4, Math.max.apply(null, days.map(function (d) { return d.gustBft; })));
     var wy = function (v) {
-      return 443 - v / gmax * 51;
+      return 440 - v / gmax * 40;
     };
     var rmax = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.rain; })));
 
@@ -177,23 +192,26 @@
 
     var points = days.map(function (d, i) {
       var x = COLUMN_START + i * COLUMN_WIDTH + COLUMN_WIDTH / 2;
-      return { x: x, ymax: ty(d.max), ymin: ty(d.min), yw: wy(d.windBft), yg: wy(d.gustBft) };
+      return { x: x, ymax: Math.round(ty(d.max)), ymin: Math.round(ty(d.min)), yw: Math.round(wy(d.windBft)), yg: Math.round(wy(d.gustBft)) };
     });
+    var thickLine = function (key) {
+      return points.map(function (p) { return (p.x + 0.5) + ',' + (p[key] + 0.5); }).join(' ');
+    };
     var line = function (key) {
-      return points.map(function (p) { return p.x + ',' + p[key].toFixed(1); }).join(' ');
+      return points.map(function (p) { return p.x + ',' + p[key]; }).join(' ');
     };
     var back = function (key) {
-      return points.slice().reverse().map(function (p) { return p.x + ',' + p[key].toFixed(1); }).join(' ');
+      return points.slice().reverse().map(function (p) { return p.x + ',' + p[key]; }).join(' ');
     };
     var chart = s('svg', { width: 796, height: 476, viewBox: '0 0 796 476', style: 'position:absolute;left:0;top:0', 'aria-hidden': 'true' });
-    chart.appendChild(s('polyline', { points: line('ymax'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
-    chart.appendChild(s('polyline', { points: line('ymin'), fill: 'none', stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round' }));
-    chart.appendChild(s('polygon', { points: line('yg') + ' ' + back('yw'), fill: '#aaa' }));
-    chart.appendChild(s('polyline', { points: line('yw'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    chart.appendChild(s('polyline', dithered({ points: thickLine('ymax'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' })));
+    chart.appendChild(s('polyline', dithered({ points: line('ymin'), fill: 'none', stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round' })));
+    chart.appendChild(s('polygon', dithered({ points: line('yg') + ' ' + back('yw'), fill: '#aaa' })));
+    chart.appendChild(s('polyline', dithered({ points: thickLine('yw'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' })));
     points.forEach(function (p) {
-      chart.appendChild(s('circle', { cx: p.x, cy: p.ymax, r: 4.5, fill: '#000' }));
+      chart.appendChild(s('circle', { cx: p.x + 0.5, cy: p.ymax + 0.5, r: 4.5, fill: '#000' }));
       chart.appendChild(s('circle', { cx: p.x, cy: p.ymin, r: 3.5, fill: '#fff', stroke: '#555', 'stroke-width': 2 }));
-      chart.appendChild(s('circle', { cx: p.x, cy: p.yw, r: 4, fill: '#000' }));
+      chart.appendChild(s('circle', { cx: p.x + 0.5, cy: p.yw + 0.5, r: 4.5, fill: '#000' }));
     });
     frag.appendChild(chart);
 
@@ -218,10 +236,10 @@
       ]));
       var fill = Math.round(Math.min(d.rain, 10) / 10 * 49);
       frag.appendChild(h('div', {
-        style: abs('top:444px;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;line-height:14px;left:' + left + 'px')
+        style: abs('top:442px;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;line-height:14px;left:' + left + 'px')
       }, [
         h('span', { text: d.rain === 0 ? '–' : fmt(d.rain) }),
-        h('span', { style: 'position:relative;flex:none;width:52px;height:12px;box-sizing:border-box;border:1.5px solid #000;border-radius:2px;background:#fff;overflow:hidden' }, [
+        h('span', { style: 'position:relative;flex:none;width:52px;height:12px;box-sizing:border-box;border:2px solid #000;border-radius:2px;background:#fff;overflow:hidden' }, [
           h('span', { style: 'position:absolute;left:0;top:0;bottom:0;background:#000;width:' + fill + 'px' }),
           h('span', { style: 'position:absolute;left:24px;top:0;bottom:0;width:1px;background:#555' })
         ])

@@ -38,7 +38,7 @@ builder
     .AddJavaScriptApp("frontend", "../../../frontend", runScriptName: "start:aspire")
     .WithReference(api)
     .WaitFor(api)
-    .WithHttpEndpoint(port: 4300, env: "PORT")
+    .WithHttpEndpoint(port: 4306, env: "PORT")
     .WithExternalHttpEndpoints();
 
 builder

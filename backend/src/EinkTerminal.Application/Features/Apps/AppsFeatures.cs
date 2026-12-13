@@ -11,6 +11,7 @@ public static class AppsFeatures
         services.AddScoped<GetAppHandler>();
         services.AddScoped<UpdateAppSettingsHandler>();
         services.AddScoped<UpdateAppSecretsHandler>();
+        services.AddScoped<RevealAppSecretsHandler>();
         services.AddScoped<DeleteAppHandler>();
         services.AddScoped<AppDataService>();
 

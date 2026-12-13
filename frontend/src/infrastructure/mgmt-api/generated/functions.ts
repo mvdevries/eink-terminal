@@ -81,5 +81,7 @@ export type { DeleteApp$Params as DeleteApp$Params } from './fn/apps/delete-app'
 export { deleteApp as deleteApp } from './fn/apps/delete-app';
 export type { UpdateAppSettings$Params as UpdateAppSettings$Params } from './fn/apps/update-app-settings';
 export { updateAppSettings as updateAppSettings } from './fn/apps/update-app-settings';
+export type { GetAppSecrets$Params as GetAppSecrets$Params } from './fn/apps/get-app-secrets';
+export { getAppSecrets as getAppSecrets } from './fn/apps/get-app-secrets';
 export type { UpdateAppSecrets$Params as UpdateAppSecrets$Params } from './fn/apps/update-app-secrets';
 export { updateAppSecrets as updateAppSecrets } from './fn/apps/update-app-secrets';

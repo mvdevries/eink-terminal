@@ -46,11 +46,6 @@ export class PairDeviceComponent {
   protected readonly name = signal('');
   protected readonly copied = signal(false);
 
-  protected readonly pendingErrorKind = computed(() => {
-    const state = this.pending();
-    return state.status === 'failed' ? state.error.kind : 'unexpected';
-  });
-
   protected readonly rows = computed<readonly PendingRow[]>(() => {
     const state = this.pending();
     if (state.status !== 'loaded') {
@@ -83,13 +78,9 @@ export class PairDeviceComponent {
     if (error === undefined) {
       return undefined;
     }
-    if (error.code === 'device.name_required') {
-      return 'devices.pair.step3.nameRequired';
-    }
-    if (error.code === 'device.name_too_long') {
-      return 'devices.pair.step3.nameTooLong';
-    }
-    return `errors.${error.kind}`;
+    return error.code === 'device.name_too_long'
+      ? 'devices.pair.step3.nameTooLong'
+      : 'devices.pair.step3.nameRequired';
   });
 
   constructor() {

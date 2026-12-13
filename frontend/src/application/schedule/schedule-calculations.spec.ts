@@ -33,6 +33,24 @@ describe('validateBlock', () => {
     expect(validation.end).toBe('endNotAfterStart');
   });
 
+  it('given an end at midnight when validating then the block runs until the end of the day', () => {
+    const validation = validateBlock(input('18:00', '00:00'), []);
+
+    expect(isValidBlock(validation)).toBe(true);
+  });
+
+  it('given a start and end at midnight when validating then the whole day is valid', () => {
+    const validation = validateBlock(input('00:00', '00:00'), []);
+
+    expect(isValidBlock(validation)).toBe(true);
+  });
+
+  it('given a block until midnight when validating a late block then the overlap is rejected', () => {
+    const validation = validateBlock(input('23:00', '23:30'), [aBlock('block-1', '18:00', '00:00')]);
+
+    expect(validation.start).toBe('overlapsOtherBlock');
+  });
+
   it('given a start that is not a time when validating then the start is rejected', () => {
     const validation = validateBlock(input('', '09:00'), []);
 

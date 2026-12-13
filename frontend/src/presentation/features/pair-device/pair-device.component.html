@@ -44,9 +44,7 @@
             <p class="muted" role="status">{{ t('devices.pair.step2.loading') }}</p>
           }
           @case ('failed') {
-            <p class="muted" role="alert">
-              {{ t('devices.pair.step2.failed') }} ({{ t('errors.' + pendingErrorKind()) }})
-            </p>
+            <p class="muted">{{ t('devices.pair.step2.failed') }}</p>
           }
           @case ('loaded') {
             @if (rows().length === 0) {

@@ -19,7 +19,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
     public Task<Result<JsonDocument>> RunAsync(
         string script,
         JsonDocument settings,
-        IReadOnlyDictionary<string, string> secrets,
+        JsonDocument secrets,
         IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken)
     {
@@ -63,7 +63,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
     private Result<JsonDocument> Run(
         string script,
         JsonDocument settings,
-        IReadOnlyDictionary<string, string> secrets,
+        JsonDocument secrets,
         IReadOnlyCollection<string> allowedHosts,
         CancellationToken cancellationToken)
     {

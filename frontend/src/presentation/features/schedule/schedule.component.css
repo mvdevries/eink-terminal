@@ -64,10 +64,19 @@
   }
 }
 
-.hours {
+.day.hours {
+  min-inline-size: 0;
+}
+
+.hours-header {
+  border-block-end-color: transparent;
+}
+
+.hours-track {
   position: relative;
-  margin-block-start: calc(var(--lh-body) + var(--lh-small) + var(--space-2));
   block-size: calc(var(--space-8) * 8);
+  border: var(--border-line);
+  border-color: transparent;
 }
 
 .hour {
@@ -122,9 +131,33 @@
 
 .now {
   position: absolute;
-  inset-inline: 0;
-  border-block-start: 2px solid var(--c-signal);
+  inset-inline: calc(var(--space-2) * -1) 0;
+  border-block-start: var(--border-signal-strong);
+  border-block-start-style: dotted;
   pointer-events: none;
+}
+
+.now[data-today] {
+  border-block-start-style: solid;
+}
+
+.now-hours {
+  inset-inline: 0;
+}
+
+.day[data-today] .day-header {
+  padding-inline: var(--space-1);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.day[data-today] .day-plan {
+  color: var(--c-on-primary);
+}
+
+.day[data-today] .timeline {
+  outline: var(--border-signal-strong);
+  outline-offset: -1px;
 }
 
 .status {

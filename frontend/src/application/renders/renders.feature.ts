@@ -3,12 +3,14 @@ import { EntityId } from '../../domain/common/values';
 import { RenderQuery, RenderSummary } from '../../domain/rendering/render';
 import { RenderRepository } from '../../domain/repositories/render-repository';
 import { IDLE, Loadable } from '../loadable';
+import { ToastsFeature } from '../toasts/toasts.feature';
 
 export const RENDER_PAGE_SIZE = 24;
 
 @Injectable({ providedIn: 'root' })
 export class RendersFeature {
   private readonly repository = inject(RenderRepository);
+  private readonly toasts = inject(ToastsFeature);
   private readonly rendersState = signal<Loadable<readonly RenderSummary[]>>(IDLE);
   private readonly queryState = signal<RenderQuery>({});
   private readonly hasMoreState = signal(false);
@@ -41,6 +43,7 @@ export class RendersFeature {
     }
     if (!result.ok) {
       this.rendersState.set({ status: 'failed', error: result.error });
+      this.toasts.showError(result.error);
       return;
     }
     this.nextCursor = result.value.nextCursor;
@@ -63,6 +66,7 @@ export class RendersFeature {
     }
     this.loadingMoreState.set(false);
     if (!result.ok) {
+      this.toasts.showError(result.error);
       return;
     }
     this.nextCursor = result.value.nextCursor;

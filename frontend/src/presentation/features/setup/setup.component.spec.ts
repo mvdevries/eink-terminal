@@ -1,4 +1,6 @@
+import { ToastsFeature } from '../../../application/toasts/toasts.feature';
 import { TestBed } from '@angular/core/testing';
+import { createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
 import { Router } from '@angular/router';
 import { FakeAuthRepository } from '../../../application/auth/fake-auth-repository';
 import { AuthRepository } from '../../../domain/repositories/auth-repository';
@@ -36,6 +38,7 @@ describe('SetupComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthRepository, useValue: repository },
+        ...provideTestDoubles(createTestDoubles()),
         { provide: LocalizedText, useValue: { translate: (key: string) => key, locale: () => 'en' } },
         {
           provide: Router,
@@ -88,14 +91,17 @@ describe('SetupComponent', () => {
     expect(navigations).toEqual(['/overview']);
   });
 
-  it('given a rejected setup when submitted then the server error shows and nothing opens', async () => {
+  it('given a rejected setup when submitted then the server error toast shows and nothing opens', async () => {
     await create();
     repository.failure = { kind: 'conflict', code: 'auth.setup.already_completed' };
     fill('owner', 'generic-password', 'generic-password');
 
     await component['submit'](new Event('submit'));
 
-    expect(component['serverError']()).toBe('auth.errors.setupAlreadyCompleted');
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'auth.errors.setupAlreadyCompleted',
+    });
     expect(navigations).toEqual([]);
   });
 

@@ -1,6 +1,7 @@
 using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Common;
 using EinkTerminal.Domain.Devices;
+using EinkTerminal.Domain.Scheduling;
 using EinkTerminal.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,9 +23,18 @@ public sealed class ManageDevices(DatabaseContext database, IDeviceDisplayResolv
     public async Task<Result<Device>> ClaimAsync(Guid id, string? name, CancellationToken cancellationToken)
     {
         var device = await FindAsync(id, cancellationToken);
-        return device is null
-            ? DeviceErrors.NotFound
-            : await SaveAsync(device, device.Claim(name), cancellationToken);
+        if (device is null)
+        {
+            return DeviceErrors.NotFound;
+        }
+
+        var outcome = device.Claim(name);
+        if (outcome.IsSuccess)
+        {
+            await EnsureScheduleAsync(device, cancellationToken);
+        }
+
+        return await SaveAsync(device, outcome, cancellationToken);
     }
 
     public async Task<Result<Device>> RenameAsync(Guid id, string? name, CancellationToken cancellationToken)
@@ -91,6 +101,28 @@ public sealed class ManageDevices(DatabaseContext database, IDeviceDisplayResolv
 
         await database.SaveChangesAsync(cancellationToken);
         return device;
+    }
+
+    private async Task EnsureScheduleAsync(Device device, CancellationToken cancellationToken)
+    {
+        if (device.ScheduleId is not null)
+        {
+            return;
+        }
+
+        var existing = await database.Schedules
+            .Where(schedule => schedule.DeviceId == device.Id)
+            .Select(schedule => (ScheduleId?)schedule.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (existing is not null)
+        {
+            device.AttachSchedule(existing.Value);
+            return;
+        }
+
+        var created = Schedule.Create(device.Id);
+        database.Schedules.Add(created);
+        device.AttachSchedule(created.Id);
     }
 
     private Task<Device?> FindAsync(Guid id, CancellationToken cancellationToken)

@@ -29,6 +29,7 @@ export class RenderDetailFeature {
     if (!renderResult.ok) {
       this.renderState.set({ status: 'failed', error: renderResult.error });
       this.imageState.set(IDLE);
+      this.toasts.showError(renderResult.error);
       return;
     }
     this.renderState.set({ status: 'loaded', value: renderResult.value });
@@ -40,11 +41,12 @@ export class RenderDetailFeature {
     if (generation !== this.generation) {
       return;
     }
-    this.imageState.set(
-      imageResult.ok
-        ? { status: 'loaded', value: imageResult.value }
-        : { status: 'failed', error: imageResult.error },
-    );
+    if (!imageResult.ok) {
+      this.imageState.set({ status: 'failed', error: imageResult.error });
+      this.toasts.showError(imageResult.error);
+      return;
+    }
+    this.imageState.set({ status: 'loaded', value: imageResult.value });
   }
 
   async renderNow(request: OnDemandRender): Promise<EntityId | undefined> {
@@ -55,7 +57,7 @@ export class RenderDetailFeature {
     const result = await this.repository.renderNow(request);
     this.renderingNowState.set(false);
     if (!result.ok) {
-      this.toasts.show({ kind: 'error', messageKey: `errors.${result.error.kind}` });
+      this.toasts.showError(result.error);
       return undefined;
     }
     this.toasts.show({ kind: 'success', messageKey: 'rendering.detail.toasts.rendered' });

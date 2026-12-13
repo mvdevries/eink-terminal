@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = join(ROOT, 'openapi', 'mgmt.json');
-const BASE = process.env['services__api__http__0'] ?? 'http://localhost:5080';
+const BASE = process.env['services__api__http__0'] ?? 'http://localhost:4304';
 const ADDRESS = process.argv[2] ?? `${BASE}/openapi/mgmt.json`;
 
 async function run() {

@@ -6,6 +6,7 @@ using EinkTerminal.Infrastructure.Apps.Packaging;
 using EinkTerminal.Infrastructure.Apps.Scripting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace EinkTerminal.Infrastructure.Apps.Extensions;
 
@@ -14,6 +15,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddEinkTerminalInfrastructureApps(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<AppsOptions>(configuration.GetSection(AppsOptions.SectionName));
+        services.AddSingleton<IPostConfigureOptions<AppsOptions>, ResolveRelativeAppsRoot>();
 
         services.AddSingleton<AppManifestValidator>();
         services.AddSingleton<IAppPackageStore, AppPackageStore>();

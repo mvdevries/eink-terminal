@@ -9,7 +9,7 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class JintDataScriptRunnerTests
 {
     private static readonly JsonDocument Settings = JsonDocument.Parse("{\"location\":\"Amsterdam\"}");
-    private static readonly Dictionary<string, string> Secrets = new() { ["apiKey"] = "secret123" };
+    private static readonly JsonDocument Secrets = JsonDocument.Parse("{\"apiKey\":\"secret123\"}");
     private static readonly string[] NoHosts = [];
 
     [Test]
@@ -268,7 +268,7 @@ public sealed class JintDataScriptRunnerTests
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
         var runner = new JintDataScriptRunner(Options.Create(options), http);
-        var secrets = new Dictionary<string, string> { ["token"] = "topsecret-value" };
+        var secrets = JsonDocument.Parse("{\"token\":\"topsecret-value\"}");
 
         var result = await runner.RunAsync(
             "function data(ctx){ return ctx.http.getJson('https://api.example.com/x', " +
@@ -285,4 +285,20 @@ public sealed class JintDataScriptRunnerTests
 
     private static JintDataScriptRunner Runner(AppsOptions options) =>
         new(Options.Create(options), new FakeAppDataHttpClient("{}"));
+
+    [Test]
+    public async Task given_a_dictionary_secret_when_run_then_the_script_can_walk_its_entries()
+    {
+        var runner = Runner(new AppsOptions());
+        var secrets = JsonDocument.Parse("{\"feeds\":{\"Work\":\"https://example.com/a.ics\",\"Home\":\"https://example.com/b.ics\"}}");
+
+        var result = await runner.RunAsync(
+            "function data(ctx){ return { names: Object.keys(ctx.secrets.feeds).join(',') }; }",
+            Settings,
+            secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.Value.RootElement.GetProperty("names").GetString()).IsEqualTo("Work,Home");
+    }
 }

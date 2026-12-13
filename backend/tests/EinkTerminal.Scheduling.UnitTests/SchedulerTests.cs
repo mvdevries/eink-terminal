@@ -22,6 +22,29 @@ public sealed class SchedulerTests
     }
 
     [Test]
+    public async Task given_a_block_until_midnight_when_resolving_in_the_last_minute_then_its_slide_is_active()
+    {
+        var plan = PlanWithSlides(new TimeOnly(18, 0), TimeOnly.MinValue, 3600, Rotation.Sequence, 1);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 23, 59, 30), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Slide);
+        await Assert.That(resolution.BlockId).IsEqualTo(plan.Blocks[0].Id);
+    }
+
+    [Test]
+    public async Task given_a_block_until_midnight_when_resolving_then_refresh_counts_down_to_midnight()
+    {
+        var plan = PlanWithSlides(new TimeOnly(18, 0), TimeOnly.MinValue, 86400, Rotation.Sequence, 1);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 23, 0), Settings);
+
+        await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.Clamp(3600));
+    }
+
+    [Test]
     public async Task given_time_inside_the_second_interval_when_resolving_then_the_second_sequence_slide_is_active()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);

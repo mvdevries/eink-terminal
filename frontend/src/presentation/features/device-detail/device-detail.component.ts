@@ -89,7 +89,7 @@ export class DeviceDetailComponent {
   protected readonly level = this.feature.level;
   protected readonly renaming = this.feature.renaming;
   protected readonly removing = this.feature.removing;
-  protected readonly actionError = this.feature.actionError;
+  protected readonly nameError = this.feature.nameError;
   protected readonly levels = LOG_LEVEL_FILTERS;
   protected readonly nameDraft = signal('');
   protected readonly confirmingDelete = signal(false);
@@ -104,23 +104,14 @@ export class DeviceDetailComponent {
     return state.status === 'failed' ? state.error.kind : 'unexpected';
   });
 
-  protected readonly logsErrorKind = computed(() => {
-    const state = this.logs();
-    return state.status === 'failed' ? state.error.kind : 'unexpected';
-  });
-
-  protected readonly actionErrorKey = computed(() => {
-    const error = this.actionError();
+  protected readonly nameErrorKey = computed(() => {
+    const error = this.nameError();
     if (error === undefined) {
       return undefined;
     }
-    if (error.code === 'device.name_required') {
-      return 'devices.detail.renameRequired';
-    }
-    if (error.code === 'device.name_too_long') {
-      return 'devices.detail.renameTooLong';
-    }
-    return `errors.${error.kind}`;
+    return error.code === 'device.name_too_long'
+      ? 'devices.detail.renameTooLong'
+      : 'devices.detail.renameRequired';
   });
 
   protected readonly title = computed(() => {

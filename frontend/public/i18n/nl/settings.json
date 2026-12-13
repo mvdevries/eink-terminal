@@ -36,5 +36,11 @@
   },
   "toasts": {
     "saved": "Instellingen opgeslagen"
+  },
+  "errors": {
+    "refreshInvalid": "De verversingstijden zijn niet geldig.",
+    "retentionInvalid": "De bewaartermijn is niet geldig.",
+    "idleMessageInvalid": "De tekst voor het rustscherm is niet geldig.",
+    "timeZoneInvalid": "Die tijdzone is onbekend."
   }
 }

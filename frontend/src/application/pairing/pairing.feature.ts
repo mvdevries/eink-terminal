@@ -11,6 +11,7 @@ import { ToastsFeature } from '../toasts/toasts.feature';
 export const PENDING_POLL_INTERVAL_MS = 5000;
 
 export const PAIRING_NAME_REQUIRED_ERROR: MgmtError = { kind: 'invalid', code: 'device.name_required' };
+const NAME_ERROR_CODES: readonly string[] = ['device.name_required', 'device.name_too_long'];
 
 @Injectable({ providedIn: 'root' })
 export class PairingFeature {
@@ -63,13 +64,21 @@ export class PairingFeature {
     const result = await this.devices.claim(id, trimmed);
     this.claimingState.set(false);
     if (!result.ok) {
-      this.claimErrorState.set(result.error);
+      this.showClaimFailure(result.error);
       return false;
     }
     this.claimedDeviceState.set(result.value);
     this.toasts.show({ kind: 'success', messageKey: 'devices.pair.toasts.claimed' });
     await this.loadPending();
     return true;
+  }
+
+  private showClaimFailure(error: MgmtError): void {
+    if (NAME_ERROR_CODES.includes(error.code)) {
+      this.claimErrorState.set(error);
+      return;
+    }
+    this.toasts.showError(error);
   }
 
   private isActive(): boolean {
@@ -86,11 +95,22 @@ export class PairingFeature {
     if (!this.active) {
       return;
     }
-    this.pendingDevicesState.set(
-      result.ok
-        ? { status: 'loaded', value: result.value.filter((device) => device.pairingStatus === 'pending') }
-        : { status: 'failed', error: result.error },
-    );
+    if (!result.ok) {
+      this.showPendingFailure(result.error);
+      return;
+    }
+    this.pendingDevicesState.set({
+      status: 'loaded',
+      value: result.value.filter((device) => device.pairingStatus === 'pending'),
+    });
+  }
+
+  private showPendingFailure(error: MgmtError): void {
+    const alreadyFailed = this.pendingDevicesState().status === 'failed';
+    this.pendingDevicesState.set({ status: 'failed', error });
+    if (!alreadyFailed) {
+      this.toasts.showError(error);
+    }
   }
 
   private schedulePoll(): void {

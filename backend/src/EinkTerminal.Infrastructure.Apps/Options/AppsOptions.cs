@@ -34,13 +34,13 @@ public sealed class AppsOptions
         ".map",
     ];
 
-    public int DataScriptTimeoutSeconds { get; set; } = 10;
+    public int DataScriptTimeoutSeconds { get; set; } = 30;
 
     public long DataScriptMaxOutputBytes { get; set; } = 256 * 1024;
 
-    public int DataScriptMaxStatements { get; set; } = 1_000_000;
+    public int DataScriptMaxStatements { get; set; } = 50_000_000;
 
-    public long DataScriptMemoryLimitBytes { get; set; } = 16 * 1024 * 1024;
+    public long DataScriptMemoryLimitBytes { get; set; } = 128 * 1024 * 1024;
 
     public int DataScriptMaxFetchResponseBytes { get; set; } = 1024 * 1024;
 

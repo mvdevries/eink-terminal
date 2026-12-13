@@ -1,10 +1,11 @@
 {
-  "invalid": "That input is not valid",
-  "unauthorized": "Sign-in required",
-  "forbidden": "Access denied",
-  "notFound": "Not found",
-  "conflict": "That conflicts with the current state",
-  "notImplemented": "Not available yet",
-  "unavailable": "The server is not reachable",
-  "unexpected": "Something went wrong"
+  "invalid": "That input is not valid. Check the details and try again.",
+  "unauthorized": "You are not signed in (anymore). Sign in again.",
+  "forbidden": "You do not have access to this.",
+  "notFound": "This item no longer exists. Refresh the page.",
+  "conflict": "This conflicts with the current state. Refresh the page and try again.",
+  "notImplemented": "This is not available yet.",
+  "unavailable": "The server is not reachable. Check that the server is running and try again.",
+  "unexpected": "Something went wrong on the server. Try again.",
+  "loadFailed": "This could not be loaded."
 }

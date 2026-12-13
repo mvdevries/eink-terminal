@@ -11,8 +11,9 @@
   processen of willekeurige netwerkbestemmingen; alleen de databronnen die het manifest toestaat.
   Valideer `app.json` en de bestandslijst bij import; weiger paden buiten de app.
 - **Secrets:** `ApiToken`, `AppSecret` en de DataProtection-sleutelring staan versleuteld in de DB.
-  De UI leest, bewaart, logt of verstuurt nooit een wachtwoord of secret. Log in een
-  productie-build geen gegevens uit verzoeken, de sessie of de RPC.
+  De UI leest, bewaart, logt of verstuurt nooit een wachtwoord of API-token. App-secrets mag de
+  beheer-UI wel ophalen en achter een oogje tonen (besluit G2-19); ze worden nooit gelogd of in
+  `localStorage` bewaard. Log in een productie-build geen gegevens uit verzoeken, de sessie of de RPC.
 - **Frontend:** nooit `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`,
   `new Function` of `DomSanitizer.bypassSecurityTrust*`, en nooit `[innerHTML]` binden. Maak van
   data nooit een link of een image-bron. Externe links krijgen `rel="noopener noreferrer"`. De

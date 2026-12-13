@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { FakeScheduleRepository, aBlock, aDayPlan } from '../schedule/scheduling-test-support';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
+import { ToastsFeature } from '../toasts/toasts.feature';
 import { AddSlideFeature, SlideDraft, settingsOf, slideInputOf, viewsForLayout } from './add-slide.feature';
 import { ViewOption } from './view-catalog';
 
@@ -124,7 +125,7 @@ describe('AddSlideFeature', () => {
     const added = await feature.add('plan-1', 'block-1', { layout: 'full', placements: {} }, OPTIONS);
 
     expect(added).toBe(false);
-    expect(feature.error()?.code).toBe('view_required');
+    expect(feature.viewRequired()).toBe(true);
     expect(repository.calls).not.toContain('addSlide');
   });
 
@@ -137,13 +138,17 @@ describe('AddSlideFeature', () => {
     expect(repository.dayPlans[0]?.blocks[0]?.slides.length).toBe(1);
   });
 
-  it('given a failing repository when adding then the error is kept', async () => {
+  it('given a failing repository when adding then the error is shown as a toast', async () => {
     repository.failure = { kind: 'unavailable', code: 'http_503' };
     const draft: SlideDraft = { layout: 'full', placements: { full: { viewId: 'full-view', settings: {} } } };
 
     const added = await feature.add('plan-1', 'block-1', draft, OPTIONS);
 
     expect(added).toBe(false);
-    expect(feature.error()?.kind).toBe('unavailable');
+    expect(feature.viewRequired()).toBe(false);
+    expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
+      kind: 'error',
+      messageKey: 'errors.unavailable',
+    });
   });
 });

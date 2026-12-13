@@ -51,6 +51,7 @@
     "backToSchedule": "Back to the schedule",
     "start": "Start",
     "end": "End",
+    "endHelp": "Choose 00:00 to run the block until midnight (24:00).",
     "validation": {
       "invalidStart": "Enter a valid start time",
       "invalidEnd": "Enter a valid end time",
@@ -113,6 +114,11 @@
     "unknown_day_plan": "That day plan does not belong to this schedule",
     "invalid_full_layout": "A full slide needs exactly one view",
     "invalid_split_layout": "A split slide needs a left and a right view",
-    "incomplete_order": "The slide order must list every slide exactly once"
+    "incomplete_order": "The slide order must list every slide exactly once",
+    "schedule_not_found": "This device has no schedule yet. Pair the device again to get a schedule.",
+    "schedule_not_loaded": "The schedule has not loaded yet. Wait a moment or refresh the page.",
+    "day_plan_not_found": "This day plan no longer exists. Refresh the page.",
+    "block_not_found": "This block no longer exists. Refresh the page.",
+    "slide_not_found": "This slide no longer exists. Refresh the page."
   }
 }

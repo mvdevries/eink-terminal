@@ -58,6 +58,8 @@ public sealed record ManifestData
     public int? Ttl { get; init; }
 
     public IReadOnlyList<string>? AllowedHosts { get; init; }
+
+    public IReadOnlyList<string>? AllowedHostSettings { get; init; }
 }
 
 internal static class AppManifestJson

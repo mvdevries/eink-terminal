@@ -4,6 +4,7 @@ import { MgmtError } from '../../domain/common/mgmt-error';
 import { EntityId } from '../../domain/common/values';
 import { AppRepository } from '../../domain/repositories/app-repository';
 import { IDLE, Loadable } from '../loadable';
+import { ToastsFeature } from '../toasts/toasts.feature';
 
 export interface ViewOption {
   readonly viewId: EntityId;
@@ -18,6 +19,7 @@ export interface ViewOption {
 @Injectable({ providedIn: 'root' })
 export class ViewCatalog {
   private readonly repository = inject(AppRepository);
+  private readonly toasts = inject(ToastsFeature);
   private readonly optionsState = signal<Loadable<readonly ViewOption[]>>(IDLE);
 
   readonly options: Signal<Loadable<readonly ViewOption[]>> = this.optionsState.asReadonly();
@@ -59,5 +61,6 @@ export class ViewCatalog {
 
   private fail(error: MgmtError): void {
     this.optionsState.set({ status: 'failed', error });
+    this.toasts.showError(error);
   }
 }

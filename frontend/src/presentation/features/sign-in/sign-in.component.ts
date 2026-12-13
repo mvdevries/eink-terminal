@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { signInErrorKey } from '../../../application/auth/auth-error-keys';
 import { AuthFeature } from '../../../application/auth/auth.feature';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { FieldComponent } from '../../design-system/field/field.component';
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
-import { LocalizedText } from '../../i18n/localized-text.service';
 
 @Component({
   selector: 'eink-sign-in',
@@ -18,16 +16,10 @@ import { LocalizedText } from '../../i18n/localized-text.service';
 export class SignInComponent {
   private readonly auth = inject(AuthFeature);
   private readonly router = inject(Router);
-  private readonly localized = inject(LocalizedText);
 
   protected readonly username = signal('');
   protected readonly password = signal('');
   protected readonly busy = this.auth.busy;
-
-  protected readonly serverError = computed(() => {
-    const error = this.auth.error();
-    return error === undefined ? undefined : this.localized.translate(signInErrorKey(error));
-  });
 
   constructor() {
     this.auth.clearError();

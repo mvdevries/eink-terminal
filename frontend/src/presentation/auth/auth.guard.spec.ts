@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
 import { Router, UrlTree } from '@angular/router';
 import { AuthRepository } from '../../domain/repositories/auth-repository';
 import { AuthStatus } from '../../domain/auth/auth-status';
@@ -12,7 +13,12 @@ describe('authGuard', () => {
 
   beforeEach(() => {
     repository = new FakeAuthRepository();
-    TestBed.configureTestingModule({ providers: [{ provide: AuthRepository, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthRepository, useValue: repository },
+        ...provideTestDoubles(createTestDoubles()),
+      ],
+    });
     router = TestBed.inject(Router);
   });
 
