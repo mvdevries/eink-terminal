@@ -27,4 +27,22 @@ public sealed class RenderFilenameTests
 
         await Assert.That(filename).IsEqualTo("view-abcdef12-0000000042");
     }
+
+    [Test]
+    public async Task Given_an_eleven_character_slug_when_building_then_the_slug_is_cut_to_ten_characters()
+    {
+        var filename = RenderFilename.Build("adventofcode", "abcdef1234567890", 1_700_000_000);
+
+        await Assert.That(filename).IsEqualTo("adventofco-abcdef12-1700000000");
+    }
+
+    [Test]
+    public async Task Given_a_long_slug_when_building_then_the_device_path_fits_the_spiffs_name_limit()
+    {
+        const int spiffsNameLimitWithoutTerminator = 31;
+
+        var filename = RenderFilename.Build("binnentemperatuur", "abcdef1234567890", 1_700_000_000);
+
+        await Assert.That(("/" + filename).Length <= spiffsNameLimitWithoutTerminator).IsTrue();
+    }
 }

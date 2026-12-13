@@ -5,7 +5,7 @@ namespace EinkTerminal.Application.Features.Rendering;
 
 public static class RenderFilename
 {
-    public const int MaxLength = 31;
+    public const int MaxLength = 30;
 
     private const int HashLength = 8;
     private const int TimestampLength = 10;
