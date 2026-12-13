@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISlideDataSource, AppSlideDataSource>();
         services.AddScoped<IRenderPlan, RenderPlan>();
         services.AddScoped<ISlideComposer, SlideComposer>();
+        services.AddScoped<IStandaloneViewSource, StandaloneViewSource>();
         services.TryAddSingleton<IRenderPlan, EmptyRenderPlan>();
         services.TryAddSingleton<ISlideComposer, EmptySlideComposer>();
 

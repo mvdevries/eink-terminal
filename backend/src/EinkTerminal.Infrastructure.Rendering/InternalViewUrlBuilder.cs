@@ -1,5 +1,6 @@
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Application.Options;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Scheduling;
 using Microsoft.Extensions.Options;
 
@@ -23,6 +24,12 @@ public sealed class InternalViewUrlBuilder(IOptions<EinkTerminalOptions> options
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(_baseUri, $"/internal/apps/{Uri.EscapeDataString(slug)}/{EscapePath(entry)}?slide={slideId.Value}&position={position}");
+
+    public Uri ForView(ViewId viewId) =>
+        new(_baseUri, $"/internal/render/views/{viewId.Value}");
+
+    public Uri ForStandaloneAppView(string slug, string entry, ViewId viewId) =>
+        new(_baseUri, $"/internal/apps/{Uri.EscapeDataString(slug)}/{EscapePath(entry)}?view={viewId.Value}");
 
     private static string EscapePath(string entry) =>
         string.Join('/', entry.Split('/').Select(Uri.EscapeDataString));

@@ -1,7 +1,9 @@
 using System.Text.Json;
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Application.Features.Scheduling;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Devices;
+using EinkTerminal.Domain.Rendering;
 using EinkTerminal.Domain.Scheduling;
 using EinkTerminal.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +16,7 @@ public sealed class RenderPlan(
     SlideResolver slideResolver,
     IInternalViewUrlBuilder urlBuilder,
     ISlideDataSource dataSource,
+    IStandaloneViewSource standaloneViews,
     TimeProvider timeProvider) : IRenderPlan
 {
     public async Task<IReadOnlyList<RenderTarget>> GetCurrentAndNextAsync(CancellationToken cancellationToken)
@@ -26,7 +29,53 @@ public sealed class RenderPlan(
             .ToListAsync(cancellationToken);
 
         var slides = await CollectSlidesAsync(deviceIds, now, cancellationToken);
-        return await BuildTargetsAsync(slides, cancellationToken);
+        var slideTargets = await BuildTargetsAsync(slides, cancellationToken);
+        var quickCycleTargets = await BuildQuickCycleTargetsAsync(deviceIds, cancellationToken);
+        return [.. slideTargets, .. quickCycleTargets];
+    }
+
+    private async Task<IReadOnlyList<RenderTarget>> BuildQuickCycleTargetsAsync(
+        IReadOnlyList<DeviceId> deviceIds,
+        CancellationToken cancellationToken)
+    {
+        var targets = new List<RenderTarget>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var viewId in await QuickCycleViewIdsAsync(deviceIds, cancellationToken))
+        {
+            var standalone = await standaloneViews.ResolveAsync(viewId, refreshData: true, cancellationToken);
+            if (standalone is null)
+            {
+                continue;
+            }
+
+            var target = ViewCompositionFactory.ToTarget(standalone.View, urlBuilder.ForView(viewId), standalone.Data);
+            if (seen.Add(target.ContentKey) && !await IsRenderedAsync(target, cancellationToken))
+            {
+                targets.Add(target);
+            }
+        }
+
+        return targets;
+    }
+
+    private async Task<IReadOnlyList<ViewId>> QuickCycleViewIdsAsync(
+        IReadOnlyList<DeviceId> deviceIds,
+        CancellationToken cancellationToken)
+    {
+        var cycles = await context.QuickCycles
+            .AsNoTracking()
+            .Where(cycle => cycle.Enabled && deviceIds.Contains(cycle.DeviceId))
+            .ToListAsync(cancellationToken);
+        return cycles.SelectMany(cycle => cycle.OrderedViewIds()).Distinct().ToList();
+    }
+
+    private Task<bool> IsRenderedAsync(RenderTarget target, CancellationToken cancellationToken)
+    {
+        var contentHash = ContentHash.Compute(target.ContentKey);
+        return context.Renders
+            .AsNoTracking()
+            .AnyAsync(render => render.Status == RenderStatus.Ok && render.ContentHash == contentHash, cancellationToken);
     }
 
     private async Task<IReadOnlyDictionary<SlideId, Slide>> CollectSlidesAsync(

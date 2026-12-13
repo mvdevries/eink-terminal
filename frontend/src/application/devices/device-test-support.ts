@@ -8,6 +8,7 @@ import { RenderRepository } from '../../domain/repositories/render-repository';
 import { SettingsRepository } from '../../domain/repositories/settings-repository';
 import { Settings } from '../../domain/settings/settings';
 import { Render, RenderPage } from '../../domain/rendering/render';
+import { quickCycleProviders } from '../quick-cycle/quick-cycle-test-support';
 
 export const UNAVAILABLE: MgmtError = { kind: 'unavailable', code: 'unavailable' };
 
@@ -171,5 +172,6 @@ export function repositoryProviders(
     { provide: DeviceRepository, useValue: devices },
     { provide: RenderRepository, useValue: new FakeRenderRepository() },
     { provide: SettingsRepository, useValue: settings },
+    ...quickCycleProviders(),
   ];
 }

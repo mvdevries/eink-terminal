@@ -107,6 +107,8 @@
           </eink-panel>
         </eink-section>
 
+        <eink-quick-cycle-section [deviceId]="current.id" />
+
         <eink-section [heading]="t('devices.detail.logs.heading')">
           <div class="filter">
             <label class="label" for="log-level">{{ t('devices.detail.logs.filter') }}</label>

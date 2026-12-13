@@ -28,6 +28,8 @@ public sealed class DeviceHeaders
 
     public string? Signature => Get("X-Signature");
 
+    public string? UpdateSource => Get("Update-Source");
+
     public static DeviceHeaders From(IEnumerable<KeyValuePair<string, string?>> headers)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

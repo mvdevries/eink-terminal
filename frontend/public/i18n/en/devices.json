@@ -77,6 +77,38 @@
       "removed": "Device deleted"
     }
   },
+  "quickCycle": {
+    "heading": "Button cycle",
+    "count": "{{count}} of {{max}}",
+    "description": "Press the button on the device to page through these screens. After the return time, the device goes back to its schedule.",
+    "enabled": "Use the button cycle",
+    "enabledHelp": "When off, a button press does nothing special",
+    "empty": "No screens yet. Pick a screen below to start the cycle.",
+    "listLabel": "Screens in the button cycle, in order",
+    "drag": "Drag screen {{position}}",
+    "unknownView": "Screen no longer available",
+    "remove": "Remove",
+    "removeLabel": "Remove screen {{position}}",
+    "add": "Add a screen",
+    "choose": "Choose a screen",
+    "fullHint": "The cycle holds at most {{max}} screens. Remove one to add another.",
+    "noChoices": "Every screen is already in the cycle, or no app is installed yet.",
+    "timeout": "Return time (seconds)",
+    "timeoutHelp": "Between {{min}} and {{max}} seconds after the last press",
+    "timeoutOutOfRange": "Enter a whole number between {{min}} and {{max}}",
+    "save": "Save",
+    "loading": "Loading the button cycle",
+    "retry": "Try again",
+    "toasts": {
+      "saved": "Button cycle saved"
+    },
+    "errors": {
+      "tooManyViews": "The button cycle holds at most 20 screens.",
+      "duplicateViews": "A screen can be in the button cycle only once.",
+      "timeoutOutOfRange": "The return time must be between 10 and 600 seconds.",
+      "viewNotFound": "One of the screens no longer exists. Remove it and save again."
+    }
+  },
   "pair": {
     "title": "Pair a device",
     "breadcrumbLabel": "Breadcrumb",

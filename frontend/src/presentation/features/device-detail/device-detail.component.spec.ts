@@ -80,6 +80,13 @@ describe('DeviceDetailComponent', () => {
     expect(element.querySelector('eink-pill')).not.toBeNull();
   });
 
+  it('given a known device when rendered then the button cycle section shows', async () => {
+    await render('d1');
+
+    expect(element.querySelector('eink-quick-cycle-section')).not.toBeNull();
+    expect(element.querySelector('#quick-cycle-timeout')).not.toBeNull();
+  });
+
   it('given a known device when rendered then the logs show newest first', async () => {
     await render('d1');
 
@@ -90,7 +97,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given a chosen log level when filtered then only matching lines show', async () => {
     await render('d1');
-    const select = element.querySelector<HTMLSelectElement>('select')!;
+    const select = element.querySelector<HTMLSelectElement>('#log-level')!;
 
     select.value = 'info';
     select.dispatchEvent(new Event('change'));
@@ -103,7 +110,7 @@ describe('DeviceDetailComponent', () => {
 
   it('given a level without lines when filtered then the empty text shows', async () => {
     await render('d1');
-    const select = element.querySelector<HTMLSelectElement>('select')!;
+    const select = element.querySelector<HTMLSelectElement>('#log-level')!;
 
     select.value = 'warn';
     select.dispatchEvent(new Event('change'));

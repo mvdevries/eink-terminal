@@ -18,7 +18,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213192951_MultipleDayPlansPerWeekday";
+    public override string LastMigrationId => "20261213205557_AddQuickCycle";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -324,6 +324,40 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                 b.ToTable("DeviceLogs");
             });
 
+        modelBuilder.Entity("EinkTerminal.Domain.Devices.QuickCycle", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("DeviceId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Index")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("LastPressAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("ModifiedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("TimeoutSeconds")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceId")
+                    .IsUnique();
+
+                b.ToTable("QuickCycles");
+            });
+
         modelBuilder.Entity("EinkTerminal.Domain.Identity.ApiToken", b =>
             {
                 b.Property<Guid>("Id")
@@ -586,6 +620,56 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("DeviceId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("EinkTerminal.Domain.Devices.QuickCycle", b =>
+            {
+                b.HasOne("EinkTerminal.Domain.Devices.Device", null)
+                    .WithOne()
+                    .HasForeignKey("EinkTerminal.Domain.Devices.QuickCycle", "DeviceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsMany("EinkTerminal.Domain.Devices.QuickCycleView", "Views", b1 =>
+                    {
+                        b1.Property<Guid>("Id")
+                            .HasColumnType("uuid");
+
+                        b1.Property<DateTimeOffset>("CreatedAt")
+                            .HasColumnType("timestamp with time zone");
+
+                        b1.Property<DateTimeOffset>("ModifiedAt")
+                            .HasColumnType("timestamp with time zone");
+
+                        b1.Property<int>("Order")
+                            .HasColumnType("integer");
+
+                        b1.Property<Guid>("QuickCycleId")
+                            .HasColumnType("uuid");
+
+                        b1.Property<Guid>("ViewId")
+                            .HasColumnType("uuid");
+
+                        b1.HasKey("Id");
+
+                        b1.HasIndex("ViewId");
+
+                        b1.HasIndex("QuickCycleId", "ViewId")
+                            .IsUnique();
+
+                        b1.ToTable("QuickCycleViews");
+
+                        b1.WithOwner()
+                            .HasForeignKey("QuickCycleId");
+
+                        b1.HasOne("EinkTerminal.Domain.Apps.View", null)
+                            .WithMany()
+                            .HasForeignKey("ViewId")
+                            .OnDelete(DeleteBehavior.Cascade)
+                            .IsRequired();
+                    });
+
+                b.Navigation("Views");
             });
 
         modelBuilder.Entity("EinkTerminal.Domain.Rendering.Render", b =>

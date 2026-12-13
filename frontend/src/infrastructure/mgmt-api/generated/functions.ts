@@ -71,6 +71,10 @@ export type { GetDeviceLogs$Params as GetDeviceLogs$Params } from './fn/devices/
 export { getDeviceLogs as getDeviceLogs } from './fn/devices/get-device-logs';
 export type { GetCurrentDisplay$Params as GetCurrentDisplay$Params } from './fn/devices/get-current-display';
 export { getCurrentDisplay as getCurrentDisplay } from './fn/devices/get-current-display';
+export type { GetQuickCycle$Params as GetQuickCycle$Params } from './fn/devices/get-quick-cycle';
+export { getQuickCycle as getQuickCycle } from './fn/devices/get-quick-cycle';
+export type { UpdateQuickCycle$Params as UpdateQuickCycle$Params } from './fn/devices/update-quick-cycle';
+export { updateQuickCycle as updateQuickCycle } from './fn/devices/update-quick-cycle';
 export type { GetApps$Params as GetApps$Params } from './fn/apps/get-apps';
 export { getApps as getApps } from './fn/apps/get-apps';
 export type { UploadApp$Params as UploadApp$Params } from './fn/apps/upload-app';

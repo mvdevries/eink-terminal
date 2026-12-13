@@ -14,3 +14,13 @@ Feature: Overview and device detail
     When I open the address "/device/device-one"
     And I rename the device to "Kitchen"
     Then I see the heading "Kitchen"
+
+  Scenario: Set up the button cycle on the device detail screen
+    Given a paired device named "Living room"
+    When I open the address "/device/device-one"
+    And I turn on "Use the button cycle"
+    And I add the screen "Weather · Today" to the button cycle
+    And I add the screen "Clock · Large" to the button cycle
+    And I press "Save"
+    Then I see the text "Button cycle saved"
+    And the button cycle shows "Weather · Today" then "Clock · Large"

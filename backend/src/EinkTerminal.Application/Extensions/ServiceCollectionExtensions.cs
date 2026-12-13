@@ -2,6 +2,7 @@ using EinkTerminal.Application.Features.Apps;
 using EinkTerminal.Application.Features.Devices;
 using EinkTerminal.Application.Features.Identity;
 using EinkTerminal.Application.Features.Platform;
+using EinkTerminal.Application.Features.QuickCycles;
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Application.Features.Scheduling;
 using EinkTerminal.Application.Options;
@@ -22,6 +23,7 @@ public static class ServiceCollectionExtensions
         return services
             .AddIdentityFeatures()
             .AddDevicesFeatures()
+            .AddQuickCycleFeatures()
             .AddSchedulingFeatures()
             .AddAppsFeatures()
             .AddRenderingFeatures()

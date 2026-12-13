@@ -30,6 +30,18 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [Arguments("Update-Source")]
+    [Arguments("Update_Source")]
+    [Arguments("update-source")]
+    [Arguments("UPDATE_SOURCE")]
+    public async Task Given_an_update_source_header_in_any_casing_when_read_then_the_wake_reason_is_found(string name)
+    {
+        var headers = DeviceHeaders.From([Header(name, "EXT1")]);
+
+        await Assert.That(headers.UpdateSource).IsEqualTo("EXT1");
+    }
+
+    [Test]
     [Arguments("ID")]
     [Arguments("Id")]
     [Arguments("id")]

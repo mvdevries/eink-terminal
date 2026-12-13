@@ -1187,6 +1187,76 @@
         }
       }
     },
+    "/mgmt/devices/{deviceId}/quick-cycle": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "GetQuickCycle",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickCycleResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Devices"
+        ],
+        "operationId": "UpdateQuickCycle",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuickCycleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickCycleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mgmt/apps": {
       "get": {
         "tags": [
@@ -2075,6 +2145,30 @@
           "claimed"
         ]
       },
+      "QuickCycleResponse": {
+        "required": [
+          "enabled",
+          "viewIds",
+          "timeoutSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "viewIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RenameDayPlanRequest": {
         "required": [
           "name"
@@ -2598,6 +2692,33 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateQuickCycleRequest": {
+        "required": [
+          "enabled",
+          "viewIds",
+          "timeoutSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "viewIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

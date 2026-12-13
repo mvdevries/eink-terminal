@@ -35,11 +35,14 @@ public static class SlideCompositionFactory
     private static JsonDocument? DataAt(IReadOnlyList<JsonDocument> data, int index) =>
         index < data.Count ? data[index] : null;
 
-    private static string ContentHashOf(SlidePlacement placement, JsonDocument? data)
+    public static string SettingsAndDataHash(JsonDocument settings, JsonDocument? data)
     {
-        var settingsHash = SlideSettings.Hash(placement.EffectiveSettings);
+        var settingsHash = SlideSettings.Hash(settings);
         return data is null ? settingsHash : $"{settingsHash}:{ContentHash.Compute(data.RootElement.GetRawText())}";
     }
+
+    private static string ContentHashOf(SlidePlacement placement, JsonDocument? data) =>
+        SettingsAndDataHash(placement.EffectiveSettings, data);
 
     private static RenderTarget ToSplitTarget(ResolvedSlide slide, Uri slideUrl, IReadOnlyList<JsonDocument> data)
     {

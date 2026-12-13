@@ -37,6 +37,7 @@ import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { TableColumn, TableComponent } from '../../design-system/table/table.component';
+import { QuickCycleSectionComponent } from './quick-cycle/quick-cycle-section.component';
 
 export const LOG_LEVEL_FILTERS: readonly LogLevelFilter[] = ['all', 'info', 'warn', 'error'];
 
@@ -66,6 +67,7 @@ export interface DetailStat {
     PageHeaderComponent,
     PanelComponent,
     PillComponent,
+    QuickCycleSectionComponent,
     SectionComponent,
     TableComponent,
   ],

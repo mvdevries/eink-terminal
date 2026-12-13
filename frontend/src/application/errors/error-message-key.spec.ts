@@ -42,6 +42,17 @@ describe('errorMessageKey', () => {
     expect(key).toBe('devices.errors.alreadyClaimed');
   });
 
+  it.each([
+    ['quick_cycle.too_many_views', 'devices.quickCycle.errors.tooManyViews'],
+    ['quick_cycle.duplicate_views', 'devices.quickCycle.errors.duplicateViews'],
+    ['quick_cycle.timeout_out_of_range', 'devices.quickCycle.errors.timeoutOutOfRange'],
+    ['quick_cycle.view_not_found', 'devices.quickCycle.errors.viewNotFound'],
+  ])('given the quick-cycle code %s when mapped then the key %s is used', (code, expected) => {
+    const key = errorMessageKey(errorOf('invalid', code));
+
+    expect(key).toBe(expected);
+  });
+
   it('given a render code when mapped then the rendering key is used', () => {
     const key = errorMessageKey(errorOf('invalid', 'render.system_view_unavailable'));
 

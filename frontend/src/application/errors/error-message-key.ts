@@ -61,6 +61,13 @@ const DEVICE_CODE_KEYS: Readonly<Record<string, string>> = {
   'device.name_too_long': 'devices.errors.nameTooLong',
 };
 
+const QUICK_CYCLE_CODE_KEYS: Readonly<Record<string, string>> = {
+  'quick_cycle.too_many_views': 'devices.quickCycle.errors.tooManyViews',
+  'quick_cycle.duplicate_views': 'devices.quickCycle.errors.duplicateViews',
+  'quick_cycle.timeout_out_of_range': 'devices.quickCycle.errors.timeoutOutOfRange',
+  'quick_cycle.view_not_found': 'devices.quickCycle.errors.viewNotFound',
+};
+
 const RENDERING_CODE_KEYS: Readonly<Record<string, string>> = {
   'render.not_found': 'rendering.errors.notFound',
   'render.image_not_found': 'rendering.errors.imageNotFound',
@@ -92,6 +99,7 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   ...APP_CODE_KEYS,
   ...SCHEDULING_CODE_KEYS,
   ...DEVICE_CODE_KEYS,
+  ...QUICK_CYCLE_CODE_KEYS,
   ...RENDERING_CODE_KEYS,
   ...SETTINGS_CODE_KEYS,
 };

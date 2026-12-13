@@ -16,6 +16,10 @@ public sealed class DeviceIdConverter() : ValueConverter<DeviceId, Guid>(id => i
 
 public sealed class DeviceLogIdConverter() : ValueConverter<DeviceLogId, Guid>(id => id.Value, value => new DeviceLogId(value));
 
+public sealed class QuickCycleIdConverter() : ValueConverter<QuickCycleId, Guid>(id => id.Value, value => new QuickCycleId(value));
+
+public sealed class QuickCycleViewIdConverter() : ValueConverter<QuickCycleViewId, Guid>(id => id.Value, value => new QuickCycleViewId(value));
+
 public sealed class ScheduleIdConverter() : ValueConverter<ScheduleId, Guid>(id => id.Value, value => new ScheduleId(value));
 
 public sealed class ScheduleDayIdConverter() : ValueConverter<ScheduleDayId, Guid>(id => id.Value, value => new ScheduleDayId(value));

@@ -1,4 +1,5 @@
 using EinkTerminal.Application.Features.Rendering;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Scheduling;
 
 namespace EinkTerminal.Application.UnitTests.Support;
@@ -21,6 +22,12 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(BaseUri, $"internal/apps/{slug}/{entry}?slide={slideId.Value}&position={position}");
+
+    public Uri ForView(ViewId viewId) =>
+        new(BaseUri, $"internal/render/views/{viewId.Value}");
+
+    public Uri ForStandaloneAppView(string slug, string entry, ViewId viewId) =>
+        new(BaseUri, $"internal/apps/{slug}/{entry}?view={viewId.Value}");
 }
 
 public static class SlidePlan

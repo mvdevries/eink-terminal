@@ -20,7 +20,7 @@ public sealed class SystemViewRenderResolver(
         var contentKey = SystemViewContentKey(url);
         var contentHash = ContentHash.Compute(contentKey);
 
-        var cached = await FindCachedAsync(contentHash, cancellationToken);
+        var cached = await ReusableRender.FindAsync(repository, imageStore, contentHash, cancellationToken);
         if (cached is not null)
         {
             return cached;
@@ -31,24 +31,6 @@ public sealed class SystemViewRenderResolver(
         return render.Status == RenderStatus.Ok
             ? render
             : RenderErrors.SystemViewUnavailable;
-    }
-
-    private async Task<Render?> FindCachedAsync(string contentHash, CancellationToken cancellationToken)
-    {
-        var existing = await repository.FindFirstOkByContentHashAsync(contentHash, cancellationToken);
-        if (existing?.ImagePath is not { } imagePath)
-        {
-            return null;
-        }
-
-        var stream = await imageStore.OpenReadAsync(imagePath, cancellationToken);
-        if (stream is null)
-        {
-            return null;
-        }
-
-        await stream.DisposeAsync();
-        return existing;
     }
 
     private static string SystemViewContentKey(Uri url) => $"{url}|{Width}x{Height}|v{TemplateVersion}|e{RenderEncoding.Version}";

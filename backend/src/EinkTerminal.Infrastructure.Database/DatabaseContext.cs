@@ -16,6 +16,7 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<DeviceLog> DeviceLogs => Set<DeviceLog>();
+    public DbSet<QuickCycle> QuickCycles => Set<QuickCycle>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
     public DbSet<DayPlan> DayPlans => Set<DayPlan>();
     public DbSet<App> Apps => Set<App>();
@@ -30,6 +31,8 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
         configurationBuilder.Properties<ApiTokenId>().HaveConversion<ApiTokenIdConverter>();
         configurationBuilder.Properties<DeviceId>().HaveConversion<DeviceIdConverter>();
         configurationBuilder.Properties<DeviceLogId>().HaveConversion<DeviceLogIdConverter>();
+        configurationBuilder.Properties<QuickCycleId>().HaveConversion<QuickCycleIdConverter>();
+        configurationBuilder.Properties<QuickCycleViewId>().HaveConversion<QuickCycleViewIdConverter>();
         configurationBuilder.Properties<ScheduleId>().HaveConversion<ScheduleIdConverter>();
         configurationBuilder.Properties<ScheduleDayId>().HaveConversion<ScheduleDayIdConverter>();
         configurationBuilder.Properties<DayPlanId>().HaveConversion<DayPlanIdConverter>();

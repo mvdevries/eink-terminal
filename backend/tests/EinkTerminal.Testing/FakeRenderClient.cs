@@ -9,9 +9,16 @@ public sealed class FakeRenderClient : IRenderClient
 
     public List<(Uri Url, int Width, int Height)> Calls { get; } = [];
 
+    public bool Fails { get; set; }
+
     public Task<RenderedImage> RenderAsync(Uri url, int width, int height, CancellationToken cancellationToken)
     {
         Calls.Add((url, width, height));
+        if (Fails)
+        {
+            throw new InvalidOperationException("render worker unavailable");
+        }
+
         return Task.FromResult(new RenderedImage(OnePixelPng, 1));
     }
 }

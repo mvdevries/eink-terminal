@@ -77,6 +77,38 @@
       "removed": "Apparaat verwijderd"
     }
   },
+  "quickCycle": {
+    "heading": "Knopcyclus",
+    "count": "{{count}} van {{max}}",
+    "description": "Met de knop op het apparaat blader je door deze schermen. Na de terugkeertijd gaat het apparaat terug naar de planning.",
+    "enabled": "Knopcyclus gebruiken",
+    "enabledHelp": "Staat hij uit, dan doet een druk op de knop niets bijzonders",
+    "empty": "Nog geen schermen. Kies hieronder een scherm om de cyclus te beginnen.",
+    "listLabel": "Schermen in de knopcyclus, op volgorde",
+    "drag": "Scherm {{position}} verslepen",
+    "unknownView": "Scherm bestaat niet meer",
+    "remove": "Verwijderen",
+    "removeLabel": "Scherm {{position}} verwijderen",
+    "add": "Scherm toevoegen",
+    "choose": "Kies een scherm",
+    "fullHint": "De cyclus bevat hooguit {{max}} schermen. Verwijder er een om een ander toe te voegen.",
+    "noChoices": "Alle schermen staan al in de cyclus, of er is nog geen app geïnstalleerd.",
+    "timeout": "Terugkeertijd (seconden)",
+    "timeoutHelp": "Tussen {{min}} en {{max}} seconden na de laatste druk",
+    "timeoutOutOfRange": "Vul een heel getal tussen {{min}} en {{max}} in",
+    "save": "Opslaan",
+    "loading": "Knopcyclus laden",
+    "retry": "Opnieuw proberen",
+    "toasts": {
+      "saved": "Knopcyclus opgeslagen"
+    },
+    "errors": {
+      "tooManyViews": "De knopcyclus bevat hooguit 20 schermen.",
+      "duplicateViews": "Een scherm kan maar één keer in de knopcyclus staan.",
+      "timeoutOutOfRange": "De terugkeertijd moet tussen 10 en 600 seconden liggen.",
+      "viewNotFound": "Een van de schermen bestaat niet meer. Verwijder het en sla opnieuw op."
+    }
+  },
   "pair": {
     "title": "Apparaat koppelen",
     "breadcrumbLabel": "Kruimelpad",

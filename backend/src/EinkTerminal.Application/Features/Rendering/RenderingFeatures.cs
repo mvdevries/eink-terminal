@@ -8,6 +8,7 @@ public static class RenderingFeatures
     {
         services.AddScoped<IRenderPipeline, RenderPipeline>();
         services.AddScoped<SystemViewRenderResolver>();
+        services.AddScoped<ViewRenderResolver>();
         services.AddScoped<IRenderCatalog, RenderCatalog>();
         services.AddScoped<RenderPlanner>();
         services.AddScoped<RetentionCleaner>();

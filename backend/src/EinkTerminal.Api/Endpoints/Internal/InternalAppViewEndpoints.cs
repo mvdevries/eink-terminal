@@ -1,5 +1,6 @@
 using EinkTerminal.Application.Features.Apps;
 using EinkTerminal.Application.Features.Rendering;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Scheduling;
 
 namespace EinkTerminal.Api.Endpoints.Internal;
@@ -17,8 +18,10 @@ public sealed class InternalAppViewEndpoints : IEndpoint
         string path,
         Guid? slide,
         ViewPosition? position,
+        Guid? view,
         IAppFileProvider fileProvider,
         ISlideComposer composer,
+        IStandaloneViewSource viewSource,
         CancellationToken cancellationToken)
     {
         var file = fileProvider.Resolve(slug, path);
@@ -27,12 +30,12 @@ public sealed class InternalAppViewEndpoints : IEndpoint
             return Results.NotFound();
         }
 
-        if (slide is null || position is null || !IsHtml(file.ContentType))
+        if (!IsHtml(file.ContentType))
         {
             return Results.File(file.AbsolutePath, file.ContentType);
         }
 
-        var payload = await ResolvePayloadAsync(composer, new SlideId(slide.Value), position.Value, cancellationToken);
+        var payload = await ResolvePayloadAsync(composer, viewSource, slide, position, view, cancellationToken);
         if (payload is null)
         {
             return Results.File(file.AbsolutePath, file.ContentType);
@@ -42,14 +45,43 @@ public sealed class InternalAppViewEndpoints : IEndpoint
         return Results.Content(AppViewHtml.Inject(document, payload), "text/html; charset=utf-8");
     }
 
-    private static async Task<string?> ResolvePayloadAsync(
+    private static Task<string?> ResolvePayloadAsync(
+        ISlideComposer composer,
+        IStandaloneViewSource viewSource,
+        Guid? slide,
+        ViewPosition? position,
+        Guid? view,
+        CancellationToken cancellationToken)
+    {
+        if (slide is not null && position is not null)
+        {
+            return ResolveSlidePayloadAsync(composer, new SlideId(slide.Value), position.Value, cancellationToken);
+        }
+
+        return view is not null
+            ? ResolveViewPayloadAsync(viewSource, new ViewId(view.Value), cancellationToken)
+            : Task.FromResult<string?>(null);
+    }
+
+    private static async Task<string?> ResolveSlidePayloadAsync(
         ISlideComposer composer,
         SlideId slideId,
         ViewPosition position,
         CancellationToken cancellationToken)
     {
         var model = await composer.ComposeAsync(slideId, cancellationToken);
-        return model?.Views.FirstOrDefault(view => view.Position == position)?.SettingsJson;
+        return model?.Views.FirstOrDefault(candidate => candidate.Position == position)?.SettingsJson;
+    }
+
+    private static async Task<string?> ResolveViewPayloadAsync(
+        IStandaloneViewSource viewSource,
+        ViewId viewId,
+        CancellationToken cancellationToken)
+    {
+        var standalone = await viewSource.ResolveAsync(viewId, refreshData: false, cancellationToken);
+        return standalone is null
+            ? null
+            : SlideSettingsPayload.Build(standalone.View.EffectiveSettings, standalone.Data);
     }
 
     private static bool IsHtml(string contentType) =>

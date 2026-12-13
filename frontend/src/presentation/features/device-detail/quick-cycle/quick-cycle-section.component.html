@@ -1,0 +1,120 @@
+<ng-container *transloco="let t">
+  <eink-section
+    [heading]="t('devices.quickCycle.heading')"
+    [meta]="t('devices.quickCycle.count', { count: rows().length, max: maxViews })"
+  >
+    <p class="hint">{{ t('devices.quickCycle.description') }}</p>
+    @switch (saved().status) {
+      @case ('failed') {
+        <eink-panel>
+          <div class="row">
+            <p class="hint">{{ t('errors.loadFailed') }}</p>
+            <eink-button (activated)="retry()">{{ t('devices.quickCycle.retry') }}</eink-button>
+          </div>
+        </eink-panel>
+      }
+      @case ('loaded') {
+        <eink-panel>
+          <form class="form" (submit)="save($event)">
+            <eink-choice
+              [label]="t('devices.quickCycle.enabled')"
+              [description]="t('devices.quickCycle.enabledHelp')"
+              [checked]="draft().enabled"
+              (checkedChange)="setEnabled($event)"
+            />
+
+            @if (rows().length === 0) {
+              <p class="empty" data-testid="quick-cycle-empty" role="status">
+                {{ t('devices.quickCycle.empty') }}
+              </p>
+            } @else {
+              <ol
+                class="views"
+                cdkDropList
+                [cdkDropListData]="rows()"
+                [attr.aria-label]="t('devices.quickCycle.listLabel')"
+                (cdkDropListDropped)="dropView($event)"
+              >
+                @for (row of rows(); track row.viewId) {
+                  <li class="view" cdkDrag [cdkDragDisabled]="saving()">
+                    <button
+                      type="button"
+                      class="handle"
+                      cdkDragHandle
+                      [attr.aria-label]="t('devices.quickCycle.drag', { position: row.position })"
+                      [attr.title]="t('devices.quickCycle.drag', { position: row.position })"
+                    >
+                      <svg class="grip" viewBox="0 0 12 18" aria-hidden="true" focusable="false">
+                        <circle cx="3" cy="3" r="1.5" />
+                        <circle cx="9" cy="3" r="1.5" />
+                        <circle cx="3" cy="9" r="1.5" />
+                        <circle cx="9" cy="9" r="1.5" />
+                        <circle cx="3" cy="15" r="1.5" />
+                        <circle cx="9" cy="15" r="1.5" />
+                      </svg>
+                    </button>
+                    <span class="position">{{ row.positionLabel }}</span>
+                    <span class="name">{{ row.label ?? t('devices.quickCycle.unknownView') }}</span>
+                    <button
+                      type="button"
+                      class="remove"
+                      [attr.aria-label]="t('devices.quickCycle.removeLabel', { position: row.position })"
+                      (click)="removeView(row)"
+                    >
+                      {{ t('devices.quickCycle.remove') }}
+                    </button>
+                  </li>
+                }
+              </ol>
+            }
+
+            <eink-field
+              controlId="quick-cycle-add"
+              [label]="t('devices.quickCycle.add')"
+              [helpText]="addHintKey() ? t(addHintKey() ?? '', { max: maxViews }) : undefined"
+            >
+              <select
+                id="quick-cycle-add"
+                class="control"
+                [disabled]="addDisabled()"
+                (change)="addView($event)"
+              >
+                <option value="" selected>{{ t('devices.quickCycle.choose') }}</option>
+                @for (choice of choices(); track choice.viewId) {
+                  <option [value]="choice.viewId">{{ choice.label }}</option>
+                }
+              </select>
+            </eink-field>
+
+            <eink-field
+              controlId="quick-cycle-timeout"
+              [label]="t('devices.quickCycle.timeout')"
+              [helpText]="t('devices.quickCycle.timeoutHelp', timeoutRange)"
+              [errorText]="timeoutErrorKey() ? t(timeoutErrorKey() ?? '', timeoutRange) : undefined"
+            >
+              <input
+                id="quick-cycle-timeout"
+                class="control timeout"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                [min]="minTimeout"
+                [max]="maxTimeout"
+                [value]="draft().timeoutSeconds"
+                [attr.aria-invalid]="timeoutErrorKey() ? 'true' : null"
+                (input)="updateTimeout($event)"
+              />
+            </eink-field>
+
+            <eink-button type="submit" variant="primary" [disabled]="!canSave()" [busy]="saving()">
+              {{ t('devices.quickCycle.save') }}
+            </eink-button>
+          </form>
+        </eink-panel>
+      }
+      @default {
+        <p class="hint" role="status">{{ t('devices.quickCycle.loading') }}</p>
+      }
+    }
+  </eink-section>
+</ng-container>
