@@ -17,9 +17,7 @@ describe('authGuard', () => {
   });
 
   function runGuard(): Promise<boolean | UrlTree> {
-    return TestBed.runInInjectionContext(
-      () => (authGuard as () => Promise<boolean | UrlTree>)(),
-    );
+    return TestBed.runInInjectionContext(() => (authGuard as () => Promise<boolean | UrlTree>)());
   }
 
   it('given setup is required when activating a protected route then it redirects to setup', async () => {
