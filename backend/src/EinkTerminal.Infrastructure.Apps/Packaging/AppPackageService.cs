@@ -59,7 +59,17 @@ public sealed class AppPackageService(
         }
 
         var model = validation.Value;
-        var appPath = await store.ExtractAsync(model.Slug, buffer, cancellationToken);
+
+        string appPath;
+
+        try
+        {
+            appPath = await store.ExtractAsync(model.Slug, buffer, cancellationToken);
+        }
+        catch (AppPackageException ex)
+        {
+            return new AppStageResult(true, model.Slug, rawManifest, null, MapPackageError(ex), AppDirectory(model.Slug));
+        }
 
         foreach (var file in model.Files)
         {
@@ -92,6 +102,16 @@ public sealed class AppPackageService(
         using var reader = new StreamReader(entry.Open());
         return reader.ReadToEnd();
     }
+
+    private static Domain.Common.Error MapPackageError(AppPackageException ex) => ex.Reason switch
+    {
+        "not_zip" => AppErrors.PackageNotZip(),
+        "entry_too_large" => AppErrors.PackageTooLarge(),
+        "package_too_large" => AppErrors.PackageTooLarge(),
+        "too_many_entries" => AppErrors.PackageTooManyEntries(),
+        "path_escape" => AppErrors.FilePathUnsafe(ex.Message),
+        _ => AppErrors.PackageNotZip(),
+    };
 
     private static AppStageResult Hard(Domain.Common.Error error) =>
         new(false, null, null, null, error, null);

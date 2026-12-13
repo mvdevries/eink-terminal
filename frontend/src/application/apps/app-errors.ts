@@ -5,7 +5,8 @@ const CODE_KEYS: Readonly<Record<string, string>> = {
   'app.package.empty': 'apps.errors.invalidPackage',
   'app.package.not_zip': 'apps.errors.invalidPackage',
   'app.package.too_large': 'apps.errors.packageTooLarge',
-  'app.manifest.missing': 'apps.errors.manifestInvalid',
+  'app.package.too_many_entries': 'apps.errors.tooManyEntries',
+  'app.manifest.missing': 'apps.errors.manifestMissing',
   'app.manifest.unreadable': 'apps.errors.manifestInvalid',
   'app.manifest.field_missing': 'apps.errors.manifestInvalid',
   'app.manifest.field_invalid': 'apps.errors.manifestInvalid',
@@ -28,7 +29,13 @@ export const NOT_ZIP_ERROR: MgmtError = { kind: 'invalid', code: 'app.package.no
 export const EMPTY_PACKAGE_ERROR: MgmtError = { kind: 'invalid', code: 'app.package.empty' };
 
 export function appErrorKey(error: MgmtError): string {
-  return CODE_KEYS[error.code] ?? `errors.${error.kind}`;
+  const mapped = CODE_KEYS[error.code];
+
+  if (mapped !== undefined) {
+    return mapped;
+  }
+
+  return error.code.startsWith('app.') ? 'apps.errors.unknown' : `errors.${error.kind}`;
 }
 
 export function isZipFileName(fileName: string): boolean {

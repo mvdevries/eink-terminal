@@ -56,11 +56,14 @@
     "appInUse": "This app is used in slides and cannot be deleted",
     "invalidPackage": "Choose a non-empty .zip file",
     "packageTooLarge": "This package is too large",
-    "manifestInvalid": "The app.json in this package is not valid",
+    "tooManyEntries": "The package contains too many files",
+    "manifestMissing": "No app.json found in the zip. Zip the contents of the app folder, not the folder itself.",
+    "manifestInvalid": "The app.json is invalid: a required field is missing or incorrect",
     "fileMissing": "A file declared in app.json is missing from the package",
     "fileInvalid": "A file in this package is not allowed",
     "invalidSettings": "The settings are not valid",
-    "dataScriptFailed": "The data script of this app failed"
+    "dataScriptFailed": "The data script of this app failed",
+    "unknown": "The app could not be installed. Check the package and try again."
   },
   "toasts": {
     "uploaded": "{{name}} installed",

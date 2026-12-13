@@ -37,6 +37,9 @@ public static class AppErrors
     public static Error PackageTooLarge() =>
         Error.Invalid("app.package.too_large", "The uploaded package exceeds the allowed size.");
 
+    public static Error PackageTooManyEntries() =>
+        Error.Invalid("app.package.too_many_entries", "The package contains too many files.");
+
     public static Error SettingRequired(string key) =>
         Error.Invalid("app.setting.required", $"The setting '{key}' is required.");
 

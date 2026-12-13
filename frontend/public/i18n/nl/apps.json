@@ -56,11 +56,14 @@
     "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",
     "invalidPackage": "Kies een .zip-bestand dat niet leeg is",
     "packageTooLarge": "Dit pakket is te groot",
-    "manifestInvalid": "De app.json in dit pakket is niet geldig",
+    "tooManyEntries": "Het pakket bevat te veel bestanden",
+    "manifestMissing": "Geen app.json gevonden in de zip. Zip de inhoud van de app-map, niet de map zelf.",
+    "manifestInvalid": "De app.json is ongeldig: een verplicht veld ontbreekt of klopt niet",
     "fileMissing": "Een bestand uit app.json ontbreekt in het pakket",
     "fileInvalid": "Een bestand in dit pakket is niet toegestaan",
     "invalidSettings": "De instellingen zijn niet geldig",
-    "dataScriptFailed": "Het datascript van deze app is mislukt"
+    "dataScriptFailed": "Het datascript van deze app is mislukt",
+    "unknown": "De app kon niet geïnstalleerd worden. Controleer het pakket en probeer het opnieuw."
   },
   "toasts": {
     "uploaded": "{{name}} geïnstalleerd",

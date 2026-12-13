@@ -77,7 +77,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "dev/config/proxy.conf.mjs"
+            "proxyConfig": "dev/config/proxy.conf.mjs",
+            "allowedHosts": true
           },
           "configurations": {
             "production": {
