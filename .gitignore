@@ -16,6 +16,7 @@ TestResults/
 node_modules/
 .angular/
 dist/
+mini-apps/*.zip
 coverage/
 test-results/
 playwright-report/
