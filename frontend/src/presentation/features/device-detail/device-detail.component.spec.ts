@@ -8,11 +8,12 @@ import {
   FakeDeviceRepository,
   UNAVAILABLE,
   aDevice,
+  aDisplay,
   aLog,
   repositoryProviders,
   stubObjectUrls,
 } from '../../../application/devices/device-test-support';
-import { failure } from '../../../domain/common/result';
+import { failure, success } from '../../../domain/common/result';
 import { createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
 import { DeviceDetailComponent } from './device-detail.component';
 
@@ -78,6 +79,28 @@ describe('DeviceDetailComponent', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Kitchen');
     expect(element.textContent).toContain('test-model');
     expect(element.querySelector('eink-pill')).not.toBeNull();
+  });
+
+  it('given a sleeping display when rendered then the sleep state shows', async () => {
+    repository.display = success(aDisplay({ kind: 'sleeping', sleepUntil: '2026-01-01T07:00:00.000Z' }));
+
+    await render('d1');
+
+    expect(element.querySelector('.state')?.textContent).toContain('devices.state.sleepingUntil');
+  });
+
+  it('given nothing scheduled when rendered then that state shows', async () => {
+    repository.display = success(aDisplay({ kind: 'nothingScheduled' }));
+
+    await render('d1');
+
+    expect(element.querySelector('.state')?.textContent).toContain('devices.state.nothingScheduled');
+  });
+
+  it('given a display with content when rendered then no state shows', async () => {
+    await render('d1');
+
+    expect(element.querySelector('.state')).toBeNull();
   });
 
   it('given a known device when rendered then the button cycle section shows', async () => {

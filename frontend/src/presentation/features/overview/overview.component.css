@@ -1,7 +1,5 @@
 :host {
   display: block;
-  --overview-card-min: 360px;
-  --overview-card-max: 480px;
 }
 
 .card {
@@ -11,20 +9,29 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--overview-card-min), var(--overview-card-max)));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-inline-size), 100%), 1fr));
   gap: var(--section-gap);
   margin-block: var(--section-gap);
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--stat-min-inline-size), 100%), 1fr));
+  gap: var(--space-1) var(--space-4);
   margin: var(--space-3) 0 0;
 }
 
 .stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.state {
+  margin: var(--space-3) 0 0;
 }
 
 .label {

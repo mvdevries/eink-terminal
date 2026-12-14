@@ -48,8 +48,8 @@ describe('rotationSegments', () => {
     expect(segments).toEqual([]);
   });
 
-  it('given slide positions when choosing tones then they repeat after four', () => {
-    expect([1, 2, 3, 4, 5].map(toneOfSlide)).toEqual([0, 1, 2, 3, 0]);
+  it('given slide positions when choosing tones then they repeat after twelve', () => {
+    expect([1, 2, 12, 13].map(toneOfSlide)).toEqual([0, 1, 11, 0]);
   });
 });
 

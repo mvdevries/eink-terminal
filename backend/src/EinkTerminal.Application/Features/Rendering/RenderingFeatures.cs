@@ -11,6 +11,10 @@ public static class RenderingFeatures
         services.AddScoped<ViewRenderResolver>();
         services.AddScoped<IRenderCatalog, RenderCatalog>();
         services.AddScoped<RenderPlanner>();
+        services.AddSingleton<StateScreenRenderRegistry>();
+        services.AddScoped<StateScreenSettingsReader>();
+        services.AddScoped<StateScreenRenderer>();
+        services.AddScoped<IStateScreenPreRenderer, StateScreenPreRenderer>();
         services.AddScoped<RetentionCleaner>();
 
         return services;

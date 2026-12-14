@@ -6,7 +6,8 @@ namespace EinkTerminal.RenderWorker.UnitTests.Imaging;
 public sealed class TwoBitImageEncoderTests
 {
     [Test]
-    public async Task Given_an_image_that_fits_when_encoding_then_it_stays_two_bit()
+    [DisplayName("given an image that fits when encoding then it stays two bit")]
+    public async Task GivenAnImageThatFitsWhenEncodingThenItStaysTwoBit()
     {
         var image = Flat(16, 16, 128);
 
@@ -18,7 +19,8 @@ public sealed class TwoBitImageEncoderTests
     }
 
     [Test]
-    public async Task Given_a_limit_the_two_bit_image_exceeds_when_encoding_then_it_falls_back_to_one_bit()
+    [DisplayName("given a limit the two bit image exceeds when encoding then it falls back to one bit")]
+    public async Task GivenALimitTheTwoBitImageExceedsWhenEncodingThenItFallsBackToOneBit()
     {
         var image = Flat(16, 16, 128);
 
@@ -28,7 +30,8 @@ public sealed class TwoBitImageEncoderTests
     }
 
     [Test]
-    public async Task Given_the_one_bit_fallback_when_it_still_exceeds_the_limit_then_it_is_not_within_the_limit()
+    [DisplayName("given the one bit fallback when it still exceeds the limit then it is not within the limit")]
+    public async Task GivenTheOneBitFallbackWhenItStillExceedsTheLimitThenItIsNotWithinTheLimit()
     {
         var image = Flat(16, 16, 128);
 
@@ -38,7 +41,8 @@ public sealed class TwoBitImageEncoderTests
     }
 
     [Test]
-    public async Task Given_the_one_bit_fallback_when_reading_its_header_then_the_bit_depth_is_one()
+    [DisplayName("given the one bit fallback when reading its header then the bit depth is one")]
+    public async Task GivenTheOneBitFallbackWhenReadingItsHeaderThenTheBitDepthIsOne()
     {
         var image = Flat(16, 16, 128);
 

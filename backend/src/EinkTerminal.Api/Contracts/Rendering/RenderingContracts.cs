@@ -10,7 +10,9 @@ public sealed record RenderSummaryResponse(
     string? ViewName,
     RenderStatus Status,
     int DurationMs,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string ContentHash,
+    DateTimeOffset LastUsedAt);
 
 public sealed record RenderPageResponse(IReadOnlyList<RenderSummaryResponse> Items, string? NextCursor);
 

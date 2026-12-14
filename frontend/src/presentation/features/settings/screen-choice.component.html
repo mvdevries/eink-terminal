@@ -1,0 +1,39 @@
+<ng-container *transloco="let t">
+  <eink-field [controlId]="controlId() + '-mode'" [label]="label()" [helpText]="helpText()">
+    <select [id]="controlId() + '-mode'" class="control" (change)="changeMode($event)">
+      <option value="default" [selected]="!appMode()">{{ t('settings.page.screenDefault') }}</option>
+      <option value="app" [selected]="appMode()">{{ t('settings.page.screenApp') }}</option>
+    </select>
+  </eink-field>
+  @if (appMode()) {
+    <div class="app-choice">
+      <eink-field [controlId]="controlId() + '-app'" [label]="t('settings.page.screenAppName')">
+        <select [id]="controlId() + '-app'" class="control" (change)="changeApp($event)">
+          <option value="" [selected]="selectedAppId() === ''">{{ t('settings.page.screenChoose') }}</option>
+          @for (app of apps(); track app.appId) {
+            <option [value]="app.appId" [selected]="app.appId === selectedAppId()">{{ app.appName }}</option>
+          }
+        </select>
+      </eink-field>
+      <eink-field
+        [controlId]="controlId() + '-view'"
+        [label]="t('settings.page.screenViewName')"
+        [errorText]="errorText()"
+      >
+        <select
+          [id]="controlId() + '-view'"
+          class="control"
+          [attr.aria-invalid]="errorText() ? true : null"
+          (change)="changeView($event)"
+        >
+          <option value="" [selected]="value().viewId === ''">{{ t('settings.page.screenChoose') }}</option>
+          @for (view of views(); track view.viewId) {
+            <option [value]="view.viewId" [selected]="view.viewId === value().viewId">
+              {{ view.viewName }}
+            </option>
+          }
+        </select>
+      </eink-field>
+    </div>
+  }
+</ng-container>

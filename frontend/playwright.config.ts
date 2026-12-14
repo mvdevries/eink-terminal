@@ -16,12 +16,6 @@ const widths = [
 
 const realStack = Boolean(process.env['EINK_REAL_STACK']);
 
-const anyWidthTag = widths.map((width) => `@${width.name}`).join('|');
-
-function runsOnWidth(widthName: (typeof widths)[number]['name']): RegExp {
-  return new RegExp(`^(?!.*(?:${anyWidthTag})(?![\\w-]))|@${widthName}(?![\\w-])`);
-}
-
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
@@ -56,7 +50,7 @@ export default defineConfig({
     : widths.map((width) => ({
         name: `${width.name}-chromium`,
         testDir: bddTestDir,
-        grep: runsOnWidth(width.name),
+        grep: width.name === 'narrow' ? /@narrow(?![\w-])/ : /.*/,
         grepInvert: /@real-stack(?![\w-])/,
         use: {
           ...devices['Desktop Chrome'],

@@ -9,18 +9,20 @@ import { SettingsFeature } from './settings.feature';
 const SETTINGS: Settings = {
   refreshMinSeconds: 60,
   refreshMaxSeconds: 3600,
-  retentionDays: 7,
-  idleMessage: 'Nothing scheduled',
+  retentionHours: 1,
   timeZone: 'Europe/Amsterdam',
+  sleepScreenViewId: null,
+  nothingScheduledScreenViewId: null,
   baseUrl: 'https://eink.example.test',
 };
 
 const CHANGE: SettingsChange = {
   refreshMinSeconds: 120,
   refreshMaxSeconds: 1800,
-  retentionDays: 14,
-  idleMessage: 'Quiet',
+  retentionHours: 24,
   timeZone: 'Europe/London',
+  sleepScreenViewId: 'view-1',
+  nothingScheduledScreenViewId: null,
 };
 
 class FakeSettingsRepository extends SettingsRepository {
@@ -80,6 +82,18 @@ describe('SettingsFeature', () => {
       ['success', 'settings.toasts.saved'],
     ]);
     expect(feature.saving()).toBe(false);
+  });
+
+  it('given a missing view when saving then the settings stay and the view error is shown', async () => {
+    await feature.load();
+    repository.updateResult = failure({ kind: 'invalid', code: 'system_settings.view_not_found' });
+
+    const saved = await feature.save(CHANGE);
+
+    expect(saved).toBe(false);
+    expect(toasts.toasts().map((toast) => [toast.kind, toast.messageKey])).toEqual([
+      ['error', 'settings.errors.viewNotFound'],
+    ]);
   });
 
   it('given a rejected change when saving then the old settings stay and an error toast names the error', async () => {

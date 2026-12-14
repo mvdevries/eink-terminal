@@ -7,4 +7,5 @@ export interface CurrentDisplayResponse {
   refreshRateSeconds: number;
   renderId: (string | null);
   renderedAt: (string | null);
+  sleepUntil: (string | null);
 }

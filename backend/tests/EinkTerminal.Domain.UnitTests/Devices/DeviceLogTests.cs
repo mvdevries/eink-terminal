@@ -7,7 +7,8 @@ public sealed class DeviceLogTests
     private static readonly DateTimeOffset Now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task Given_a_message_when_recorded_then_the_log_carries_device_time_level_and_message()
+    [DisplayName("given a message when recorded then the log carries device time level and message")]
+    public async Task GivenAMessageWhenRecordedThenTheLogCarriesDeviceTimeLevelAndMessage()
     {
         var deviceId = DeviceId.New();
 
@@ -21,10 +22,11 @@ public sealed class DeviceLogTests
     }
 
     [Test]
+    [DisplayName("given no message when recorded then it fails")]
     [Arguments(null)]
     [Arguments("")]
     [Arguments("   ")]
-    public async Task Given_no_message_when_recorded_then_it_fails(string? message)
+    public async Task GivenNoMessageWhenRecordedThenItFails(string? message)
     {
         var result = DeviceLog.Record(DeviceId.New(), Now, "info", message, null);
 
@@ -33,6 +35,7 @@ public sealed class DeviceLogTests
     }
 
     [Test]
+    [DisplayName("given a level when normalized then it maps to a known level")]
     [Arguments("INFO", "info")]
     [Arguments("Warning", "warn")]
     [Arguments("warn", "warn")]
@@ -41,7 +44,7 @@ public sealed class DeviceLogTests
     [Arguments("debug", "debug")]
     [Arguments(null, "info")]
     [Arguments("shouting", "info")]
-    public async Task Given_a_level_when_normalized_then_it_maps_to_a_known_level(string? level, string expected)
+    public async Task GivenALevelWhenNormalizedThenItMapsToAKnownLevel(string? level, string expected)
     {
         var normalized = DeviceLog.NormalizeLevel(level);
 
@@ -49,7 +52,8 @@ public sealed class DeviceLogTests
     }
 
     [Test]
-    public async Task Given_a_very_long_message_when_recorded_then_it_is_truncated()
+    [DisplayName("given a very long message when recorded then it is truncated")]
+    public async Task GivenAVeryLongMessageWhenRecordedThenItIsTruncated()
     {
         var message = new string('x', DeviceLog.MaxMessageLength + 500);
 

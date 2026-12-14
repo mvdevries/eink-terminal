@@ -7,11 +7,12 @@ namespace EinkTerminal.DeviceSimulator.Tests.Server;
 public sealed class FirmwareHeadersTests
 {
     [Test]
+    [DisplayName("given a wake reason when building display headers then update source matches the firmware")]
     [Arguments(WakeReason.Timer, "timer")]
     [Arguments(WakeReason.Button, "EXT1")]
     [Arguments(WakeReason.PowerCycle, "powercycle")]
     [Arguments(WakeReason.Manual, "timer")]
-    public async Task given_a_wake_reason_when_building_display_headers_then_update_source_matches_the_firmware(WakeReason reason, string expected)
+    public async Task GivenAWakeReasonWhenBuildingDisplayHeadersThenUpdateSourceMatchesTheFirmware(WakeReason reason, string expected)
     {
         var state = SimulatorScenario.Registered();
 
@@ -21,7 +22,8 @@ public sealed class FirmwareHeadersTests
     }
 
     [Test]
-    public async Task given_a_registered_device_when_building_display_headers_then_all_firmware_headers_are_present()
+    [DisplayName("given a registered device when building display headers then all firmware headers are present")]
+    public async Task GivenARegisteredDeviceWhenBuildingDisplayHeadersThenAllFirmwareHeadersArePresent()
     {
         var state = SimulatorScenario.Registered();
 
@@ -39,7 +41,8 @@ public sealed class FirmwareHeadersTests
     }
 
     [Test]
-    public async Task given_a_new_device_when_building_setup_headers_then_only_id_firmware_and_model_are_sent()
+    [DisplayName("given a new device when building setup headers then only id firmware and model are sent")]
+    public async Task GivenANewDeviceWhenBuildingSetupHeadersThenOnlyIdFirmwareAndModelAreSent()
     {
         var state = SimulatorScenario.Unregistered();
 
@@ -52,7 +55,8 @@ public sealed class FirmwareHeadersTests
     }
 
     [Test]
-    public async Task given_a_registered_device_when_building_log_headers_then_id_and_access_token_are_sent()
+    [DisplayName("given a registered device when building log headers then id and access token are sent")]
+    public async Task GivenARegisteredDeviceWhenBuildingLogHeadersThenIdAndAccessTokenAreSent()
     {
         var state = SimulatorScenario.Registered();
 

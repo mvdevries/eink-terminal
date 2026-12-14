@@ -1,13 +1,17 @@
 import { TimeOfDay } from '../../domain/common/values';
 import { Block, BlockInput, DayPlan } from '../../domain/scheduling/day-plan';
-import { Weekday } from '../../domain/scheduling/schedule';
+import { ScheduleDay, WEEKDAYS, Weekday } from '../../domain/scheduling/schedule';
 import {
   endMinutesAfterMidnight,
   formatTimeOfDay,
   minutesAfterMidnight,
 } from '../../domain/scheduling/time-of-day';
 
-export type BlockFillKind = 'morning' | 'focus' | 'evening' | 'night';
+export type BlockFillNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+export type BlockFillKind = BlockFillNumber | 'night';
+
+export const BLOCK_FILLS: readonly BlockFillNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export type BlockValidationCode =
   'invalidStart' | 'invalidEnd' | 'endNotAfterStart' | 'intervalNotPositive' | 'overlapsOtherBlock';
@@ -25,9 +29,6 @@ export interface BlockSpan {
 
 const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
-const MORNING_ENDS_AT_MINUTES = 12 * MINUTES_PER_HOUR;
-const FOCUS_ENDS_AT_MINUTES = 18 * MINUTES_PER_HOUR;
-const EVENING_ENDS_AT_MINUTES = 22 * MINUTES_PER_HOUR;
 const WEEKDAYS_BY_DATE_INDEX: readonly Weekday[] = [
   'sunday',
   'monday',
@@ -52,15 +53,9 @@ export function spanOfBlock(block: Pick<Block, 'start' | 'end'>): BlockSpan | un
   return startMinutes === undefined || endMinutes === undefined ? undefined : { startMinutes, endMinutes };
 }
 
-export function fillOfBlock(block: Pick<Block, 'start' | 'end'>): BlockFillKind {
-  const startMinutes = spanOfBlock(block)?.startMinutes ?? 0;
-  if (startMinutes < MORNING_ENDS_AT_MINUTES) {
-    return 'morning';
-  }
-  if (startMinutes < FOCUS_ENDS_AT_MINUTES) {
-    return 'focus';
-  }
-  return startMinutes < EVENING_ENDS_AT_MINUTES ? 'evening' : 'night';
+export function fillOfBlockAt(index: number): BlockFillNumber {
+  const count = BLOCK_FILLS.length;
+  return BLOCK_FILLS[((index % count) + count) % count] ?? 1;
 }
 
 export function intervalMinutesOfBlock(block: Pick<Block, 'intervalSeconds'>): number {
@@ -116,4 +111,30 @@ export function validateBlock(input: BlockInput, others: readonly Block[]): Bloc
 
 export function isValidBlock(validation: BlockValidation): boolean {
   return validation.start === undefined && validation.end === undefined && validation.interval === undefined;
+}
+
+const UNASSIGNED_WEEKDAY = WEEKDAYS.length;
+const NO_START = 24 * 60;
+
+function firstWeekdayIndex(plan: DayPlan, assignments: readonly ScheduleDay[]): number {
+  const indexes = assignments
+    .filter((day) => day.dayPlanId === plan.id)
+    .map((day) => WEEKDAYS.indexOf(day.weekday));
+  return Math.min(UNASSIGNED_WEEKDAY, ...indexes);
+}
+
+function firstStartOf(plan: DayPlan): number {
+  return spanOfBlock(sortedBlocks(plan.blocks)[0] ?? { start: '', end: '' })?.startMinutes ?? NO_START;
+}
+
+export function sortDayPlansByWeekdayAndStart(
+  dayPlans: readonly DayPlan[],
+  assignments: readonly ScheduleDay[],
+): readonly DayPlan[] {
+  return [...dayPlans].sort(
+    (first, second) =>
+      firstWeekdayIndex(first, assignments) - firstWeekdayIndex(second, assignments) ||
+      firstStartOf(first) - firstStartOf(second) ||
+      first.name.localeCompare(second.name),
+  );
 }

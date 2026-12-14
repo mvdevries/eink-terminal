@@ -1,21 +1,9 @@
-import { TimeOfDay } from '../common/values';
-import { Block, BlockInput } from './day-plan';
-import { Schedule, Weekday } from './schedule';
+import { BlockInput } from './day-plan';
 import { minutesAfterMidnight } from './time-of-day';
 
 export type BlockIssue = 'startInvalid' | 'endInvalid' | 'sameStartAndEnd' | 'intervalInvalid';
 
 const MINUTES_PER_DAY = 24 * 60;
-
-const WEEKDAYS_FROM_SUNDAY: readonly Weekday[] = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-];
 
 export function validateBlock(block: BlockInput): readonly BlockIssue[] {
   const issues: BlockIssue[] = [];
@@ -36,10 +24,6 @@ export function validateBlock(block: BlockInput): readonly BlockIssue[] {
   return issues;
 }
 
-export function sortBlocks(blocks: readonly Block[]): readonly Block[] {
-  return [...blocks].sort((left, right) => startMinutes(left.start) - startMinutes(right.start));
-}
-
 export function blocksOverlap(left: BlockInput, right: BlockInput): boolean {
   const leftRange = coveredMinutes(left);
   const rightRange = coveredMinutes(right);
@@ -47,22 +31,6 @@ export function blocksOverlap(left: BlockInput, right: BlockInput): boolean {
     return false;
   }
   return leftRange.some((minute) => rightRange.includes(minute));
-}
-
-export function findOverlappingBlocks(candidate: BlockInput, existing: readonly Block[]): readonly Block[] {
-  return existing.filter((block) => blocksOverlap(candidate, block));
-}
-
-export function dayPlanIdFor(schedule: Schedule, weekday: Weekday): string | undefined {
-  return schedule.days.find((day) => day.weekday === weekday)?.dayPlanId;
-}
-
-export function weekdayOf(date: Date): Weekday {
-  return WEEKDAYS_FROM_SUNDAY[date.getDay()] ?? 'sunday';
-}
-
-function startMinutes(time: TimeOfDay): number {
-  return minutesAfterMidnight(time) ?? MINUTES_PER_DAY;
 }
 
 function coveredMinutes(block: BlockInput): readonly number[] | undefined {

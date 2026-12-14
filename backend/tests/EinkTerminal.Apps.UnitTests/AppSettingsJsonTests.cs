@@ -12,7 +12,8 @@ public sealed class AppSettingsJsonTests
     ];
 
     [Test]
-    public async Task given_settings_with_unknown_keys_when_pruned_then_they_are_removed()
+    [DisplayName("given settings with unknown keys when pruned then they are removed")]
+    public async Task GivenSettingsWithUnknownKeysWhenPrunedThenTheyAreRemoved()
     {
         using var settings = JsonDocument.Parse("{\"location\":\"Amsterdam\",\"ghost\":true}");
 
@@ -23,7 +24,8 @@ public sealed class AppSettingsJsonTests
     }
 
     [Test]
-    public async Task given_stored_values_when_effective_is_built_then_defaults_are_overlaid()
+    [DisplayName("given stored values when effective is built then defaults are overlaid")]
+    public async Task GivenStoredValuesWhenEffectiveIsBuiltThenDefaultsAreOverlaid()
     {
         using var stored = JsonDocument.Parse("{\"location\":\"Amsterdam\"}");
 
@@ -34,7 +36,8 @@ public sealed class AppSettingsJsonTests
     }
 
     [Test]
-    public async Task given_the_same_settings_when_hashed_twice_then_the_hash_is_stable()
+    [DisplayName("given the same settings when hashed twice then the hash is stable")]
+    public async Task GivenTheSameSettingsWhenHashedTwiceThenTheHashIsStable()
     {
         using var first = JsonDocument.Parse("{\"location\":\"Amsterdam\"}");
         using var second = JsonDocument.Parse("{\"location\":\"Amsterdam\"}");

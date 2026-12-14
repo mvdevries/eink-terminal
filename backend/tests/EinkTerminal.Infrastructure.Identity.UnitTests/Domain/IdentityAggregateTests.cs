@@ -5,9 +5,10 @@ namespace EinkTerminal.Infrastructure.Identity.UnitTests.Domain;
 public sealed class IdentityAggregateTests
 {
     [Test]
-    public async Task given_a_username_and_hash_when_creating_a_user_then_the_user_carries_them_with_a_new_id()
+    [DisplayName("given a username and hash when creating a user then the user carries them with a new id")]
+    public async Task GivenAUsernameAndHashWhenCreatingAUserThenTheUserCarriesThemWithANewId()
     {
-        var user = User.Create("owner", "hash-value");
+        var user = User.Create("owner", "Owner", "hash-value");
 
         await Assert.That(user.Username).IsEqualTo("owner");
         await Assert.That(user.PasswordHash).IsEqualTo("hash-value");
@@ -15,9 +16,10 @@ public sealed class IdentityAggregateTests
     }
 
     [Test]
-    public async Task given_a_user_when_changing_the_password_then_the_hash_is_updated()
+    [DisplayName("given a user when changing the password then the hash is updated")]
+    public async Task GivenAUserWhenChangingThePasswordThenTheHashIsUpdated()
     {
-        var user = User.Create("owner", "old-hash");
+        var user = User.Create("owner", "Owner", "old-hash");
 
         user.ChangePassword("new-hash");
 
@@ -25,7 +27,8 @@ public sealed class IdentityAggregateTests
     }
 
     [Test]
-    public async Task given_a_name_and_secret_when_creating_a_token_then_it_starts_unused()
+    [DisplayName("given a name and secret when creating a token then it starts unused")]
+    public async Task GivenANameAndSecretWhenCreatingATokenThenItStartsUnused()
     {
         var token = ApiToken.Create("Claude", "ak_1", "protected");
 
@@ -36,7 +39,8 @@ public sealed class IdentityAggregateTests
     }
 
     [Test]
-    public async Task given_a_token_when_marking_it_used_then_the_timestamp_is_recorded()
+    [DisplayName("given a token when marking it used then the timestamp is recorded")]
+    public async Task GivenATokenWhenMarkingItUsedThenTheTimestampIsRecorded()
     {
         var token = ApiToken.Create("Claude", "ak_1", "protected");
         var usedAt = new DateTimeOffset(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);

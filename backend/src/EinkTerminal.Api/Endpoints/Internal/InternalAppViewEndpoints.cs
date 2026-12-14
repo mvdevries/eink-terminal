@@ -19,6 +19,7 @@ public sealed class InternalAppViewEndpoints : IEndpoint
         Guid? slide,
         ViewPosition? position,
         Guid? view,
+        string? state,
         IAppFileProvider fileProvider,
         ISlideComposer composer,
         IStandaloneViewSource viewSource,
@@ -35,7 +36,7 @@ public sealed class InternalAppViewEndpoints : IEndpoint
             return Results.File(file.AbsolutePath, file.ContentType);
         }
 
-        var payload = await ResolvePayloadAsync(composer, viewSource, slide, position, view, cancellationToken);
+        var payload = await ResolvePayloadAsync(composer, viewSource, slide, position, view, DeviceScreenState.TryParse(state), cancellationToken);
         if (payload is null)
         {
             return Results.File(file.AbsolutePath, file.ContentType);
@@ -51,6 +52,7 @@ public sealed class InternalAppViewEndpoints : IEndpoint
         Guid? slide,
         ViewPosition? position,
         Guid? view,
+        DeviceScreenState? deviceState,
         CancellationToken cancellationToken)
     {
         if (slide is not null && position is not null)
@@ -59,7 +61,7 @@ public sealed class InternalAppViewEndpoints : IEndpoint
         }
 
         return view is not null
-            ? ResolveViewPayloadAsync(viewSource, new ViewId(view.Value), cancellationToken)
+            ? ResolveViewPayloadAsync(viewSource, new ViewId(view.Value), deviceState, cancellationToken)
             : Task.FromResult<string?>(null);
     }
 
@@ -76,12 +78,13 @@ public sealed class InternalAppViewEndpoints : IEndpoint
     private static async Task<string?> ResolveViewPayloadAsync(
         IStandaloneViewSource viewSource,
         ViewId viewId,
+        DeviceScreenState? deviceState,
         CancellationToken cancellationToken)
     {
         var standalone = await viewSource.ResolveAsync(viewId, refreshData: false, cancellationToken);
         return standalone is null
             ? null
-            : SlideSettingsPayload.Build(standalone.View.EffectiveSettings, standalone.Data);
+            : SlideSettingsPayload.Build(standalone.View.EffectiveSettings, standalone.Data, deviceState);
     }
 
     private static bool IsHtml(string contentType) =>

@@ -6,7 +6,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class RenderContentKeyTests
 {
     [Test]
-    public async Task Given_the_same_view_settings_and_size_when_building_then_the_keys_match()
+    [DisplayName("given the same view settings and size when building then the keys match")]
+    public async Task GivenTheSameViewSettingsAndSizeWhenBuildingThenTheKeysMatch()
     {
         var viewId = ViewId.New();
 
@@ -17,7 +18,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_a_different_settings_hash_when_building_then_the_keys_differ()
+    [DisplayName("given a different settings hash when building then the keys differ")]
+    public async Task GivenADifferentSettingsHashWhenBuildingThenTheKeysDiffer()
     {
         var viewId = ViewId.New();
 
@@ -28,7 +30,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_a_different_view_when_building_then_the_keys_differ()
+    [DisplayName("given a different view when building then the keys differ")]
+    public async Task GivenADifferentViewWhenBuildingThenTheKeysDiffer()
     {
         var first = RenderContentKey.For(ViewId.New(), "abc", 800, 480);
         var second = RenderContentKey.For(ViewId.New(), "abc", 800, 480);
@@ -37,7 +40,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_a_key_when_building_then_it_carries_the_template_size()
+    [DisplayName("given a key when building then it carries the template size")]
+    public async Task GivenAKeyWhenBuildingThenItCarriesTheTemplateSize()
     {
         var key = RenderContentKey.For(ViewId.New(), "abc", 800, 480);
 
@@ -45,7 +49,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_the_same_composite_parts_when_building_then_the_keys_match()
+    [DisplayName("given the same composite parts when building then the keys match")]
+    public async Task GivenTheSameCompositePartsWhenBuildingThenTheKeysMatch()
     {
         var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
         var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
@@ -57,7 +62,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_a_different_half_settings_hash_when_building_a_composite_then_the_keys_differ()
+    [DisplayName("given a different half settings hash when building a composite then the keys differ")]
+    public async Task GivenADifferentHalfSettingsHashWhenBuildingACompositeThenTheKeysDiffer()
     {
         var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
         var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
@@ -70,7 +76,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_swapped_half_order_when_building_a_composite_then_the_keys_differ()
+    [DisplayName("given swapped half order when building a composite then the keys differ")]
+    public async Task GivenSwappedHalfOrderWhenBuildingACompositeThenTheKeysDiffer()
     {
         var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
         var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
@@ -82,7 +89,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task Given_a_composite_key_when_building_then_it_carries_the_composite_size()
+    [DisplayName("given a composite key when building then it carries the composite size")]
+    public async Task GivenACompositeKeyWhenBuildingThenItCarriesTheCompositeSize()
     {
         var left = new RenderContentPart(ViewId.New(), "abc", 400, 480);
         var right = new RenderContentPart(ViewId.New(), "def", 400, 480);
@@ -94,7 +102,8 @@ public sealed class RenderContentKeyTests
     }
 
     [Test]
-    public async Task given_a_view_when_building_its_key_then_the_image_encoding_version_is_part_of_it()
+    [DisplayName("given a view when building its key then the image encoding version is part of it")]
+    public async Task GivenAViewWhenBuildingItsKeyThenTheImageEncodingVersionIsPartOfIt()
     {
         var key = RenderContentKey.For(ViewId.New(), "abc", 800, 480);
 

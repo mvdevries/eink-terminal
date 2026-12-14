@@ -5,7 +5,8 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class ResolveRelativeAppsRootTests
 {
     [Test]
-    public async Task given_an_absolute_root_when_resolved_then_it_is_unchanged()
+    [DisplayName("given an absolute root when resolved then it is unchanged")]
+    public async Task GivenAnAbsoluteRootWhenResolvedThenItIsUnchanged()
     {
         var absoluteRoot = Path.Combine(Path.GetTempPath(), "apps");
 
@@ -15,7 +16,8 @@ public sealed class ResolveRelativeAppsRootTests
     }
 
     [Test]
-    public async Task given_a_relative_root_when_resolved_then_it_is_placed_under_the_base_directory()
+    [DisplayName("given a relative root when resolved then it is placed under the base directory")]
+    public async Task GivenARelativeRootWhenResolvedThenItIsPlacedUnderTheBaseDirectory()
     {
         var baseDirectory = Path.Combine(Path.GetTempPath(), "app-bin");
 
@@ -25,7 +27,8 @@ public sealed class ResolveRelativeAppsRootTests
     }
 
     [Test]
-    public async Task given_a_relative_root_when_post_configured_then_it_is_placed_under_the_application_base_directory()
+    [DisplayName("given a relative root when post configured then it is placed under the application base directory")]
+    public async Task GivenARelativeRootWhenPostConfiguredThenItIsPlacedUnderTheApplicationBaseDirectory()
     {
         var options = new AppsOptions { Root = Path.Combine("data", "apps") };
 

@@ -7,7 +7,8 @@ namespace EinkTerminal.DeviceSimulator.Tests.Device;
 public sealed class DeviceCycleTests
 {
     [Test]
-    public async Task given_an_unregistered_device_when_it_wakes_then_it_calls_setup_and_stores_the_api_key()
+    [DisplayName("given an unregistered device when it wakes then it calls setup and stores the api key")]
+    public async Task GivenAnUnregisteredDeviceWhenItWakesThenItCallsSetupAndStoresTheApiKey()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered());
 
@@ -20,7 +21,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_fresh_registration_when_the_display_shows_the_setup_image_then_the_device_is_pending()
+    [DisplayName("given a fresh registration when the display shows the setup image then the device is pending")]
+    public async Task GivenAFreshRegistrationWhenTheDisplayShowsTheSetupImageThenTheDeviceIsPending()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered());
 
@@ -32,7 +34,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_pending_device_when_it_wakes_again_then_it_keeps_polling_without_a_new_setup()
+    [DisplayName("given a pending device when it wakes again then it keeps polling without a new setup")]
+    public async Task GivenAPendingDeviceWhenItWakesAgainThenItKeepsPollingWithoutANewSetup()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered());
         await scenario.Cycle.RunAsync(WakeReason.PowerCycle, CancellationToken.None);
@@ -45,7 +48,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_pending_device_when_the_server_serves_content_then_the_device_is_linked()
+    [DisplayName("given a pending device when the server serves content then the device is linked")]
+    public async Task GivenAPendingDeviceWhenTheServerServesContentThenTheDeviceIsLinked()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Display = () => StubServer.DisplayReply(StubServer.ContentFilename, 600);
@@ -56,7 +60,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_an_unknown_device_when_setup_returns_not_found_then_it_stays_unregistered_and_skips_display()
+    [DisplayName("given an unknown device when setup returns not found then it stays unregistered and skips display")]
+    public async Task GivenAnUnknownDeviceWhenSetupReturnsNotFoundThenItStaysUnregisteredAndSkipsDisplay()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered());
         scenario.Server.Setup = () => StubServer.Status(HttpStatusCode.NotFound);
@@ -69,7 +74,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_failed_setup_when_the_cycle_ends_then_the_device_retries_after_the_setup_retry_interval()
+    [DisplayName("given a failed setup when the cycle ends then the device retries after the setup retry interval")]
+    public async Task GivenAFailedSetupWhenTheCycleEndsThenTheDeviceRetriesAfterTheSetupRetryInterval()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered());
         scenario.Server.Setup = () => StubServer.Status(HttpStatusCode.NotFound);
@@ -80,7 +86,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_failed_setup_and_a_speed_factor_when_the_cycle_ends_then_the_setup_retry_is_scaled()
+    [DisplayName("given a failed setup and a speed factor when the cycle ends then the setup retry is scaled")]
+    public async Task GivenAFailedSetupAndASpeedFactorWhenTheCycleEndsThenTheSetupRetryIsScaled()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Unregistered(speedFactor: 10));
         scenario.Server.Setup = () => StubServer.Status(HttpStatusCode.InternalServerError);
@@ -91,10 +98,11 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
+    [DisplayName("given a wake reason when the device polls then the display request carries the update source")]
     [Arguments(WakeReason.Timer, "timer")]
     [Arguments(WakeReason.Button, "EXT1")]
     [Arguments(WakeReason.PowerCycle, "powercycle")]
-    public async Task given_a_wake_reason_when_the_device_polls_then_the_display_request_carries_the_update_source(WakeReason reason, string expected)
+    public async Task GivenAWakeReasonWhenTheDevicePollsThenTheDisplayRequestCarriesTheUpdateSource(WakeReason reason, string expected)
     {
         await using var scenario = new SimulatorScenario();
 
@@ -108,7 +116,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_the_same_filename_when_the_device_polls_again_then_the_image_is_not_downloaded_again()
+    [DisplayName("given the same filename when the device polls again then the image is not downloaded again")]
+    public async Task GivenTheSameFilenameWhenTheDevicePollsAgainThenTheImageIsNotDownloadedAgain()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Display = () => StubServer.DisplayReply(StubServer.ContentFilename, 600);
@@ -122,7 +131,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_new_filename_when_the_device_polls_then_the_new_image_is_downloaded()
+    [DisplayName("given a new filename when the device polls then the new image is downloaded")]
+    public async Task GivenANewFilenameWhenTheDevicePollsThenTheNewImageIsDownloaded()
     {
         await using var scenario = new SimulatorScenario();
         await scenario.Cycle.RunAsync(WakeReason.Timer, CancellationToken.None);
@@ -136,7 +146,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_two_bit_png_when_it_is_downloaded_then_the_image_is_described()
+    [DisplayName("given a two bit png when it is downloaded then the image is described")]
+    public async Task GivenATwoBitPngWhenItIsDownloadedThenTheImageIsDescribed()
     {
         await using var scenario = new SimulatorScenario();
 
@@ -150,7 +161,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_refresh_rate_when_the_device_polls_then_it_sleeps_for_that_many_seconds()
+    [DisplayName("given a refresh rate when the device polls then it sleeps for that many seconds")]
+    public async Task GivenARefreshRateWhenTheDevicePollsThenItSleepsForThatManySeconds()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Display = () => StubServer.DisplayReply(StubServer.ContentFilename, 600);
@@ -162,7 +174,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_speed_factor_when_the_device_polls_then_the_sleep_is_shortened()
+    [DisplayName("given a speed factor when the device polls then the sleep is shortened")]
+    public async Task GivenASpeedFactorWhenTheDevicePollsThenTheSleepIsShortened()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Registered(speedFactor: 10));
         scenario.Server.Display = () => StubServer.DisplayReply(StubServer.ContentFilename, 600);
@@ -173,7 +186,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_a_failed_image_download_when_the_device_polls_then_it_sends_an_error_log()
+    [DisplayName("given a failed image download when the device polls then it sends an error log")]
+    public async Task GivenAFailedImageDownloadWhenTheDevicePollsThenItSendsAnErrorLog()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Image = () => StubServer.Status(HttpStatusCode.InternalServerError);
@@ -188,7 +202,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_an_image_larger_than_the_device_accepts_when_it_is_downloaded_then_it_is_rejected()
+    [DisplayName("given an image larger than the device accepts when it is downloaded then it is rejected")]
+    public async Task GivenAnImageLargerThanTheDeviceAcceptsWhenItIsDownloadedThenItIsRejected()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Image = () => StubServer.PngReply(TestImages.Oversized());
@@ -200,7 +215,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_an_unauthorized_display_when_the_device_polls_then_it_keeps_the_key_and_sends_no_log()
+    [DisplayName("given an unauthorized display when the device polls then it keeps the key and sends no log")]
+    public async Task GivenAnUnauthorizedDisplayWhenTheDevicePollsThenItKeepsTheKeyAndSendsNoLog()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Display = () => StubServer.Status(HttpStatusCode.Unauthorized);
@@ -213,7 +229,8 @@ public sealed class DeviceCycleTests
     }
 
     [Test]
-    public async Task given_reset_firmware_when_the_device_polls_then_it_forgets_the_registration()
+    [DisplayName("given reset firmware when the device polls then it forgets the registration")]
+    public async Task GivenResetFirmwareWhenTheDevicePollsThenItForgetsTheRegistration()
     {
         await using var scenario = new SimulatorScenario();
         scenario.Server.Display = () => StubServer.DisplayReply(StubServer.ContentFilename, 600, resetFirmware: true);

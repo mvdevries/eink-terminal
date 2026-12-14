@@ -7,7 +7,8 @@ namespace EinkTerminal.RenderWorker.UnitTests.Imaging;
 public sealed class GrayscalePngEncoderTests
 {
     [Test]
-    public async Task Given_a_two_bit_image_when_encoding_then_it_starts_with_the_png_signature()
+    [DisplayName("given a two bit image when encoding then it starts with the png signature")]
+    public async Task GivenATwoBitImageWhenEncodingThenItStartsWithThePngSignature()
     {
         var image = new IndexedImage(4, 2, 2, new byte[] { 0, 1, 2, 3, 3, 2, 1, 0 });
 
@@ -17,7 +18,8 @@ public sealed class GrayscalePngEncoderTests
     }
 
     [Test]
-    public async Task Given_a_two_bit_image_when_encoding_then_the_header_declares_grayscale_two_bit()
+    [DisplayName("given a two bit image when encoding then the header declares grayscale two bit")]
+    public async Task GivenATwoBitImageWhenEncodingThenTheHeaderDeclaresGrayscaleTwoBit()
     {
         var image = new IndexedImage(4, 2, 2, new byte[] { 0, 1, 2, 3, 3, 2, 1, 0 });
 
@@ -32,7 +34,8 @@ public sealed class GrayscalePngEncoderTests
     }
 
     [Test]
-    public async Task Given_a_one_bit_image_when_encoding_then_the_idat_inflates_to_packed_scanlines()
+    [DisplayName("given a one bit image when encoding then the idat inflates to packed scanlines")]
+    public async Task GivenAOneBitImageWhenEncodingThenTheIdatInflatesToPackedScanlines()
     {
         var image = new IndexedImage(8, 1, 1, new byte[] { 1, 0, 1, 0, 1, 0, 1, 0 });
 
@@ -46,7 +49,8 @@ public sealed class GrayscalePngEncoderTests
     }
 
     [Test]
-    public async Task Given_an_encoded_image_when_reading_chunks_then_it_ends_with_iend()
+    [DisplayName("given an encoded image when reading chunks then it ends with iend")]
+    public async Task GivenAnEncodedImageWhenReadingChunksThenItEndsWithIend()
     {
         var image = new IndexedImage(2, 2, 2, new byte[] { 0, 3, 3, 0 });
 

@@ -1,9 +1,9 @@
 {
   "slug": "adventofcode",
   "name": "AdventOfCode",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "views": [
-    { "key": "full", "name": "Advent of Code", "template": "full", "entry": "views/full.html" }
+    { "key": "full", "name": "Advent of Code", "template": "full", "entry": "views/full.html", "preview": "preview.png" }
   ],
   "settings": [
     { "key": "leaderboardId", "label": "Leaderboard-id", "type": "string", "required": true },
@@ -16,6 +16,7 @@
   ],
   "data": { "entry": "data.js", "ttl": 900, "allowedHosts": ["adventofcode.com"] },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/fonts/InterVariable.woff2",

@@ -20,7 +20,8 @@
     "empty": {
       "heading": "Geen apps geïnstalleerd",
       "description": "Upload een zip met een app.json om je eerste app te installeren."
-    }
+    },
+    "previewAlt": "Voorbeeld van {{name}}"
   },
   "detail": {
     "eyebrow": "Apps",
@@ -59,7 +60,8 @@
       "add": "Regel toevoegen",
       "remove": "Verwijderen",
       "empty": "Nog geen regels."
-    }
+    },
+    "previewAlt": "Voorbeeld van view {{name}}"
   },
   "errors": {
     "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",

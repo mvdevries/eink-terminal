@@ -7,7 +7,8 @@ public enum DisplayKind
 {
     Content,
     Pending,
-    Idle,
+    Sleeping,
+    NothingScheduled,
     Error,
 }
 
@@ -17,7 +18,8 @@ public sealed record DeviceDisplay(
     string Filename,
     int RefreshRateSeconds,
     Guid? RenderId,
-    DateTimeOffset? RenderedAt);
+    DateTimeOffset? RenderedAt,
+    DateTimeOffset? SleepUntil = null);
 
 public interface IDeviceDisplayResolver
 {

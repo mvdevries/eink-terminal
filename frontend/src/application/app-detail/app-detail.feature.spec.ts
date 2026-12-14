@@ -80,6 +80,10 @@ class FakeAppRepository extends AppRepository {
     return Promise.resolve(success(this.app));
   }
   storedSecrets: AppSecrets = {};
+  getViewPreview() {
+    return Promise.resolve(failure({ kind: 'notFound' as const, code: 'app.not_found' }));
+  }
+
   getSecrets() {
     return Promise.resolve(success(this.storedSecrets));
   }

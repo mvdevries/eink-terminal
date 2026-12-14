@@ -26,7 +26,6 @@
       <div class="day hours" aria-hidden="true">
         <div class="day-header hours-header">
           <span class="day-name">&#160;</span>
-          <span class="day-plan">&#160;</span>
         </div>
         <div class="hours-track">
           @for (label of hourLabels; track label.text) {
@@ -46,7 +45,6 @@
         >
           <header class="day-header">
             <h2 class="day-name">{{ t('common.weekdays.' + column.weekday) }}</h2>
-            <span class="day-plan">{{ column.planName }}</span>
           </header>
           <div class="timeline">
             @for (block of column.blocks; track block.id) {

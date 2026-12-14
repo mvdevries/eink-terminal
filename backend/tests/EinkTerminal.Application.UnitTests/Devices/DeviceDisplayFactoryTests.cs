@@ -7,13 +7,14 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 
 public sealed class DeviceDisplayFactoryTests
 {
-    private const string IdleUrl = "http://localhost:5080/api/images/idle-hash-0001";
+    private const string SleepingUrl = "http://localhost:5080/api/images/sleeping-hash-0001";
     private const string PendingUrl = "http://localhost:5080/api/images/pending-hash-0001";
     private const string ErrorUrl = "http://localhost:5080/api/images/error-hash-0001";
     private const string ContentUrl = "http://localhost:5080/api/images/slide-hash-0001";
 
     [Test]
-    public async Task given_a_pending_render_when_building_a_display_then_it_carries_the_render_details()
+    [DisplayName("given a pending render when building a display then it carries the render details")]
+    public async Task GivenAPendingRenderWhenBuildingADisplayThenItCarriesTheRenderDetails()
     {
         var render = SystemRender("pending-hash-0001");
 
@@ -28,21 +29,52 @@ public sealed class DeviceDisplayFactoryTests
     }
 
     [Test]
-    public async Task given_an_idle_render_when_building_a_display_then_it_carries_the_render_details()
+    [DisplayName("given a sleeping resolution when building a state display then it carries the sleep end")]
+    public async Task GivenASleepingResolutionWhenBuildingAStateDisplayThenItCarriesTheSleepEnd()
     {
-        var render = SystemRender("idle-hash-0001");
+        var render = SystemRender("sleeping-hash-0001");
+        var until = new DateTimeOffset(2026, 12, 14, 14, 17, 0, TimeSpan.Zero);
+        var resolution = ScheduleResolution.Sleeping(3600, until.AddHours(-2), until, null);
 
-        var display = DeviceDisplayFactory.Idle(render, IdleUrl, 3600);
+        var display = DeviceDisplayFactory.ForState(resolution, render, SleepingUrl);
 
-        await Assert.That(display.Kind).IsEqualTo(DisplayKind.Idle);
-        await Assert.That(display.ImageUrl).IsEqualTo(IdleUrl);
+        await Assert.That(display.Kind).IsEqualTo(DisplayKind.Sleeping);
+        await Assert.That(display.ImageUrl).IsEqualTo(SleepingUrl);
         await Assert.That(display.Filename).IsEqualTo(render.Filename);
         await Assert.That(display.RefreshRateSeconds).IsEqualTo(3600);
+        await Assert.That(display.SleepUntil).IsEqualTo(until);
+    }
+
+    [Test]
+    [DisplayName("given a nothing scheduled resolution when building a state display then it has no sleep end")]
+    public async Task GivenANothingScheduledResolutionWhenBuildingAStateDisplayThenItHasNoSleepEnd()
+    {
+        var render = SystemRender("empty-hash-0001");
+
+        var display = DeviceDisplayFactory.ForState(ScheduleResolution.NothingScheduled(3600), render, SleepingUrl);
+
+        await Assert.That(display.Kind).IsEqualTo(DisplayKind.NothingScheduled);
+        await Assert.That(display.SleepUntil).IsNull();
         await Assert.That(display.RenderId).IsEqualTo(render.Id.Value);
     }
 
     [Test]
-    public async Task given_an_error_render_when_building_a_display_then_it_carries_the_render_details()
+    [DisplayName("given a display kind when naming it then the api name is used")]
+    [Arguments(DisplayKind.Content, "content")]
+    [Arguments(DisplayKind.Pending, "pending")]
+    [Arguments(DisplayKind.Sleeping, "sleeping")]
+    [Arguments(DisplayKind.NothingScheduled, "nothingScheduled")]
+    [Arguments(DisplayKind.Error, "error")]
+    public async Task GivenADisplayKindWhenNamingItThenTheApiNameIsUsed(DisplayKind kind, string expected)
+    {
+        var name = DeviceDisplayFactory.KindName(kind);
+
+        await Assert.That(name).IsEqualTo(expected);
+    }
+
+    [Test]
+    [DisplayName("given an error render when building a display then it carries the render details")]
+    public async Task GivenAnErrorRenderWhenBuildingADisplayThenItCarriesTheRenderDetails()
     {
         var render = SystemRender("error-hash-0001");
 
@@ -56,7 +88,8 @@ public sealed class DeviceDisplayFactoryTests
     }
 
     [Test]
-    public async Task given_a_render_when_building_content_then_it_carries_the_render_details()
+    [DisplayName("given a render when building content then it carries the render details")]
+    public async Task GivenARenderWhenBuildingContentThenItCarriesTheRenderDetails()
     {
         var render = SucceededRender();
 
@@ -71,7 +104,8 @@ public sealed class DeviceDisplayFactoryTests
     }
 
     [Test]
-    public async Task given_an_active_slide_with_an_ok_render_when_selecting_then_it_is_content()
+    [DisplayName("given an active slide with an ok render when selecting then it is content")]
+    public async Task GivenAnActiveSlideWithAnOkRenderWhenSelectingThenItIsContent()
     {
         var resolution = new ScheduleResolution(ScheduleOutcome.Slide, 300, null, null);
 
@@ -81,7 +115,8 @@ public sealed class DeviceDisplayFactoryTests
     }
 
     [Test]
-    public async Task given_an_active_slide_with_only_a_failed_render_when_selecting_then_it_is_error()
+    [DisplayName("given an active slide with only a failed render when selecting then it is error")]
+    public async Task GivenAnActiveSlideWithOnlyAFailedRenderWhenSelectingThenItIsError()
     {
         var resolution = new ScheduleResolution(ScheduleOutcome.Slide, 300, null, null);
 
@@ -91,23 +126,37 @@ public sealed class DeviceDisplayFactoryTests
     }
 
     [Test]
-    public async Task given_an_active_slide_without_any_render_when_selecting_then_it_is_idle()
+    [DisplayName("given an active slide without any render when selecting then it is nothing scheduled")]
+    public async Task GivenAnActiveSlideWithoutAnyRenderWhenSelectingThenItIsNothingScheduled()
     {
         var resolution = new ScheduleResolution(ScheduleOutcome.Slide, 120, null, null);
 
         var selection = DeviceDisplayFactory.Select(resolution, okRender: null, failedRender: null);
 
-        await Assert.That(selection).IsEqualTo(DisplaySelection.Idle);
+        await Assert.That(selection).IsEqualTo(DisplaySelection.NothingScheduled);
     }
 
     [Test]
-    public async Task given_no_active_slide_when_selecting_then_it_is_idle()
+    [DisplayName("given a sleeping resolution when selecting then it is sleeping")]
+    public async Task GivenASleepingResolutionWhenSelectingThenItIsSleeping()
     {
-        var resolution = ScheduleResolution.Idle(3600);
+        var now = DateTimeOffset.UnixEpoch;
+        var resolution = ScheduleResolution.Sleeping(3600, now, now.AddHours(1), null);
 
         var selection = DeviceDisplayFactory.Select(resolution, SucceededRender(), FailedRender());
 
-        await Assert.That(selection).IsEqualTo(DisplaySelection.Idle);
+        await Assert.That(selection).IsEqualTo(DisplaySelection.Sleeping);
+    }
+
+    [Test]
+    [DisplayName("given nothing scheduled when selecting then it is nothing scheduled")]
+    public async Task GivenNothingScheduledWhenSelectingThenItIsNothingScheduled()
+    {
+        var resolution = ScheduleResolution.NothingScheduled(3600);
+
+        var selection = DeviceDisplayFactory.Select(resolution, SucceededRender(), FailedRender());
+
+        await Assert.That(selection).IsEqualTo(DisplaySelection.NothingScheduled);
     }
 
     private static Render SucceededRender() =>

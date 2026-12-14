@@ -23,12 +23,14 @@ public sealed class SystemSettingsSteps(EinkTerminalApi api, TestDatabase databa
         await Assert.That(actual).IsEqualTo(count);
     }
 
-    [Then("heeft de instelling de standaard idle-tekst {string}")]
-    public async Task ThenHeeftDeInstellingDeStandaardIdleTekst(string idleMessage)
+    [Then("heeft de instelling de standaard bewaartermijn van {int} uur")]
+    public async Task ThenHeeftDeInstellingDeStandaardBewaartermijn(int retentionHours)
     {
         var settings = await database.QueryAsync(context => context.SystemSettings.SingleAsync());
 
-        await Assert.That(settings.IdleMessage).IsEqualTo(idleMessage);
+        await Assert.That(settings.RetentionHours).IsEqualTo(retentionHours);
+        await Assert.That(settings.SleepScreenViewId).IsNull();
+        await Assert.That(settings.NothingScheduledScreenViewId).IsNull();
     }
 
     private async Task SeedOnceAsync()

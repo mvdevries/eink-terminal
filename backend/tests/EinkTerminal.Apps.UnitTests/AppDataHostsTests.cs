@@ -6,11 +6,12 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class AppDataHostsTests
 {
     [Test]
+    [DisplayName("given a host setting value when reading the host then only the host remains")]
     [Arguments("192.0.2.10", "192.0.2.10")]
     [Arguments("http://192.0.2.10", "192.0.2.10")]
     [Arguments("http://hub.example.com:8080/api", "hub.example.com")]
     [Arguments("hub.example.com/path", "hub.example.com")]
-    public async Task given_a_host_setting_value_when_reading_the_host_then_only_the_host_remains(string value, string expected)
+    public async Task GivenAHostSettingValueWhenReadingTheHostThenOnlyTheHostRemains(string value, string expected)
     {
         var host = AppDataHosts.HostFrom(value);
 
@@ -18,9 +19,10 @@ public sealed class AppDataHostsTests
     }
 
     [Test]
+    [DisplayName("given an empty host setting when reading the host then there is none")]
     [Arguments("")]
     [Arguments("   ")]
-    public async Task given_an_empty_host_setting_when_reading_the_host_then_there_is_none(string value)
+    public async Task GivenAnEmptyHostSettingWhenReadingTheHostThenThereIsNone(string value)
     {
         var host = AppDataHosts.HostFrom(value);
 
@@ -28,7 +30,8 @@ public sealed class AppDataHostsTests
     }
 
     [Test]
-    public async Task given_manifest_hosts_and_a_host_setting_when_combined_then_both_are_allowed()
+    [DisplayName("given manifest hosts and a host setting when combined then both are allowed")]
+    public async Task GivenManifestHostsAndAHostSettingWhenCombinedThenBothAreAllowed()
     {
         using var settings = JsonDocument.Parse("{\"hub\":\"192.0.2.10\"}");
 
@@ -38,7 +41,8 @@ public sealed class AppDataHostsTests
     }
 
     [Test]
-    public async Task given_an_unset_host_setting_when_combined_then_only_manifest_hosts_remain()
+    [DisplayName("given an unset host setting when combined then only manifest hosts remain")]
+    public async Task GivenAnUnsetHostSettingWhenCombinedThenOnlyManifestHostsRemain()
     {
         using var settings = JsonDocument.Parse("{}");
 

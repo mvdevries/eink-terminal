@@ -9,7 +9,7 @@ function appResponse(overrides: Partial<AppResponse> = {}): AppResponse {
     version: '1.0.0',
     status: 'ok',
     lastError: null,
-    views: [{ id: 'view-1', key: 'main', name: 'Main', template: 'full' }],
+    views: [{ id: 'view-1', key: 'main', name: 'Main', template: 'full', hasPreview: true }],
     files: ['app.json'],
     settingsSchema: [
       {
@@ -45,7 +45,9 @@ describe('app-mapper', () => {
   it('given an app response when mapped then nested collections are mapped', () => {
     const app = toApp(appResponse());
 
-    expect(app.views).toEqual([{ id: 'view-1', key: 'main', name: 'Main', template: 'full' }]);
+    expect(app.views).toEqual([
+      { id: 'view-1', key: 'main', name: 'Main', template: 'full', hasPreview: true },
+    ]);
     expect(app.settingsSchema[0]?.default).toBe('Sample');
     expect(app.source.originalFileName).toBe('sample.zip');
     expect(app.usedIn[0]?.dayPlanName).toBe('Weekday');

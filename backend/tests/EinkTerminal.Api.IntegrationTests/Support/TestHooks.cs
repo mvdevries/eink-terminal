@@ -10,7 +10,7 @@ public sealed class TestHooks(FeatureContext featureContext, ScenarioContext sce
     [BeforeFeature]
     public static async Task BeforeFeatureAsync(FeatureContext featureContext)
     {
-        var api = new EinkTerminalApi();
+        EinkTerminalApi api = featureContext.FeatureInfo.Tags.Contains("real-display") ? new DeviceStatesApi() : new EinkTerminalApi();
         await api.InitializeAsync();
         featureContext.Set(api);
     }

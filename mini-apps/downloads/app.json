@@ -1,13 +1,13 @@
 {
   "slug": "downloads",
   "name": "Downloads",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "views": [
     {
       "key": "full",
       "name": "Downloads",
       "template": "full",
-      "entry": "views/full.html"
+      "entry": "views/full.html", "preview": "preview.png"
     }
   ],
   "settings": [
@@ -50,6 +50,7 @@
     ]
   },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/dom.js",

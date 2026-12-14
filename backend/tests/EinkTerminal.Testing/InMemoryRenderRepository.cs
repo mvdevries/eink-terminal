@@ -9,7 +9,7 @@ public sealed class InMemoryRenderRepository : IRenderRepository
 {
     private readonly List<Render> _renders = [];
 
-    public int RetentionDays { get; set; } = 7;
+    public int RetentionHours { get; set; } = 7;
 
     private readonly Dictionary<AppId, HashSet<ViewId>> _appViews = [];
 
@@ -30,20 +30,26 @@ public sealed class InMemoryRenderRepository : IRenderRepository
         return Task.CompletedTask;
     }
 
+    public Task ExtendExpiryAsync(RenderId id, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        _renders.FirstOrDefault(render => render.Id == id)?.ExtendExpiry(expiresAt);
+        return Task.CompletedTask;
+    }
+
     public Task<Render?> GetAsync(RenderId id, CancellationToken cancellationToken) =>
         Task.FromResult(_renders.FirstOrDefault(render => render.Id == id));
 
     public Task<Render?> FindLatestOkForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken) =>
         Task.FromResult(_renders
             .Where(render => render.Status == RenderStatus.Ok && render.SlideViewId == slideViewId)
-            .OrderByDescending(render => render.CreatedAt)
-            .FirstOrDefault());
+            .OrderBy(render => render.CreatedAt)
+            .LastOrDefault());
 
     public Task<Render?> FindLatestForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken) =>
         Task.FromResult(_renders
             .Where(render => render.SlideViewId == slideViewId)
-            .OrderByDescending(render => render.CreatedAt)
-            .FirstOrDefault());
+            .OrderBy(render => render.CreatedAt)
+            .LastOrDefault());
 
     public Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken)
     {
@@ -91,6 +97,6 @@ public sealed class InMemoryRenderRepository : IRenderRepository
         return Task.CompletedTask;
     }
 
-    public Task<int> GetRetentionDaysAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(RetentionDays);
+    public Task<int> GetRetentionHoursAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(RetentionHours);
 }

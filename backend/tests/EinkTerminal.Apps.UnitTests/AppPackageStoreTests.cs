@@ -8,7 +8,8 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class AppPackageStoreTests
 {
     [Test]
-    public async Task given_a_valid_zip_when_extracted_then_the_declared_files_exist()
+    [DisplayName("given a valid zip when extracted then the declared files exist")]
+    public async Task GivenAValidZipWhenExtractedThenTheDeclaredFilesExist()
     {
         using var root = new TempRoot();
         var store = Store(root);
@@ -25,7 +26,8 @@ public sealed class AppPackageStoreTests
     }
 
     [Test]
-    public async Task given_a_zip_with_an_escaping_entry_when_extracted_then_it_is_not_written()
+    [DisplayName("given a zip with an escaping entry when extracted then it is not written")]
+    public async Task GivenAZipWithAnEscapingEntryWhenExtractedThenItIsNotWritten()
     {
         using var root = new TempRoot();
         var store = Store(root);
@@ -41,7 +43,8 @@ public sealed class AppPackageStoreTests
     }
 
     [Test]
-    public async Task given_a_zip_with_a_disallowed_type_when_extracted_then_it_is_skipped()
+    [DisplayName("given a zip with a disallowed type when extracted then it is skipped")]
+    public async Task GivenAZipWithADisallowedTypeWhenExtractedThenItIsSkipped()
     {
         using var root = new TempRoot();
         var store = Store(root);
@@ -56,7 +59,8 @@ public sealed class AppPackageStoreTests
     }
 
     [Test]
-    public async Task given_an_extracted_file_when_read_then_it_returns_the_content()
+    [DisplayName("given an extracted file when read then it returns the content")]
+    public async Task GivenAnExtractedFileWhenReadThenItReturnsTheContent()
     {
         using var root = new TempRoot();
         var store = Store(root);
@@ -69,7 +73,8 @@ public sealed class AppPackageStoreTests
     }
 
     [Test]
-    public async Task given_an_existing_app_when_re_extracted_then_old_files_are_replaced()
+    [DisplayName("given an existing app when re extracted then old files are replaced")]
+    public async Task GivenAnExistingAppWhenReExtractedThenOldFilesAreReplaced()
     {
         using var root = new TempRoot();
         var store = Store(root);
@@ -84,7 +89,8 @@ public sealed class AppPackageStoreTests
     }
 
     [Test]
-    public async Task given_an_extracted_app_when_deleted_then_the_files_are_gone()
+    [DisplayName("given an extracted app when deleted then the files are gone")]
+    public async Task GivenAnExtractedAppWhenDeletedThenTheFilesAreGone()
     {
         using var root = new TempRoot();
         var store = Store(root);

@@ -5,10 +5,11 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class AppPathsTests
 {
     [Test]
+    [DisplayName("given a normal relative path when checked then it is safe")]
     [Arguments("views/full.html")]
     [Arguments("assets/style.css")]
     [Arguments("data.js")]
-    public async Task given_a_normal_relative_path_when_checked_then_it_is_safe(string path)
+    public async Task GivenANormalRelativePathWhenCheckedThenItIsSafe(string path)
     {
         var safe = AppPaths.IsSafeRelativePath(path);
 
@@ -16,13 +17,14 @@ public sealed class AppPathsTests
     }
 
     [Test]
+    [DisplayName("given an escaping path when checked then it is unsafe")]
     [Arguments("../secret.js")]
     [Arguments("views/../../etc/passwd")]
     [Arguments("/etc/passwd")]
     [Arguments("C:/windows/system32")]
     [Arguments("..")]
     [Arguments("")]
-    public async Task given_an_escaping_path_when_checked_then_it_is_unsafe(string path)
+    public async Task GivenAnEscapingPathWhenCheckedThenItIsUnsafe(string path)
     {
         var safe = AppPaths.IsSafeRelativePath(path);
 
@@ -30,7 +32,8 @@ public sealed class AppPathsTests
     }
 
     [Test]
-    public async Task given_a_backslash_path_when_checked_then_it_is_unsafe()
+    [DisplayName("given a backslash path when checked then it is unsafe")]
+    public async Task GivenABackslashPathWhenCheckedThenItIsUnsafe()
     {
         var safe = AppPaths.IsSafeRelativePath("views\\..\\secret.js");
 
@@ -38,7 +41,8 @@ public sealed class AppPathsTests
     }
 
     [Test]
-    public async Task given_an_allowed_extension_when_checked_then_it_is_allowed()
+    [DisplayName("given an allowed extension when checked then it is allowed")]
+    public async Task GivenAnAllowedExtensionWhenCheckedThenItIsAllowed()
     {
         var allowed = AppPaths.HasAllowedExtension("app.js", [".js", ".css"]);
 
@@ -46,7 +50,8 @@ public sealed class AppPathsTests
     }
 
     [Test]
-    public async Task given_a_disallowed_extension_when_checked_then_it_is_rejected()
+    [DisplayName("given a disallowed extension when checked then it is rejected")]
+    public async Task GivenADisallowedExtensionWhenCheckedThenItIsRejected()
     {
         var allowed = AppPaths.HasAllowedExtension("malware.exe", [".js", ".css"]);
 

@@ -1,12 +1,13 @@
-import { AuthStatus, Credentials, PasswordChange } from '../../domain/auth/auth-status';
+import { AuthStatus, Credentials, OwnerSetup, PasswordChange } from '../../domain/auth/auth-status';
 import { MgmtError } from '../../domain/common/mgmt-error';
 import { Result, failure, success } from '../../domain/common/result';
 import { AuthRepository } from '../../domain/repositories/auth-repository';
 
 export class FakeAuthRepository extends AuthRepository {
-  status: AuthStatus = { setupRequired: true, authenticated: false, username: null };
+  status: AuthStatus = { setupRequired: true, authenticated: false, username: null, name: null };
   failure: MgmtError | undefined = undefined;
-  readonly setUpCalls: Credentials[] = [];
+  readonly setUpCalls: OwnerSetup[] = [];
+  readonly renames: string[] = [];
   readonly signInCalls: Credentials[] = [];
   readonly passwordChanges: PasswordChange[] = [];
   signOutCalls = 0;
@@ -15,8 +16,8 @@ export class FakeAuthRepository extends AuthRepository {
     return Promise.resolve(this.failure ? failure(this.failure) : success(this.status));
   }
 
-  setUp(credentials: Credentials): Promise<Result<void>> {
-    this.setUpCalls.push(credentials);
+  setUp(owner: OwnerSetup): Promise<Result<void>> {
+    this.setUpCalls.push(owner);
     return Promise.resolve(this.outcome());
   }
 
@@ -33,6 +34,12 @@ export class FakeAuthRepository extends AuthRepository {
   changePassword(change: PasswordChange): Promise<Result<void>> {
     this.passwordChanges.push(change);
     return Promise.resolve(this.outcome());
+  }
+
+  rename(name: string): Promise<Result<AuthStatus>> {
+    this.renames.push(name);
+    const renamed: AuthStatus = { ...this.status, name };
+    return Promise.resolve(this.failure ? failure(this.failure) : success(renamed));
   }
 
   private outcome(): Result<void> {

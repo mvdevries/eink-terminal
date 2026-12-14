@@ -1,0 +1,80 @@
+<ng-container *transloco="let t">
+  <eink-section [heading]="t('auth.apiTokens.title')" [meta]="t('auth.apiTokens.description')">
+    <div class="body">
+      @if (createdToken(); as created) {
+        <eink-panel variant="sunken">
+          <div class="created" role="status">
+            <h3 class="created-heading">{{ t('auth.apiTokens.createdHeading') }}</h3>
+            <p>{{ t('auth.apiTokens.secretOnce') }}</p>
+            <dl class="created-values">
+              <dt>{{ t('auth.apiTokens.createdKeyId') }}</dt>
+              <dd class="value">{{ created.keyId }}</dd>
+              <dt>{{ t('auth.apiTokens.secretLabel') }}</dt>
+              <dd class="value">{{ created.secret }}</dd>
+            </dl>
+            <div class="actions">
+              <eink-button variant="primary" (activated)="acknowledgeSecret()">{{
+                t('auth.apiTokens.done')
+              }}</eink-button>
+            </div>
+          </div>
+        </eink-panel>
+      }
+      <eink-panel>
+        <form class="create" novalidate (submit)="create($event)">
+          <eink-field
+            class="create-field"
+            controlId="token-name"
+            [label]="t('auth.apiTokens.name')"
+            [helpText]="t('auth.apiTokens.nameHelp')"
+            [errorText]="nameError()"
+          >
+            <input
+              id="token-name"
+              class="input"
+              type="text"
+              name="tokenName"
+              autocomplete="off"
+              [value]="name()"
+              [attr.aria-invalid]="nameError() ? true : null"
+              [attr.aria-describedby]="nameError() ? 'token-name-error' : 'token-name-help'"
+              (input)="updateName($event)"
+            />
+          </eink-field>
+          <eink-button variant="add" type="submit" [busy]="busy()">{{
+            t('auth.apiTokens.create')
+          }}</eink-button>
+        </form>
+      </eink-panel>
+      @if (loading()) {
+        <p class="status" role="status">{{ t('auth.apiTokens.loading') }}</p>
+      }
+      @if (failed()) {
+        <p class="status">{{ t('errors.loadFailed') }}</p>
+      }
+      @if (loadedTokens(); as list) {
+        @if (list.length === 0) {
+          <eink-empty-state
+            [heading]="t('auth.apiTokens.empty')"
+            [description]="t('auth.apiTokens.emptyDescription')"
+          />
+        } @else {
+          <eink-table [columns]="columns()" [caption]="t('auth.apiTokens.tableCaption')">
+            @for (token of list; track token.id) {
+              <tr>
+                <td class="cell">{{ token.name }}</td>
+                <td class="cell mono">{{ token.keyId }}</td>
+                <td class="cell">{{ formatLastUsed(token.lastUsedAt) }}</td>
+                <td class="cell end">
+                  <eink-button variant="danger" [busy]="busy()" (activated)="revoke(token.id)">
+                    {{ t('auth.apiTokens.revoke') }}
+                  </eink-button>
+                </td>
+              </tr>
+            }
+          </eink-table>
+        }
+      }
+    </div>
+  </eink-section>
+</ng-container>

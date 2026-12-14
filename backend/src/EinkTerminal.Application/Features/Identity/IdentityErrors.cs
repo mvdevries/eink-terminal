@@ -10,6 +10,12 @@ public static class IdentityErrors
     public static readonly Error UsernameRequired =
         Error.Invalid("auth.username.required", "A username is required.");
 
+    public static readonly Error NameRequired =
+        Error.Invalid("auth.name.required", "A name is required.");
+
+    public static readonly Error NameTooLong =
+        Error.Invalid("auth.name.too_long", "The name is too long.");
+
     public static readonly Error PasswordTooShort =
         Error.Invalid("auth.password.too_short", "The password does not meet the minimum length.");
 

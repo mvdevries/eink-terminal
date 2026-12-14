@@ -18,7 +18,7 @@ public static class AppMapper
             app.Version,
             app.Status,
             app.LastError,
-            app.Views.Select(view => new AppViewDetail(view.Id.Value, view.Key, view.Name, view.Template)).ToList(),
+            app.Views.Select(view => new AppViewDetail(view.Id.Value, view.Key, view.Name, view.Template, AppManifestSchema.ReadViewPreview(manifest, view.Key))).ToList(),
             AppManifestSchema.ReadFiles(manifest),
             AppManifestSchema.ReadSettings(manifest),
             AppManifestSchema.ReadSecrets(manifest),

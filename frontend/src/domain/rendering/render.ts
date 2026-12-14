@@ -10,6 +10,8 @@ export interface RenderSummary {
   readonly status: RenderStatus;
   readonly durationMs: number;
   readonly createdAt: Timestamp;
+  readonly contentHash?: string;
+  readonly lastUsedAt?: Timestamp;
 }
 
 export interface Render {

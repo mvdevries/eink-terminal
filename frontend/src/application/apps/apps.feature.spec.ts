@@ -31,6 +31,10 @@ class FakeAppRepository extends AppRepository {
   get() {
     return Promise.reject(new Error('unused'));
   }
+  getViewPreview() {
+    return Promise.resolve(failure({ kind: 'notFound' as const, code: 'app.not_found' }));
+  }
+
   getSecrets() {
     return Promise.reject(new Error('unused'));
   }

@@ -6,7 +6,8 @@ namespace EinkTerminal.Scheduling.UnitTests;
 public sealed class ScheduleBehaviorTests
 {
     [Test]
-    public async Task given_distinct_weekdays_when_setting_days_then_each_weekday_maps_to_its_plan()
+    [DisplayName("given distinct weekdays when setting days then each weekday maps to its plan")]
+    public async Task GivenDistinctWeekdaysWhenSettingDaysThenEachWeekdayMapsToItsPlan()
     {
         var schedule = Schedule.Create(DeviceId.New());
         var workday = DayPlanId.New();
@@ -25,7 +26,8 @@ public sealed class ScheduleBehaviorTests
     }
 
     [Test]
-    public async Task given_two_plans_on_one_weekday_when_setting_days_then_both_are_assigned()
+    [DisplayName("given two plans on one weekday when setting days then both are assigned")]
+    public async Task GivenTwoPlansOnOneWeekdayWhenSettingDaysThenBothAreAssigned()
     {
         var schedule = Schedule.Create(DeviceId.New());
         var morning = DayPlanId.New();
@@ -42,7 +44,8 @@ public sealed class ScheduleBehaviorTests
     }
 
     [Test]
-    public async Task given_the_same_plan_twice_on_one_weekday_when_setting_days_then_it_fails()
+    [DisplayName("given the same plan twice on one weekday when setting days then it fails")]
+    public async Task GivenTheSamePlanTwiceOnOneWeekdayWhenSettingDaysThenItFails()
     {
         var schedule = Schedule.Create(DeviceId.New());
         var plan = DayPlanId.New();
@@ -57,7 +60,8 @@ public sealed class ScheduleBehaviorTests
     }
 
     [Test]
-    public async Task given_days_already_set_when_setting_days_again_then_the_days_are_replaced()
+    [DisplayName("given days already set when setting days again then the days are replaced")]
+    public async Task GivenDaysAlreadySetWhenSettingDaysAgainThenTheDaysAreReplaced()
     {
         var schedule = Schedule.Create(DeviceId.New());
         var first = DayPlanId.New();

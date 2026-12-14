@@ -12,7 +12,8 @@ public sealed class AppSettingsValidatorTests
     ];
 
     [Test]
-    public async Task given_valid_settings_when_validated_then_it_succeeds()
+    [DisplayName("given valid settings when validated then it succeeds")]
+    public async Task GivenValidSettingsWhenValidatedThenItSucceeds()
     {
         var settings = Parse("{\"location\":\"Amsterdam\",\"hours\":6}");
 
@@ -22,7 +23,8 @@ public sealed class AppSettingsValidatorTests
     }
 
     [Test]
-    public async Task given_a_missing_required_setting_when_validated_then_it_fails()
+    [DisplayName("given a missing required setting when validated then it fails")]
+    public async Task GivenAMissingRequiredSettingWhenValidatedThenItFails()
     {
         var settings = Parse("{\"hours\":6}");
 
@@ -33,7 +35,8 @@ public sealed class AppSettingsValidatorTests
     }
 
     [Test]
-    public async Task given_a_value_out_of_range_when_validated_then_it_fails()
+    [DisplayName("given a value out of range when validated then it fails")]
+    public async Task GivenAValueOutOfRangeWhenValidatedThenItFails()
     {
         var settings = Parse("{\"location\":\"Amsterdam\",\"hours\":99}");
 
@@ -44,7 +47,8 @@ public sealed class AppSettingsValidatorTests
     }
 
     [Test]
-    public async Task given_an_unknown_setting_when_validated_then_it_fails()
+    [DisplayName("given an unknown setting when validated then it fails")]
+    public async Task GivenAnUnknownSettingWhenValidatedThenItFails()
     {
         var settings = Parse("{\"location\":\"Amsterdam\",\"ghost\":true}");
 

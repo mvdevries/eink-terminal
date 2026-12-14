@@ -15,6 +15,10 @@ public sealed class AppsEndpoints : IEndpoint
         group.MapGet("apps/{id:guid}", GetApp)
             .WithName("GetApp").Produces<AppResponse>().Produces(StatusCodes.Status404NotFound);
 
+        group.MapGet("apps/{id:guid}/views/{viewId:guid}/preview", GetViewPreview)
+            .WithName("GetAppViewPreview").Produces(StatusCodes.Status200OK, contentType: "image/png")
+            .Produces(StatusCodes.Status404NotFound);
+
         group.MapPost("apps", UploadApp)
             .WithName("UploadApp").Produces<AppResponse>().DisableAntiforgery();
 
@@ -43,6 +47,25 @@ public sealed class AppsEndpoints : IEndpoint
         return result.IsSuccess
             ? Results.Ok(AppContractMapper.ToResponse(result.Value))
             : AppEndpointResults.Problem(result.Error);
+    }
+
+    private static async Task<IResult> GetViewPreview(
+        Guid id,
+        Guid viewId,
+        GetAppHandler handler,
+        IAppFileProvider fileProvider,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(id, cancellationToken);
+        if (result.IsFailure)
+        {
+            return AppEndpointResults.Problem(result.Error);
+        }
+
+        var preview = result.Value.Views.FirstOrDefault(view => view.Id == viewId)?.Preview;
+        var file = preview is null ? null : fileProvider.Resolve(result.Value.Slug, preview);
+
+        return file is null ? Results.NotFound() : Results.File(file.AbsolutePath, file.ContentType);
     }
 
     private static async Task<IResult> UploadApp(IFormFile file, ImportAppHandler handler, CancellationToken cancellationToken)

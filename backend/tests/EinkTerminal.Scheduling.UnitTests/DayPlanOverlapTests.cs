@@ -6,7 +6,8 @@ namespace EinkTerminal.Scheduling.UnitTests;
 public sealed class DayPlanOverlapTests
 {
     [Test]
-    public async Task given_plans_with_separate_hours_when_checked_then_they_do_not_overlap()
+    [DisplayName("given plans with separate hours when checked then they do not overlap")]
+    public async Task GivenPlansWithSeparateHoursWhenCheckedThenTheyDoNotOverlap()
     {
         var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 0);
         var evening = PlanWithSlides(new TimeOnly(12, 0), TimeOnly.MinValue, 3600, Rotation.Sequence, 0);
@@ -17,7 +18,8 @@ public sealed class DayPlanOverlapTests
     }
 
     [Test]
-    public async Task given_plans_sharing_an_hour_when_checked_then_they_overlap()
+    [DisplayName("given plans sharing an hour when checked then they overlap")]
+    public async Task GivenPlansSharingAnHourWhenCheckedThenTheyOverlap()
     {
         var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 0);
         var midday = PlanWithSlides(new TimeOnly(11, 0), new TimeOnly(14, 0), 3600, Rotation.Sequence, 0);
@@ -28,7 +30,8 @@ public sealed class DayPlanOverlapTests
     }
 
     [Test]
-    public async Task given_overlapping_plans_on_different_days_when_checking_assignments_then_there_is_no_conflict()
+    [DisplayName("given overlapping plans on different days when checking assignments then there is no conflict")]
+    public async Task GivenOverlappingPlansOnDifferentDaysWhenCheckingAssignmentsThenThereIsNoConflict()
     {
         var first = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 0);
         var second = PlanWithSlides(new TimeOnly(8, 0), new TimeOnly(9, 0), 3600, Rotation.Sequence, 0);
@@ -42,7 +45,8 @@ public sealed class DayPlanOverlapTests
     }
 
     [Test]
-    public async Task given_overlapping_plans_on_the_same_day_when_checking_assignments_then_there_is_a_conflict()
+    [DisplayName("given overlapping plans on the same day when checking assignments then there is a conflict")]
+    public async Task GivenOverlappingPlansOnTheSameDayWhenCheckingAssignmentsThenThereIsAConflict()
     {
         var first = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 0);
         var second = PlanWithSlides(new TimeOnly(8, 0), new TimeOnly(9, 0), 3600, Rotation.Sequence, 0);

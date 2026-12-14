@@ -10,9 +10,12 @@ import {
   healthTone,
   elapsedDescriptor,
   nextRefreshDescriptor,
+  DisplayState,
+  displayState,
 } from '../../../application/devices/device-status';
 import { DevicesFeature } from '../../../application/devices/devices.feature';
 import { Clock } from '../../../application/interfaces/clock';
+import { LanguageProvider } from '../../../application/interfaces/language-provider';
 import { Device } from '../../../domain/devices/device';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
@@ -32,6 +35,7 @@ export interface OverviewCard {
   readonly nextRefresh: TextDescriptor;
   readonly lastSeen: TextDescriptor;
   readonly previewUrl: string | undefined;
+  readonly state: DisplayState | undefined;
 }
 
 @Component({
@@ -54,6 +58,7 @@ export interface OverviewCard {
 export class OverviewComponent {
   private readonly feature = inject(DevicesFeature);
   private readonly clock = inject(Clock);
+  private readonly languageProvider = inject(LanguageProvider);
 
   protected readonly devices = this.feature.devices;
   protected readonly pendingCount = computed(() => this.feature.pendingDevices().length);
@@ -85,6 +90,7 @@ export class OverviewComponent {
       nextRefresh: nextRefreshDescriptor(device, now),
       lastSeen: elapsedDescriptor(device.lastSeenAt, now),
       previewUrl: this.feature.previewUrls().get(device.id),
+      state: displayState(this.feature.displays().get(device.id), this.languageProvider.activeLanguage()),
     };
   }
 }

@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Features.Devices;
 using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Devices;
 using DeviceEntity = EinkTerminal.Domain.Devices.Device;
@@ -29,5 +30,6 @@ public static class DeviceMappings
         display.Filename,
         display.RenderedAt,
         display.RefreshRateSeconds,
-        display.Kind.ToString().ToLowerInvariant());
+        DeviceDisplayFactory.KindName(display.Kind),
+        display.SleepUntil);
 }

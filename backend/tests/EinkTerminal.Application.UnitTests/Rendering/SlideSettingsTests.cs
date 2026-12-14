@@ -13,7 +13,8 @@ public sealed class SlideSettingsTests
     ];
 
     [Test]
-    public async Task Given_only_a_schema_default_when_computing_then_the_default_is_used()
+    [DisplayName("given only a schema default when computing then the default is used")]
+    public async Task GivenOnlyASchemaDefaultWhenComputingThenTheDefaultIsUsed()
     {
         var effective = SlideSettings.Effective(null, null, Schema);
 
@@ -21,7 +22,8 @@ public sealed class SlideSettingsTests
     }
 
     [Test]
-    public async Task Given_an_app_override_when_computing_then_the_app_value_replaces_the_default()
+    [DisplayName("given an app override when computing then the app value replaces the default")]
+    public async Task GivenAnAppOverrideWhenComputingThenTheAppValueReplacesTheDefault()
     {
         var app = Parse("{\"color\":\"green\"}");
 
@@ -31,7 +33,8 @@ public sealed class SlideSettingsTests
     }
 
     [Test]
-    public async Task Given_a_placement_override_when_computing_then_it_wins_over_the_app_value()
+    [DisplayName("given a placement override when computing then it wins over the app value")]
+    public async Task GivenAPlacementOverrideWhenComputingThenItWinsOverTheAppValue()
     {
         var app = Parse("{\"color\":\"green\",\"units\":\"imperial\"}");
         var placement = Parse("{\"color\":\"red\"}");
@@ -43,7 +46,8 @@ public sealed class SlideSettingsTests
     }
 
     [Test]
-    public async Task Given_identical_inputs_when_hashing_then_the_hash_is_stable()
+    [DisplayName("given identical inputs when hashing then the hash is stable")]
+    public async Task GivenIdenticalInputsWhenHashingThenTheHashIsStable()
     {
         var app = Parse("{\"color\":\"green\"}");
 
@@ -54,7 +58,8 @@ public sealed class SlideSettingsTests
     }
 
     [Test]
-    public async Task Given_different_settings_when_hashing_then_the_hash_differs()
+    [DisplayName("given different settings when hashing then the hash differs")]
+    public async Task GivenDifferentSettingsWhenHashingThenTheHashDiffers()
     {
         var first = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"green\"}"), null, Schema));
         var second = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"red\"}"), null, Schema));

@@ -37,7 +37,7 @@ export class AppShellComponent {
 
   protected readonly username = computed(() => {
     const status = this.auth.status();
-    return status.status === 'loaded' ? (status.value.username ?? undefined) : undefined;
+    return status.status === 'loaded' ? (status.value.name ?? status.value.username ?? undefined) : undefined;
   });
 
   protected readonly items = computed<readonly NavItem[]>(() => [

@@ -23,4 +23,9 @@ export class SlideRowComponent {
   readonly removed = output();
 
   protected readonly positionLabel = computed(() => String(this.position()).padStart(2, '0'));
+
+  protected readonly fillOfTone = computed(() => {
+    const tone = this.tone();
+    return tone === undefined ? null : tone + 1;
+  });
 }

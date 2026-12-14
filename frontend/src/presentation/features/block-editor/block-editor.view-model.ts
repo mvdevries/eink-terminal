@@ -3,7 +3,7 @@ import { ViewOption } from '../../../application/block-editor/view-catalog';
 import { EntityId } from '../../../domain/common/values';
 import { Block, BlockInput, DayPlan, Slide } from '../../../domain/scheduling/day-plan';
 import {
-  fillOfBlock,
+  fillOfBlockAt,
   normalizeTime,
   sortedBlocks,
   spanOfBlock,
@@ -21,6 +21,7 @@ export interface SlideRowModel {
   readonly layout: Slide['layout'];
   readonly viewNames: readonly string[];
   readonly sources: readonly string[];
+  readonly imageUrl: string | undefined;
   readonly first: boolean;
   readonly last: boolean;
 }
@@ -42,6 +43,7 @@ export function intervalChoices(currentMinutes: number): readonly number[] {
 export function buildSlideRows(
   block: Block | undefined,
   options: readonly ViewOption[],
+  previews: ReadonlyMap<EntityId, string> = new Map(),
 ): readonly SlideRowModel[] {
   const slides = [...(block?.slides ?? [])].sort((first, second) => first.order - second.order);
   return slides.map((slide, index) => {
@@ -52,6 +54,7 @@ export function buildSlideRows(
       layout: slide.layout,
       viewNames: views.map((option) => option?.viewName ?? ''),
       sources: views.map((option) => (option === undefined ? '' : `${option.appSlug} · ${option.template}`)),
+      imageUrl: slide.views.map((view) => previews.get(view.viewId)).find((url) => url !== undefined),
       first: index === 0,
       last: index === slides.length - 1,
     };
@@ -95,9 +98,9 @@ export function buildStrip(
   currentBlockId: EntityId | undefined,
   slideLabel: (position: number) => string = String,
 ): readonly DayStripBlock[] {
-  return sortedBlocks(dayPlan.blocks).flatMap((block) => {
+  return sortedBlocks(dayPlan.blocks).flatMap((block, index) => {
     const span = spanOfBlock(block);
-    const fill = block.id === currentBlockId ? 'night' : fillOfBlock(block);
+    const fill = block.id === currentBlockId ? 'night' : fillOfBlockAt(index);
     return span === undefined
       ? []
       : [

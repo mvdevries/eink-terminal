@@ -71,6 +71,17 @@ describe('MgmtAppRepository', () => {
     expect(result.ok && result.value.settings).toEqual({ city: 'Sample' });
   });
 
+  it('given a view with a preview when fetching it then the preview image is requested as a blob', async () => {
+    const pending = repository.getViewPreview('app-1', 'view-1');
+    const request = http.expectOne('/mgmt/apps/app-1/views/view-1/preview');
+    request.flush(new Blob(['png'], { type: 'image/png' }));
+
+    const result = await pending;
+
+    expect(request.request.responseType).toBe('blob');
+    expect(result.ok).toBe(true);
+  });
+
   it('given a package when uploaded then it is sent as a multipart file', async () => {
     const pending = repository.upload({ fileName: 'sample.zip', content: new Blob(['zip-bytes']) });
     const request = http.expectOne('/mgmt/apps');

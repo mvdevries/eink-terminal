@@ -51,6 +51,7 @@ export type { Template } from './models/template';
 export type { UpdateAppSecretsRequest } from './models/update-app-secrets-request';
 export type { UpdateAppSettingsRequest } from './models/update-app-settings-request';
 export type { UpdateDeviceRequest } from './models/update-device-request';
+export type { UpdateProfileRequest } from './models/update-profile-request';
 export type { UpdateQuickCycleRequest } from './models/update-quick-cycle-request';
 export type { UpdateSettingsRequest } from './models/update-settings-request';
 export type { UsedInResponse } from './models/used-in-response';

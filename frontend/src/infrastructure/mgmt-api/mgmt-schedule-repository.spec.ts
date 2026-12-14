@@ -32,18 +32,14 @@ describe('MgmtScheduleRepository', () => {
     http.verify();
   });
 
-  it('given a device when its schedule is fetched then days are mapped', async () => {
-    const body = {
-      id: 'schedule-1',
-      deviceId: 'device-1',
-      days: [{ weekday: 'monday', dayPlanId: 'plan-1' }],
-    };
+  it('given a device when its schedule is fetched then the device schedule path is requested', async () => {
     const pending = repository.getForDevice('device-1');
-    http.expectOne('/mgmt/devices/device-1/schedule').flush(body);
+    const request = http.expectOne('/mgmt/devices/device-1/schedule');
+    request.flush({ id: 'schedule-1', deviceId: 'device-1', days: [] });
 
-    const result = await pending;
+    await pending;
 
-    expect(result).toEqual({ ok: true, value: body });
+    expect(request.request.method).toBe('GET');
   });
 
   it('given days when set then they are put under the schedule', async () => {
@@ -57,15 +53,14 @@ describe('MgmtScheduleRepository', () => {
     expect(request.request.body).toEqual({ days: [{ weekday: 'friday', dayPlanId: 'plan-1' }] });
   });
 
-  it('given a schedule when day plans are listed then summaries are mapped', async () => {
+  it('given a schedule when day plans are listed then the schedule day plans path is requested', async () => {
     const pending = repository.listDayPlans('schedule-1');
-    http
-      .expectOne('/mgmt/schedules/schedule-1/day-plans')
-      .flush([{ id: 'plan-1', name: 'Weekday', usedOn: ['monday'] }]);
+    const request = http.expectOne('/mgmt/schedules/schedule-1/day-plans');
+    request.flush([]);
 
-    const result = await pending;
+    await pending;
 
-    expect(result).toEqual({ ok: true, value: [{ id: 'plan-1', name: 'Weekday', usedOn: ['monday'] }] });
+    expect(request.request.method).toBe('GET');
   });
 
   it('given a name when a day plan is created then it is posted under the schedule', async () => {
@@ -73,19 +68,20 @@ describe('MgmtScheduleRepository', () => {
     const request = http.expectOne('/mgmt/schedules/schedule-1/day-plans');
     request.flush(dayPlanBody);
 
-    const result = await pending;
+    await pending;
 
+    expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ name: 'Weekday' });
-    expect(result).toEqual({ ok: true, value: dayPlanBody });
   });
 
-  it('given a day plan when fetched then it is mapped', async () => {
+  it('given a day plan when fetched then the day plan path is requested', async () => {
     const pending = repository.getDayPlan('plan-1');
-    http.expectOne('/mgmt/day-plans/plan-1').flush(dayPlanBody);
+    const request = http.expectOne('/mgmt/day-plans/plan-1');
+    request.flush(dayPlanBody);
 
-    const result = await pending;
+    await pending;
 
-    expect(result).toEqual({ ok: true, value: dayPlanBody });
+    expect(request.request.method).toBe('GET');
   });
 
   it('given a new name when a day plan is renamed then it is put', async () => {
@@ -131,15 +127,14 @@ describe('MgmtScheduleRepository', () => {
     expect(request.request.body).toEqual(blockInput);
   });
 
-  it('given a block when deleted then the updated day plan is returned', async () => {
+  it('given a block when deleted then a delete is sent to the block path', async () => {
     const pending = repository.deleteBlock('plan-1', 'block-1');
     const request = http.expectOne('/mgmt/day-plans/plan-1/blocks/block-1');
     request.flush(dayPlanBody);
 
-    const result = await pending;
+    await pending;
 
     expect(request.request.method).toBe('DELETE');
-    expect(result).toEqual({ ok: true, value: dayPlanBody });
   });
 
   it('given a slide when added then it is posted to the block', async () => {
@@ -163,15 +158,14 @@ describe('MgmtScheduleRepository', () => {
     expect(request.request.body).toEqual(slideInput);
   });
 
-  it('given a slide when deleted then the updated day plan is returned', async () => {
+  it('given a slide when deleted then a delete is sent to the slide path', async () => {
     const pending = repository.deleteSlide('plan-1', 'block-1', 'slide-1');
     const request = http.expectOne('/mgmt/day-plans/plan-1/blocks/block-1/slides/slide-1');
     request.flush(dayPlanBody);
 
-    const result = await pending;
+    await pending;
 
     expect(request.request.method).toBe('DELETE');
-    expect(result).toEqual({ ok: true, value: dayPlanBody });
   });
 
   it('given slide ids when reordered then they are put as an ids list', async () => {

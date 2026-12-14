@@ -30,15 +30,16 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
     public async Task WhenIkDeInstellingenOpvraag() =>
         state.Response = await client.Client.GetAsync("/mgmt/settings");
 
-    [When("ik de instellingen bijwerk naar verversing {int} tot {int}, bewaartermijn {int}, idle-tekst {string} en tijdzone {string}")]
-    public async Task WhenIkDeInstellingenBijwerk(int refreshMin, int refreshMax, int retentionDays, string idleMessage, string timeZone) =>
+    [When("ik de instellingen bijwerk naar verversing {int} tot {int}, bewaartermijn {int} uur en tijdzone {string}")]
+    public async Task WhenIkDeInstellingenBijwerk(int refreshMin, int refreshMax, int retentionHours, string timeZone) =>
         state.Response = await client.Client.PutAsJsonAsync("/mgmt/settings", new
         {
             refreshMinSeconds = refreshMin,
             refreshMaxSeconds = refreshMax,
-            retentionDays,
-            idleMessage,
+            retentionHours,
             timeZone,
+            sleepScreenViewId = (Guid?)null,
+            nothingScheduledScreenViewId = (Guid?)null,
         });
 
     [Then("toont het antwoord de standaardinstellingen")]
@@ -46,22 +47,22 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
         await AssertSettingsAsync(
             SystemSettings.DefaultRefreshMinSeconds,
             SystemSettings.DefaultRefreshMaxSeconds,
-            SystemSettings.DefaultRetentionDays,
-            SystemSettings.DefaultIdleMessage,
+            SystemSettings.DefaultRetentionHours,
             SystemSettings.DefaultTimeZone);
 
-    [Then("toont het antwoord verversing {int} tot {int}, bewaartermijn {int}, idle-tekst {string} en tijdzone {string}")]
-    public async Task ThenToontHetAntwoordDeInstellingen(int refreshMin, int refreshMax, int retentionDays, string idleMessage, string timeZone) =>
-        await AssertSettingsAsync(refreshMin, refreshMax, retentionDays, idleMessage, timeZone);
+    [Then("toont het antwoord verversing {int} tot {int}, bewaartermijn {int} uur en tijdzone {string}")]
+    public async Task ThenToontHetAntwoordDeInstellingen(int refreshMin, int refreshMax, int retentionHours, string timeZone) =>
+        await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, timeZone);
 
-    private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionDays, string idleMessage, string timeZone)
+    private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionHours, string timeZone)
     {
         var body = await state.Response!.Content.ReadFromJsonAsync<JsonElement>();
 
         await Assert.That(body.GetProperty("refreshMinSeconds").GetInt32()).IsEqualTo(refreshMin);
         await Assert.That(body.GetProperty("refreshMaxSeconds").GetInt32()).IsEqualTo(refreshMax);
-        await Assert.That(body.GetProperty("retentionDays").GetInt32()).IsEqualTo(retentionDays);
-        await Assert.That(body.GetProperty("idleMessage").GetString()).IsEqualTo(idleMessage);
+        await Assert.That(body.GetProperty("retentionHours").GetInt32()).IsEqualTo(retentionHours);
         await Assert.That(body.GetProperty("timeZone").GetString()).IsEqualTo(timeZone);
+        await Assert.That(body.GetProperty("sleepScreenViewId").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(body.GetProperty("nothingScheduledScreenViewId").ValueKind).IsEqualTo(JsonValueKind.Null);
     }
 }

@@ -1,0 +1,182 @@
+:root {
+  --block-stripe-thin: var(--primitive-line-2);
+  --block-stripe-thick: var(--primitive-line-3);
+  --block-stripe-step: var(--primitive-size-6);
+  --block-stripe-step-wide: var(--primitive-size-8);
+  --block-dot: var(--primitive-line-2);
+  --block-dot-step: var(--primitive-size-6);
+  --block-rim: calc(var(--block-dot) + 0.5px);
+  --block-dot-tile: var(--block-dot-step) var(--block-dot-step);
+  --block-check-tile: var(--primitive-size-12) var(--primitive-size-12);
+  --block-dots-black: radial-gradient(circle, var(--c-text) var(--block-dot), transparent var(--block-rim));
+  --block-dots-red: radial-gradient(circle, var(--c-signal) var(--block-dot), transparent var(--block-rim));
+  --block-checks: conic-gradient(var(--c-text) 25%, transparent 0 50%, var(--c-text) 0 75%, transparent 0);
+
+  --block-fill-1: var(--c-surface);
+  --block-fill-1-text: var(--c-text);
+  --block-fill-1-border: var(--border);
+  --block-fill-1-label: transparent;
+
+  --block-fill-2: var(--c-primary);
+  --block-fill-2-text: var(--c-on-primary);
+  --block-fill-2-border: var(--border);
+  --block-fill-2-label: transparent;
+
+  --block-fill-3: var(--c-signal);
+  --block-fill-3-text: var(--c-on-signal);
+  --block-fill-3-border: var(--border);
+  --block-fill-3-label: transparent;
+
+  --block-fill-4:
+    repeating-linear-gradient(
+      45deg,
+      var(--c-text) 0 var(--block-stripe-thin),
+      transparent var(--block-stripe-thin) var(--block-stripe-step-wide)
+    ),
+    var(--c-surface);
+  --block-fill-4-text: var(--c-text);
+  --block-fill-4-border: var(--border);
+  --block-fill-4-label: var(--c-surface);
+
+  --block-fill-5: var(--block-dots-black) 0 0 / var(--block-dot-tile), var(--c-surface);
+  --block-fill-5-text: var(--c-text);
+  --block-fill-5-border: var(--border);
+  --block-fill-5-label: var(--c-surface);
+
+  --block-fill-6: var(--block-checks) 0 0 / var(--block-check-tile), var(--c-surface);
+  --block-fill-6-text: var(--c-text);
+  --block-fill-6-border: var(--border);
+  --block-fill-6-label: var(--c-surface);
+
+  --block-fill-7:
+    repeating-linear-gradient(
+      90deg,
+      var(--c-text) 0 var(--block-stripe-thin),
+      transparent var(--block-stripe-thin) var(--block-stripe-step)
+    ),
+    var(--c-surface);
+  --block-fill-7-text: var(--c-text);
+  --block-fill-7-border: var(--border);
+  --block-fill-7-label: var(--c-surface);
+
+  --block-fill-8:
+    repeating-linear-gradient(
+      135deg,
+      var(--c-signal) 0 var(--block-stripe-thick),
+      transparent var(--block-stripe-thick) var(--block-stripe-step-wide)
+    ),
+    var(--c-surface);
+  --block-fill-8-text: var(--c-text);
+  --block-fill-8-border: var(--border);
+  --block-fill-8-label: var(--c-surface);
+
+  --block-fill-9: var(--c-grey);
+  --block-fill-9-text: var(--c-text);
+  --block-fill-9-border: var(--border);
+  --block-fill-9-label: transparent;
+
+  --block-fill-10:
+    repeating-linear-gradient(
+      0deg,
+      var(--c-text) 0 var(--block-stripe-thin),
+      transparent var(--block-stripe-thin) var(--block-stripe-step)
+    ),
+    var(--c-surface);
+  --block-fill-10-text: var(--c-text);
+  --block-fill-10-border: var(--border);
+  --block-fill-10-label: var(--c-surface);
+
+  --block-fill-11: var(--c-primary);
+  --block-fill-11-text: var(--c-on-primary);
+  --block-fill-11-border: var(--border-signal-strong);
+  --block-fill-11-label: transparent;
+
+  --block-fill-12: var(--block-dots-red) 0 0 / var(--block-dot-tile), var(--c-surface);
+  --block-fill-12-text: var(--c-text);
+  --block-fill-12-border: var(--border);
+  --block-fill-12-label: var(--c-surface);
+}
+
+[data-fill='1'] {
+  --block-fill: var(--block-fill-1);
+  --block-text: var(--block-fill-1-text);
+  --block-border: var(--block-fill-1-border);
+  --block-label: var(--block-fill-1-label);
+}
+
+[data-fill='2'] {
+  --block-fill: var(--block-fill-2);
+  --block-text: var(--block-fill-2-text);
+  --block-border: var(--block-fill-2-border);
+  --block-label: var(--block-fill-2-label);
+}
+
+[data-fill='3'] {
+  --block-fill: var(--block-fill-3);
+  --block-text: var(--block-fill-3-text);
+  --block-border: var(--block-fill-3-border);
+  --block-label: var(--block-fill-3-label);
+}
+
+[data-fill='4'] {
+  --block-fill: var(--block-fill-4);
+  --block-text: var(--block-fill-4-text);
+  --block-border: var(--block-fill-4-border);
+  --block-label: var(--block-fill-4-label);
+}
+
+[data-fill='5'] {
+  --block-fill: var(--block-fill-5);
+  --block-text: var(--block-fill-5-text);
+  --block-border: var(--block-fill-5-border);
+  --block-label: var(--block-fill-5-label);
+}
+
+[data-fill='6'] {
+  --block-fill: var(--block-fill-6);
+  --block-text: var(--block-fill-6-text);
+  --block-border: var(--block-fill-6-border);
+  --block-label: var(--block-fill-6-label);
+}
+
+[data-fill='7'] {
+  --block-fill: var(--block-fill-7);
+  --block-text: var(--block-fill-7-text);
+  --block-border: var(--block-fill-7-border);
+  --block-label: var(--block-fill-7-label);
+}
+
+[data-fill='8'] {
+  --block-fill: var(--block-fill-8);
+  --block-text: var(--block-fill-8-text);
+  --block-border: var(--block-fill-8-border);
+  --block-label: var(--block-fill-8-label);
+}
+
+[data-fill='9'] {
+  --block-fill: var(--block-fill-9);
+  --block-text: var(--block-fill-9-text);
+  --block-border: var(--block-fill-9-border);
+  --block-label: var(--block-fill-9-label);
+}
+
+[data-fill='10'] {
+  --block-fill: var(--block-fill-10);
+  --block-text: var(--block-fill-10-text);
+  --block-border: var(--block-fill-10-border);
+  --block-label: var(--block-fill-10-label);
+}
+
+[data-fill='11'] {
+  --block-fill: var(--block-fill-11);
+  --block-text: var(--block-fill-11-text);
+  --block-border: var(--block-fill-11-border);
+  --block-label: var(--block-fill-11-label);
+}
+
+[data-fill='12'] {
+  --block-fill: var(--block-fill-12);
+  --block-text: var(--block-fill-12-text);
+  --block-border: var(--block-fill-12-border);
+  --block-label: var(--block-fill-12-label);
+}

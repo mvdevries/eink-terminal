@@ -4,11 +4,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Translation, TranslocoLoader, provideTransloco } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
-import { failure } from '../../../domain/common/result';
+import { failure, success } from '../../../domain/common/result';
 import {
   FakeDeviceRepository,
   UNAVAILABLE,
   aDevice,
+  aDisplay,
   repositoryProviders,
   stubObjectUrls,
 } from '../../../application/devices/device-test-support';
@@ -140,5 +141,43 @@ describe('OverviewComponent', () => {
     expect(element.querySelector('.cards article')).not.toBeNull();
     expect(element.querySelector('eink-table')).toBeNull();
     expect(element.querySelector('input[type="radio"]')).toBeNull();
+  });
+
+  it('given a claimed device when rendered then the refresh uses the short label and value', async () => {
+    repository.devices = [aDevice({ id: 'a', refreshRateSeconds: 600 })];
+
+    const element = await render();
+
+    expect(element.textContent).toContain('devices.overview.refresh');
+    expect(element.textContent).not.toContain('devices.overview.nextRefresh');
+    expect(element.textContent).toMatch(/devices\.time\.(minutes|hours|due)/);
+    expect(element.textContent).not.toContain('devices.time.inMinutes');
+    expect(element.textContent).not.toContain('devices.time.inHours');
+  });
+
+  it('given a sleeping device when rendered then the sleep state shows', async () => {
+    repository.devices = [aDevice({ id: 'a' })];
+    repository.display = success(aDisplay({ kind: 'sleeping', sleepUntil: '2026-01-01T07:00:00.000Z' }));
+
+    const element = await render();
+
+    expect(element.querySelector('.state')?.textContent).toContain('devices.state.sleepingUntil');
+  });
+
+  it('given nothing scheduled when rendered then that state shows', async () => {
+    repository.devices = [aDevice({ id: 'a' })];
+    repository.display = success(aDisplay({ kind: 'nothingScheduled' }));
+
+    const element = await render();
+
+    expect(element.querySelector('.state')?.textContent).toContain('devices.state.nothingScheduled');
+  });
+
+  it('given a device with content when rendered then no state shows', async () => {
+    repository.devices = [aDevice({ id: 'a' })];
+
+    const element = await render();
+
+    expect(element.querySelector('.state')).toBeNull();
   });
 });

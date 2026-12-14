@@ -4,9 +4,11 @@
 import { RenderStatus } from '../models/render-status';
 export interface RenderSummaryResponse {
   appName: (string | null);
+  contentHash: string;
   createdAt: string;
   durationMs: number;
   id: string;
+  lastUsedAt: string;
   status: RenderStatus;
   viewId: (string | null);
   viewName: (string | null);

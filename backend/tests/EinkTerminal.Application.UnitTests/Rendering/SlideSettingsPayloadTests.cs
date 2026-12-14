@@ -6,7 +6,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class SlideSettingsPayloadTests
 {
     [Test]
-    public async Task Given_settings_and_data_when_building_then_both_are_nested_under_their_keys()
+    [DisplayName("given settings and data when building then both are nested under their keys")]
+    public async Task GivenSettingsAndDataWhenBuildingThenBothAreNestedUnderTheirKeys()
     {
         var settings = JsonDocument.Parse("{\"color\":\"blue\"}");
         var data = JsonDocument.Parse("{\"temp\":21}");
@@ -19,7 +20,8 @@ public sealed class SlideSettingsPayloadTests
     }
 
     [Test]
-    public async Task Given_empty_data_when_building_then_the_data_key_is_an_empty_object()
+    [DisplayName("given empty data when building then the data key is an empty object")]
+    public async Task GivenEmptyDataWhenBuildingThenTheDataKeyIsAnEmptyObject()
     {
         var settings = JsonDocument.Parse("{\"color\":\"blue\"}");
         var data = JsonDocument.Parse("{}");
@@ -28,5 +30,30 @@ public sealed class SlideSettingsPayloadTests
 
         using var parsed = JsonDocument.Parse(payload);
         await Assert.That(parsed.RootElement.GetProperty("data").EnumerateObject().Any()).IsFalse();
+    }
+
+    [Test]
+    [DisplayName("given a state when building the payload then it is added next to settings and data")]
+    public async Task GivenAStateWhenBuildingThePayloadThenItIsAddedNextToSettingsAndData()
+    {
+        using var settings = JsonDocument.Parse("{\"units\":\"metric\"}");
+        using var data = JsonDocument.Parse("{\"temperature\":12}");
+
+        using var payload = JsonDocument.Parse(SlideSettingsPayload.Build(settings, data, DeviceScreenStateTests.Sample));
+
+        await Assert.That(payload.RootElement.GetProperty("deviceState").GetProperty("state").GetString()).IsEqualTo("sleeping");
+        await Assert.That(payload.RootElement.GetProperty("data").GetProperty("temperature").GetInt32()).IsEqualTo(12);
+    }
+
+    [Test]
+    [DisplayName("given no state when building the payload then there is no device state")]
+    public async Task GivenNoStateWhenBuildingThePayloadThenThereIsNoDeviceState()
+    {
+        using var settings = JsonDocument.Parse("{}");
+        using var data = JsonDocument.Parse("{}");
+
+        using var payload = JsonDocument.Parse(SlideSettingsPayload.Build(settings, data, null));
+
+        await Assert.That(payload.RootElement.TryGetProperty("deviceState", out _)).IsFalse();
     }
 }

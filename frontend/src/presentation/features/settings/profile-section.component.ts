@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AuthFeature } from '../../../application/auth/auth.feature';
+import { ButtonComponent } from '../../design-system/button/button.component';
+import { FieldComponent } from '../../design-system/field/field.component';
+import { PanelComponent } from '../../design-system/panel/panel.component';
+import { SectionComponent } from '../../design-system/section/section.component';
+import { LocalizedText } from '../../i18n/localized-text.service';
+
+@Component({
+  selector: 'eink-profile-section',
+  imports: [TranslocoDirective, SectionComponent, PanelComponent, FieldComponent, ButtonComponent],
+  templateUrl: './profile-section.component.html',
+  styleUrl: './password-section.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProfileSectionComponent {
+  private readonly auth = inject(AuthFeature);
+  private readonly localized = inject(LocalizedText);
+
+  protected readonly name = signal('');
+  protected readonly submitted = signal(false);
+  protected readonly busy = this.auth.busy;
+
+  protected readonly storedName = computed(() => {
+    const status = this.auth.status();
+    return status.status === 'loaded' ? (status.value.name ?? '') : '';
+  });
+
+  protected readonly changed = computed(() => this.name().trim() !== this.storedName());
+
+  protected readonly nameError = computed(() =>
+    this.submitted() && this.name().trim() === ''
+      ? this.localized.translate('auth.errors.nameRequired')
+      : undefined,
+  );
+
+  constructor() {
+    effect(() => {
+      this.name.set(this.storedName());
+    });
+  }
+
+  protected updateName(event: Event): void {
+    this.name.set(event.target instanceof HTMLInputElement ? event.target.value : '');
+  }
+
+  protected async submit(event: Event): Promise<void> {
+    event.preventDefault();
+    this.submitted.set(true);
+    if (this.name().trim() === '') {
+      return;
+    }
+    const renamed = await this.auth.rename(this.name().trim());
+    if (renamed) {
+      this.submitted.set(false);
+    }
+  }
+}

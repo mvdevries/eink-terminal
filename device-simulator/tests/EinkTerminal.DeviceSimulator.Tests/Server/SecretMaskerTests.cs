@@ -5,7 +5,8 @@ namespace EinkTerminal.DeviceSimulator.Tests.Server;
 public sealed class SecretMaskerTests
 {
     [Test]
-    public async Task given_a_token_when_masking_then_only_the_last_four_characters_are_visible()
+    [DisplayName("given a token when masking then only the last four characters are visible")]
+    public async Task GivenATokenWhenMaskingThenOnlyTheLastFourCharactersAreVisible()
     {
         var masked = SecretMasker.MaskToken("test-api-key-0001");
 
@@ -13,7 +14,8 @@ public sealed class SecretMaskerTests
     }
 
     [Test]
-    public async Task given_access_token_header_when_masking_headers_then_the_token_is_masked()
+    [DisplayName("given access token header when masking headers then the token is masked")]
+    public async Task GivenAccessTokenHeaderWhenMaskingHeadersThenTheTokenIsMasked()
     {
         KeyValuePair<string, string>[] headers = [new("ID", "AA:BB:CC:00:11:22"), new("Access-Token", "test-api-key-0001")];
 
@@ -24,7 +26,8 @@ public sealed class SecretMaskerTests
     }
 
     [Test]
-    public async Task given_a_setup_body_when_masking_then_the_api_key_is_masked()
+    [DisplayName("given a setup body when masking then the api key is masked")]
+    public async Task GivenASetupBodyWhenMaskingThenTheApiKeyIsMasked()
     {
         const string body = """{"api_key":"test-api-key-0001","friendly_id":"ABC123"}""";
 

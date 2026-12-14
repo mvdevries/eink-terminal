@@ -8,7 +8,7 @@
     "dayPlans": "Dagplannen",
     "newDayPlan": "Nieuw dagplan",
     "gaps": "gaten → klok als terugval",
-    "gridLabel": "Weekrooster van 06:00 tot 24:00",
+    "gridLabel": "Weekrooster van middernacht tot middernacht",
     "blockSummary": "Slides {{count}} · {{minutes}} min",
     "errorTitle": "Het rooster kon niet worden geladen"
   },
@@ -50,7 +50,7 @@
     "backToSchedule": "Terug naar het rooster",
     "start": "Start",
     "end": "Einde",
-    "endHelp": "Kies 00:00 om het blok tot middernacht (24:00) te laten lopen.",
+    "endHelp": "Kies 00:00 om het blok tot middernacht te laten lopen.",
     "validation": {
       "invalidStart": "Vul een geldige starttijd in",
       "invalidEnd": "Vul een geldige eindtijd in",

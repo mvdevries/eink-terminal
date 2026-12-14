@@ -5,7 +5,8 @@ namespace EinkTerminal.Apps.UnitTests;
 public sealed class AppManifestReaderTests
 {
     [Test]
-    public async Task given_a_valid_manifest_json_when_read_then_it_parses_the_fields()
+    [DisplayName("given a valid manifest json when read then it parses the fields")]
+    public async Task GivenAValidManifestJsonWhenReadThenItParsesTheFields()
     {
         const string json = """
         { "slug": "weather", "name": "Weather", "version": "1.0.0",
@@ -21,7 +22,8 @@ public sealed class AppManifestReaderTests
     }
 
     [Test]
-    public async Task given_malformed_json_when_read_then_it_fails_as_unreadable()
+    [DisplayName("given malformed json when read then it fails as unreadable")]
+    public async Task GivenMalformedJsonWhenReadThenItFailsAsUnreadable()
     {
         var result = AppManifestReader.Read("{ not valid json ");
 
@@ -30,7 +32,8 @@ public sealed class AppManifestReaderTests
     }
 
     [Test]
-    public async Task given_empty_text_when_read_then_it_fails_as_unreadable()
+    [DisplayName("given empty text when read then it fails as unreadable")]
+    public async Task GivenEmptyTextWhenReadThenItFailsAsUnreadable()
     {
         var result = AppManifestReader.Read("   ");
 

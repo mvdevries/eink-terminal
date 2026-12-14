@@ -23,6 +23,7 @@ public sealed class InternalRenderEndpoints : IEndpoint
 
     private static async Task<IResult> RenderView(
         Guid viewId,
+        string? state,
         IStandaloneViewSource viewSource,
         IInternalViewUrlBuilder urlBuilder,
         CancellationToken cancellationToken)
@@ -33,7 +34,8 @@ public sealed class InternalRenderEndpoints : IEndpoint
             return Results.NotFound();
         }
 
-        var model = ViewCompositionFactory.ToComposition(standalone.View, urlBuilder, standalone.Data);
+        var deviceState = DeviceScreenState.TryParse(state);
+        var model = ViewCompositionFactory.ToComposition(standalone.View, urlBuilder, standalone.Data, deviceState);
         return Results.Content(SlideCompositionHtml.Build(model), "text/html; charset=utf-8");
     }
 }

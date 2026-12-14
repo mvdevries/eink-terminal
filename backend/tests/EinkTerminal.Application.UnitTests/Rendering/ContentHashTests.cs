@@ -5,7 +5,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class ContentHashTests
 {
     [Test]
-    public async Task Given_the_same_key_when_hashing_twice_then_the_hash_is_stable()
+    [DisplayName("given the same key when hashing twice then the hash is stable")]
+    public async Task GivenTheSameKeyWhenHashingTwiceThenTheHashIsStable()
     {
         var first = ContentHash.Compute("slide:1|{}|800x480");
         var second = ContentHash.Compute("slide:1|{}|800x480");
@@ -15,7 +16,8 @@ public sealed class ContentHashTests
     }
 
     [Test]
-    public async Task Given_different_keys_when_hashing_then_the_hashes_differ()
+    [DisplayName("given different keys when hashing then the hashes differ")]
+    public async Task GivenDifferentKeysWhenHashingThenTheHashesDiffer()
     {
         var first = ContentHash.Compute("slide:1|{}|800x480");
         var second = ContentHash.Compute("slide:1|{\"city\":\"ams\"}|800x480");

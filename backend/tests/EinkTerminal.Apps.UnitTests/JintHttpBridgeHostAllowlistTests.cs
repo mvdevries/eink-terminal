@@ -10,6 +10,7 @@ public sealed class JintHttpBridgeHostAllowlistTests
     private static readonly string[] NoServerHosts = [];
 
     [Test]
+    [DisplayName("given a bypass url when fetched then the host is rejected")]
     [Arguments("https://example.com.evil.com/x")]
     [Arguments("https://notexample.com/x")]
     [Arguments("https://evilexample.com/x")]
@@ -26,7 +27,7 @@ public sealed class JintHttpBridgeHostAllowlistTests
     [Arguments("ftp://example.com/x")]
     [Arguments("//example.com/x")]
     [Arguments("example.com")]
-    public async Task given_a_bypass_url_when_fetched_then_the_host_is_rejected(string url)
+    public async Task GivenABypassUrlWhenFetchedThenTheHostIsRejected(string url)
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, AllowedHosts, NoAppHosts, 1024, CancellationToken.None);
@@ -36,12 +37,13 @@ public sealed class JintHttpBridgeHostAllowlistTests
     }
 
     [Test]
+    [DisplayName("given an exact or subdomain url when fetched then the request is sent")]
     [Arguments("https://example.com/x")]
     [Arguments("https://EXAMPLE.com/x")]
     [Arguments("https://api.example.com/x")]
     [Arguments("https://a.b.example.com/x")]
     [Arguments("http://example.com:8080/x")]
-    public async Task given_an_exact_or_subdomain_url_when_fetched_then_the_request_is_sent(string url)
+    public async Task GivenAnExactOrSubdomainUrlWhenFetchedThenTheRequestIsSent(string url)
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, AllowedHosts, NoAppHosts, 1024, CancellationToken.None);
@@ -52,10 +54,12 @@ public sealed class JintHttpBridgeHostAllowlistTests
     }
 
     [Test]
+    [DisplayName("given an app allowlist when fetching outside it then the host is rejected")]
     [Arguments("https://evil.com/x")]
     [Arguments("https://example.com.evil.com/x")]
     [Arguments("https://notapi.example.com/x")]
-    public async Task given_an_app_allowlist_when_fetching_outside_it_then_the_host_is_rejected(string url)
+    [Arguments("https://other.example.com/x")]
+    public async Task GivenAnAppAllowlistWhenFetchingOutsideItThenTheHostIsRejected(string url)
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, ["example.com"], ["api.example.com"], 1024, CancellationToken.None);
@@ -65,9 +69,33 @@ public sealed class JintHttpBridgeHostAllowlistTests
     }
 
     [Test]
+    [DisplayName("given both allowlists when fetching a host inside both then the request is sent")]
+    public async Task GivenBothAllowlistsWhenFetchingAHostInsideBothThenTheRequestIsSent()
+    {
+        var http = new FakeAppDataHttpClient("{}");
+        var bridge = new JintHttpBridge(http, ["example.com"], ["api.example.com"], 1024, CancellationToken.None);
+
+        bridge.GetText("https://api.example.com/x", "{}");
+
+        await Assert.That(http.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [DisplayName("given an app host outside the server allowlist when fetching it then the host is rejected")]
+    public async Task GivenAnAppHostOutsideTheServerAllowlistWhenFetchingItThenTheHostIsRejected()
+    {
+        var http = new FakeAppDataHttpClient("{}");
+        var bridge = new JintHttpBridge(http, ["api.example.com"], ["api.other.com"], 1024, CancellationToken.None);
+
+        await Assert.That(() => bridge.GetText("https://api.other.com/x", "{}")).Throws<AppDataHostException>();
+        await Assert.That(http.Requests.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [DisplayName("given only an app allowlist when fetching inside it then the request is sent")]
     [Arguments("https://adventofcode.com/2026/x")]
     [Arguments("https://api.adventofcode.com/x")]
-    public async Task given_only_an_app_allowlist_when_fetching_inside_it_then_the_request_is_sent(string url)
+    public async Task GivenOnlyAnAppAllowlistWhenFetchingInsideItThenTheRequestIsSent(string url)
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, NoServerHosts, ["adventofcode.com"], 1024, CancellationToken.None);
@@ -78,9 +106,10 @@ public sealed class JintHttpBridgeHostAllowlistTests
     }
 
     [Test]
+    [DisplayName("given only an app allowlist when fetching outside it then the host is rejected")]
     [Arguments("https://evil.com/x")]
     [Arguments("https://adventofcode.com.evil.com/x")]
-    public async Task given_only_an_app_allowlist_when_fetching_outside_it_then_the_host_is_rejected(string url)
+    public async Task GivenOnlyAnAppAllowlistWhenFetchingOutsideItThenTheHostIsRejected(string url)
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, NoServerHosts, ["adventofcode.com"], 1024, CancellationToken.None);
@@ -90,7 +119,8 @@ public sealed class JintHttpBridgeHostAllowlistTests
     }
 
     [Test]
-    public async Task given_no_allowlist_at_all_when_fetching_then_the_host_is_rejected()
+    [DisplayName("given no allowlist at all when fetching then the host is rejected")]
+    public async Task GivenNoAllowlistAtAllWhenFetchingThenTheHostIsRejected()
     {
         var http = new FakeAppDataHttpClient("{}");
         var bridge = new JintHttpBridge(http, NoServerHosts, NoAppHosts, 1024, CancellationToken.None);

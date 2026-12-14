@@ -1,5 +1,5 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
-import { AuthStatus, Credentials, PasswordChange } from '../../domain/auth/auth-status';
+import { AuthStatus, Credentials, OwnerSetup, PasswordChange } from '../../domain/auth/auth-status';
 import { MgmtError } from '../../domain/common/mgmt-error';
 import { Result } from '../../domain/common/result';
 import { AuthRepository } from '../../domain/repositories/auth-repository';
@@ -34,11 +34,11 @@ export class AuthFeature {
     this.errorState.set(undefined);
   }
 
-  setUp(credentials: Credentials): Promise<boolean> {
+  setUp(owner: OwnerSetup): Promise<boolean> {
     return this.perform(
-      () => this.repository.setUp(credentials),
+      () => this.repository.setUp(owner),
       () => {
-        this.authenticatedAs(credentials.username);
+        this.authenticatedAs(owner.username, owner.name);
       },
       (error) => {
         this.toasts.showError(error);
@@ -50,7 +50,8 @@ export class AuthFeature {
     return this.perform(
       () => this.repository.signIn(credentials),
       () => {
-        this.authenticatedAs(credentials.username);
+        this.authenticatedAs(credentials.username, credentials.username);
+        void this.refreshStatus();
       },
       (error) => {
         this.toasts.show({ kind: 'error', messageKey: signInErrorKey(error) });
@@ -63,7 +64,7 @@ export class AuthFeature {
     if (result.ok) {
       this.statusState.set({
         status: 'loaded',
-        value: { setupRequired: false, authenticated: false, username: null },
+        value: { setupRequired: false, authenticated: false, username: null, name: null },
       });
     }
   }
@@ -78,10 +79,30 @@ export class AuthFeature {
     );
   }
 
-  private authenticatedAs(username: string): void {
+  async rename(name: string): Promise<boolean> {
+    this.busyState.set(true);
+    const result = await this.repository.rename(name);
+    this.busyState.set(false);
+    if (!result.ok) {
+      this.toasts.showError(result.error);
+      return false;
+    }
+    this.statusState.set({ status: 'loaded', value: result.value });
+    this.toasts.show({ kind: 'success', messageKey: 'settings.profile.saved' });
+    return true;
+  }
+
+  private async refreshStatus(): Promise<void> {
+    const result = await this.repository.getStatus();
+    if (result.ok) {
+      this.statusState.set({ status: 'loaded', value: result.value });
+    }
+  }
+
+  private authenticatedAs(username: string, name: string): void {
     this.statusState.set({
       status: 'loaded',
-      value: { setupRequired: false, authenticated: true, username },
+      value: { setupRequired: false, authenticated: true, username, name },
     });
   }
 

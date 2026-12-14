@@ -10,6 +10,7 @@ public static class IdentityFeatures
             .AddScoped<CreateOwnerHandler>()
             .AddScoped<AuthenticateHandler>()
             .AddScoped<ChangePasswordHandler>()
+            .AddScoped<RenameUserHandler>()
             .AddScoped<ListApiTokensHandler>()
             .AddScoped<CreateApiTokenHandler>()
             .AddScoped<RevokeApiTokenHandler>();

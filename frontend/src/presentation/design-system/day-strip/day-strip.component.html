@@ -10,7 +10,7 @@
     @for (part of block.segments ?? []; track $index) {
       <span
         class="part"
-        [attr.data-tone]="part.tone"
+        [attr.data-fill]="part.tone + 1"
         [attr.title]="part.label"
         [style.inset-inline-start.%]="(part.startMinutes / minutesPerDay) * 100"
         [style.inline-size.%]="((part.endMinutes - part.startMinutes) / minutesPerDay) * 100"

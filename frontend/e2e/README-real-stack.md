@@ -4,6 +4,10 @@ Een end-to-end smoke tegen de echte Api via de Aspire-frontend, zonder `/mgmt`-m
 Het scenario (`features/real-stack/setup-login.feature`, tag `@real-stack`) doet:
 first-run-setup, uitloggen, inloggen en de overview uit de echte backend.
 
+Een tweede scenario (`features/real-stack/sleep-screen.feature`) draait na het eerste, logt in op het
+aangemaakte account, installeert een kleine voorbeeld-app, kiest in Instellingen een app-view als
+Slaapstand, slaat op en laadt de pagina opnieuw; de keuze moet er nog staan.
+
 De gemockte run (`npm run test:e2e`) slaat `@real-stack` over. De real-stack-run draait
 alleen dat ene project (`real-stack-chromium`, 1 worker, breed scherm) en start zelf geen dev-server.
 

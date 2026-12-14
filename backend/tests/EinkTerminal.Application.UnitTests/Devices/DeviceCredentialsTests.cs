@@ -5,7 +5,8 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 public sealed class DeviceCredentialsTests
 {
     [Test]
-    public async Task Given_a_generated_friendly_id_when_inspected_then_it_is_six_readable_characters()
+    [DisplayName("given a generated friendly id when inspected then it is six readable characters")]
+    public async Task GivenAGeneratedFriendlyIdWhenInspectedThenItIsSixReadableCharacters()
     {
         var friendlyId = DeviceCredentials.NewFriendlyId();
 
@@ -15,7 +16,8 @@ public sealed class DeviceCredentialsTests
     }
 
     [Test]
-    public async Task Given_two_generated_access_tokens_when_compared_then_they_differ()
+    [DisplayName("given two generated access tokens when compared then they differ")]
+    public async Task GivenTwoGeneratedAccessTokensWhenComparedThenTheyDiffer()
     {
         var first = DeviceCredentials.NewAccessToken();
         var second = DeviceCredentials.NewAccessToken();
@@ -25,17 +27,19 @@ public sealed class DeviceCredentialsTests
     }
 
     [Test]
-    public async Task Given_the_same_token_when_compared_then_it_matches()
+    [DisplayName("given the same token when compared then it matches")]
+    public async Task GivenTheSameTokenWhenComparedThenItMatches()
     {
         await Assert.That(DeviceCredentials.TokensMatch("secret", "secret")).IsTrue();
     }
 
     [Test]
+    [DisplayName("given a different or missing token when compared then it does not match")]
     [Arguments("secret", "Secret")]
     [Arguments("secret", "secret ")]
     [Arguments("secret", "")]
     [Arguments("secret", null)]
-    public async Task Given_a_different_or_missing_token_when_compared_then_it_does_not_match(string expected, string? presented)
+    public async Task GivenADifferentOrMissingTokenWhenComparedThenItDoesNotMatch(string expected, string? presented)
     {
         await Assert.That(DeviceCredentials.TokensMatch(expected, presented)).IsFalse();
     }

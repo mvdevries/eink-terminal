@@ -18,7 +18,7 @@ public sealed class AuthSteps(EinkTerminalApi api, ApiClient client, ScenarioSta
     public async Task GivenEigenaarBestaat(string username, string password)
     {
         var hasher = api.Services.GetRequiredService<IPasswordHasher>();
-        await api.Database.PersistAsync(User.Create(username, hasher.Hash(password)));
+        await api.Database.PersistAsync(User.Create(username, username, hasher.Hash(password)));
     }
 
     [When("ik de installatie voltooi met gebruikersnaam {string} en wachtwoord {string}")]

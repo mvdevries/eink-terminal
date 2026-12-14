@@ -10,7 +10,8 @@ public sealed class SystemViewRenderResolverTests
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task given_a_pending_view_when_resolving_then_it_renders_a_png_and_returns_its_render()
+    [DisplayName("given a pending view when resolving then it renders a png and returns its render")]
+    public async Task GivenAPendingViewWhenResolvingThenItRendersAPngAndReturnsItsRender()
     {
         var context = new Context();
 
@@ -23,12 +24,13 @@ public sealed class SystemViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_the_same_system_view_when_resolving_twice_then_the_second_reuses_the_cached_png()
+    [DisplayName("given the same system view when resolving twice then the second reuses the cached png")]
+    public async Task GivenTheSameSystemViewWhenResolvingTwiceThenTheSecondReusesTheCachedPng()
     {
         var context = new Context();
 
-        var first = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
-        var second = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var first = await context.Resolver.ResolveAsync(SystemView.NothingScheduled(0), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.NothingScheduled(0), CancellationToken.None);
 
         await Assert.That(second.Value.Id).IsEqualTo(first.Value.Id);
         await Assert.That(context.Client.Calls.Count).IsEqualTo(1);
@@ -36,19 +38,21 @@ public sealed class SystemViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_different_idle_messages_when_resolving_then_each_renders_its_own_png()
+    [DisplayName("given different app counts when resolving then each renders its own png")]
+    public async Task GivenDifferentAppCountsWhenResolvingThenEachRendersItsOwnPng()
     {
         var context = new Context();
 
-        var first = await context.Resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
-        var second = await context.Resolver.ResolveAsync(SystemView.Idle("Back soon"), CancellationToken.None);
+        var first = await context.Resolver.ResolveAsync(SystemView.NothingScheduled(0), CancellationToken.None);
+        var second = await context.Resolver.ResolveAsync(SystemView.NothingScheduled(2), CancellationToken.None);
 
         await Assert.That(second.Value.Filename).IsNotEqualTo(first.Value.Filename);
         await Assert.That(context.Client.Calls.Count).IsEqualTo(2);
     }
 
     [Test]
-    public async Task given_the_same_error_reason_when_resolving_twice_then_it_is_deduplicated()
+    [DisplayName("given the same error reason when resolving twice then it is deduplicated")]
+    public async Task GivenTheSameErrorReasonWhenResolvingTwiceThenItIsDeduplicated()
     {
         var context = new Context();
 
@@ -59,7 +63,8 @@ public sealed class SystemViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_different_error_reasons_when_resolving_then_each_renders_its_own_png()
+    [DisplayName("given different error reasons when resolving then each renders its own png")]
+    public async Task GivenDifferentErrorReasonsWhenResolvingThenEachRendersItsOwnPng()
     {
         var context = new Context();
 
@@ -71,7 +76,8 @@ public sealed class SystemViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_a_cached_render_whose_image_was_removed_when_resolving_then_it_renders_again()
+    [DisplayName("given a cached render whose image was removed when resolving then it renders again")]
+    public async Task GivenACachedRenderWhoseImageWasRemovedWhenResolvingThenItRendersAgain()
     {
         var context = new Context();
 
@@ -88,14 +94,15 @@ public sealed class SystemViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_a_failing_worker_when_resolving_then_it_returns_a_failure()
+    [DisplayName("given a failing worker when resolving then it returns a failure")]
+    public async Task GivenAFailingWorkerWhenResolvingThenItReturnsAFailure()
     {
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();
         var pipeline = new RenderPipeline(repository, new ThrowingRenderClient(), images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
         var resolver = new SystemViewRenderResolver(repository, pipeline, images, new FakeInternalViewUrlBuilder());
 
-        var result = await resolver.ResolveAsync(SystemView.Idle("Nothing scheduled"), CancellationToken.None);
+        var result = await resolver.ResolveAsync(SystemView.NothingScheduled(0), CancellationToken.None);
 
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Error.Code).IsEqualTo("render.system_view_unavailable");

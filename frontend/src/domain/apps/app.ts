@@ -11,6 +11,7 @@ export interface View {
   readonly key: string;
   readonly name: string;
   readonly template: Template;
+  readonly hasPreview?: boolean;
 }
 
 export interface SettingField {

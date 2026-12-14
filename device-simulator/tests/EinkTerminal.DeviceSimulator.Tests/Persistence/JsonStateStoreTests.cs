@@ -7,7 +7,8 @@ namespace EinkTerminal.DeviceSimulator.Tests.Persistence;
 public sealed class JsonStateStoreTests
 {
     [Test]
-    public async Task given_a_saved_state_when_loading_then_registration_settings_and_screen_are_restored()
+    [DisplayName("given a saved state when loading then registration settings and screen are restored")]
+    public async Task GivenASavedStateWhenLoadingThenRegistrationSettingsAndScreenAreRestored()
     {
         var directory = TestDirectory.Create();
         try
@@ -34,7 +35,8 @@ public sealed class JsonStateStoreTests
     }
 
     [Test]
-    public async Task given_no_state_file_when_loading_then_nothing_is_returned()
+    [DisplayName("given no state file when loading then nothing is returned")]
+    public async Task GivenNoStateFileWhenLoadingThenNothingIsReturned()
     {
         var directory = TestDirectory.Create();
         try
@@ -50,7 +52,8 @@ public sealed class JsonStateStoreTests
     }
 
     [Test]
-    public async Task given_a_corrupt_state_file_when_loading_then_nothing_is_returned()
+    [DisplayName("given a corrupt state file when loading then nothing is returned")]
+    public async Task GivenACorruptStateFileWhenLoadingThenNothingIsReturned()
     {
         var directory = TestDirectory.Create();
         try
@@ -69,7 +72,8 @@ public sealed class JsonStateStoreTests
     }
 
     [Test]
-    public async Task given_a_stored_registration_when_the_simulator_restarts_then_the_holder_keeps_the_api_key()
+    [DisplayName("given a stored registration when the simulator restarts then the holder keeps the api key")]
+    public async Task GivenAStoredRegistrationWhenTheSimulatorRestartsThenTheHolderKeepsTheApiKey()
     {
         var directory = TestDirectory.Create();
         try

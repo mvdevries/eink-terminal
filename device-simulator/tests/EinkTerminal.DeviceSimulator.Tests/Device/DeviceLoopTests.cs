@@ -6,7 +6,8 @@ namespace EinkTerminal.DeviceSimulator.Tests.Device;
 public sealed class DeviceLoopTests
 {
     [Test]
-    public async Task given_a_fresh_start_when_the_loop_runs_then_the_first_display_call_is_a_powercycle()
+    [DisplayName("given a fresh start when the loop runs then the first display call is a powercycle")]
+    public async Task GivenAFreshStartWhenTheLoopRunsThenTheFirstDisplayCallIsAPowercycle()
     {
         await using var scenario = new SimulatorScenario();
 
@@ -18,7 +19,8 @@ public sealed class DeviceLoopTests
     }
 
     [Test]
-    public async Task given_a_sleeping_device_when_the_refresh_time_passes_then_it_wakes_with_timer()
+    [DisplayName("given a sleeping device when the refresh time passes then it wakes with timer")]
+    public async Task GivenASleepingDeviceWhenTheRefreshTimePassesThenItWakesWithTimer()
     {
         await using var scenario = new SimulatorScenario();
         await scenario.StartLoopAsync();
@@ -32,7 +34,8 @@ public sealed class DeviceLoopTests
     }
 
     [Test]
-    public async Task given_a_speed_factor_when_the_device_goes_to_sleep_then_the_next_wake_is_scaled()
+    [DisplayName("given a speed factor when the device goes to sleep then the next wake is scaled")]
+    public async Task GivenASpeedFactorWhenTheDeviceGoesToSleepThenTheNextWakeIsScaled()
     {
         await using var scenario = new SimulatorScenario(SimulatorScenario.Registered(speedFactor: 10));
 
@@ -44,7 +47,8 @@ public sealed class DeviceLoopTests
     }
 
     [Test]
-    public async Task given_a_sleeping_device_when_the_button_is_pressed_then_it_wakes_immediately_with_ext1()
+    [DisplayName("given a sleeping device when the button is pressed then it wakes immediately with ext1")]
+    public async Task GivenASleepingDeviceWhenTheButtonIsPressedThenItWakesImmediatelyWithExt1()
     {
         await using var scenario = new SimulatorScenario();
         await scenario.StartLoopAsync();
@@ -59,7 +63,8 @@ public sealed class DeviceLoopTests
     }
 
     [Test]
-    public async Task given_a_sleeping_device_when_it_is_restarted_then_it_wakes_with_powercycle()
+    [DisplayName("given a sleeping device when it is restarted then it wakes with powercycle")]
+    public async Task GivenASleepingDeviceWhenItIsRestartedThenItWakesWithPowercycle()
     {
         await using var scenario = new SimulatorScenario();
         await scenario.StartLoopAsync();

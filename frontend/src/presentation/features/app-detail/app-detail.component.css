@@ -57,6 +57,17 @@
   gap: var(--space-3);
 }
 
+.view-row {
+  padding: var(--space-3);
+  border: var(--border);
+  background: var(--c-surface);
+}
+
+.view-preview {
+  flex: none;
+  inline-size: var(--slide-preview-width);
+}
+
 .strong {
   font-weight: var(--fw-semibold);
 }

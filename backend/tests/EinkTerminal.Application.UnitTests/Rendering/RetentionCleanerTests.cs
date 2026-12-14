@@ -10,7 +10,8 @@ public sealed class RetentionCleanerTests
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 0, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task Given_expired_events_when_cleaning_then_it_removes_them_and_orphan_images()
+    [DisplayName("given expired events when cleaning then it removes them and orphan images")]
+    public async Task GivenExpiredEventsWhenCleaningThenItRemovesThemAndOrphanImages()
     {
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();
@@ -30,7 +31,8 @@ public sealed class RetentionCleanerTests
     }
 
     [Test]
-    public async Task Given_no_expired_events_when_cleaning_then_nothing_is_removed()
+    [DisplayName("given no expired events when cleaning then nothing is removed")]
+    public async Task GivenNoExpiredEventsWhenCleaningThenNothingIsRemoved()
     {
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();

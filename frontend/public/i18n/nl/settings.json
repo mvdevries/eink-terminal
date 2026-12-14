@@ -3,22 +3,27 @@
     "eyebrow": "Server",
     "title": "Instellingen",
     "save": "Wijzigingen opslaan",
-    "account": "Account",
-    "changePassword": "Wachtwoord wijzigen",
     "refreshSection": "Verversing",
     "storageSection": "Opslag",
     "displaySection": "Weergave",
     "serverSection": "Server",
     "refreshMin": "Minimale verversing (seconden)",
     "refreshMax": "Maximale verversing (seconden)",
-    "retention": "Renders bewaren (dagen)",
-    "idleMessage": "Rustbericht",
+    "retention": "Renders bewaren (uren)",
     "timeZone": "Tijdzone",
+    "sleepScreen": "Slaapstand",
+    "nothingScheduledScreen": "Niets ingepland",
+    "screenDefault": "Standaardscherm",
+    "screenApp": "App",
+    "screenAppName": "App",
+    "screenViewName": "View",
+    "screenChoose": "Kies…",
     "baseUrl": "Publieke basis-URL",
     "refreshMinHelp": "Het apparaat vraagt nooit sneller dan dit.",
     "refreshMaxHelp": "Het apparaat vraagt minstens zo vaak, ook bij gaten in het schema.",
-    "retentionHelp": "Oudere renders worden automatisch verwijderd.",
-    "idleMessageHelp": "Getoond op het rustscherm bij een gat in het schema.",
+    "retentionHelp": "Renders die ouder zijn dan dit aantal uren worden automatisch verwijderd.",
+    "sleepScreenHelp": "Getoond zolang er geen blok actief is en er nog een later blok gepland staat.",
+    "nothingScheduledScreenHelp": "Getoond als er helemaal geen blok gepland staat.",
     "timeZoneHelp": "Bloktijden volgen deze tijdzone.",
     "baseUrlHelp": "Ingesteld via de serverconfiguratie.",
     "loading": "Instellingen laden",
@@ -29,10 +34,9 @@
     "refreshMinRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
     "refreshMaxRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
     "refreshOrder": "Het maximum moet minstens gelijk zijn aan het minimum.",
-    "retentionRange": "Vul een heel aantal dagen in tussen {{retentionMin}} en {{retentionMax}}.",
-    "idleMessageRequired": "Vul een rustbericht in.",
-    "idleMessageLength": "Gebruik hooguit {{idleMax}} tekens.",
-    "timeZoneRequired": "Kies een tijdzone."
+    "retentionRange": "Vul een heel aantal uren in tussen {{retentionMin}} en {{retentionMax}}.",
+    "timeZoneRequired": "Kies een tijdzone.",
+    "screenViewRequired": "Kies een view."
   },
   "toasts": {
     "saved": "Instellingen opgeslagen"
@@ -40,7 +44,13 @@
   "errors": {
     "refreshInvalid": "De verversingstijden zijn niet geldig.",
     "retentionInvalid": "De bewaartermijn is niet geldig.",
-    "idleMessageInvalid": "De tekst voor het rustscherm is niet geldig.",
-    "timeZoneInvalid": "Die tijdzone is onbekend."
+    "timeZoneInvalid": "Die tijdzone is onbekend.",
+    "viewNotFound": "De gekozen view bestaat niet meer."
+  },
+  "profile": {
+    "title": "Profiel",
+    "name": "Je naam",
+    "save": "Naam opslaan",
+    "saved": "Naam opgeslagen"
   }
 }

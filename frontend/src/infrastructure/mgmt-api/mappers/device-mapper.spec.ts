@@ -36,7 +36,8 @@ describe('device-mapper', () => {
       filename: null,
       renderedAt: null,
       refreshRateSeconds: 60,
-      kind: 'idle',
+      kind: 'sleeping',
+      sleepUntil: '2026-01-01T07:00:00Z',
     });
 
     expect(display).toEqual({
@@ -44,7 +45,63 @@ describe('device-mapper', () => {
       filename: null,
       renderedAt: null,
       refreshRateSeconds: 60,
-      kind: 'idle',
+      kind: 'sleeping',
+      sleepUntil: '2026-01-01T07:00:00Z',
     });
+  });
+
+  it.each(['content', 'pending', 'sleeping', 'nothingScheduled', 'error'])(
+    'given the %s kind when mapped then it is kept',
+    (kind) => {
+      const display = toCurrentDisplay({
+        renderId: null,
+        filename: null,
+        renderedAt: null,
+        refreshRateSeconds: 60,
+        kind,
+        sleepUntil: null,
+      });
+
+      expect(display.kind).toBe(kind);
+    },
+  );
+
+  it('given a response with a null sleepUntil when mapped then sleepUntil is null', () => {
+    const display = toCurrentDisplay({
+      renderId: null,
+      filename: null,
+      renderedAt: null,
+      refreshRateSeconds: 60,
+      kind: 'nothingScheduled',
+      sleepUntil: null,
+    });
+
+    expect(display.sleepUntil).toBeNull();
+  });
+
+  it('given an unknown kind without a render when mapped then it is nothing scheduled', () => {
+    const display = toCurrentDisplay({
+      renderId: null,
+      filename: null,
+      renderedAt: null,
+      refreshRateSeconds: 60,
+      kind: 'idle',
+      sleepUntil: null,
+    });
+
+    expect(display.kind).toBe('nothingScheduled');
+  });
+
+  it('given an unknown kind with a render when mapped then it is content', () => {
+    const display = toCurrentDisplay({
+      renderId: 'render-1',
+      filename: 'a.png',
+      renderedAt: '2026-01-01T07:00:00Z',
+      refreshRateSeconds: 60,
+      kind: 'render',
+      sleepUntil: null,
+    });
+
+    expect(display.kind).toBe('content');
   });
 });

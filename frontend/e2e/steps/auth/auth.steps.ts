@@ -74,10 +74,29 @@ function handleTokens(server: MockServer, route: Route, path: string): Promise<v
   return jsonResponse(route, server.tokens);
 }
 
+function handleSettings(route: Route, path: string): Promise<void> | undefined {
+  if (path === '/mgmt/settings') {
+    return jsonResponse(route, {
+      refreshMinSeconds: 60,
+      refreshMaxSeconds: 3600,
+      retentionHours: 1,
+      timeZone: 'Europe/Amsterdam',
+      sleepScreenViewId: null,
+      nothingScheduledScreenViewId: null,
+      baseUrl: 'https://eink.example.test',
+    });
+  }
+  if (path === '/mgmt/apps') {
+    return jsonResponse(route, []);
+  }
+  return undefined;
+}
+
 async function mockServer(page: Page, server: MockServer): Promise<void> {
   await page.route('**/mgmt/**', (route) => {
     const path = new URL(route.request().url()).pathname;
-    const handled = handleAuth(server, route, path) ?? handleTokens(server, route, path);
+    const handled =
+      handleAuth(server, route, path) ?? handleTokens(server, route, path) ?? handleSettings(route, path);
     return handled ?? jsonResponse(route, {}, 404);
   });
 }

@@ -11,7 +11,8 @@ public sealed class DeviceTests
     private const string MacAddress = "AA:BB:CC:00:11:22";
 
     [Test]
-    public async Task Given_an_unknown_mac_when_provisioned_then_the_device_is_pending()
+    [DisplayName("given an unknown mac when provisioned then the device is pending")]
+    public async Task GivenAnUnknownMacWhenProvisionedThenTheDeviceIsPending()
     {
         var result = Device.Provision(MacAddress, "og", "protected-token", "ABC234", Now);
 
@@ -24,10 +25,11 @@ public sealed class DeviceTests
     }
 
     [Test]
+    [DisplayName("given a mac in another notation when provisioned then it is normalized")]
     [Arguments("aa-bb-cc-00-11-22")]
     [Arguments("  aa:bb:cc:00:11:22  ")]
     [Arguments("AA:BB:CC:00:11:22")]
-    public async Task Given_a_mac_in_another_notation_when_provisioned_then_it_is_normalized(string mac)
+    public async Task GivenAMacInAnotherNotationWhenProvisionedThenItIsNormalized(string mac)
     {
         var result = Device.Provision(mac, "og", "protected-token", "ABC234", Now);
 
@@ -35,12 +37,13 @@ public sealed class DeviceTests
     }
 
     [Test]
+    [DisplayName("given an invalid mac when provisioned then it fails")]
     [Arguments(null)]
     [Arguments("")]
     [Arguments("not-a-mac")]
     [Arguments("AA:BB:CC:00:11")]
     [Arguments("GG:BB:CC:00:11:22")]
-    public async Task Given_an_invalid_mac_when_provisioned_then_it_fails(string? mac)
+    public async Task GivenAnInvalidMacWhenProvisionedThenItFails(string? mac)
     {
         var result = Device.Provision(mac, "og", "protected-token", "ABC234", Now);
 
@@ -49,11 +52,12 @@ public sealed class DeviceTests
     }
 
     [Test]
+    [DisplayName("given a model header when provisioned then an unusable model falls back to the default")]
     [Arguments(null, "og")]
     [Arguments("", "og")]
     [Arguments("OG", "og")]
     [Arguments("x1 <script>", "og")]
-    public async Task Given_a_model_header_when_provisioned_then_an_unusable_model_falls_back_to_the_default(string? model, string expected)
+    public async Task GivenAModelHeaderWhenProvisionedThenAnUnusableModelFallsBackToTheDefault(string? model, string expected)
     {
         var result = Device.Provision(MacAddress, model, "protected-token", "ABC234", Now);
 
@@ -61,7 +65,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_pending_device_when_claimed_then_it_is_claimed_and_named()
+    [DisplayName("given a pending device when claimed then it is claimed and named")]
+    public async Task GivenAPendingDeviceWhenClaimedThenItIsClaimedAndNamed()
     {
         var device = PendingDevice();
 
@@ -73,7 +78,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_claimed_device_when_claimed_again_then_it_conflicts()
+    [DisplayName("given a claimed device when claimed again then it conflicts")]
+    public async Task GivenAClaimedDeviceWhenClaimedAgainThenItConflicts()
     {
         var device = PendingDevice();
         device.Claim("Kitchen");
@@ -86,10 +92,11 @@ public sealed class DeviceTests
     }
 
     [Test]
+    [DisplayName("given a pending device when claimed without a name then it stays pending")]
     [Arguments(null)]
     [Arguments("")]
     [Arguments("   ")]
-    public async Task Given_a_pending_device_when_claimed_without_a_name_then_it_stays_pending(string? name)
+    public async Task GivenAPendingDeviceWhenClaimedWithoutANameThenItStaysPending(string? name)
     {
         var device = PendingDevice();
 
@@ -100,7 +107,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_too_long_name_when_renamed_then_it_fails()
+    [DisplayName("given a too long name when renamed then it fails")]
+    public async Task GivenATooLongNameWhenRenamedThenItFails()
     {
         var device = PendingDevice();
 
@@ -110,7 +118,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_claimed_device_when_renamed_then_the_name_changes_and_the_pairing_stays()
+    [DisplayName("given a claimed device when renamed then the name changes and the pairing stays")]
+    public async Task GivenAClaimedDeviceWhenRenamedThenTheNameChangesAndThePairingStays()
     {
         var device = PendingDevice();
         device.Claim("Kitchen");
@@ -123,7 +132,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_device_when_telemetry_is_recorded_then_the_status_and_last_seen_update()
+    [DisplayName("given a device when telemetry is recorded then the status and last seen update")]
+    public async Task GivenADeviceWhenTelemetryIsRecordedThenTheStatusAndLastSeenUpdate()
     {
         var device = PendingDevice();
         var reported = new DeviceStatus(80, -60, "1.6.0", 900, null);
@@ -136,7 +146,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_known_telemetry_when_a_contact_reports_only_some_fields_then_the_other_fields_are_kept()
+    [DisplayName("given known telemetry when a contact reports only some fields then the other fields are kept")]
+    public async Task GivenKnownTelemetryWhenAContactReportsOnlySomeFieldsThenTheOtherFieldsAreKept()
     {
         var device = PendingDevice();
         device.RecordContact(new DeviceStatus(80, -60, "1.6.0", 900, null), Now);
@@ -147,7 +158,8 @@ public sealed class DeviceTests
     }
 
     [Test]
-    public async Task Given_a_device_when_a_schedule_is_attached_then_the_schedule_id_is_set()
+    [DisplayName("given a device when a schedule is attached then the schedule id is set")]
+    public async Task GivenADeviceWhenAScheduleIsAttachedThenTheScheduleIdIsSet()
     {
         var device = PendingDevice();
         var scheduleId = new ScheduleId(Guid.CreateVersion7());

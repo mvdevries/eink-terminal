@@ -9,7 +9,8 @@ public sealed class AppManifestValidatorTests
     private static AppManifestValidator Validator() => new(TestData.Options());
 
     [Test]
-    public async Task given_a_valid_manifest_when_validated_then_it_succeeds()
+    [DisplayName("given a valid manifest when validated then it succeeds")]
+    public async Task GivenAValidManifestWhenValidatedThenItSucceeds()
     {
         var result = Validator().Validate(TestData.ValidManifest());
 
@@ -20,7 +21,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_manifest_without_slug_when_validated_then_it_reports_the_missing_field()
+    [DisplayName("given a manifest without slug when validated then it reports the missing field")]
+    public async Task GivenAManifestWithoutSlugWhenValidatedThenItReportsTheMissingField()
     {
         var manifest = TestData.ValidManifest() with { Slug = null };
 
@@ -31,7 +33,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_manifest_without_views_when_validated_then_it_fails()
+    [DisplayName("given a manifest without views when validated then it fails")]
+    public async Task GivenAManifestWithoutViewsWhenValidatedThenItFails()
     {
         var manifest = TestData.ValidManifest() with { Views = [] };
 
@@ -42,7 +45,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_file_that_escapes_the_app_when_validated_then_it_is_rejected()
+    [DisplayName("given a file that escapes the app when validated then it is rejected")]
+    public async Task GivenAFileThatEscapesTheAppWhenValidatedThenItIsRejected()
     {
         var manifest = TestData.ValidManifest() with { Files = ["../../etc/passwd", "views/full.html", "data.js"] };
 
@@ -53,7 +57,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_disallowed_file_type_when_validated_then_it_is_rejected()
+    [DisplayName("given a disallowed file type when validated then it is rejected")]
+    public async Task GivenADisallowedFileTypeWhenValidatedThenItIsRejected()
     {
         var manifest = TestData.ValidManifest() with { Files = ["views/full.html", "data.js", "payload.exe"] };
 
@@ -64,7 +69,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_view_entry_not_in_the_file_list_when_validated_then_it_reports_the_missing_file()
+    [DisplayName("given a view entry not in the file list when validated then it reports the missing file")]
+    public async Task GivenAViewEntryNotInTheFileListWhenValidatedThenItReportsTheMissingFile()
     {
         var manifest = TestData.ValidManifest() with
         {
@@ -78,7 +84,30 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_an_unknown_template_when_validated_then_it_is_invalid()
+    [DisplayName("given a view preview when validated then only a listed png is accepted")]
+    [Arguments("views/preview.png", true, "")]
+    [Arguments("views/missing.png", false, "app.file.missing")]
+    [Arguments("views/full.html", false, "app.manifest.field_invalid")]
+    public async Task GivenAViewPreviewWhenValidatedThenOnlyAListedPngIsAccepted(string preview, bool accepted, string code)
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Views = [new ManifestView { Key = "full", Name = "Full", Template = "full", Entry = "views/full.html", Preview = preview }],
+            Files = ["views/full.html", "views/preview.png", "data.js"],
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsSuccess).IsEqualTo(accepted);
+        if (!accepted)
+        {
+            await Assert.That(result.Error.Code).IsEqualTo(code);
+        }
+    }
+
+    [Test]
+    [DisplayName("given an unknown template when validated then it is invalid")]
+    public async Task GivenAnUnknownTemplateWhenValidatedThenItIsInvalid()
     {
         var manifest = TestData.ValidManifest() with
         {
@@ -92,7 +121,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_data_entry_not_in_the_file_list_when_validated_then_it_fails()
+    [DisplayName("given a data entry not in the file list when validated then it fails")]
+    public async Task GivenADataEntryNotInTheFileListWhenValidatedThenItFails()
     {
         var manifest = TestData.ValidManifest() with { Data = new ManifestData { Entry = "missing.js" } };
 
@@ -103,7 +133,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_an_unknown_setting_type_when_validated_then_it_is_invalid()
+    [DisplayName("given an unknown setting type when validated then it is invalid")]
+    public async Task GivenAnUnknownSettingTypeWhenValidatedThenItIsInvalid()
     {
         var manifest = TestData.ValidManifest() with
         {
@@ -117,7 +148,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_dictionary_setting_and_secret_when_validated_then_it_is_valid()
+    [DisplayName("given a dictionary setting and secret when validated then it is valid")]
+    public async Task GivenADictionarySettingAndSecretWhenValidatedThenItIsValid()
     {
         var manifest = TestData.ValidManifest() with
         {
@@ -131,7 +163,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_an_unknown_secret_type_when_validated_then_it_is_invalid()
+    [DisplayName("given an unknown secret type when validated then it is invalid")]
+    public async Task GivenAnUnknownSecretTypeWhenValidatedThenItIsInvalid()
     {
         var manifest = TestData.ValidManifest() with
         {
@@ -144,7 +177,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_host_setting_that_is_a_text_setting_when_validated_then_it_is_valid()
+    [DisplayName("given a host setting that is a text setting when validated then it is valid")]
+    public async Task GivenAHostSettingThatIsATextSettingWhenValidatedThenItIsValid()
     {
         var valid = TestData.ValidManifest();
         var manifest = valid with
@@ -159,7 +193,8 @@ public sealed class AppManifestValidatorTests
     }
 
     [Test]
-    public async Task given_a_host_setting_that_does_not_exist_when_validated_then_it_is_invalid()
+    [DisplayName("given a host setting that does not exist when validated then it is invalid")]
+    public async Task GivenAHostSettingThatDoesNotExistWhenValidatedThenItIsInvalid()
     {
         var valid = TestData.ValidManifest();
         var manifest = valid with

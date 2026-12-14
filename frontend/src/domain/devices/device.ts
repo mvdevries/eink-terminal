@@ -25,10 +25,13 @@ export interface DeviceLog {
   readonly message: string;
 }
 
+export type CurrentDisplayKind = 'content' | 'pending' | 'sleeping' | 'nothingScheduled' | 'error';
+
 export interface CurrentDisplay {
   readonly renderId: EntityId | null;
   readonly filename: string | null;
   readonly renderedAt: Timestamp | null;
   readonly refreshRateSeconds: number;
-  readonly kind: string;
+  readonly kind: CurrentDisplayKind;
+  readonly sleepUntil: Timestamp | null;
 }

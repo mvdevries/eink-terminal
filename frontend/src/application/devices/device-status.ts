@@ -1,5 +1,5 @@
 import { Timestamp } from '../../domain/common/values';
-import { Device, DeviceLog } from '../../domain/devices/device';
+import { CurrentDisplay, Device, DeviceLog } from '../../domain/devices/device';
 
 export type TextParameters = Readonly<Record<string, string | number>>;
 
@@ -91,9 +91,36 @@ export function nextRefreshDescriptor(device: Device, nowMilliseconds: number): 
   }
   const minutes = Math.max(Math.ceil(remaining / MILLISECONDS_PER_MINUTE), 1);
   if (minutes < MINUTES_PER_HOUR) {
-    return { key: 'devices.time.inMinutes', parameters: { count: minutes } };
+    return { key: 'devices.time.minutes', parameters: { count: minutes } };
   }
-  return { key: 'devices.time.inHours', parameters: { count: Math.ceil(minutes / MINUTES_PER_HOUR) } };
+  return { key: 'devices.time.hours', parameters: { count: Math.ceil(minutes / MINUTES_PER_HOUR) } };
+}
+
+export interface DisplayState {
+  readonly text: TextDescriptor;
+  readonly tone: HealthTone;
+}
+
+export function displayState(display: CurrentDisplay | undefined, locale: string): DisplayState | undefined {
+  switch (display?.kind) {
+    case 'pending':
+      return { text: { key: 'devices.state.pending' }, tone: 'pending' };
+    case 'error':
+      return { text: { key: 'devices.state.error' }, tone: 'slow' };
+    case 'nothingScheduled':
+      return { text: { key: 'devices.state.nothingScheduled' }, tone: 'default' };
+    case 'sleeping':
+      return { text: sleepingDescriptor(display.sleepUntil, locale), tone: 'default' };
+    default:
+      return undefined;
+  }
+}
+
+function sleepingDescriptor(sleepUntil: Timestamp | null, locale: string): TextDescriptor {
+  const time = formatClock(sleepUntil, locale);
+  return time === undefined
+    ? { key: 'devices.state.sleeping' }
+    : { key: 'devices.state.sleepingUntil', parameters: { time } };
 }
 
 export function refreshRateDescriptor(seconds: number | null): TextDescriptor {

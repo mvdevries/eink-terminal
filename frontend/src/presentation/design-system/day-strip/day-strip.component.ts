@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ScheduleBlockFill } from '../schedule-block/schedule-block.component';
 
-export type DayStripTone = 0 | 1 | 2 | 3;
+export type DayStripTone = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
-export const DAY_STRIP_TONES = 4;
+export const DAY_STRIP_TONES = 12;
 
 export interface DayStripSegment {
   readonly startMinutes: number;

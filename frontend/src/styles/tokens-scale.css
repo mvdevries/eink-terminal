@@ -16,6 +16,8 @@
   --control-height: var(--primitive-size-44);
   --control-height-card: var(--primitive-size-56);
   --control-box: var(--primitive-size-18);
+  --card-min-inline-size: var(--primitive-size-400);
+  --stat-min-inline-size: var(--primitive-size-240);
   --hatch-step: var(--primitive-size-7);
   --pill-padding: 1px 7px;
   --slide-preview-width: var(--primitive-space-120);

@@ -32,7 +32,8 @@ public sealed class HmacVerifierTests
     }
 
     [Test]
-    public async Task given_a_correctly_signed_request_when_verifying_then_it_succeeds()
+    [DisplayName("given a correctly signed request when verifying then it succeeds")]
+    public async Task GivenACorrectlySignedRequestWhenVerifyingThenItSucceeds()
     {
         var result = _verifier.Verify(Signed("nonce-1", Now, Secret), Secret);
 
@@ -40,7 +41,8 @@ public sealed class HmacVerifierTests
     }
 
     [Test]
-    public async Task given_a_signature_made_with_a_different_secret_when_verifying_then_it_is_rejected()
+    [DisplayName("given a signature made with a different secret when verifying then it is rejected")]
+    public async Task GivenASignatureMadeWithADifferentSecretWhenVerifyingThenItIsRejected()
     {
         var result = _verifier.Verify(Signed("nonce-1", Now, "other-secret"), Secret);
 
@@ -48,7 +50,8 @@ public sealed class HmacVerifierTests
     }
 
     [Test]
-    public async Task given_a_timestamp_outside_the_window_when_verifying_then_it_is_rejected()
+    [DisplayName("given a timestamp outside the window when verifying then it is rejected")]
+    public async Task GivenATimestampOutsideTheWindowWhenVerifyingThenItIsRejected()
     {
         var result = _verifier.Verify(Signed("nonce-1", Now.AddMinutes(-10), Secret), Secret);
 
@@ -56,7 +59,8 @@ public sealed class HmacVerifierTests
     }
 
     [Test]
-    public async Task given_a_non_numeric_timestamp_when_verifying_then_it_is_rejected()
+    [DisplayName("given a non numeric timestamp when verifying then it is rejected")]
+    public async Task GivenANonNumericTimestampWhenVerifyingThenItIsRejected()
     {
         var request = Signed("nonce-1", Now, Secret) with { Timestamp = "not-a-number" };
 
@@ -66,7 +70,8 @@ public sealed class HmacVerifierTests
     }
 
     [Test]
-    public async Task given_a_nonce_that_was_already_used_when_verifying_again_then_it_is_rejected()
+    [DisplayName("given a nonce that was already used when verifying again then it is rejected")]
+    public async Task GivenANonceThatWasAlreadyUsedWhenVerifyingAgainThenItIsRejected()
     {
         var request = Signed("nonce-1", Now, Secret);
 

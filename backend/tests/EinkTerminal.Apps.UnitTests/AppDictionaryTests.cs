@@ -11,9 +11,10 @@ public sealed class AppDictionaryTests
     ];
 
     [Test]
+    [DisplayName("given names with text values when checked then it is a valid dictionary")]
     [Arguments("{}")]
     [Arguments("{\"Work\":\"https://example.com/a.ics\",\"Home\":\"https://example.com/b.ics\"}")]
-    public async Task given_names_with_text_values_when_checked_then_it_is_a_valid_dictionary(string json)
+    public async Task GivenNamesWithTextValuesWhenCheckedThenItIsAValidDictionary(string json)
     {
         var valid = AppDictionary.IsValidText(json);
 
@@ -21,12 +22,13 @@ public sealed class AppDictionaryTests
     }
 
     [Test]
+    [DisplayName("given anything else when checked then it is not a valid dictionary")]
     [Arguments("[]")]
     [Arguments("\"text\"")]
     [Arguments("{\"Work\":42}")]
     [Arguments("{\" \":\"https://example.com/a.ics\"}")]
     [Arguments("not json")]
-    public async Task given_anything_else_when_checked_then_it_is_not_a_valid_dictionary(string json)
+    public async Task GivenAnythingElseWhenCheckedThenItIsNotAValidDictionary(string json)
     {
         var valid = AppDictionary.IsValidText(json);
 
@@ -34,7 +36,8 @@ public sealed class AppDictionaryTests
     }
 
     [Test]
-    public async Task given_a_dictionary_setting_with_a_number_value_when_validated_then_it_fails()
+    [DisplayName("given a dictionary setting with a number value when validated then it fails")]
+    public async Task GivenADictionarySettingWithANumberValueWhenValidatedThenItFails()
     {
         using var settings = JsonDocument.Parse("{\"feeds\":{\"Work\":1}}");
 
@@ -44,7 +47,8 @@ public sealed class AppDictionaryTests
     }
 
     [Test]
-    public async Task given_a_valid_dictionary_setting_when_validated_then_it_succeeds()
+    [DisplayName("given a valid dictionary setting when validated then it succeeds")]
+    public async Task GivenAValidDictionarySettingWhenValidatedThenItSucceeds()
     {
         using var settings = JsonDocument.Parse("{\"feeds\":{\"Work\":\"https://example.com/a.ics\"}}");
 

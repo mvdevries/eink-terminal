@@ -15,7 +15,8 @@ public sealed class AppViewSyncTests
     }
 
     [Test]
-    public async Task given_an_update_with_the_same_view_key_when_syncing_then_the_view_keeps_its_id_and_takes_the_new_details()
+    [DisplayName("given an update with the same view key when syncing then the view keeps its id and takes the new details")]
+    public async Task GivenAnUpdateWithTheSameViewKeyWhenSyncingThenTheViewKeepsItsIdAndTakesTheNewDetails()
     {
         var app = NewApp("full");
         var originalId = app.Views[0].Id;
@@ -29,7 +30,8 @@ public sealed class AppViewSyncTests
     }
 
     [Test]
-    public async Task given_an_update_with_a_new_view_key_when_syncing_then_the_view_is_added()
+    [DisplayName("given an update with a new view key when syncing then the view is added")]
+    public async Task GivenAnUpdateWithANewViewKeyWhenSyncingThenTheViewIsAdded()
     {
         var app = NewApp("full");
 
@@ -39,7 +41,8 @@ public sealed class AppViewSyncTests
     }
 
     [Test]
-    public async Task given_an_update_without_an_old_view_key_when_syncing_then_that_view_is_removed()
+    [DisplayName("given an update without an old view key when syncing then that view is removed")]
+    public async Task GivenAnUpdateWithoutAnOldViewKeyWhenSyncingThenThatViewIsRemoved()
     {
         var app = NewApp("full", "half");
         var keptId = app.Views.Single(view => view.Key == "full").Id;

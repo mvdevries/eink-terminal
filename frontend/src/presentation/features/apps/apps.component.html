@@ -41,11 +41,20 @@
             @for (app of state.value; track app.id) {
               <tr class="row clickable">
                 <td class="cell">
-                  <a class="name clickable-target" [routerLink]="['/apps', app.id]">{{ app.name }}</a>
-                  <span class="slug">{{ app.slug }}</span>
-                  @if (isBroken(app) && app.lastError) {
-                    <span class="last-error">{{ app.lastError }}</span>
-                  }
+                  <div class="app">
+                    <eink-device-preview
+                      class="preview"
+                      [imageUrl]="previewOfApp().get(app.id)"
+                      [alt]="t('apps.list.previewAlt', { name: app.name })"
+                    />
+                    <div class="identity">
+                      <a class="name clickable-target" [routerLink]="['/apps', app.id]">{{ app.name }}</a>
+                      <span class="slug">{{ app.slug }}</span>
+                      @if (isBroken(app) && app.lastError) {
+                        <span class="last-error">{{ app.lastError }}</span>
+                      }
+                    </div>
+                  </div>
                 </td>
                 <td class="cell">{{ t('apps.list.viewCount', { count: app.viewCount }) }}</td>
                 <td class="cell">{{ t('apps.list.usedInCount', { count: app.usedInCount }) }}</td>

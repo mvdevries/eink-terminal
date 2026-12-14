@@ -3,6 +3,7 @@
 @import './tokens-primitive.css';
 @import './tokens-semantic.css';
 @import './tokens-scale.css';
+@import './tokens-block-fills.css';
 @import './base.css';
 @import './typography.css';
 @import './utilities.css';

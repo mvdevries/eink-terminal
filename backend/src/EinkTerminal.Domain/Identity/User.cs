@@ -10,14 +10,21 @@ public sealed class User : AggregateRoot<UserId>
 
     public string Username { get; private set; } = string.Empty;
 
+    public const int NameMaxLength = 100;
+
     public string PasswordHash { get; private set; } = string.Empty;
 
-    public static User Create(string username, string passwordHash) => new()
+    public string Name { get; private set; } = string.Empty;
+
+    public static User Create(string username, string name, string passwordHash) => new()
     {
         Id = UserId.New(),
         Username = username,
+        Name = name,
         PasswordHash = passwordHash,
     };
 
     public void ChangePassword(string passwordHash) => PasswordHash = passwordHash;
+
+    public void Rename(string name) => Name = name;
 }

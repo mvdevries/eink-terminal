@@ -22,7 +22,7 @@ public sealed class DeleteAppHandler(DatabaseContext context, IAppPackageService
 
         var usedIn = await AppUsageQuery.FindAsync(app, context, cancellationToken);
 
-        if (usedIn.Count > 0)
+        if (usedIn.Count > 0 || await AppUsageQuery.IsChosenAsStateScreenAsync(app, context, cancellationToken))
         {
             return AppErrors.InUse();
         }

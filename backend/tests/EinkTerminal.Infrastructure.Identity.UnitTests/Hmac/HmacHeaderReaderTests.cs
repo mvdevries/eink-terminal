@@ -6,7 +6,8 @@ namespace EinkTerminal.Infrastructure.Identity.UnitTests.Hmac;
 public sealed class HmacHeaderReaderTests
 {
     [Test]
-    public async Task given_hyphenated_headers_when_reading_then_the_values_are_returned()
+    [DisplayName("given hyphenated headers when reading then the values are returned")]
+    public async Task GivenHyphenatedHeadersWhenReadingThenTheValuesAreReturned()
     {
         var headers = new HeaderDictionary
         {
@@ -23,7 +24,8 @@ public sealed class HmacHeaderReaderTests
     }
 
     [Test]
-    public async Task given_underscored_headers_when_reading_then_the_values_are_returned()
+    [DisplayName("given underscored headers when reading then the values are returned")]
+    public async Task GivenUnderscoredHeadersWhenReadingThenTheValuesAreReturned()
     {
         var headers = new HeaderDictionary
         {
@@ -40,7 +42,8 @@ public sealed class HmacHeaderReaderTests
     }
 
     [Test]
-    public async Task given_a_missing_signature_header_when_reading_then_null_is_returned()
+    [DisplayName("given a missing signature header when reading then null is returned")]
+    public async Task GivenAMissingSignatureHeaderWhenReadingThenNullIsReturned()
     {
         var headers = new HeaderDictionary
         {

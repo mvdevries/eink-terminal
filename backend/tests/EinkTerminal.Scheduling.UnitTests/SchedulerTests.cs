@@ -8,7 +8,8 @@ public sealed class SchedulerTests
     private static readonly SchedulerSettings Settings = SchedulerSettings.Default;
 
     [Test]
-    public async Task given_the_block_start_when_resolving_then_the_first_sequence_slide_is_active()
+    [DisplayName("given the block start when resolving then the first sequence slide is active")]
+    public async Task GivenTheBlockStartWhenResolvingThenTheFirstSequenceSlideIsActive()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -22,7 +23,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_block_until_midnight_when_resolving_in_the_last_minute_then_its_slide_is_active()
+    [DisplayName("given a block until midnight when resolving in the last minute then its slide is active")]
+    public async Task GivenABlockUntilMidnightWhenResolvingInTheLastMinuteThenItsSlideIsActive()
     {
         var plan = PlanWithSlides(new TimeOnly(18, 0), TimeOnly.MinValue, 3600, Rotation.Sequence, 1);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -34,7 +36,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_block_until_midnight_when_resolving_then_refresh_counts_down_to_midnight()
+    [DisplayName("given a block until midnight when resolving then refresh counts down to midnight")]
+    public async Task GivenABlockUntilMidnightWhenResolvingThenRefreshCountsDownToMidnight()
     {
         var plan = PlanWithSlides(new TimeOnly(18, 0), TimeOnly.MinValue, 86400, Rotation.Sequence, 1);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -45,7 +48,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_time_inside_the_second_interval_when_resolving_then_the_second_sequence_slide_is_active()
+    [DisplayName("given time inside the second interval when resolving then the second sequence slide is active")]
+    public async Task GivenTimeInsideTheSecondIntervalWhenResolvingThenTheSecondSequenceSlideIsActive()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -57,7 +61,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_time_past_a_full_rotation_when_resolving_then_the_rotation_wraps_to_the_first_slide()
+    [DisplayName("given time past a full rotation when resolving then the rotation wraps to the first slide")]
+    public async Task GivenTimePastAFullRotationWhenResolvingThenTheRotationWrapsToTheFirstSlide()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -69,7 +74,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_time_mid_interval_when_resolving_then_refresh_counts_down_to_the_next_slide()
+    [DisplayName("given time mid interval when resolving then refresh counts down to the next slide")]
+    public async Task GivenTimeMidIntervalWhenResolvingThenRefreshCountsDownToTheNextSlide()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -80,7 +86,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_short_interval_when_resolving_then_refresh_is_clamped_to_the_minimum()
+    [DisplayName("given a short interval when resolving then refresh is clamped to the minimum")]
+    public async Task GivenAShortIntervalWhenResolvingThenRefreshIsClampedToTheMinimum()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 10, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -91,7 +98,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_single_slide_block_when_resolving_then_refresh_runs_until_the_block_ends()
+    [DisplayName("given a single slide block when resolving then refresh runs until the block ends")]
+    public async Task GivenASingleSlideBlockWhenResolvingThenRefreshRunsUntilTheBlockEnds()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 1);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -104,20 +112,25 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_gap_before_the_first_block_when_resolving_then_it_is_idle_until_the_block_starts()
+    [DisplayName("given a gap before the first block when resolving then it sleeps from the beginning of the day until the block starts")]
+    public async Task GivenAGapBeforeTheFirstBlockWhenResolvingThenItSleepsFromTheBeginningOfTheDayUntilTheBlockStarts()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 8, 30), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.Slide).IsNull();
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(1800);
+        await Assert.That(resolution.SleepFrom).IsEqualTo(On(DayOfWeek.Monday, 0));
+        await Assert.That(resolution.SleepUntil).IsEqualTo(On(DayOfWeek.Monday, 9));
+        await Assert.That(resolution.NextSlide!.Id).IsEqualTo(plan.Blocks[0].Slides[0].Id);
     }
 
     [Test]
-    public async Task given_a_gap_between_two_blocks_when_resolving_then_it_is_idle_until_the_next_block()
+    [DisplayName("given a gap after an empty block when resolving then it sleeps until the next filled block")]
+    public async Task GivenAGapAfterAnEmptyBlockWhenResolvingThenItSleepsUntilTheNextFilledBlock()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Two blocks").Value;
         plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence);
@@ -127,47 +140,54 @@ public sealed class SchedulerTests
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 10, 30), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(1800);
     }
 
     [Test]
-    public async Task given_an_empty_block_covering_now_when_resolving_then_it_is_idle_until_the_block_ends()
+    [DisplayName("given only an empty block covering now when resolving then nothing is scheduled until the block ends")]
+    public async Task GivenOnlyAnEmptyBlockCoveringNowWhenResolvingThenNothingIsScheduledUntilTheBlockEnds()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 3600, Rotation.Sequence, 0);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 9, 30), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.NothingScheduled);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(1800);
     }
 
     [Test]
-    public async Task given_no_day_plan_for_today_when_resolving_then_it_is_idle_at_the_maximum_refresh()
+    [DisplayName("given no day plan for today when resolving then it sleeps at the maximum refresh")]
+    public async Task GivenNoDayPlanForTodayWhenResolvingThenItSleepsAtTheMaximumRefresh()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Tuesday, plan);
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 12), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.MaxRefreshSeconds);
     }
 
     [Test]
-    public async Task given_an_empty_schedule_when_resolving_then_it_is_idle_at_the_maximum_refresh()
+    [DisplayName("given an empty schedule when resolving then nothing is scheduled at the maximum refresh without a sleep window")]
+    public async Task GivenAnEmptyScheduleWhenResolvingThenNothingIsScheduledAtTheMaximumRefreshWithoutASleepWindow()
     {
         var (schedule, plans) = Week([]);
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 12), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.NothingScheduled);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.MaxRefreshSeconds);
+        await Assert.That(resolution.SleepFrom).IsNull();
+        await Assert.That(resolution.SleepUntil).IsNull();
+        await Assert.That(resolution.Slide).IsNull();
     }
 
     [Test]
-    public async Task given_the_same_moment_when_resolving_a_shuffle_block_twice_then_the_active_slide_is_identical()
+    [DisplayName("given the same moment when resolving a shuffle block twice then the active slide is identical")]
+    public async Task GivenTheSameMomentWhenResolvingAShuffleBlockTwiceThenTheActiveSlideIsIdentical()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Shuffle, 4);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -179,7 +199,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_the_same_interval_when_resolving_a_shuffle_block_then_the_slide_is_stable_within_the_interval()
+    [DisplayName("given the same interval when resolving a shuffle block then the slide is stable within the interval")]
+    public async Task GivenTheSameIntervalWhenResolvingAShuffleBlockThenTheSlideIsStableWithinTheInterval()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Shuffle, 4);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -191,7 +212,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_a_full_shuffle_rotation_when_resolving_then_every_slide_appears_exactly_once()
+    [DisplayName("given a full shuffle rotation when resolving then every slide appears exactly once")]
+    public async Task GivenAFullShuffleRotationWhenResolvingThenEverySlideAppearsExactlyOnce()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Shuffle, 4);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -204,7 +226,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_only_a_later_weekday_has_a_plan_when_resolving_then_idle_refresh_reaches_the_next_day_capped()
+    [DisplayName("given only a later weekday has a plan when resolving then the sleep refresh reaches the next day capped")]
+    public async Task GivenOnlyALaterWeekdayHasAPlanWhenResolvingThenTheSleepRefreshReachesTheNextDayCapped()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Tuesday, plan);
@@ -212,12 +235,13 @@ public sealed class SchedulerTests
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 9), generous);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(86_400);
     }
 
     [Test]
-    public async Task given_today_is_fully_past_when_resolving_then_the_next_block_wraps_to_next_week()
+    [DisplayName("given today is fully past when resolving then the next block wraps to next week")]
+    public async Task GivenTodayIsFullyPastWhenResolvingThenTheNextBlockWrapsToNextWeek()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -225,12 +249,13 @@ public sealed class SchedulerTests
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 12), generous);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo((7 * 86_400) - (3 * 3600));
     }
 
     [Test]
-    public async Task given_two_plans_on_one_day_when_resolving_in_each_window_then_each_plan_supplies_its_block()
+    [DisplayName("given two plans on one day when resolving in each window then each plan supplies its block")]
+    public async Task GivenTwoPlansOnOneDayWhenResolvingInEachWindowThenEachPlanSuppliesItsBlock()
     {
         var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 1, "Morning");
         var evening = PlanWithSlides(new TimeOnly(18, 0), new TimeOnly(22, 0), 3600, Rotation.Sequence, 1, "Evening");
@@ -244,7 +269,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_two_plans_on_one_day_when_between_them_then_the_refresh_counts_down_to_the_second_plan()
+    [DisplayName("given two plans on one day when between them then the refresh counts down to the second plan")]
+    public async Task GivenTwoPlansOnOneDayWhenBetweenThemThenTheRefreshCountsDownToTheSecondPlan()
     {
         var morning = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(12, 0), 3600, Rotation.Sequence, 1, "Morning");
         var evening = PlanWithSlides(new TimeOnly(18, 0), new TimeOnly(22, 0), 3600, Rotation.Sequence, 1, "Evening");
@@ -252,12 +278,13 @@ public sealed class SchedulerTests
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 17, 30), Settings);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
         await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.Clamp(1800));
     }
 
     [Test]
-    public async Task given_a_skipped_slide_when_resolving_then_the_rotation_uses_the_remaining_slides()
+    [DisplayName("given a skipped slide when resolving then the rotation uses the remaining slides")]
+    public async Task GivenASkippedSlideWhenResolvingThenTheRotationUsesTheRemainingSlides()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 3);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -270,7 +297,8 @@ public sealed class SchedulerTests
     }
 
     [Test]
-    public async Task given_every_slide_skipped_when_resolving_then_the_device_is_idle()
+    [DisplayName("given every slide skipped when resolving then the device sleeps")]
+    public async Task GivenEverySlideSkippedWhenResolvingThenTheDeviceSleeps()
     {
         var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(17, 0), 3600, Rotation.Sequence, 2);
         var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
@@ -278,6 +306,109 @@ public sealed class SchedulerTests
 
         var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 10), Settings, skipped);
 
-        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Idle);
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
+    }
+
+    [Test]
+    [DisplayName("given a gap between two filled blocks when resolving then it sleeps from the previous end until the next start")]
+    public async Task GivenAGapBetweenTwoFilledBlocksWhenResolvingThenItSleepsFromThePreviousEndUntilTheNextStart()
+    {
+        var plan = DayPlan.Create(SampleScheduleId, "Two filled blocks").Value;
+        var first = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
+        plan.AddSlide(first.Id, Layout.Full, [FullView()]);
+        var second = plan.AddBlock(new TimeOnly(11, 0), new TimeOnly(12, 0), 300, Rotation.Sequence).Value;
+        var nextSlide = plan.AddSlide(second.Id, Layout.Full, [FullView()]).Value;
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 10, 30), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
+        await Assert.That(resolution.SleepFrom).IsEqualTo(On(DayOfWeek.Monday, 10));
+        await Assert.That(resolution.SleepUntil).IsEqualTo(On(DayOfWeek.Monday, 11));
+        await Assert.That(resolution.NextSlide!.Id).IsEqualTo(nextSlide.Id);
+        await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(1800);
+    }
+
+    [Test]
+    [DisplayName("given a moment with fractions of a second when sleeping then the sleep times are exact block times")]
+    public async Task GivenAMomentWithFractionsOfASecondWhenSleepingThenTheSleepTimesAreExactBlockTimes()
+    {
+        var plan = DayPlan.Create(SampleScheduleId, "Evening").Value;
+        var first = plan.AddBlock(new TimeOnly(21, 0), new TimeOnly(22, 15), 300, Rotation.Sequence).Value;
+        plan.AddSlide(first.Id, Layout.Full, [FullView()]);
+        var second = plan.AddBlock(new TimeOnly(23, 30), TimeOnly.MinValue, 300, Rotation.Sequence).Value;
+        plan.AddSlide(second.Id, Layout.Full, [FullView()]);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+        var offset = TimeSpan.FromHours(1);
+        var monday = new DateTimeOffset(On(DayOfWeek.Monday, 0).Date, offset);
+        var now = monday.AddHours(22).AddMinutes(41).AddSeconds(17).AddTicks(1_234_567);
+
+        var resolution = Scheduler.Resolve(schedule, plans, now, Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
+        await Assert.That(resolution.SleepUntil!.Value.DateTime).IsEqualTo(monday.Date.AddHours(23).AddMinutes(30));
+        await Assert.That(resolution.SleepUntil.Value.Offset).IsEqualTo(offset);
+        await Assert.That(resolution.SleepFrom!.Value.DateTime).IsEqualTo(monday.Date.AddHours(22).AddMinutes(15));
+    }
+
+    [Test]
+    [DisplayName("given the last block of today is over and a block tomorrow when resolving then it sleeps until tomorrow")]
+    public async Task GivenTheLastBlockOfTodayIsOverAndABlockTomorrowWhenResolvingThenItSleepsUntilTomorrow()
+    {
+        var monday = PlanWithSlides(new TimeOnly(18, 0), new TimeOnly(22, 0), 3600, Rotation.Sequence, 1, "Evening");
+        var tuesday = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(9, 0), 3600, Rotation.Sequence, 1, "Morning");
+        var (schedule, plans) = Week([(DayOfWeek.Monday, monday), (DayOfWeek.Tuesday, tuesday)]);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 23), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
+        await Assert.That(resolution.SleepFrom).IsEqualTo(On(DayOfWeek.Monday, 22));
+        await Assert.That(resolution.SleepUntil).IsEqualTo(On(DayOfWeek.Tuesday, 7));
+        await Assert.That(resolution.NextSlide!.Id).IsEqualTo(tuesday.Blocks[0].Slides[0].Id);
+        await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(Settings.MaxRefreshSeconds);
+    }
+
+    [Test]
+    [DisplayName("given a block until midnight when resolving just after midnight then it sleeps from midnight until the morning block")]
+    public async Task GivenABlockUntilMidnightWhenResolvingJustAfterMidnightThenItSleepsFromMidnightUntilTheMorningBlock()
+    {
+        var monday = PlanWithSlides(new TimeOnly(18, 0), TimeOnly.MinValue, 3600, Rotation.Sequence, 1, "Evening");
+        var tuesday = PlanWithSlides(new TimeOnly(7, 0), new TimeOnly(9, 0), 3600, Rotation.Sequence, 1, "Morning");
+        var (schedule, plans) = Week([(DayOfWeek.Monday, monday), (DayOfWeek.Tuesday, tuesday)]);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Tuesday, 0, 30), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.Sleeping);
+        await Assert.That(resolution.SleepFrom).IsEqualTo(On(DayOfWeek.Tuesday, 0));
+        await Assert.That(resolution.SleepUntil).IsEqualTo(On(DayOfWeek.Tuesday, 7));
+    }
+
+    [Test]
+    [DisplayName("given only empty blocks when resolving in a gap then nothing is scheduled")]
+    public async Task GivenOnlyEmptyBlocksWhenResolvingInAGapThenNothingIsScheduled()
+    {
+        var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 0);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 8), Settings);
+
+        await Assert.That(resolution.Outcome).IsEqualTo(ScheduleOutcome.NothingScheduled);
+        await Assert.That(resolution.SleepUntil).IsNull();
+        await Assert.That(resolution.NextSlide).IsNull();
+        await Assert.That(resolution.RefreshRateSeconds).IsEqualTo(3600);
+    }
+
+    [Test]
+    [DisplayName("given a skipped first slide in the next block when sleeping then the next slide is the first remaining one")]
+    public async Task GivenASkippedFirstSlideInTheNextBlockWhenSleepingThenTheNextSlideIsTheFirstRemainingOne()
+    {
+        var plan = PlanWithSlides(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence, 2);
+        var (schedule, plans) = SingleDay(DayOfWeek.Monday, plan);
+        var slides = plan.Blocks[0].Slides;
+        var skipped = new HashSet<SlideId> { slides[0].Id };
+
+        var resolution = Scheduler.Resolve(schedule, plans, On(DayOfWeek.Monday, 8), Settings, skipped);
+
+        await Assert.That(resolution.NextSlide!.Id).IsEqualTo(slides[1].Id);
     }
 }

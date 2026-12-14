@@ -32,13 +32,7 @@ public sealed class SettingsEndpoints : IEndpoint
         IOptions<EinkTerminalOptions> options,
         CancellationToken cancellationToken)
     {
-        var result = await settings.UpdateAsync(
-            request.RefreshMinSeconds,
-            request.RefreshMaxSeconds,
-            request.RetentionDays,
-            request.IdleMessage,
-            request.TimeZone,
-            cancellationToken);
+        var result = await settings.UpdateAsync(request.ToUpdate(), cancellationToken);
 
         return result.IsSuccess
             ? Results.Ok(result.Value.ToResponse(options.Value.EffectivePublicBaseUrl))

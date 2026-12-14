@@ -27,7 +27,7 @@ describe('authGuard', () => {
   }
 
   it('given setup is required when activating a protected route then it redirects to setup', async () => {
-    repository.status = { setupRequired: true, authenticated: false, username: null };
+    repository.status = { setupRequired: true, authenticated: false, username: null, name: null };
 
     const outcome = await runGuard();
 
@@ -35,7 +35,7 @@ describe('authGuard', () => {
   });
 
   it('given nobody is signed in when activating a protected route then it redirects to sign-in', async () => {
-    repository.status = { setupRequired: false, authenticated: false, username: null };
+    repository.status = { setupRequired: false, authenticated: false, username: null, name: null };
 
     const outcome = await runGuard();
 
@@ -43,7 +43,7 @@ describe('authGuard', () => {
   });
 
   it('given an authenticated owner when activating a protected route then it allows the route', async () => {
-    repository.status = { setupRequired: false, authenticated: true, username: 'owner' };
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
 
     const outcome = await runGuard();
 
@@ -63,16 +63,16 @@ describe('authGuard', () => {
 
     expect(settled).toBe(false);
 
-    release(success({ setupRequired: true, authenticated: false, username: null }));
+    release(success({ setupRequired: true, authenticated: false, username: null, name: null }));
     const outcome = await pending;
 
     expect(router.serializeUrl(outcome as UrlTree)).toBe('/setup');
   });
 
   it('given the owner is already known as authenticated when activating then it does not reload the status', async () => {
-    repository.status = { setupRequired: false, authenticated: true, username: 'owner' };
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
     await runGuard();
-    repository.status = { setupRequired: true, authenticated: false, username: null };
+    repository.status = { setupRequired: true, authenticated: false, username: null, name: null };
 
     const outcome = await runGuard();
 

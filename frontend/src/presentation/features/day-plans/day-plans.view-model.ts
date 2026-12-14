@@ -4,7 +4,8 @@ import { DayPlan } from '../../../domain/scheduling/day-plan';
 import { ScheduleDay, Weekday } from '../../../domain/scheduling/schedule';
 import {
   countViews,
-  fillOfBlock,
+  fillOfBlockAt,
+  sortDayPlansByWeekdayAndStart,
   sortedBlocks,
   spanOfBlock,
 } from '../../../application/schedule/schedule-calculations';
@@ -23,7 +24,7 @@ export interface DayPlanRow {
 export const NEW_BLOCK_ROUTE_SEGMENT = 'new';
 
 function stripOf(plan: DayPlan): readonly DayStripBlock[] {
-  return sortedBlocks(plan.blocks).flatMap((block) => {
+  return sortedBlocks(plan.blocks).flatMap((block, index) => {
     const span = spanOfBlock(block);
     return span === undefined
       ? []
@@ -31,7 +32,7 @@ function stripOf(plan: DayPlan): readonly DayStripBlock[] {
           {
             id: block.id,
             label: formatBlockRange(block.start, block.end),
-            fill: fillOfBlock(block),
+            fill: fillOfBlockAt(index),
             ...span,
           },
         ];
@@ -42,7 +43,7 @@ export function buildDayPlanRows(
   dayPlans: readonly DayPlan[],
   assignments: readonly ScheduleDay[],
 ): readonly DayPlanRow[] {
-  return dayPlans.map((plan) => ({
+  return sortDayPlansByWeekdayAndStart(dayPlans, assignments).map((plan) => ({
     id: plan.id,
     name: plan.name,
     blockCount: plan.blocks.length,

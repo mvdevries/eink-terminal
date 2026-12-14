@@ -23,6 +23,8 @@ import { FieldComponent } from '../../design-system/field/field.component';
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
+import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
+import { ViewPreviews } from '../../../application/block-editor/view-previews';
 import { SecretInputComponent } from '../../design-system/secret-input/secret-input.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
@@ -41,6 +43,7 @@ import { LocalizedText } from '../../i18n/localized-text.service';
     PanelComponent,
     PillComponent,
     SectionComponent,
+    DevicePreviewComponent,
   ],
   templateUrl: './app-detail.component.html',
   styleUrl: './app-detail.component.css',
@@ -50,6 +53,7 @@ export class AppDetailComponent {
   readonly appId = input<string>();
 
   protected readonly feature = inject(AppDetailFeature);
+  protected readonly previews = inject(ViewPreviews);
   private readonly router = inject(Router);
   private readonly localized = inject(LocalizedText);
 
@@ -70,6 +74,18 @@ export class AppDetailComponent {
       const id = this.appId();
       if (id !== undefined) {
         void this.feature.load(id);
+      }
+    });
+    effect(() => {
+      const app = this.feature.app();
+      if (app.status === 'loaded') {
+        void this.previews.load(
+          app.value.views.map((view) => ({
+            appId: app.value.id,
+            viewId: view.id,
+            hasPreview: view.hasPreview,
+          })),
+        );
       }
     });
   }

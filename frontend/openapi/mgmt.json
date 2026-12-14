@@ -876,6 +876,36 @@
         }
       }
     },
+    "/mgmt/auth/profile": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "UpdateProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mgmt/api-tokens": {
       "get": {
         "tags": [
@@ -1372,6 +1402,42 @@
         }
       }
     },
+    "/mgmt/apps/{id}/views/{viewId}/preview": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "GetAppViewPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "viewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/mgmt/apps/{id}/settings": {
       "put": {
         "tags": [
@@ -1701,7 +1767,8 @@
         "required": [
           "setupRequired",
           "authenticated",
-          "username"
+          "username",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -1712,6 +1779,12 @@
             "type": "boolean"
           },
           "username": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
             "type": [
               "null",
               "string"
@@ -1866,7 +1939,8 @@
           "filename",
           "renderedAt",
           "refreshRateSeconds",
-          "kind"
+          "kind",
+          "sleepUntil"
         ],
         "type": "object",
         "properties": {
@@ -1896,6 +1970,13 @@
           },
           "kind": {
             "type": "string"
+          },
+          "sleepUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -2303,7 +2384,9 @@
           "viewName",
           "status",
           "durationMs",
-          "createdAt"
+          "createdAt",
+          "contentHash",
+          "lastUsedAt"
         ],
         "type": "object",
         "properties": {
@@ -2338,6 +2421,13 @@
             "format": "int32"
           },
           "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "lastUsedAt": {
             "type": "string",
             "format": "date-time"
           }
@@ -2498,9 +2588,10 @@
         "required": [
           "refreshMinSeconds",
           "refreshMaxSeconds",
-          "retentionDays",
-          "idleMessage",
+          "retentionHours",
           "timeZone",
+          "sleepScreenViewId",
+          "nothingScheduledScreenViewId",
           "baseUrl"
         ],
         "type": "object",
@@ -2513,15 +2604,26 @@
             "type": "integer",
             "format": "int32"
           },
-          "retentionDays": {
+          "retentionHours": {
             "type": "integer",
             "format": "int32"
           },
-          "idleMessage": {
-            "type": "string"
-          },
           "timeZone": {
             "type": "string"
+          },
+          "sleepScreenViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nothingScheduledScreenViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "baseUrl": {
             "type": "string"
@@ -2531,7 +2633,8 @@
       "SetupRequest": {
         "required": [
           "username",
-          "password"
+          "password",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -2540,6 +2643,12 @@
           },
           "password": {
             "type": "string"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2695,6 +2804,17 @@
           }
         }
       },
+      "UpdateProfileRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateQuickCycleRequest": {
         "required": [
           "enabled",
@@ -2726,9 +2846,10 @@
         "required": [
           "refreshMinSeconds",
           "refreshMaxSeconds",
-          "retentionDays",
-          "idleMessage",
-          "timeZone"
+          "retentionHours",
+          "timeZone",
+          "sleepScreenViewId",
+          "nothingScheduledScreenViewId"
         ],
         "type": "object",
         "properties": {
@@ -2740,15 +2861,26 @@
             "type": "integer",
             "format": "int32"
           },
-          "retentionDays": {
+          "retentionHours": {
             "type": "integer",
             "format": "int32"
           },
-          "idleMessage": {
-            "type": "string"
-          },
           "timeZone": {
             "type": "string"
+          },
+          "sleepScreenViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nothingScheduledScreenViewId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -2794,7 +2926,8 @@
           "id",
           "key",
           "name",
-          "template"
+          "template",
+          "hasPreview"
         ],
         "type": "object",
         "properties": {
@@ -2810,6 +2943,9 @@
           },
           "template": {
             "$ref": "#/components/schemas/Template"
+          },
+          "hasPreview": {
+            "type": "boolean"
           }
         }
       }

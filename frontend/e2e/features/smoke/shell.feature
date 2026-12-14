@@ -1,3 +1,4 @@
+@narrow
 Feature: Application shell
   The shell opens on the overview and offers the main navigation.
 

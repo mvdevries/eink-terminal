@@ -6,9 +6,10 @@ export function toSettings(response: SettingsResponse): Settings {
   return {
     refreshMinSeconds: response.refreshMinSeconds,
     refreshMaxSeconds: response.refreshMaxSeconds,
-    retentionDays: response.retentionDays,
-    idleMessage: response.idleMessage,
+    retentionHours: response.retentionHours,
     timeZone: response.timeZone,
+    sleepScreenViewId: response.sleepScreenViewId,
+    nothingScheduledScreenViewId: response.nothingScheduledScreenViewId,
     baseUrl: response.baseUrl,
   };
 }
@@ -17,8 +18,9 @@ export function toUpdateSettingsRequest(change: SettingsChange): UpdateSettingsR
   return {
     refreshMinSeconds: change.refreshMinSeconds,
     refreshMaxSeconds: change.refreshMaxSeconds,
-    retentionDays: change.retentionDays,
-    idleMessage: change.idleMessage,
+    retentionHours: change.retentionHours,
     timeZone: change.timeZone,
+    sleepScreenViewId: change.sleepScreenViewId,
+    nothingScheduledScreenViewId: change.nothingScheduledScreenViewId,
   };
 }

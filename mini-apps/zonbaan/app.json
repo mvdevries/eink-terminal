@@ -1,9 +1,9 @@
 {
   "slug": "zonbaan",
   "name": "Zonbaan",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "views": [
-    { "key": "full", "name": "Zonbaan", "template": "full", "entry": "views/full.html" }
+    { "key": "full", "name": "Zonbaan", "template": "full", "entry": "views/full.html", "preview": "preview.png" }
   ],
   "settings": [
     { "key": "placeName", "label": "Naam van de plek", "type": "string", "default": "Amsterdam Centraal" },
@@ -19,6 +19,7 @@
     "ttl": 300
   },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/dom.js",

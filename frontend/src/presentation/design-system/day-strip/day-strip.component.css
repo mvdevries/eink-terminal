@@ -14,20 +14,8 @@
   position: absolute;
   inset-block: 0;
   box-sizing: border-box;
-  border: var(--border);
-  background: var(--c-surface);
-}
-
-.segment[data-fill='morning'] {
-  background: var(--c-primary);
-}
-
-.segment[data-fill='focus'] {
-  background: var(--c-surface);
-}
-
-.segment[data-fill='evening'] {
-  background: var(--hatch), var(--c-page);
+  border: var(--block-border, var(--border));
+  background: var(--block-fill, var(--c-surface));
 }
 
 .segment[data-fill='night'] {
@@ -45,20 +33,8 @@
   border-inline-start: var(--border-line);
 }
 
-.part[data-tone='0'] {
-  background: var(--c-primary);
-}
-
-.part[data-tone='1'] {
-  background: var(--hatch), var(--c-page);
-}
-
-.part[data-tone='2'] {
-  background: var(--c-signal);
-}
-
-.part[data-tone='3'] {
-  background: var(--c-night);
+.part[data-fill] {
+  background: var(--block-fill);
 }
 
 .now {

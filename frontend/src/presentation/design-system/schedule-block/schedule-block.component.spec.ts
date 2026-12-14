@@ -2,21 +2,21 @@ import { elementOf, renderComponent, requireElement } from '../render-component'
 import { ScheduleBlockComponent, ScheduleBlockFill } from './schedule-block.component';
 
 describe('ScheduleBlockComponent', () => {
-  it('given a label when rendered then it is shown and the fill defaults to focus', () => {
+  it('given a label when rendered then it is shown and the fill defaults to 1', () => {
     const fixture = renderComponent(ScheduleBlockComponent, { label: 'Morning' });
 
     const root = elementOf(fixture);
 
     expect(requireElement(root, '.label').textContent).toBe('Morning');
-    expect(requireElement(root, '.block').dataset['fill']).toBe('focus');
+    expect(requireElement(root, '.block').dataset['fill']).toBe('1');
   });
 
-  it.each<ScheduleBlockFill>(['morning', 'focus', 'evening', 'night'])(
+  it.each<ScheduleBlockFill>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'night'])(
     'given the %s fill when rendered then it is reflected',
     (fill) => {
       const fixture = renderComponent(ScheduleBlockComponent, { label: 'Block', fill });
 
-      expect(requireElement(elementOf(fixture), '.block').dataset['fill']).toBe(fill);
+      expect(requireElement(elementOf(fixture), '.block').dataset['fill']).toBe(String(fill));
     },
   );
 

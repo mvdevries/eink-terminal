@@ -8,7 +8,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class RenderCatalogTests
 {
     [Test]
-    public async Task Given_a_render_with_an_image_when_fetching_the_image_then_it_returns_the_bytes_and_filename()
+    [DisplayName("given a render with an image when fetching the image then it returns the bytes and filename")]
+    public async Task GivenARenderWithAnImageWhenFetchingTheImageThenItReturnsTheBytesAndFilename()
     {
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();
@@ -25,7 +26,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_a_missing_render_when_fetching_the_image_then_it_returns_null()
+    [DisplayName("given a missing render when fetching the image then it returns null")]
+    public async Task GivenAMissingRenderWhenFetchingTheImageThenItReturnsNull()
     {
         var catalog = new RenderCatalog(new InMemoryRenderRepository(), new InMemoryImageStore());
 
@@ -35,7 +37,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_stored_renders_when_listing_then_it_returns_them()
+    [DisplayName("given stored renders when listing then it returns them")]
+    public async Task GivenStoredRendersWhenListingThenItReturnsThem()
     {
         var repository = new InMemoryRenderRepository();
         await repository.AddAsync(Render.Succeeded(null, null, 800, 480, "a.png", "h", "a", 1, DateTimeOffset.UnixEpoch), CancellationToken.None);
@@ -48,7 +51,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_renders_of_multiple_apps_when_filtering_on_app_then_only_that_app_is_returned()
+    [DisplayName("given renders of multiple apps when filtering on app then only that app is returned")]
+    public async Task GivenRendersOfMultipleAppsWhenFilteringOnAppThenOnlyThatAppIsReturned()
     {
         var (catalog, wanted, other, appId, _) = await CatalogWithTwoApps();
 
@@ -59,7 +63,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_renders_of_multiple_apps_when_filtering_on_app_and_status_then_both_filters_apply()
+    [DisplayName("given renders of multiple apps when filtering on app and status then both filters apply")]
+    public async Task GivenRendersOfMultipleAppsWhenFilteringOnAppAndStatusThenBothFiltersApply()
     {
         var (catalog, wanted, _, appId, _) = await CatalogWithTwoApps();
 
@@ -70,7 +75,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_an_unknown_app_when_filtering_on_app_then_nothing_is_returned()
+    [DisplayName("given an unknown app when filtering on app then nothing is returned")]
+    public async Task GivenAnUnknownAppWhenFilteringOnAppThenNothingIsReturned()
     {
         var (catalog, _, _, _, _) = await CatalogWithTwoApps();
 
@@ -80,7 +86,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_renders_of_multiple_apps_when_no_app_filter_then_all_are_returned()
+    [DisplayName("given renders of multiple apps when no app filter then all are returned")]
+    public async Task GivenRendersOfMultipleAppsWhenNoAppFilterThenAllAreReturned()
     {
         var (catalog, wanted, other, _, _) = await CatalogWithTwoApps();
 
@@ -90,7 +97,8 @@ public sealed class RenderCatalogTests
     }
 
     [Test]
-    public async Task Given_more_app_renders_than_take_when_filtering_on_app_then_the_page_is_limited_and_has_a_cursor()
+    [DisplayName("given more app renders than take when filtering on app then the page is limited and has a cursor")]
+    public async Task GivenMoreAppRendersThanTakeWhenFilteringOnAppThenThePageIsLimitedAndHasACursor()
     {
         var (catalog, _, _, appId, _) = await CatalogWithTwoApps();
 

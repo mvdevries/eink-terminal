@@ -2,6 +2,7 @@ import {
   batteryDescriptor,
   deviceDisplayName,
   deviceHealth,
+  displayState,
   elapsedDescriptor,
   healthTone,
   nextRefreshDescriptor,
@@ -10,7 +11,7 @@ import {
   visibleLogs,
   wifiDescriptor,
 } from './device-status';
-import { aDevice, aLog } from './device-test-support';
+import { aDevice, aDisplay, aLog } from './device-test-support';
 
 const NOW = Date.parse('2026-01-01T12:00:00.000Z');
 
@@ -138,7 +139,7 @@ describe('nextRefreshDescriptor', () => {
 
     const descriptor = nextRefreshDescriptor(device, NOW);
 
-    expect(descriptor).toEqual({ key: 'devices.time.inMinutes', parameters: { count: 4 } });
+    expect(descriptor).toEqual({ key: 'devices.time.minutes', parameters: { count: 4 } });
   });
 
   it('given a refresh further than an hour away when described then it counts hours', () => {
@@ -146,7 +147,7 @@ describe('nextRefreshDescriptor', () => {
 
     const descriptor = nextRefreshDescriptor(device, NOW);
 
-    expect(descriptor).toEqual({ key: 'devices.time.inHours', parameters: { count: 2 } });
+    expect(descriptor).toEqual({ key: 'devices.time.hours', parameters: { count: 2 } });
   });
 
   it('given an overdue refresh when described then it is due', () => {
@@ -221,5 +222,46 @@ describe('visibleLogs', () => {
     const shown = visibleLogs(logs, 'error').map((log) => log.id);
 
     expect(shown).toEqual(['new']);
+  });
+});
+
+describe('displayState', () => {
+  it('given content when described then no state shows', () => {
+    expect(displayState(aDisplay({ kind: 'content' }), 'en')).toBeUndefined();
+  });
+
+  it('given no display when described then no state shows', () => {
+    expect(displayState(undefined, 'en')).toBeUndefined();
+  });
+
+  it('given nothing scheduled when described then it says so', () => {
+    const state = displayState(aDisplay({ kind: 'nothingScheduled' }), 'en');
+
+    expect(state).toEqual({ text: { key: 'devices.state.nothingScheduled' }, tone: 'default' });
+  });
+
+  it('given a pending display when described then it uses the pending text', () => {
+    const state = displayState(aDisplay({ kind: 'pending' }), 'en');
+
+    expect(state).toEqual({ text: { key: 'devices.state.pending' }, tone: 'pending' });
+  });
+
+  it('given an error display when described then it uses the error text', () => {
+    const state = displayState(aDisplay({ kind: 'error' }), 'en');
+
+    expect(state).toEqual({ text: { key: 'devices.state.error' }, tone: 'slow' });
+  });
+
+  it('given a sleeping display with a wake time when described then the time is passed along', () => {
+    const state = displayState(aDisplay({ kind: 'sleeping', sleepUntil: '2026-01-01T07:00:00.000Z' }), 'en');
+
+    expect(state?.text.key).toBe('devices.state.sleepingUntil');
+    expect(typeof state?.text.parameters?.['time']).toBe('string');
+  });
+
+  it('given a sleeping display without a wake time when described then it says sleeping', () => {
+    const state = displayState(aDisplay({ kind: 'sleeping', sleepUntil: null }), 'en');
+
+    expect(state?.text).toEqual({ key: 'devices.state.sleeping' });
   });
 });

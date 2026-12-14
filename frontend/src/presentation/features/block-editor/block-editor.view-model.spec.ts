@@ -40,6 +40,22 @@ describe('buildSlideRows', () => {
     ]);
   });
 
+  it('given a preview for the view of a slide when building rows then the row shows that preview', () => {
+    const block = aBlock('block-1', '08:00', '09:00', [aSlide('a', 0)]);
+
+    const rows = buildSlideRows(block, OPTIONS, new Map([['view-1', 'blob:preview']]));
+
+    expect(rows[0]?.imageUrl).toBe('blob:preview');
+  });
+
+  it('given no preview for the view of a slide when building rows then the row has no image', () => {
+    const block = aBlock('block-1', '08:00', '09:00', [aSlide('a', 0)]);
+
+    const rows = buildSlideRows(block, OPTIONS);
+
+    expect(rows[0]?.imageUrl).toBeUndefined();
+  });
+
   it('given a known view when building rows then its name and source are shown', () => {
     const block = aBlock('block-1', '08:00', '09:00', [aSlide('a', 0)]);
 
@@ -66,8 +82,18 @@ describe('buildStrip', () => {
     const strip = buildStrip(plan, 'b');
 
     expect(strip.map((segment) => [segment.id, segment.fill])).toEqual([
-      ['a', 'morning'],
+      ['a', 1],
       ['b', 'night'],
     ]);
+  });
+
+  it('given twelve blocks in a plan when building the strip then every block has its own fill', () => {
+    const blocks = Array.from({ length: 12 }, (_, hour) =>
+      aBlock(`block-${hour}`, `${String(hour).padStart(2, '0')}:00`, `${String(hour).padStart(2, '0')}:30`),
+    );
+
+    const strip = buildStrip(aDayPlan('plan-1', 'Workday', blocks), undefined);
+
+    expect(new Set(strip.map((segment) => segment.fill)).size).toBe(12);
   });
 });

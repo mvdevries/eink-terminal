@@ -30,7 +30,7 @@ public sealed record AppResponse(
     IReadOnlyList<UsedInResponse> UsedIn,
     int? DataTtlSeconds);
 
-public sealed record ViewResponse(Guid Id, string Key, string Name, Template Template);
+public sealed record ViewResponse(Guid Id, string Key, string Name, Template Template, bool HasPreview);
 
 public sealed record SettingFieldResponse(
     string Key,

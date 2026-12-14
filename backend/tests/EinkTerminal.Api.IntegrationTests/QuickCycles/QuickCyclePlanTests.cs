@@ -4,72 +4,56 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EinkTerminal.Api.IntegrationTests.QuickCycles;
 
-public sealed class QuickCyclePlanTests
+[ClassDataSource<QuickCycleApi>(Shared = SharedType.PerClass)]
+[NotInParallel(nameof(QuickCyclePlanTests))]
+public sealed class QuickCyclePlanTests(QuickCycleApi api)
 {
+    [TUnit.Core.Before(TUnit.Core.HookType.Test)]
+    public Task ResetAsync() => api.ResetAsync();
+
     [Test]
-    public async Task Given_enabled_cycles_of_claimed_devices_when_planning_then_each_cycle_view_is_planned_once()
+    [DisplayName("given enabled cycles of claimed devices when planning then each cycle view is planned once")]
+    public async Task GivenEnabledCyclesOfClaimedDevicesWhenPlanningThenEachCycleViewIsPlannedOnce()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            var apps = await api.AddAppsAsync(2);
-            await api.AddDeviceAsync(claimed: true, cycleEnabled: true, apps);
-            await api.AddDeviceAsync(claimed: true, cycleEnabled: true, [apps[0]]);
+        var apps = await api.AddAppsAsync(2);
+        await api.AddDeviceAsync(claimed: true, cycleEnabled: true, apps);
+        await api.AddDeviceAsync(claimed: true, cycleEnabled: true, [apps[0]]);
 
-            var targets = await PlanAsync(api);
+        var targets = await PlanAsync(api);
 
-            await Assert.That(targets.Count).IsEqualTo(2);
-            await Assert.That(ViewIdsOf(targets).SetEquals(apps.Select(app => app.Views[0].Id))).IsTrue();
-            await Assert.That(targets.All(target => target.SlideViewId is null)).IsTrue();
-            await Assert.That(targets.All(target => target.Url.AbsolutePath.StartsWith("/internal/render/views/", StringComparison.Ordinal))).IsTrue();
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(targets.Count).IsEqualTo(2);
+        await Assert.That(ViewIdsOf(targets).SetEquals(apps.Select(app => app.Views[0].Id))).IsTrue();
+        await Assert.That(targets.All(target => target.SlideViewId is null)).IsTrue();
+        await Assert.That(targets.All(target => target.Url.AbsolutePath.StartsWith("/internal/render/views/", StringComparison.Ordinal))).IsTrue();
     }
 
     [Test]
-    public async Task Given_a_disabled_cycle_and_a_pending_device_when_planning_then_their_views_are_not_planned()
+    [DisplayName("given a disabled cycle and a pending device when planning then their views are not planned")]
+    public async Task GivenADisabledCycleAndAPendingDeviceWhenPlanningThenTheirViewsAreNotPlanned()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            var apps = await api.AddAppsAsync(3);
-            await api.AddDeviceAsync(claimed: true, cycleEnabled: false, [apps[0]]);
-            await api.AddDeviceAsync(claimed: false, cycleEnabled: true, [apps[1]]);
-            await api.AddDeviceAsync(claimed: true, cycleEnabled: true, [apps[2]]);
+        var apps = await api.AddAppsAsync(3);
+        await api.AddDeviceAsync(claimed: true, cycleEnabled: false, [apps[0]]);
+        await api.AddDeviceAsync(claimed: false, cycleEnabled: true, [apps[1]]);
+        await api.AddDeviceAsync(claimed: true, cycleEnabled: true, [apps[2]]);
 
-            var targets = await PlanAsync(api);
+        var targets = await PlanAsync(api);
 
-            await Assert.That(targets.Count).IsEqualTo(1);
-            await Assert.That(targets[0].ViewId).IsEqualTo(apps[2].Views[0].Id);
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(targets.Count).IsEqualTo(1);
+        await Assert.That(targets[0].ViewId).IsEqualTo(apps[2].Views[0].Id);
     }
 
     [Test]
-    public async Task Given_a_cycle_view_that_is_already_rendered_when_planning_then_it_is_not_planned_again()
+    [DisplayName("given a cycle view that is already rendered when planning then it is not planned again")]
+    public async Task GivenACycleViewThatIsAlreadyRenderedWhenPlanningThenItIsNotPlannedAgain()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            var apps = await api.AddAppsAsync(2);
-            await api.AddDeviceAsync(claimed: true, cycleEnabled: true, apps);
-            await RenderAsync(api, apps[0].Views[0].Id);
+        var apps = await api.AddAppsAsync(2);
+        await api.AddDeviceAsync(claimed: true, cycleEnabled: true, apps);
+        await RenderAsync(api, apps[0].Views[0].Id);
 
-            var targets = await PlanAsync(api);
+        var targets = await PlanAsync(api);
 
-            await Assert.That(targets.Count).IsEqualTo(1);
-            await Assert.That(targets[0].ViewId).IsEqualTo(apps[1].Views[0].Id);
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(targets.Count).IsEqualTo(1);
+        await Assert.That(targets[0].ViewId).IsEqualTo(apps[1].Views[0].Id);
     }
 
     private static async Task<IReadOnlyList<RenderTarget>> PlanAsync(QuickCycleApi api)

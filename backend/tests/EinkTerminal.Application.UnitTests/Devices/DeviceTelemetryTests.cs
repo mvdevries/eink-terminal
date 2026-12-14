@@ -5,7 +5,8 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 public sealed class DeviceTelemetryTests
 {
     [Test]
-    public async Task Given_all_status_headers_when_read_then_the_status_is_complete()
+    [DisplayName("given all status headers when read then the status is complete")]
+    public async Task GivenAllStatusHeadersWhenReadThenTheStatusIsComplete()
     {
         var headers = DeviceHeaders.From(
         [
@@ -25,7 +26,8 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
-    public async Task Given_underscore_status_headers_when_read_then_the_status_is_complete()
+    [DisplayName("given underscore status headers when read then the status is complete")]
+    public async Task GivenUnderscoreStatusHeadersWhenReadThenTheStatusIsComplete()
     {
         var headers = DeviceHeaders.From(
         [
@@ -42,7 +44,8 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
-    public async Task Given_no_status_headers_when_read_then_every_field_is_unknown()
+    [DisplayName("given no status headers when read then every field is unknown")]
+    public async Task GivenNoStatusHeadersWhenReadThenEveryFieldIsUnknown()
     {
         var status = DeviceTelemetry.FromHeaders(DeviceHeaders.From([]));
 
@@ -53,12 +56,13 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
+    [DisplayName("given a battery voltage when converted then it maps linearly between empty and full")]
     [Arguments("3.0", 0)]
     [Arguments("3.6", 50)]
     [Arguments("4.2", 100)]
     [Arguments("2.5", 0)]
     [Arguments("4.9", 100)]
-    public async Task Given_a_battery_voltage_when_converted_then_it_maps_linearly_between_empty_and_full(string voltage, int expected)
+    public async Task GivenABatteryVoltageWhenConvertedThenItMapsLinearlyBetweenEmptyAndFull(string voltage, int expected)
     {
         var percent = DeviceTelemetry.ParseBatteryPercent(null, voltage);
 
@@ -66,7 +70,8 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
-    public async Task Given_percent_charged_and_voltage_when_converted_then_percent_charged_wins()
+    [DisplayName("given percent charged and voltage when converted then percent charged wins")]
+    public async Task GivenPercentChargedAndVoltageWhenConvertedThenPercentChargedWins()
     {
         var percent = DeviceTelemetry.ParseBatteryPercent("40", "4.2");
 
@@ -74,12 +79,13 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
+    [DisplayName("given an unusable voltage when converted then the battery is unknown")]
     [Arguments("abc")]
     [Arguments("")]
     [Arguments("NaN")]
     [Arguments("1.0")]
     [Arguments("9.9")]
-    public async Task Given_an_unusable_voltage_when_converted_then_the_battery_is_unknown(string voltage)
+    public async Task GivenAnUnusableVoltageWhenConvertedThenTheBatteryIsUnknown(string voltage)
     {
         var percent = DeviceTelemetry.ParseBatteryPercent(null, voltage);
 
@@ -87,10 +93,11 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
+    [DisplayName("given an out of range percent and no voltage when converted then the battery is unknown")]
     [Arguments("-1")]
     [Arguments("101")]
     [Arguments("lots")]
-    public async Task Given_an_out_of_range_percent_and_no_voltage_when_converted_then_the_battery_is_unknown(string percentCharged)
+    public async Task GivenAnOutOfRangePercentAndNoVoltageWhenConvertedThenTheBatteryIsUnknown(string percentCharged)
     {
         var percent = DeviceTelemetry.ParseBatteryPercent(percentCharged, null);
 
@@ -98,47 +105,52 @@ public sealed class DeviceTelemetryTests
     }
 
     [Test]
+    [DisplayName("given a plausible rssi when parsed then it is kept")]
     [Arguments("-70", -70)]
     [Arguments("0", 0)]
     [Arguments("-127", -127)]
-    public async Task Given_a_plausible_rssi_when_parsed_then_it_is_kept(string value, int expected)
+    public async Task GivenAPlausibleRssiWhenParsedThenItIsKept(string value, int expected)
     {
         await Assert.That(DeviceTelemetry.ParseRssi(value)).IsEqualTo(expected);
     }
 
     [Test]
+    [DisplayName("given an implausible rssi when parsed then it is ignored")]
     [Arguments("30")]
     [Arguments("-200")]
     [Arguments("strong")]
     [Arguments(null)]
-    public async Task Given_an_implausible_rssi_when_parsed_then_it_is_ignored(string? value)
+    public async Task GivenAnImplausibleRssiWhenParsedThenItIsIgnored(string? value)
     {
         await Assert.That(DeviceTelemetry.ParseRssi(value)).IsNull();
     }
 
     [Test]
+    [DisplayName("given an implausible refresh rate when parsed then it is ignored")]
     [Arguments("0")]
     [Arguments("-5")]
     [Arguments("99999999")]
     [Arguments("soon")]
-    public async Task Given_an_implausible_refresh_rate_when_parsed_then_it_is_ignored(string value)
+    public async Task GivenAnImplausibleRefreshRateWhenParsedThenItIsIgnored(string value)
     {
         await Assert.That(DeviceTelemetry.ParseRefreshRate(value)).IsNull();
     }
 
     [Test]
+    [DisplayName("given a firmware version when parsed then only safe values are kept")]
     [Arguments("1.6.0", "1.6.0")]
     [Arguments("  1.6.0-rc1 ", "1.6.0-rc1")]
     [Arguments("<script>", null)]
     [Arguments("has space", null)]
     [Arguments("", null)]
-    public async Task Given_a_firmware_version_when_parsed_then_only_safe_values_are_kept(string value, string? expected)
+    public async Task GivenAFirmwareVersionWhenParsedThenOnlySafeValuesAreKept(string value, string? expected)
     {
         await Assert.That(DeviceTelemetry.ParseFirmwareVersion(value)).IsEqualTo(expected);
     }
 
     [Test]
-    public async Task Given_a_too_long_firmware_version_when_parsed_then_it_is_ignored()
+    [DisplayName("given a too long firmware version when parsed then it is ignored")]
+    public async Task GivenATooLongFirmwareVersionWhenParsedThenItIsIgnored()
     {
         var version = new string('1', DeviceTelemetry.MaxFirmwareVersionLength + 1);
 

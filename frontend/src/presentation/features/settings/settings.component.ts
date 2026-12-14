@@ -1,46 +1,60 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ViewCatalog, ViewOption } from '../../../application/block-editor/view-catalog';
 import {
   SETTINGS_LIMITS,
+  ScreenDraft,
+  ScreenField,
   SettingsDraft,
   SettingsErrorCode,
   SettingsErrors,
   SettingsField,
+  SettingsTextField,
+  DEFAULT_SCREEN,
+  hasChanges,
   hasErrors,
-  parseWholeNumber,
+  toChange,
   toDraft,
   validateSettingsDraft,
 } from '../../../application/settings/settings-validation';
 import { SettingsFeature } from '../../../application/settings/settings.feature';
-import { Settings, SettingsChange } from '../../../domain/settings/settings';
+import { Settings } from '../../../domain/settings/settings';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
 import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { ApiTokensSectionComponent } from './api-tokens-section.component';
+import { PasswordSectionComponent } from './password-section.component';
+import { ProfileSectionComponent } from './profile-section.component';
+import { ScreenChoiceComponent } from './screen-choice.component';
 
 const EMPTY_DRAFT: SettingsDraft = {
   refreshMinSeconds: '',
   refreshMaxSeconds: '',
-  retentionDays: '',
-  idleMessage: '',
+  retentionHours: '',
   timeZone: '',
+  sleepScreen: DEFAULT_SCREEN,
+  nothingScheduledScreen: DEFAULT_SCREEN,
 };
 
 const NO_ERRORS: SettingsErrors = {};
+const NO_OPTIONS: readonly ViewOption[] = [];
 
 @Component({
   selector: 'eink-settings',
   imports: [
     TranslocoDirective,
-    RouterLink,
     PageHeaderComponent,
     SectionComponent,
     FieldComponent,
     ButtonComponent,
     EmptyStateComponent,
+    ScreenChoiceComponent,
+    ProfileSectionComponent,
+    PasswordSectionComponent,
+    ApiTokensSectionComponent,
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
@@ -48,6 +62,7 @@ const NO_ERRORS: SettingsErrors = {};
 })
 export class SettingsComponent {
   private readonly feature = inject(SettingsFeature);
+  private readonly catalog = inject(ViewCatalog);
   private readonly text = inject(LocalizedText);
   private readonly draftState = signal<SettingsDraft>(EMPTY_DRAFT);
   private readonly submitAttempted = signal(false);
@@ -60,14 +75,23 @@ export class SettingsComponent {
   protected readonly validationParameters = {
     min: SETTINGS_LIMITS.refreshMinSeconds,
     max: SETTINGS_LIMITS.refreshMaxSeconds,
-    retentionMin: SETTINGS_LIMITS.retentionMinDays,
-    retentionMax: SETTINGS_LIMITS.retentionMaxDays,
-    idleMax: SETTINGS_LIMITS.idleMessageMaxLength,
+    retentionMin: SETTINGS_LIMITS.retentionMinHours,
+    retentionMax: SETTINGS_LIMITS.retentionMaxHours,
   };
 
   protected readonly loadedSettings = computed<Settings | undefined>(() => {
     const state = this.settings();
     return state.status === 'loaded' ? state.value : undefined;
+  });
+
+  protected readonly viewOptions = computed<readonly ViewOption[]>(() => {
+    const state = this.catalog.options();
+    return state.status === 'loaded' ? state.value : NO_OPTIONS;
+  });
+
+  protected readonly changed = computed(() => {
+    const stored = this.loadedSettings();
+    return stored !== undefined && hasChanges(this.draftState(), stored);
   });
 
   protected readonly errors = computed<SettingsErrors>(() => {
@@ -83,6 +107,7 @@ export class SettingsComponent {
 
   constructor() {
     void this.feature.load();
+    void this.catalog.load();
     effect(() => {
       this.seedDraft(this.loadedSettings());
     });
@@ -100,15 +125,15 @@ export class SettingsComponent {
     void this.save();
   }
 
-  protected update(field: SettingsField, event: Event): void {
+  protected update(field: SettingsTextField, event: Event): void {
     const target = event.target;
-    if (
-      target instanceof HTMLInputElement ||
-      target instanceof HTMLSelectElement ||
-      target instanceof HTMLTextAreaElement
-    ) {
+    if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
       this.draftState.update((draft) => ({ ...draft, [field]: target.value }));
     }
+  }
+
+  protected chooseScreen(field: ScreenField, screen: ScreenDraft): void {
+    this.draftState.update((draft) => ({ ...draft, [field]: screen }));
   }
 
   protected retry(): void {
@@ -121,7 +146,7 @@ export class SettingsComponent {
     if (hasErrors(validateSettingsDraft(draft))) {
       return;
     }
-    const saved = await this.feature.save(this.toChange(draft));
+    const saved = await this.feature.save(toChange(draft));
     if (saved) {
       this.submitAttempted.set(false);
     }
@@ -132,15 +157,5 @@ export class SettingsComponent {
       this.seeded = true;
       this.draftState.set(toDraft(settings));
     }
-  }
-
-  private toChange(draft: SettingsDraft): SettingsChange {
-    return {
-      refreshMinSeconds: parseWholeNumber(draft.refreshMinSeconds) ?? 0,
-      refreshMaxSeconds: parseWholeNumber(draft.refreshMaxSeconds) ?? 0,
-      retentionDays: parseWholeNumber(draft.retentionDays) ?? 0,
-      idleMessage: draft.idleMessage.trim(),
-      timeZone: draft.timeZone,
-    };
   }
 }

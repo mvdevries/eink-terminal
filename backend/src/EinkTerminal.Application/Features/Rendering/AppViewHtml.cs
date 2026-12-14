@@ -17,7 +17,8 @@ public static class AppViewHtml
         return new StringBuilder()
             .Append("<script>(function(){var payload=")
             .Append(payload)
-            .Append(";window.settings=payload.settings;window.data=payload.data;})();</script>")
+            .Append(";window.settings=payload.settings;window.data=payload.data;")
+            .Append("if(payload.deviceState){window.deviceState=payload.deviceState;}})();</script>")
             .ToString();
     }
 

@@ -6,7 +6,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class SlideCompositionHtmlTests
 {
     [Test]
-    public async Task Given_a_full_slide_when_building_then_it_renders_one_full_width_pane()
+    [DisplayName("given a full slide when building then it renders one full width pane")]
+    public async Task GivenAFullSlideWhenBuildingThenItRendersOneFullWidthPane()
     {
         var model = new CompositionModel(Layout.Full, [
             new CompositionView(ViewPosition.Full, new Uri("http://localhost/internal/apps/weather/index.html"), "{}"),
@@ -19,7 +20,8 @@ public sealed class SlideCompositionHtmlTests
     }
 
     [Test]
-    public async Task Given_a_split_slide_when_building_then_it_renders_two_half_width_panes_left_before_right()
+    [DisplayName("given a split slide when building then it renders two half width panes left before right")]
+    public async Task GivenASplitSlideWhenBuildingThenItRendersTwoHalfWidthPanesLeftBeforeRight()
     {
         var model = new CompositionModel(Layout.Split, [
             new CompositionView(ViewPosition.Right, new Uri("http://localhost/right"), "{}"),
@@ -34,7 +36,8 @@ public sealed class SlideCompositionHtmlTests
     }
 
     [Test]
-    public async Task Given_settings_with_markup_when_building_then_it_escapes_the_script_payload()
+    [DisplayName("given settings with markup when building then it escapes the script payload")]
+    public async Task GivenSettingsWithMarkupWhenBuildingThenItEscapesTheScriptPayload()
     {
         var model = new CompositionModel(Layout.Full, [
             new CompositionView(ViewPosition.Full, new Uri("http://localhost/view"), "{\"html\":\"</script>\"}"),

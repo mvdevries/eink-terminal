@@ -23,10 +23,6 @@ export function templateOf(layout: Layout): 'full' | 'half' {
   return layout === 'full' ? 'full' : 'half';
 }
 
-export function viewsForLayout(options: readonly ViewOption[], layout: Layout): readonly ViewOption[] {
-  return options.filter((option) => option.template === templateOf(layout));
-}
-
 function settingValue(option: ViewOption, key: string, text: string): JsonValue {
   const type = option.settingsSchema.find((field) => field.key === key)?.type;
   if (type === 'number') {

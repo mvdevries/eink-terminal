@@ -149,10 +149,33 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
                 return AppErrors.FileMissing(entry);
             }
 
+            var previewResult = ValidatePreview(view.Preview, files);
+            if (previewResult.IsFailure)
+            {
+                return previewResult.Error;
+            }
+
             validated.Add(new AppViewModel(view.Key, view.Name, template, entry));
         }
 
         return validated;
+    }
+
+    private static Result ValidatePreview(string? preview, IReadOnlyList<string> files)
+    {
+        if (preview is null)
+        {
+            return Result.Success();
+        }
+
+        var path = AppPaths.Normalize(preview);
+
+        if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+        {
+            return AppErrors.ManifestFieldInvalid("views[].preview");
+        }
+
+        return files.Contains(path) ? Result.Success() : AppErrors.FileMissing(path);
     }
 
     private static Result ValidateData(ManifestData? data, IReadOnlyList<string> files, IReadOnlyList<ManifestField>? settings)

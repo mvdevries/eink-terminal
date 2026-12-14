@@ -3,9 +3,10 @@
 
 export interface SettingsResponse {
   baseUrl: string;
-  idleMessage: string;
+  nothingScheduledScreenViewId: (string | null);
   refreshMaxSeconds: number;
   refreshMinSeconds: number;
-  retentionDays: number;
+  retentionHours: number;
+  sleepScreenViewId: (string | null);
   timeZone: string;
 }

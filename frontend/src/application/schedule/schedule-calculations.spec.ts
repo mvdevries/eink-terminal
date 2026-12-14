@@ -1,14 +1,15 @@
 import { BlockInput } from '../../domain/scheduling/day-plan';
 import {
-  fillOfBlock,
+  fillOfBlockAt,
   isValidBlock,
   minutesOfDate,
   normalizeTime,
   sortedBlocks,
   validateBlock,
   weekdayOfDate,
+  sortDayPlansByWeekdayAndStart,
 } from './schedule-calculations';
-import { aBlock } from './scheduling-test-support';
+import { aBlock, aDayPlan } from './scheduling-test-support';
 
 function input(start: string, end: string, intervalSeconds = 300): BlockInput {
   return { start, end, intervalSeconds, rotation: 'sequence' };
@@ -88,16 +89,24 @@ describe('validateBlock', () => {
   });
 });
 
-describe('fillOfBlock', () => {
-  it('given blocks starting at different hours when choosing a fill then the part of the day decides', () => {
-    const fills = [
-      fillOfBlock(aBlock('a', '06:00', '07:00')),
-      fillOfBlock(aBlock('b', '13:00', '14:00')),
-      fillOfBlock(aBlock('c', '19:00', '20:00')),
-      fillOfBlock(aBlock('d', '23:00', '23:30')),
-    ];
+describe('fillOfBlockAt', () => {
+  it('given twelve consecutive positions when choosing fills then all fills differ', () => {
+    const fills = Array.from({ length: 12 }, (_, index) => fillOfBlockAt(index));
 
-    expect(fills).toEqual(['morning', 'focus', 'evening', 'night']);
+    expect(new Set(fills).size).toBe(12);
+  });
+
+  it('given a position beyond the series when choosing a fill then the series repeats', () => {
+    expect(fillOfBlockAt(12)).toBe(fillOfBlockAt(0));
+    expect(fillOfBlockAt(13)).toBe(fillOfBlockAt(1));
+  });
+
+  it('given the first position when choosing a fill then it is fill 1', () => {
+    expect(fillOfBlockAt(0)).toBe(1);
+  });
+
+  it('given a negative position when choosing a fill then it stays within the series', () => {
+    expect(fillOfBlockAt(-1)).toBe(12);
   });
 });
 
@@ -125,5 +134,30 @@ describe('weekdayOfDate and minutesOfDate', () => {
 
     expect(weekdayOfDate(date)).toBe('friday');
     expect(minutesOfDate(date)).toBe(17 * 60 + 44);
+  });
+});
+
+describe('sortDayPlansByWeekdayAndStart', () => {
+  it('given plans on several weekdays when sorting then they are ordered by first weekday and then by start time', () => {
+    const plans = [
+      aDayPlan('tuesday-late', 'Tuesday late', [aBlock('a', '13:00', '23:00')]),
+      aDayPlan('monday-late', 'Monday late', [aBlock('b', '13:00', '23:00')]),
+      aDayPlan('unassigned', 'Spare', [aBlock('c', '06:00', '07:00')]),
+      aDayPlan('monday-early', 'Monday early', [aBlock('d', '07:00', '12:00')]),
+    ];
+    const assignments = [
+      { weekday: 'tuesday' as const, dayPlanId: 'tuesday-late' },
+      { weekday: 'monday' as const, dayPlanId: 'monday-late' },
+      { weekday: 'monday' as const, dayPlanId: 'monday-early' },
+    ];
+
+    const sorted = sortDayPlansByWeekdayAndStart(plans, assignments);
+
+    expect(sorted.map((plan) => plan.id)).toEqual([
+      'monday-early',
+      'monday-late',
+      'tuesday-late',
+      'unassigned',
+    ]);
   });
 });

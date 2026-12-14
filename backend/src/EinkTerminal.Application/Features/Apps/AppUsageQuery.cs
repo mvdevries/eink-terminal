@@ -1,4 +1,5 @@
 using EinkTerminal.Domain.Apps;
+using EinkTerminal.Domain.Platform;
 using EinkTerminal.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,8 +18,26 @@ public static class AppUsageQuery
             .SelectMany(slide => slide.Views)
             .Select(slideView => slideView.ViewId)
             .ToListAsync(cancellationToken);
+        var screenViewIds = await ChosenScreenViewIdsAsync(context, cancellationToken);
 
-        return CountPlacements(apps, placedViewIds);
+        return CountPlacements(apps, [.. placedViewIds, .. screenViewIds]);
+    }
+
+    public static async Task<bool> IsChosenAsStateScreenAsync(App app, DatabaseContext context, CancellationToken cancellationToken)
+    {
+        var screenViewIds = await ChosenScreenViewIdsAsync(context, cancellationToken);
+        return app.Views.Any(view => screenViewIds.Contains(view.Id));
+    }
+
+    public static IReadOnlyList<ViewId> ChosenScreenViewIds(SystemSettings? settings) =>
+        new[] { settings?.SleepScreenViewId, settings?.NothingScheduledScreenViewId }
+            .OfType<ViewId>()
+            .ToList();
+
+    private static async Task<IReadOnlyList<ViewId>> ChosenScreenViewIdsAsync(DatabaseContext context, CancellationToken cancellationToken)
+    {
+        var settings = await context.SystemSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        return ChosenScreenViewIds(settings);
     }
 
     public static IReadOnlyDictionary<AppId, int> CountPlacements(IReadOnlyList<App> apps, IEnumerable<ViewId> placedViewIds)

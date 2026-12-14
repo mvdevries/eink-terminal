@@ -117,6 +117,7 @@
                 [title]="row.viewNames.join(' | ')"
                 [sources]="row.sources.join(' | ')"
                 [layoutLabel]="t('common.layout.' + row.layout)"
+                [imageUrl]="row.imageUrl"
                 [imageAlt]="t('scheduling.block.slideAlt', { position: row.position })"
                 [removeLabel]="t('scheduling.block.removeSlide')"
                 (removed)="removeSlide(row)"

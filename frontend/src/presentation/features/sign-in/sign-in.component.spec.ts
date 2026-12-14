@@ -28,7 +28,7 @@ describe('SignInComponent', () => {
 
   beforeEach(() => {
     repository = new FakeAuthRepository();
-    repository.status = { setupRequired: false, authenticated: false, username: null };
+    repository.status = { setupRequired: false, authenticated: false, username: null, name: null };
     navigations = [];
     TestBed.configureTestingModule({
       providers: [
@@ -97,7 +97,7 @@ describe('SignInComponent', () => {
   });
 
   it('given a session already exists when opened then the visitor is sent to the overview', async () => {
-    repository.status = { setupRequired: false, authenticated: true, username: 'owner' };
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
 
     await create();
 
@@ -105,7 +105,7 @@ describe('SignInComponent', () => {
   });
 
   it('given setup is still required when opened then the visitor is sent to setup', async () => {
-    repository.status = { setupRequired: true, authenticated: false, username: null };
+    repository.status = { setupRequired: true, authenticated: false, username: null, name: null };
 
     await create();
 

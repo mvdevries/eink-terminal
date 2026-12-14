@@ -7,9 +7,10 @@ import { MgmtSettingsRepository } from './mgmt-settings-repository';
 const settingsBody = {
   refreshMinSeconds: 60,
   refreshMaxSeconds: 900,
-  retentionDays: 7,
-  idleMessage: 'Nothing planned',
+  retentionHours: 1,
   timeZone: 'UTC',
+  sleepScreenViewId: null,
+  nothingScheduledScreenViewId: null,
   baseUrl: 'http://localhost',
 };
 
@@ -47,9 +48,10 @@ describe('MgmtSettingsRepository', () => {
     const pending = repository.update({
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
-      retentionDays: 7,
-      idleMessage: 'Nothing planned',
+      retentionHours: 1,
       timeZone: 'UTC',
+      sleepScreenViewId: 'view-1',
+      nothingScheduledScreenViewId: null,
     });
     const request = http.expectOne('/mgmt/settings');
     request.flush(settingsBody);
@@ -58,6 +60,7 @@ describe('MgmtSettingsRepository', () => {
 
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).not.toHaveProperty('baseUrl');
+    expect(request.request.body).toMatchObject({ retentionHours: 1, sleepScreenViewId: 'view-1' });
     expect(result).toEqual({ ok: true, value: settingsBody });
   });
 });

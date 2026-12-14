@@ -30,7 +30,7 @@ public sealed record AppDetail(
     IReadOnlyList<UsedInEntry> UsedIn,
     int? DataTtlSeconds);
 
-public sealed record AppViewDetail(Guid Id, string Key, string Name, Template Template);
+public sealed record AppViewDetail(Guid Id, string Key, string Name, Template Template, string? Preview);
 
 public sealed record AppSourceDetail(SourceType Type, string OriginalFileName, DateTimeOffset ImportedAt);
 

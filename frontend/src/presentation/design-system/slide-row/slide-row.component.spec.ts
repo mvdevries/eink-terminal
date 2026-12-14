@@ -10,6 +10,18 @@ describe('SlideRowComponent', () => {
     expect(requireElement(elementOf(fixture), '.position').textContent).toBe('03');
   });
 
+  it('given a tone when rendered then the matching block fill is used', () => {
+    const fixture = renderComponent(SlideRowComponent, { ...required, tone: 11 });
+
+    expect(requireElement(elementOf(fixture), '.position').getAttribute('data-fill')).toBe('12');
+  });
+
+  it('given no tone when rendered then no block fill is set', () => {
+    const fixture = renderComponent(SlideRowComponent, required);
+
+    expect(requireElement(elementOf(fixture), '.position').hasAttribute('data-fill')).toBe(false);
+  });
+
   it('given a title and sources when rendered then both are shown', () => {
     const fixture = renderComponent(SlideRowComponent, { ...required, sources: 'A, B' });
 

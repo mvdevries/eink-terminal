@@ -11,7 +11,8 @@ public sealed class ViewRenderResolverTests
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task given_a_view_without_a_render_when_resolving_then_it_renders_a_png_with_its_own_filename()
+    [DisplayName("given a view without a render when resolving then it renders a png with its own filename")]
+    public async Task GivenAViewWithoutARenderWhenResolvingThenItRendersAPngWithItsOwnFilename()
     {
         var context = new Context();
         var standalone = context.AddView(StandaloneViews.Full("weather"));
@@ -26,7 +27,8 @@ public sealed class ViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_a_view_that_was_rendered_before_when_resolving_then_it_reuses_the_png()
+    [DisplayName("given a view that was rendered before when resolving then it reuses the png")]
+    public async Task GivenAViewThatWasRenderedBeforeWhenResolvingThenItReusesThePng()
     {
         var context = new Context();
         var standalone = context.AddView(StandaloneViews.Full());
@@ -39,7 +41,8 @@ public sealed class ViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_two_views_when_resolving_both_then_each_gets_its_own_filename()
+    [DisplayName("given two views when resolving both then each gets its own filename")]
+    public async Task GivenTwoViewsWhenResolvingBothThenEachGetsItsOwnFilename()
     {
         var context = new Context();
         var weather = context.AddView(StandaloneViews.Full("weather"));
@@ -52,7 +55,8 @@ public sealed class ViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_a_view_when_resolving_then_it_reads_the_cached_app_data_without_refreshing()
+    [DisplayName("given a view when resolving then it reads the cached app data without refreshing")]
+    public async Task GivenAViewWhenResolvingThenItReadsTheCachedAppDataWithoutRefreshing()
     {
         var context = new Context();
         var standalone = context.AddView(StandaloneViews.Full());
@@ -63,7 +67,8 @@ public sealed class ViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_an_unknown_view_when_resolving_then_it_fails_with_view_not_found()
+    [DisplayName("given an unknown view when resolving then it fails with view not found")]
+    public async Task GivenAnUnknownViewWhenResolvingThenItFailsWithViewNotFound()
     {
         var context = new Context();
 
@@ -75,7 +80,8 @@ public sealed class ViewRenderResolverTests
     }
 
     [Test]
-    public async Task given_a_failing_worker_when_resolving_then_it_fails_with_view_unavailable()
+    [DisplayName("given a failing worker when resolving then it fails with view unavailable")]
+    public async Task GivenAFailingWorkerWhenResolvingThenItFailsWithViewUnavailable()
     {
         var source = new StubStandaloneViewSource();
         var standalone = StandaloneViews.Full();

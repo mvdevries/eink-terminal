@@ -10,10 +10,10 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppsFeature } from '../../../application/apps/apps.feature';
-import { formatRenderTime } from '../../../application/renders/render-time-format';
+import { formatRenderPeriod } from '../../../application/renders/render-time-format';
 import { RendersFeature } from '../../../application/renders/renders.feature';
 import { EntityId } from '../../../domain/common/values';
-import { RenderQuery, RenderStatus, RenderSummary } from '../../../domain/rendering/render';
+import { RenderQuery, RenderStatus } from '../../../domain/rendering/render';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
@@ -36,6 +36,7 @@ interface RenderCardModel {
   readonly imageUrl: string | undefined;
 }
 
+import { RenderRun, collapseRepeatedRenders } from '../../../application/renders/render-runs';
 @Component({
   selector: 'eink-render-history',
   imports: [
@@ -78,7 +79,7 @@ export class RenderHistoryComponent {
       return [];
     }
     const urls = this.thumbnailUrls();
-    return renders.value.map((summary) => this.toCard(summary, urls.get(summary.id)));
+    return collapseRepeatedRenders(renders.value).map((run) => this.toCard(run, urls.get(run.summary.id)));
   });
 
   constructor() {
@@ -161,14 +162,15 @@ export class RenderHistoryComponent {
     this.createdUrls.clear();
   }
 
-  private toCard(summary: RenderSummary, imageUrl: string | undefined): RenderCardModel {
+  private toCard(run: RenderRun, imageUrl: string | undefined): RenderCardModel {
+    const summary = run.summary;
     const failed = summary.status === 'failed';
     const title = summary.appName ?? this.text.translate('rendering.history.unknownApp');
     const viewName = summary.viewName ?? this.text.translate('rendering.history.unknownView');
     const duration = this.text.translate('rendering.history.duration', { milliseconds: summary.durationMs });
     return {
       id: summary.id,
-      timeLabel: formatRenderTime(summary.createdAt, this.text.locale()),
+      timeLabel: formatRenderPeriod(run.from, run.until, this.text.locale()),
       statusKey: failed ? 'rendering.history.statusFailed' : 'rendering.history.statusOk',
       statusVariant: failed ? 'error' : 'ok',
       title,

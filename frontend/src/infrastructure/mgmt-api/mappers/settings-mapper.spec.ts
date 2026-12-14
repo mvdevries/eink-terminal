@@ -5,9 +5,10 @@ describe('settings-mapper', () => {
     const response = {
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
-      retentionDays: 7,
-      idleMessage: 'Nothing planned',
+      retentionHours: 1,
       timeZone: 'Europe/Amsterdam',
+      sleepScreenViewId: 'view-1',
+      nothingScheduledScreenViewId: null,
       baseUrl: 'http://localhost',
     };
 
@@ -20,17 +21,19 @@ describe('settings-mapper', () => {
     const request = toUpdateSettingsRequest({
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
-      retentionDays: 7,
-      idleMessage: 'Nothing planned',
+      retentionHours: 24,
       timeZone: 'UTC',
+      sleepScreenViewId: null,
+      nothingScheduledScreenViewId: 'view-2',
     });
 
     expect(request).toEqual({
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
-      retentionDays: 7,
-      idleMessage: 'Nothing planned',
+      retentionHours: 24,
       timeZone: 'UTC',
+      sleepScreenViewId: null,
+      nothingScheduledScreenViewId: 'view-2',
     });
   });
 });

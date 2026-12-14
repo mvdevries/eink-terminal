@@ -7,7 +7,8 @@ public sealed class RecordDeviceLogsTests
     private static readonly DateTimeOffset Now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task Given_a_device_timestamp_when_resolved_then_the_device_time_is_used()
+    [DisplayName("given a device timestamp when resolved then the device time is used")]
+    public async Task GivenADeviceTimestampWhenResolvedThenTheDeviceTimeIsUsed()
     {
         var created = Now.AddMinutes(-5);
 
@@ -17,7 +18,8 @@ public sealed class RecordDeviceLogsTests
     }
 
     [Test]
-    public async Task Given_no_device_timestamp_when_resolved_then_the_server_time_is_used()
+    [DisplayName("given no device timestamp when resolved then the server time is used")]
+    public async Task GivenNoDeviceTimestampWhenResolvedThenTheServerTimeIsUsed()
     {
         var timestamp = RecordDeviceLogs.ResolveTimestamp(null, Now);
 
@@ -25,7 +27,8 @@ public sealed class RecordDeviceLogsTests
     }
 
     [Test]
-    public async Task Given_a_timestamp_far_in_the_future_when_resolved_then_the_server_time_is_used()
+    [DisplayName("given a timestamp far in the future when resolved then the server time is used")]
+    public async Task GivenATimestampFarInTheFutureWhenResolvedThenTheServerTimeIsUsed()
     {
         var future = Now.AddDays(30).ToUnixTimeSeconds();
 
@@ -35,9 +38,10 @@ public sealed class RecordDeviceLogsTests
     }
 
     [Test]
+    [DisplayName("given a timestamp outside the supported range when resolved then the server time is used")]
     [Arguments(long.MaxValue)]
     [Arguments(long.MinValue)]
-    public async Task Given_a_timestamp_outside_the_supported_range_when_resolved_then_the_server_time_is_used(long seconds)
+    public async Task GivenATimestampOutsideTheSupportedRangeWhenResolvedThenTheServerTimeIsUsed(long seconds)
     {
         var timestamp = RecordDeviceLogs.ResolveTimestamp(seconds, Now);
 

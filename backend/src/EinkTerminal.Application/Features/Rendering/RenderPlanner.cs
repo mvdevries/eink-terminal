@@ -2,7 +2,11 @@ using Microsoft.Extensions.Logging;
 
 namespace EinkTerminal.Application.Features.Rendering;
 
-public sealed class RenderPlanner(IRenderPlan plan, IRenderPipeline pipeline, ILogger<RenderPlanner> logger)
+public sealed class RenderPlanner(
+    IRenderPlan plan,
+    IRenderPipeline pipeline,
+    IStateScreenPreRenderer stateScreens,
+    ILogger<RenderPlanner> logger)
 {
     public async Task RunOnceAsync(CancellationToken cancellationToken)
     {
@@ -14,5 +18,7 @@ public sealed class RenderPlanner(IRenderPlan plan, IRenderPipeline pipeline, IL
             cancellationToken.ThrowIfCancellationRequested();
             await pipeline.RenderAsync(target, cancellationToken);
         }
+
+        await stateScreens.RenderForClaimedDevicesAsync(cancellationToken);
     }
 }

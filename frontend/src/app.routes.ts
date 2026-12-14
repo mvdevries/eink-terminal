@@ -88,14 +88,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'settings/password',
-        title: 'shell.titles.changePassword',
-        loadChildren: () =>
-          import('./presentation/features/change-password/change-password.routes').then(
-            (m) => m.changePasswordRoutes,
-          ),
-      },
-      {
         path: 'settings',
         title: 'shell.titles.settings',
         loadChildren: () =>

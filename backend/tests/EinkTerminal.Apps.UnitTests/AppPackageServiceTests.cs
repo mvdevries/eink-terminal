@@ -14,7 +14,8 @@ public sealed class AppPackageServiceTests
         "\"views\":[{\"key\":\"full\",\"name\":\"Full\",\"template\":\"full\",\"entry\":\"views/full.html\"}]}";
 
     [Test]
-    public async Task given_a_store_that_reports_too_many_entries_when_staged_then_it_returns_a_mapped_error()
+    [DisplayName("given a store that reports too many entries when staged then it returns a mapped error")]
+    public async Task GivenAStoreThatReportsTooManyEntriesWhenStagedThenItReturnsAMappedError()
     {
         var service = Service(new ThrowingStore("too_many_entries"));
         using var zip = ValidZip();
@@ -26,7 +27,8 @@ public sealed class AppPackageServiceTests
     }
 
     [Test]
-    public async Task given_a_store_that_reports_an_oversized_entry_when_staged_then_it_returns_a_package_too_large_error()
+    [DisplayName("given a store that reports an oversized entry when staged then it returns a package too large error")]
+    public async Task GivenAStoreThatReportsAnOversizedEntryWhenStagedThenItReturnsAPackageTooLargeError()
     {
         var service = Service(new ThrowingStore("entry_too_large"));
         using var zip = ValidZip();
@@ -38,7 +40,8 @@ public sealed class AppPackageServiceTests
     }
 
     [Test]
-    public async Task given_a_store_that_reports_a_path_escape_when_staged_then_it_returns_a_file_path_unsafe_error()
+    [DisplayName("given a store that reports a path escape when staged then it returns a file path unsafe error")]
+    public async Task GivenAStoreThatReportsAPathEscapeWhenStagedThenItReturnsAFilePathUnsafeError()
     {
         var service = Service(new ThrowingStore("path_escape"));
         using var zip = ValidZip();

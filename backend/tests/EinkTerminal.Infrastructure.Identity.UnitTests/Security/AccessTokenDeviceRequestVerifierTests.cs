@@ -8,7 +8,8 @@ public sealed class AccessTokenDeviceRequestVerifierTests
     private readonly AccessTokenDeviceRequestVerifier _verifier = new();
 
     [Test]
-    public async Task given_a_proof_without_a_signature_when_verifying_then_it_succeeds()
+    [DisplayName("given a proof without a signature when verifying then it succeeds")]
+    public async Task GivenAProofWithoutASignatureWhenVerifyingThenItSucceeds()
     {
         var proof = Proof(timestamp: null, nonce: null, signature: null);
 
@@ -18,7 +19,8 @@ public sealed class AccessTokenDeviceRequestVerifierTests
     }
 
     [Test]
-    public async Task given_a_proof_with_a_signature_when_verifying_then_it_is_accepted()
+    [DisplayName("given a proof with a signature when verifying then it is accepted")]
+    public async Task GivenAProofWithASignatureWhenVerifyingThenItIsAccepted()
     {
         var proof = Proof(timestamp: "1700000000", nonce: "nonce-123", signature: "ignored-signature");
 

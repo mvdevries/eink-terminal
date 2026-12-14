@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EinkTerminal.Application.Features.Rendering;
 
 namespace EinkTerminal.Application.UnitTests.Rendering;
@@ -5,7 +6,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class AppViewHtmlTests
 {
     [Test]
-    public async Task Given_a_document_with_a_head_when_injecting_then_it_exposes_window_settings_and_data()
+    [DisplayName("given a document with a head when injecting then it exposes window settings and data")]
+    public async Task GivenADocumentWithAHeadWhenInjectingThenItExposesWindowSettingsAndData()
     {
         var document = "<!DOCTYPE html><html><head><title>x</title></head><body><script src=\"app.js\"></script></body></html>";
         var payload = "{\"settings\":{\"location\":\"Amsterdam\"},\"data\":{\"temp\":21}}";
@@ -19,7 +21,8 @@ public sealed class AppViewHtmlTests
     }
 
     [Test]
-    public async Task Given_an_app_script_when_injecting_then_the_payload_runs_before_it()
+    [DisplayName("given an app script when injecting then the payload runs before it")]
+    public async Task GivenAnAppScriptWhenInjectingThenThePayloadRunsBeforeIt()
     {
         var document = "<html><head></head><body><script src=\"app.js\"></script></body></html>";
         var payload = "{\"settings\":{},\"data\":{}}";
@@ -35,7 +38,8 @@ public sealed class AppViewHtmlTests
     }
 
     [Test]
-    public async Task Given_a_header_element_before_the_head_when_injecting_then_it_targets_the_head()
+    [DisplayName("given a header element before the head when injecting then it targets the head")]
+    public async Task GivenAHeaderElementBeforeTheHeadWhenInjectingThenItTargetsTheHead()
     {
         var document = "<html><header>nav</header><head></head><body></body></html>";
         var payload = "{\"settings\":{},\"data\":{}}";
@@ -51,7 +55,8 @@ public sealed class AppViewHtmlTests
     }
 
     [Test]
-    public async Task Given_data_with_a_closing_script_tag_when_injecting_then_it_cannot_break_out_of_the_script()
+    [DisplayName("given data with a closing script tag when injecting then it cannot break out of the script")]
+    public async Task GivenDataWithAClosingScriptTagWhenInjectingThenItCannotBreakOutOfTheScript()
     {
         var document = "<html><head></head><body></body></html>";
         var payload = "{\"settings\":{},\"data\":{\"html\":\"</script><script>alert(1)</script>\"}}";
@@ -63,7 +68,8 @@ public sealed class AppViewHtmlTests
     }
 
     [Test]
-    public async Task Given_a_document_without_a_head_or_html_when_injecting_then_the_payload_is_prepended()
+    [DisplayName("given a document without a head or html when injecting then the payload is prepended")]
+    public async Task GivenADocumentWithoutAHeadOrHtmlWhenInjectingThenThePayloadIsPrepended()
     {
         var document = "<div>fragment</div>";
         var payload = "{\"settings\":{},\"data\":{}}";
@@ -72,5 +78,19 @@ public sealed class AppViewHtmlTests
 
         await Assert.That(html.StartsWith("<script>", StringComparison.Ordinal)).IsTrue();
         await Assert.That(html.EndsWith("<div>fragment</div>", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    [DisplayName("given a next slide name with markup when injecting then it cannot close the script")]
+    public async Task GivenANextSlideNameWithMarkupWhenInjectingThenItCannotCloseTheScript()
+    {
+        using var settings = JsonDocument.Parse("{}");
+        using var data = JsonDocument.Parse("{}");
+        var state = DeviceScreenStateTests.Sample with { NextSlideName = "</script><script>alert(1)</script>" };
+
+        var html = AppViewHtml.Inject("<html><head></head><body></body></html>", SlideSettingsPayload.Build(settings, data, state));
+
+        await Assert.That(html).DoesNotContain("</script><script>alert(1)");
+        await Assert.That(html).Contains("window.deviceState=payload.deviceState");
     }
 }

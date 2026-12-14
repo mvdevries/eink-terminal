@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-export type ScheduleBlockFill = 'morning' | 'focus' | 'evening' | 'night';
+export type ScheduleBlockFill = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 'night';
 
 @Component({
   selector: 'eink-schedule-block',
@@ -11,7 +11,7 @@ export type ScheduleBlockFill = 'morning' | 'focus' | 'evening' | 'night';
 export class ScheduleBlockComponent {
   readonly label = input.required<string>();
   readonly summary = input<string>();
-  readonly fill = input<ScheduleBlockFill>('focus');
+  readonly fill = input<ScheduleBlockFill>(1);
   readonly selected = input(false);
   readonly activated = output();
 }

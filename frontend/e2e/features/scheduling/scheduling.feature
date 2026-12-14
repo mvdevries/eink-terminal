@@ -18,13 +18,6 @@ Feature: Scheduling
     And I choose the action "Create day plan"
     Then I see text containing "Holiday"
 
-  Scenario: A block that overlaps another block is refused
-    When I open the address "/schedule/blocks/new?dayPlanId=plan-1"
-    And I fill in "Start" with "08:30"
-    And I fill in "End" with "09:30"
-    And I choose the action "Save block"
-    Then I see text containing "This block overlaps another block in the day plan"
-
   Scenario: A slide is added to a block
     When I open the address "/schedule/blocks/block-1/slides/new?dayPlanId=plan-1"
     And I pick the view "Clock"

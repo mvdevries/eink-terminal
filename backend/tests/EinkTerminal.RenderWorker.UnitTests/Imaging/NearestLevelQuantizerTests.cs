@@ -5,7 +5,8 @@ namespace EinkTerminal.RenderWorker.UnitTests.Imaging;
 public sealed class NearestLevelQuantizerTests
 {
     [Test]
-    public async Task Given_the_four_device_grays_when_quantizing_to_two_bit_then_each_maps_to_its_own_level()
+    [DisplayName("given the four device grays when quantizing to two bit then each maps to its own level")]
+    public async Task GivenTheFourDeviceGraysWhenQuantizingToTwoBitThenEachMapsToItsOwnLevel()
     {
         var image = new GrayscaleImage(4, 1, new byte[] { 0, 85, 170, 255 });
 
@@ -15,7 +16,8 @@ public sealed class NearestLevelQuantizerTests
     }
 
     [Test]
-    public async Task Given_values_between_levels_when_quantizing_to_two_bit_then_each_goes_to_the_nearest_level()
+    [DisplayName("given values between levels when quantizing to two bit then each goes to the nearest level")]
+    public async Task GivenValuesBetweenLevelsWhenQuantizingToTwoBitThenEachGoesToTheNearestLevel()
     {
         var image = new GrayscaleImage(4, 1, new byte[] { 40, 50, 200, 230 });
 
@@ -25,7 +27,8 @@ public sealed class NearestLevelQuantizerTests
     }
 
     [Test]
-    public async Task Given_a_flat_mid_gray_area_when_quantizing_then_no_pattern_appears()
+    [DisplayName("given a flat mid gray area when quantizing then no pattern appears")]
+    public async Task GivenAFlatMidGrayAreaWhenQuantizingThenNoPatternAppears()
     {
         var samples = Enumerable.Repeat((byte)120, 64).ToArray();
         var image = new GrayscaleImage(8, 8, samples);
@@ -36,7 +39,8 @@ public sealed class NearestLevelQuantizerTests
     }
 
     [Test]
-    public async Task Given_dark_and_light_values_when_quantizing_to_one_bit_then_they_become_black_and_white()
+    [DisplayName("given dark and light values when quantizing to one bit then they become black and white")]
+    public async Task GivenDarkAndLightValuesWhenQuantizingToOneBitThenTheyBecomeBlackAndWhite()
     {
         var image = new GrayscaleImage(4, 1, new byte[] { 0, 100, 160, 255 });
 

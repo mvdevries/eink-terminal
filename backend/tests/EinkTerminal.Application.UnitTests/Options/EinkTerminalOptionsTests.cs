@@ -5,7 +5,8 @@ namespace EinkTerminal.Application.UnitTests.Options;
 public sealed class EinkTerminalOptionsTests
 {
     [Test]
-    public async Task given_a_public_base_url_when_resolving_the_effective_public_base_url_then_it_uses_the_public_base_url()
+    [DisplayName("given a public base url when resolving the effective public base url then it uses the public base url")]
+    public async Task GivenAPublicBaseUrlWhenResolvingTheEffectivePublicBaseUrlThenItUsesThePublicBaseUrl()
     {
         var options = new EinkTerminalOptions
         {
@@ -17,7 +18,8 @@ public sealed class EinkTerminalOptionsTests
     }
 
     [Test]
-    public async Task given_an_empty_public_base_url_when_resolving_the_effective_public_base_url_then_it_falls_back_to_the_base_url()
+    [DisplayName("given an empty public base url when resolving the effective public base url then it falls back to the base url")]
+    public async Task GivenAnEmptyPublicBaseUrlWhenResolvingTheEffectivePublicBaseUrlThenItFallsBackToTheBaseUrl()
     {
         var options = new EinkTerminalOptions
         {
@@ -29,7 +31,8 @@ public sealed class EinkTerminalOptionsTests
     }
 
     [Test]
-    public async Task given_a_whitespace_public_base_url_when_resolving_the_effective_public_base_url_then_it_falls_back_to_the_base_url()
+    [DisplayName("given a whitespace public base url when resolving the effective public base url then it falls back to the base url")]
+    public async Task GivenAWhitespacePublicBaseUrlWhenResolvingTheEffectivePublicBaseUrlThenItFallsBackToTheBaseUrl()
     {
         var options = new EinkTerminalOptions
         {

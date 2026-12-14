@@ -10,6 +10,8 @@ public interface IRenderRepository
 
     Task AddAsync(Render render, CancellationToken cancellationToken);
 
+    Task ExtendExpiryAsync(RenderId id, DateTimeOffset expiresAt, CancellationToken cancellationToken);
+
     Task<Render?> GetAsync(RenderId id, CancellationToken cancellationToken);
 
     Task<Render?> FindLatestOkForPlacementAsync(SlideViewId slideViewId, CancellationToken cancellationToken);
@@ -26,5 +28,5 @@ public interface IRenderRepository
 
     Task RemoveRangeAsync(IReadOnlyList<Render> renders, CancellationToken cancellationToken);
 
-    Task<int> GetRetentionDaysAsync(CancellationToken cancellationToken);
+    Task<int> GetRetentionHoursAsync(CancellationToken cancellationToken);
 }

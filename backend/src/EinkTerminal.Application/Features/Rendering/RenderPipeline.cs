@@ -16,15 +16,15 @@ public sealed class RenderPipeline(
     TimeProvider timeProvider,
     ILogger<RenderPipeline> logger) : IRenderPipeline
 {
-    private const int DefaultRetentionDays = 1;
+    private const int DefaultRetentionHours = 1;
     private const int MaxErrorLength = 1024;
 
     public async Task<Render> RenderAsync(RenderTarget target, CancellationToken cancellationToken)
     {
         var contentHash = ContentHash.Compute(target.ContentKey);
         var now = timeProvider.GetUtcNow();
-        var retentionDays = await repository.GetRetentionDaysAsync(cancellationToken);
-        var expiresAt = now.AddDays(retentionDays <= 0 ? DefaultRetentionDays : retentionDays);
+        var retentionHours = await repository.GetRetentionHoursAsync(cancellationToken);
+        var expiresAt = now.AddHours(retentionHours <= 0 ? DefaultRetentionHours : retentionHours);
 
         var deduped = await TryDedupeAsync(target, contentHash, expiresAt, cancellationToken);
         if (deduped is not null)
@@ -35,7 +35,7 @@ public sealed class RenderPipeline(
         try
         {
             var rendered = await renderClient.RenderAsync(target.Url, target.Width, target.Height, cancellationToken);
-            var filename = RenderFilename.Build(target.Slug, contentHash, now.ToUnixTimeSeconds());
+            var filename = RenderFilename.Build(target.Slug, RenderFilename.ScreenIdentityOf(target), contentHash, now.ToUnixTimeSeconds());
             var imagePath = await imageStore.SaveAsync($"{filename}.png", rendered.Png, cancellationToken);
             var render = Render.Succeeded(
                 target.ViewId,
@@ -68,19 +68,19 @@ public sealed class RenderPipeline(
 
     private async Task<Render?> TryDedupeAsync(RenderTarget target, string contentHash, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
-        var existing = await repository.FindFirstOkByContentHashAsync(contentHash, cancellationToken);
+        var existing = await ReusableRender.FindAsync(repository, imageStore, contentHash, cancellationToken);
         if (existing?.ImagePath is not { } imagePath)
         {
             return null;
         }
 
-        var stream = await imageStore.OpenReadAsync(imagePath, cancellationToken);
-        if (stream is null)
+        var current = await FindCurrentRenderOfTargetAsync(target, existing, cancellationToken);
+        if (current is not null)
         {
-            return null;
+            await KeepAliveAsync(current, expiresAt, cancellationToken);
+            return current;
         }
 
-        await stream.DisposeAsync();
         var render = Render.Succeeded(
             target.ViewId,
             target.SlideViewId,
@@ -93,6 +93,31 @@ public sealed class RenderPipeline(
             expiresAt);
         await repository.AddAsync(render, cancellationToken);
         return render;
+    }
+
+    private async Task<Render?> FindCurrentRenderOfTargetAsync(RenderTarget target, Render existing, CancellationToken cancellationToken)
+    {
+        if (target.SlideViewId is not { } slideViewId)
+        {
+            return existing;
+        }
+
+        var latest = await repository.FindLatestForPlacementAsync(slideViewId, cancellationToken);
+        return IsSameOkImage(latest, existing) ? latest : null;
+    }
+
+    private static bool IsSameOkImage(Render? candidate, Render existing) =>
+        candidate is { Status: RenderStatus.Ok }
+        && candidate.ContentHash == existing.ContentHash
+        && candidate.ImagePath == existing.ImagePath;
+
+    private async Task KeepAliveAsync(Render render, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        if (render.ExpiresAt < expiresAt)
+        {
+            await repository.ExtendExpiryAsync(render.Id, expiresAt, cancellationToken);
+            render.ExtendExpiry(expiresAt);
+        }
     }
 
     private static string Truncate(string value) =>

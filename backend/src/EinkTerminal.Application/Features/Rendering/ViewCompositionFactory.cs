@@ -13,10 +13,23 @@ public static class ViewCompositionFactory
     public static RenderTarget ToTarget(ResolvedView view, Uri viewUrl, JsonDocument data) =>
         new(viewUrl, ContentKeyOf(view, data), view.Slug, view.ViewId, null, FullWidth, FullHeight);
 
-    public static CompositionModel ToComposition(ResolvedView view, IInternalViewUrlBuilder urlBuilder, JsonDocument data)
+    public static RenderTarget ToStateTarget(ResolvedView view, Uri stateViewUrl, JsonDocument data, DeviceScreenState state) =>
+        new(stateViewUrl, StateContentKeyOf(view, data, state), view.Slug, view.ViewId, null, FullWidth, FullHeight);
+
+    public static string StateContentKeyOf(ResolvedView view, JsonDocument data, DeviceScreenState state) =>
+        $"{ContentKeyOf(view, data)}|state:{ContentHash.Compute(state.WithoutMoment().ToJson())}";
+
+    public static CompositionModel ToComposition(ResolvedView view, IInternalViewUrlBuilder urlBuilder, JsonDocument data) =>
+        ToComposition(view, urlBuilder, data, null);
+
+    public static CompositionModel ToComposition(
+        ResolvedView view,
+        IInternalViewUrlBuilder urlBuilder,
+        JsonDocument data,
+        DeviceScreenState? state)
     {
-        var entryUrl = urlBuilder.ForStandaloneAppView(view.Slug, view.Entry, view.ViewId);
-        var settingsJson = SlideSettingsPayload.Build(view.EffectiveSettings, data);
+        var entryUrl = urlBuilder.ForStandaloneAppView(view.Slug, view.Entry, view.ViewId, state);
+        var settingsJson = SlideSettingsPayload.Build(view.EffectiveSettings, data, state);
         var position = IsHalf(view) ? ViewPosition.Left : ViewPosition.Full;
         var layout = IsHalf(view) ? Layout.Split : Layout.Full;
         return new CompositionModel(layout, [new CompositionView(position, entryUrl, settingsJson)]);

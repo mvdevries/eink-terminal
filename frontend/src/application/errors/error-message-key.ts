@@ -80,7 +80,7 @@ const SETTINGS_CODE_KEYS: Readonly<Record<string, string>> = {
   'system_settings.refresh_min_invalid': 'settings.errors.refreshInvalid',
   'system_settings.refresh_range_invalid': 'settings.errors.refreshInvalid',
   'system_settings.retention_invalid': 'settings.errors.retentionInvalid',
-  'system_settings.idle_message_invalid': 'settings.errors.idleMessageInvalid',
+  'system_settings.view_not_found': 'settings.errors.viewNotFound',
   'system_settings.time_zone_invalid': 'settings.errors.timeZoneInvalid',
 };
 
@@ -91,6 +91,8 @@ const AUTH_CODE_KEYS: Readonly<Record<string, string>> = {
   'password.too_short': 'auth.errors.passwordTooShort',
   'setup.already_completed': 'auth.errors.setupAlreadyCompleted',
   'username.required': 'auth.errors.usernameRequired',
+  'name.required': 'auth.errors.nameRequired',
+  'name.too_long': 'auth.errors.nameTooLong',
   'api_token.name_required': 'auth.errors.tokenNameRequired',
   'api_token.not_found': 'auth.errors.tokenNotFound',
 };
@@ -130,8 +132,4 @@ export function errorMessageKey(error: MgmtError): string {
     return mapped;
   }
   return error.code.startsWith(APP_CODE_PREFIX) ? UNKNOWN_APP_ERROR_KEY : errorKindMessageKey(error.kind);
-}
-
-export function hasErrorCode(error: MgmtError | undefined, ...codes: readonly string[]): boolean {
-  return error !== undefined && codes.includes(error.code);
 }

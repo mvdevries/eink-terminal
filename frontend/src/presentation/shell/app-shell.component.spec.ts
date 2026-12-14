@@ -15,11 +15,11 @@ interface SignOutHandle {
 describe('AppShellComponent sign out', () => {
   const authenticated: Loadable<AuthStatus> = {
     status: 'loaded',
-    value: { setupRequired: false, authenticated: true, username: 'owner' },
+    value: { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' },
   };
   const signedOut: Loadable<AuthStatus> = {
     status: 'loaded',
-    value: { setupRequired: false, authenticated: false, username: null },
+    value: { setupRequired: false, authenticated: false, username: null, name: null },
   };
 
   function createShell(statusAfterSignOut: Loadable<AuthStatus>) {

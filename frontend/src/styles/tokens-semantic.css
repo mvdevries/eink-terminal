@@ -6,6 +6,7 @@
   --c-text-muted: var(--primitive-muted);
   --c-border: var(--primitive-ink);
   --c-line: var(--primitive-line);
+  --c-grey: var(--primitive-grey);
   --c-night: var(--primitive-night);
   --c-signal: var(--primitive-signal);
   --c-primary: var(--primitive-ink);

@@ -9,7 +9,7 @@ namespace EinkTerminal.Infrastructure.Rendering;
 
 public sealed class EfRenderRepository(DatabaseContext context) : IRenderRepository
 {
-    private const int DefaultRetentionDays = 1;
+    private const int DefaultRetentionHours = 1;
 
     public async Task<Render?> FindFirstOkByContentHashAsync(string contentHash, CancellationToken cancellationToken) =>
         await context.Renders.AsNoTracking()
@@ -20,6 +20,18 @@ public sealed class EfRenderRepository(DatabaseContext context) : IRenderReposit
     public async Task AddAsync(Render render, CancellationToken cancellationToken)
     {
         context.Renders.Add(render);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ExtendExpiryAsync(RenderId id, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        var render = await context.Renders.FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
+        if (render is null)
+        {
+            return;
+        }
+
+        render.ExtendExpiry(expiresAt);
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -91,12 +103,12 @@ public sealed class EfRenderRepository(DatabaseContext context) : IRenderReposit
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<int> GetRetentionDaysAsync(CancellationToken cancellationToken)
+    public async Task<int> GetRetentionHoursAsync(CancellationToken cancellationToken)
     {
-        var days = await context.SystemSettings.AsNoTracking()
-            .Select(settings => (int?)settings.RetentionDays)
+        var hours = await context.SystemSettings.AsNoTracking()
+            .Select(settings => (int?)settings.RetentionHours)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return days is > 0 ? days.Value : DefaultRetentionDays;
+        return hours is > 0 ? hours.Value : DefaultRetentionHours;
     }
 }

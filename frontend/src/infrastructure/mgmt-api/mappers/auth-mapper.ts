@@ -6,5 +6,6 @@ export function toAuthStatus(response: AuthStatusResponse): AuthStatus {
     setupRequired: response.setupRequired,
     authenticated: response.authenticated,
     username: response.username,
+    name: response.name ?? response.username,
   };
 }

@@ -18,11 +18,10 @@ public sealed class QuickCycleApi : EinkTerminalApi
 
     public string AppsRoot { get; } = Path.Combine(Path.GetTempPath(), $"eink-apps-{Guid.NewGuid():N}");
 
-    public static async Task<QuickCycleApi> StartAsync()
+    public override async Task ResetAsync()
     {
-        var api = new QuickCycleApi();
-        await api.InitializeAsync();
-        return api;
+        await base.ResetAsync();
+        DeleteAppsRoot();
     }
 
     public async Task<List<App>> AddAppsAsync(int count)
@@ -78,6 +77,11 @@ public sealed class QuickCycleApi : EinkTerminalApi
     protected override async ValueTask TearDownAsync()
     {
         await base.TearDownAsync();
+        DeleteAppsRoot();
+    }
+
+    private void DeleteAppsRoot()
+    {
         if (Directory.Exists(AppsRoot))
         {
             Directory.Delete(AppsRoot, recursive: true);

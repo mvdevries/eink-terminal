@@ -18,6 +18,7 @@ import {
   batteryDescriptor,
   deviceDisplayName,
   deviceHealth,
+  displayState,
   elapsedDescriptor,
   formatClock,
   formatTimestamp,
@@ -138,13 +139,19 @@ export class DeviceDetailComponent {
       : undefined;
   });
 
+  protected readonly state = computed(() => {
+    const current = this.display();
+    return current.status === 'loaded'
+      ? displayState(current.value, this.languageProvider.activeLanguage())
+      : undefined;
+  });
+
   protected readonly stats = computed<readonly DetailStat[]>(() => {
     const state = this.device();
     if (state.status !== 'loaded') {
       return [];
     }
     const device = state.value;
-    const locale = this.languageProvider.activeLanguage();
     const now = this.clock.now();
     return [
       {
@@ -176,12 +183,6 @@ export class DeviceDetailComponent {
         labelKey: 'devices.detail.lastSeen',
         value: elapsedDescriptor(device.lastSeenAt, now),
         text: undefined,
-      },
-      {
-        id: 'sleep',
-        labelKey: 'devices.detail.sleepUntil',
-        value: device.sleepUntil === null ? { key: 'devices.detail.notSleeping' } : undefined,
-        text: formatTimestamp(device.sleepUntil, locale),
       },
     ];
   });

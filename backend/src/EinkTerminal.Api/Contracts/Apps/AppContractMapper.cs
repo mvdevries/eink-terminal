@@ -15,7 +15,7 @@ public static class AppContractMapper
             detail.Version,
             detail.Status,
             detail.LastError,
-            detail.Views.Select(view => new ViewResponse(view.Id, view.Key, view.Name, view.Template)).ToList(),
+            detail.Views.Select(view => new ViewResponse(view.Id, view.Key, view.Name, view.Template, view.Preview is not null)).ToList(),
             detail.Files,
             detail.SettingsSchema.Select(ToFieldResponse).ToList(),
             detail.SecretsSchema.Select(ToFieldResponse).ToList(),

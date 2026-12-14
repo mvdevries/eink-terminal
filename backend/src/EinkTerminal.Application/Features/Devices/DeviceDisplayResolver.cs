@@ -15,8 +15,11 @@ namespace EinkTerminal.Application.Features.Devices;
 public sealed class DeviceDisplayResolver(
     ScheduleResolver scheduleResolver,
     IRenderRepository renderRepository,
+    IImageStore imageStore,
     SystemViewRenderResolver systemViewResolver,
     SystemSettingsProvider settingsProvider,
+    StateScreenSettingsReader stateScreenSettings,
+    StateScreenRenderRegistry stateScreenRenders,
     IOptions<EinkTerminalOptions> options,
     TimeProvider timeProvider) : IDeviceDisplayResolver
 {
@@ -37,7 +40,7 @@ public sealed class DeviceDisplayResolver(
         {
             DisplaySelection.Content => DeviceDisplayFactory.Content(placement.Ok!, ImageUrl(placement.Ok!.Filename), resolution.RefreshRateSeconds),
             DisplaySelection.Error => await ErrorDisplayAsync(placement.Failed!, resolution.RefreshRateSeconds, cancellationToken),
-            _ => await IdleDisplayAsync(resolution.RefreshRateSeconds, cancellationToken),
+            _ => await StateDisplayAsync(device.Id, resolution, now, cancellationToken),
         };
     }
 
@@ -49,13 +52,53 @@ public sealed class DeviceDisplayResolver(
             : render.Error;
     }
 
-    private async Task<Result<DeviceDisplay>> IdleDisplayAsync(int refreshRateSeconds, CancellationToken cancellationToken)
+    private async Task<Result<DeviceDisplay>> StateDisplayAsync(
+        DeviceId deviceId,
+        ScheduleResolution resolution,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
-        var message = await IdleMessageAsync(cancellationToken);
-        var render = await systemViewResolver.ResolveAsync(SystemView.Idle(message), cancellationToken);
+        var settings = await stateScreenSettings.LoadAsync(cancellationToken);
+        var chosen = await ChosenViewRenderAsync(deviceId, resolution, settings, cancellationToken);
+        if (chosen is not null)
+        {
+            return DeviceDisplayFactory.ForState(resolution, chosen, ImageUrl(chosen.Filename));
+        }
+
+        var render = await systemViewResolver.ResolveAsync(settings.BuiltInViewFor(resolution, now), cancellationToken);
         return render.IsSuccess
-            ? DeviceDisplayFactory.Idle(render.Value, ImageUrl(render.Value.Filename), refreshRateSeconds)
+            ? DeviceDisplayFactory.ForState(resolution, render.Value, ImageUrl(render.Value.Filename))
             : render.Error;
+    }
+
+    private async Task<Render?> ChosenViewRenderAsync(
+        DeviceId deviceId,
+        ScheduleResolution resolution,
+        StateScreenSettings settings,
+        CancellationToken cancellationToken)
+    {
+        if (settings.ChosenViewFor(resolution.Outcome) is not { } viewId
+            || stateScreenRenders.Find(deviceId, resolution.Outcome, viewId) is not { } renderId)
+        {
+            return null;
+        }
+
+        var render = await renderRepository.GetAsync(renderId, cancellationToken);
+        return render is { Status: RenderStatus.Ok, ImagePath: { } imagePath } && await ImageExistsAsync(imagePath, cancellationToken)
+            ? render
+            : null;
+    }
+
+    private async Task<bool> ImageExistsAsync(string imagePath, CancellationToken cancellationToken)
+    {
+        var stream = await imageStore.OpenReadAsync(imagePath, cancellationToken);
+        if (stream is null)
+        {
+            return false;
+        }
+
+        await stream.DisposeAsync();
+        return true;
     }
 
     private async Task<Result<DeviceDisplay>> ErrorDisplayAsync(Render failed, int refreshRateSeconds, CancellationToken cancellationToken)
@@ -94,14 +137,6 @@ public sealed class DeviceDisplayResolver(
         return settings is { RefreshMinSeconds: > 0 }
             ? settings.RefreshMinSeconds
             : SystemSettings.DefaultRefreshMinSeconds;
-    }
-
-    private async Task<string> IdleMessageAsync(CancellationToken cancellationToken)
-    {
-        var settings = await settingsProvider.GetAsync(cancellationToken);
-        return string.IsNullOrWhiteSpace(settings?.IdleMessage)
-            ? SystemSettings.DefaultIdleMessage
-            : settings!.IdleMessage;
     }
 
     private string ImageUrl(string filename) => DeviceImageUrl.For(options.Value, filename);

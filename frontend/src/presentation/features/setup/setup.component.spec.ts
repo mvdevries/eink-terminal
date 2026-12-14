@@ -27,6 +27,7 @@ describe('SetupComponent', () => {
   }
 
   function fill(username: string, password: string, repeat: string): void {
+    component['updateName'](inputEvent('  Sample Owner  '));
     component['updateUsername'](inputEvent(username));
     component['updatePassword'](inputEvent(password));
     component['updateRepeatPassword'](inputEvent(repeat));
@@ -81,13 +82,26 @@ describe('SetupComponent', () => {
     expect(repository.setUpCalls).toEqual([]);
   });
 
+  it('given no name when submitted then a name error shows and nothing is sent', async () => {
+    await create();
+    fill('owner', 'generic-password', 'generic-password');
+    component['updateName'](inputEvent('   '));
+
+    await component['submit'](new Event('submit'));
+
+    expect(component['nameError']()).toBe('auth.errors.nameRequired');
+    expect(repository.setUpCalls).toEqual([]);
+  });
+
   it('given valid input when submitted then the trimmed credentials are sent and the overview opens', async () => {
     await create();
     fill('  owner  ', 'generic-password', 'generic-password');
 
     await component['submit'](new Event('submit'));
 
-    expect(repository.setUpCalls).toEqual([{ username: 'owner', password: 'generic-password' }]);
+    expect(repository.setUpCalls).toEqual([
+      { username: 'owner', password: 'generic-password', name: 'Sample Owner' },
+    ]);
     expect(navigations).toEqual(['/overview']);
   });
 
@@ -106,7 +120,7 @@ describe('SetupComponent', () => {
   });
 
   it('given an account already exists when opened then the visitor is sent to sign in', async () => {
-    repository.status = { setupRequired: false, authenticated: false, username: null };
+    repository.status = { setupRequired: false, authenticated: false, username: null, name: null };
 
     await create();
 
@@ -114,7 +128,7 @@ describe('SetupComponent', () => {
   });
 
   it('given an account already exists and a session when opened then the visitor is sent to the overview', async () => {
-    repository.status = { setupRequired: false, authenticated: true, username: 'owner' };
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
 
     await create();
 

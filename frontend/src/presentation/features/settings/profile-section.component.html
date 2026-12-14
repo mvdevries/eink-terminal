@@ -1,0 +1,26 @@
+<ng-container *transloco="let t">
+  <eink-section [heading]="t('settings.profile.title')">
+    <eink-panel>
+      <form class="form" novalidate (submit)="submit($event)">
+        <eink-field controlId="profile-name" [label]="t('settings.profile.name')" [errorText]="nameError()">
+          <input
+            id="profile-name"
+            class="input"
+            type="text"
+            name="name"
+            autocomplete="name"
+            [value]="name()"
+            [attr.aria-invalid]="nameError() ? true : null"
+            [attr.aria-describedby]="nameError() ? 'profile-name-error' : null"
+            (input)="updateName($event)"
+          />
+        </eink-field>
+        <div class="actions">
+          <eink-button type="submit" variant="primary" [busy]="busy()" [disabled]="!changed()">
+            {{ t('settings.profile.save') }}
+          </eink-button>
+        </div>
+      </form>
+    </eink-panel>
+  </eink-section>
+</ng-container>

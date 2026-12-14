@@ -20,11 +20,18 @@ export class SetupComponent {
   private readonly router = inject(Router);
   private readonly localized = inject(LocalizedText);
 
+  protected readonly name = signal('');
   protected readonly username = signal('');
   protected readonly password = signal('');
   protected readonly repeatPassword = signal('');
   protected readonly submitted = signal(false);
   protected readonly busy = this.auth.busy;
+
+  protected readonly nameError = computed(() =>
+    this.submitted() && this.name().trim() === ''
+      ? this.localized.translate('auth.errors.nameRequired')
+      : undefined,
+  );
 
   protected readonly usernameError = computed(() =>
     this.submitted() && this.username().trim() === ''
@@ -49,6 +56,10 @@ export class SetupComponent {
     void this.redirectWhenAlreadySetUp();
   }
 
+  protected updateName(event: Event): void {
+    this.name.set(this.valueOf(event));
+  }
+
   protected updateUsername(event: Event): void {
     this.username.set(this.valueOf(event));
   }
@@ -67,7 +78,11 @@ export class SetupComponent {
     if (this.hasLocalIssue()) {
       return;
     }
-    const created = await this.auth.setUp({ username: this.username().trim(), password: this.password() });
+    const created = await this.auth.setUp({
+      username: this.username().trim(),
+      password: this.password(),
+      name: this.name().trim(),
+    });
     if (created) {
       await this.router.navigateByUrl('/overview');
     }
@@ -75,7 +90,9 @@ export class SetupComponent {
 
   private hasLocalIssue(): boolean {
     return (
-      this.username().trim() === '' || passwordIssue(this.password(), this.repeatPassword()) !== undefined
+      this.name().trim() === '' ||
+      this.username().trim() === '' ||
+      passwordIssue(this.password(), this.repeatPassword()) !== undefined
     );
   }
 

@@ -9,6 +9,19 @@
       <eink-page-header [eyebrow]="t('auth.setup.eyebrow')" [title]="t('auth.setup.title')" />
       <p class="intro">{{ t('auth.setup.intro') }}</p>
       <form class="form" novalidate (submit)="submit($event)">
+        <eink-field controlId="setup-name" [label]="t('auth.setup.name')" [errorText]="nameError()">
+          <input
+            id="setup-name"
+            class="input"
+            type="text"
+            name="name"
+            autocomplete="name"
+            [value]="name()"
+            [attr.aria-invalid]="nameError() ? true : null"
+            [attr.aria-describedby]="nameError() ? 'setup-name-error' : null"
+            (input)="updateName($event)"
+          />
+        </eink-field>
         <eink-field
           controlId="setup-username"
           [label]="t('auth.setup.username')"

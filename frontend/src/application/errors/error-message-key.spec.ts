@@ -1,5 +1,5 @@
 import { MgmtError, MgmtErrorKind } from '../../domain/common/mgmt-error';
-import { errorKindMessageKey, errorMessageKey, hasErrorCode } from './error-message-key';
+import { errorKindMessageKey, errorMessageKey } from './error-message-key';
 
 function errorOf(kind: MgmtErrorKind, code: string): MgmtError {
   return { kind, code };
@@ -65,6 +65,12 @@ describe('errorMessageKey', () => {
     expect(key).toBe('settings.errors.timeZoneInvalid');
   });
 
+  it('given a missing settings view when mapped then the view not found key is used', () => {
+    const key = errorMessageKey(errorOf('invalid', 'system_settings.view_not_found'));
+
+    expect(key).toBe('settings.errors.viewNotFound');
+  });
+
   it('given an auth code when mapped then the auth key is used', () => {
     const key = errorMessageKey(errorOf('conflict', 'auth.setup.already_completed'));
 
@@ -92,19 +98,5 @@ describe('errorKindMessageKey', () => {
     const key = errorKindMessageKey('unavailable');
 
     expect(key).toBe('errors.unavailable');
-  });
-});
-
-describe('hasErrorCode', () => {
-  it('given an error with one of the codes when checked then it matches', () => {
-    const matches = hasErrorCode(errorOf('invalid', 'device.name_required'), 'device.name_required');
-
-    expect(matches).toBe(true);
-  });
-
-  it('given no error when checked then it does not match', () => {
-    const matches = hasErrorCode(undefined, 'device.name_required');
-
-    expect(matches).toBe(false);
   });
 });

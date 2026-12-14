@@ -6,6 +6,7 @@
   --primitive-muted: #5a5852;
   --primitive-line: #d9d5ca;
   --primitive-night: #e8e4d8;
+  --primitive-grey: #b9b5a9;
   --primitive-signal: #c2410c;
   --primitive-on-signal: #ffffff;
 
@@ -30,6 +31,14 @@
   --primitive-size-44: 44px;
   --primitive-size-14: 14px;
   --primitive-size-7: 7px;
+  --primitive-size-6: 6px;
+  --primitive-size-240: 240px;
+  --primitive-size-400: 400px;
+  --primitive-size-8: 8px;
+  --primitive-size-12: 12px;
+  --primitive-line-1: 1px;
+  --primitive-line-2: 2px;
+  --primitive-line-3: 3px;
 
   --primitive-font-serif: 'Newsreader', Georgia, serif;
   --primitive-font-sans: 'IBM Plex Sans', system-ui, sans-serif;

@@ -9,7 +9,8 @@ public sealed class HmacSignatureCalculatorTests
         new("POST", "/mgmt/api-tokens", "{\"name\":\"Claude\"}", "1765000000", "nonce-1", string.Empty);
 
     [Test]
-    public async Task given_the_same_request_and_secret_when_computing_twice_then_the_signatures_match()
+    [DisplayName("given the same request and secret when computing twice then the signatures match")]
+    public async Task GivenTheSameRequestAndSecretWhenComputingTwiceThenTheSignaturesMatch()
     {
         var first = HmacSignatureCalculator.Compute(SampleRequest(), "shared-secret");
         var second = HmacSignatureCalculator.Compute(SampleRequest(), "shared-secret");
@@ -18,7 +19,8 @@ public sealed class HmacSignatureCalculatorTests
     }
 
     [Test]
-    public async Task given_the_same_request_when_computing_with_a_different_secret_then_the_signatures_differ()
+    [DisplayName("given the same request when computing with a different secret then the signatures differ")]
+    public async Task GivenTheSameRequestWhenComputingWithADifferentSecretThenTheSignaturesDiffer()
     {
         var first = HmacSignatureCalculator.Compute(SampleRequest(), "shared-secret");
         var second = HmacSignatureCalculator.Compute(SampleRequest(), "other-secret");

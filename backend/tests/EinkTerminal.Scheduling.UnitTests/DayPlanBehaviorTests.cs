@@ -6,7 +6,8 @@ namespace EinkTerminal.Scheduling.UnitTests;
 public sealed class DayPlanBehaviorTests
 {
     [Test]
-    public async Task given_a_blank_name_when_creating_a_day_plan_then_it_fails()
+    [DisplayName("given a blank name when creating a day plan then it fails")]
+    public async Task GivenABlankNameWhenCreatingADayPlanThenItFails()
     {
         var result = DayPlan.Create(SampleScheduleId, "   ");
 
@@ -15,7 +16,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_name_when_creating_a_day_plan_then_it_is_trimmed()
+    [DisplayName("given a name when creating a day plan then it is trimmed")]
+    public async Task GivenANameWhenCreatingADayPlanThenItIsTrimmed()
     {
         var result = DayPlan.Create(SampleScheduleId, "  Workday  ");
 
@@ -23,7 +25,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_an_end_before_the_start_when_adding_a_block_then_it_fails()
+    [DisplayName("given an end before the start when adding a block then it fails")]
+    public async Task GivenAnEndBeforeTheStartWhenAddingABlockThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
 
@@ -33,7 +36,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_an_end_at_midnight_when_adding_a_block_then_it_runs_until_the_end_of_the_day()
+    [DisplayName("given an end at midnight when adding a block then it runs until the end of the day")]
+    public async Task GivenAnEndAtMidnightWhenAddingABlockThenItRunsUntilTheEndOfTheDay()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
 
@@ -43,7 +47,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_start_and_end_at_midnight_when_adding_a_block_then_it_covers_the_whole_day()
+    [DisplayName("given a start and end at midnight when adding a block then it covers the whole day")]
+    public async Task GivenAStartAndEndAtMidnightWhenAddingABlockThenItCoversTheWholeDay()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
 
@@ -53,7 +58,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_block_until_midnight_when_adding_a_later_overlapping_block_then_it_fails()
+    [DisplayName("given a block until midnight when adding a later overlapping block then it fails")]
+    public async Task GivenABlockUntilMidnightWhenAddingALaterOverlappingBlockThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         plan.AddBlock(new TimeOnly(18, 0), TimeOnly.MinValue, 300, Rotation.Sequence);
@@ -64,7 +70,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_non_positive_interval_when_adding_a_block_then_it_fails()
+    [DisplayName("given a non positive interval when adding a block then it fails")]
+    public async Task GivenANonPositiveIntervalWhenAddingABlockThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
 
@@ -74,7 +81,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_an_overlapping_window_when_adding_a_block_then_it_fails()
+    [DisplayName("given an overlapping window when adding a block then it fails")]
+    public async Task GivenAnOverlappingWindowWhenAddingABlockThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence);
@@ -85,7 +93,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_adjacent_windows_when_adding_a_block_then_it_succeeds()
+    [DisplayName("given adjacent windows when adding a block then it succeeds")]
+    public async Task GivenAdjacentWindowsWhenAddingABlockThenItSucceeds()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence);
@@ -96,7 +105,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_block_resized_within_its_own_window_when_updating_then_overlap_ignores_itself()
+    [DisplayName("given a block resized within its own window when updating then overlap ignores itself")]
+    public async Task GivenABlockResizedWithinItsOwnWindowWhenUpdatingThenOverlapIgnoresItself()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -108,7 +118,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_another_block_when_updating_into_its_window_then_it_fails()
+    [DisplayName("given another block when updating into its window then it fails")]
+    public async Task GivenAnotherBlockWhenUpdatingIntoItsWindowThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var first = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -120,7 +131,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_full_layout_with_a_half_view_when_adding_a_slide_then_it_fails()
+    [DisplayName("given a full layout with a half view when adding a slide then it fails")]
+    public async Task GivenAFullLayoutWithAHalfViewWhenAddingASlideThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -131,7 +143,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_split_layout_with_left_and_right_when_adding_a_slide_then_it_succeeds()
+    [DisplayName("given a split layout with left and right when adding a slide then it succeeds")]
+    public async Task GivenASplitLayoutWithLeftAndRightWhenAddingASlideThenItSucceeds()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -143,7 +156,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_split_layout_without_a_right_view_when_adding_a_slide_then_it_fails()
+    [DisplayName("given a split layout without a right view when adding a slide then it fails")]
+    public async Task GivenASplitLayoutWithoutARightViewWhenAddingASlideThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -154,7 +168,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_slides_in_order_when_reordering_then_the_order_is_applied()
+    [DisplayName("given slides in order when reordering then the order is applied")]
+    public async Task GivenSlidesInOrderWhenReorderingThenTheOrderIsApplied()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -172,7 +187,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_an_incomplete_order_when_reordering_then_it_fails()
+    [DisplayName("given an incomplete order when reordering then it fails")]
+    public async Task GivenAnIncompleteOrderWhenReorderingThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -185,7 +201,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_a_removed_slide_when_removing_then_remaining_slides_are_renumbered()
+    [DisplayName("given a removed slide when removing then remaining slides are renumbered")]
+    public async Task GivenARemovedSlideWhenRemovingThenRemainingSlidesAreRenumbered()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
         var block = plan.AddBlock(new TimeOnly(9, 0), new TimeOnly(10, 0), 300, Rotation.Sequence).Value;
@@ -200,7 +217,8 @@ public sealed class DayPlanBehaviorTests
     }
 
     [Test]
-    public async Task given_an_unknown_block_when_adding_a_slide_then_it_fails()
+    [DisplayName("given an unknown block when adding a slide then it fails")]
+    public async Task GivenAnUnknownBlockWhenAddingASlideThenItFails()
     {
         var plan = DayPlan.Create(SampleScheduleId, "Plan").Value;
 

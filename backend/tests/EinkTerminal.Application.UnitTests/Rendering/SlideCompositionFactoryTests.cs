@@ -11,7 +11,8 @@ public sealed class SlideCompositionFactoryTests
     private static readonly Uri SlideUrl = new("http://localhost/internal/render/slides/1", UriKind.Absolute);
 
     [Test]
-    public async Task Given_a_full_slide_when_building_targets_then_one_target_carries_the_placement_details()
+    [DisplayName("given a full slide when building targets then one target carries the placement details")]
+    public async Task GivenAFullSlideWhenBuildingTargetsThenOneTargetCarriesThePlacementDetails()
     {
         var placement = FullPlacement("{\"color\":\"blue\"}");
         var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [placement]);
@@ -28,7 +29,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_placement_when_building_targets_then_the_content_key_follows_view_settings_and_size()
+    [DisplayName("given a placement when building targets then the content key follows view settings and size")]
+    public async Task GivenAPlacementWhenBuildingTargetsThenTheContentKeyFollowsViewSettingsAndSize()
     {
         var placement = FullPlacement("{\"color\":\"blue\"}");
         var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [placement]);
@@ -44,7 +46,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_full_slide_when_building_a_composition_then_the_entry_url_and_payload_are_set()
+    [DisplayName("given a full slide when building a composition then the entry url and payload are set")]
+    public async Task GivenAFullSlideWhenBuildingACompositionThenTheEntryUrlAndPayloadAreSet()
     {
         var placement = FullPlacement("{\"color\":\"blue\"}");
         var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [placement]);
@@ -62,7 +65,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_split_slide_when_building_targets_then_one_full_composite_target_carries_the_left_placement()
+    [DisplayName("given a split slide when building targets then one full composite target carries the left placement")]
+    public async Task GivenASplitSlideWhenBuildingTargetsThenOneFullCompositeTargetCarriesTheLeftPlacement()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{\"color\":\"blue\"}");
         var right = HalfPlacement(ViewPosition.Right, "right", "{\"color\":\"red\"}");
@@ -80,7 +84,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_split_slide_when_building_targets_then_the_content_key_covers_both_halves_in_position_order()
+    [DisplayName("given a split slide when building targets then the content key covers both halves in position order")]
+    public async Task GivenASplitSlideWhenBuildingTargetsThenTheContentKeyCoversBothHalvesInPositionOrder()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{\"color\":\"blue\"}");
         var right = HalfPlacement(ViewPosition.Right, "right", "{\"color\":\"red\"}");
@@ -99,7 +104,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_two_split_slides_differing_in_one_half_when_building_targets_then_the_content_keys_differ()
+    [DisplayName("given two split slides differing in one half when building targets then the content keys differ")]
+    public async Task GivenTwoSplitSlidesDifferingInOneHalfWhenBuildingTargetsThenTheContentKeysDiffer()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{\"color\":\"blue\"}");
         var right = HalfPlacement(ViewPosition.Right, "right", "{\"color\":\"red\"}");
@@ -114,7 +120,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_the_same_slide_with_changed_data_when_building_targets_then_the_content_key_changes()
+    [DisplayName("given the same slide with changed data when building targets then the content key changes")]
+    public async Task GivenTheSameSlideWithChangedDataWhenBuildingTargetsThenTheContentKeyChanges()
     {
         var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [FullPlacement("{\"color\":\"blue\"}")]);
 
@@ -125,7 +132,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_the_same_slide_with_the_same_data_when_building_targets_then_the_content_key_is_stable()
+    [DisplayName("given the same slide with the same data when building targets then the content key is stable")]
+    public async Task GivenTheSameSlideWithTheSameDataWhenBuildingTargetsThenTheContentKeyIsStable()
     {
         var slide = new ResolvedSlide(SlideId.New(), Layout.Full, [FullPlacement("{\"color\":\"blue\"}")]);
 
@@ -136,7 +144,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_split_slide_with_changed_data_in_one_half_when_building_targets_then_the_content_key_changes()
+    [DisplayName("given a split slide with changed data in one half when building targets then the content key changes")]
+    public async Task GivenASplitSlideWithChangedDataInOneHalfWhenBuildingTargetsThenTheContentKeyChanges()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{}");
         var right = HalfPlacement(ViewPosition.Right, "right", "{}");
@@ -149,7 +158,8 @@ public sealed class SlideCompositionFactoryTests
     }
 
     [Test]
-    public async Task Given_a_split_slide_when_building_a_composition_then_both_halves_carry_their_own_entry_url_and_position()
+    [DisplayName("given a split slide when building a composition then both halves carry their own entry url and position")]
+    public async Task GivenASplitSlideWhenBuildingACompositionThenBothHalvesCarryTheirOwnEntryUrlAndPosition()
     {
         var left = HalfPlacement(ViewPosition.Left, "left", "{\"color\":\"blue\"}");
         var right = HalfPlacement(ViewPosition.Right, "right", "{\"color\":\"red\"}");

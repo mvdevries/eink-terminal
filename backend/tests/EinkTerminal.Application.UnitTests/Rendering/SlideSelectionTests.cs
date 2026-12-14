@@ -7,7 +7,8 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 public sealed class SlideSelectionTests
 {
     [Test]
-    public async Task Given_a_current_and_a_different_next_slide_when_selecting_then_both_are_returned()
+    [DisplayName("given a current and a different next slide when selecting then both are returned")]
+    public async Task GivenACurrentAndADifferentNextSlideWhenSelectingThenBothAreReturned()
     {
         var plan = SlidePlan.WithSlides(2);
         var current = ScheduleResolution.OnSlide(SlidePlan.BlockId(plan), SlidePlan.Slide(plan, 0), 60);
@@ -21,7 +22,8 @@ public sealed class SlideSelectionTests
     }
 
     [Test]
-    public async Task Given_the_same_slide_for_current_and_next_when_selecting_then_it_is_returned_once()
+    [DisplayName("given the same slide for current and next when selecting then it is returned once")]
+    public async Task GivenTheSameSlideForCurrentAndNextWhenSelectingThenItIsReturnedOnce()
     {
         var plan = SlidePlan.WithSlides(1);
         var slide = SlidePlan.Slide(plan, 0);
@@ -35,11 +37,12 @@ public sealed class SlideSelectionTests
     }
 
     [Test]
-    public async Task Given_a_current_slide_and_an_idle_next_when_selecting_then_only_the_current_slide_is_returned()
+    [DisplayName("given a current slide and an idle next when selecting then only the current slide is returned")]
+    public async Task GivenACurrentSlideAndAnIdleNextWhenSelectingThenOnlyTheCurrentSlideIsReturned()
     {
         var plan = SlidePlan.WithSlides(1);
         var current = ScheduleResolution.OnSlide(SlidePlan.BlockId(plan), SlidePlan.Slide(plan, 0), 60);
-        var next = ScheduleResolution.Idle(300);
+        var next = ScheduleResolution.NothingScheduled(300);
 
         var selected = SlideSelection.CurrentAndNext(current, next);
 
@@ -48,10 +51,11 @@ public sealed class SlideSelectionTests
     }
 
     [Test]
-    public async Task Given_an_idle_current_and_a_next_slide_when_selecting_then_the_next_slide_is_returned()
+    [DisplayName("given an idle current and a next slide when selecting then the next slide is returned")]
+    public async Task GivenAnIdleCurrentAndANextSlideWhenSelectingThenTheNextSlideIsReturned()
     {
         var plan = SlidePlan.WithSlides(1);
-        var current = ScheduleResolution.Idle(300);
+        var current = ScheduleResolution.NothingScheduled(300);
         var next = ScheduleResolution.OnSlide(SlidePlan.BlockId(plan), SlidePlan.Slide(plan, 0), 60);
 
         var selected = SlideSelection.CurrentAndNext(current, next);
@@ -61,10 +65,11 @@ public sealed class SlideSelectionTests
     }
 
     [Test]
-    public async Task Given_an_idle_current_and_next_when_selecting_then_nothing_is_returned()
+    [DisplayName("given an idle current and next when selecting then nothing is returned")]
+    public async Task GivenAnIdleCurrentAndNextWhenSelectingThenNothingIsReturned()
     {
-        var current = ScheduleResolution.Idle(300);
-        var next = ScheduleResolution.Idle(300);
+        var current = ScheduleResolution.NothingScheduled(300);
+        var next = ScheduleResolution.NothingScheduled(300);
 
         var selected = SlideSelection.CurrentAndNext(current, next);
 

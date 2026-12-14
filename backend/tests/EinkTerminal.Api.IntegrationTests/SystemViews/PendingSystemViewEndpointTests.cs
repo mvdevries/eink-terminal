@@ -6,7 +6,8 @@ namespace EinkTerminal.Api.IntegrationTests.SystemViews;
 public sealed class PendingSystemViewEndpointTests
 {
     [Test]
-    public async Task Given_a_public_base_url_when_requesting_the_pending_view_then_the_public_url_is_shown()
+    [DisplayName("given a public base url when requesting the pending view then the public url is shown")]
+    public async Task GivenAPublicBaseUrlWhenRequestingThePendingViewThenThePublicUrlIsShown()
     {
         var api = new PublicBaseUrlApi();
         await api.InitializeAsync();

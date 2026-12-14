@@ -12,7 +12,7 @@ public sealed class SystemViewRenderResolver(
 {
     private const int Width = SlideCompositionHtml.FullWidth;
     private const int Height = SlideCompositionHtml.FullHeight;
-    private const int TemplateVersion = 2;
+    private const int TemplateVersion = 3;
 
     public async Task<Result<Render>> ResolveAsync(SystemView view, CancellationToken cancellationToken)
     {

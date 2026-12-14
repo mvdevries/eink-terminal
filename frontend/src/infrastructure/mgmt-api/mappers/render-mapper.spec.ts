@@ -12,6 +12,8 @@ describe('render-mapper', () => {
           status: 'ok',
           durationMs: 120,
           createdAt: '2026-01-01T10:00:00Z',
+          contentHash: 'hash-1',
+          lastUsedAt: '2026-01-01T10:30:00Z',
         },
       ],
       nextCursor: 'cursor-2',
@@ -27,6 +29,8 @@ describe('render-mapper', () => {
         status: 'ok',
         durationMs: 120,
         createdAt: '2026-01-01T10:00:00Z',
+        contentHash: 'hash-1',
+        lastUsedAt: '2026-01-01T10:30:00Z',
       },
     ]);
   });

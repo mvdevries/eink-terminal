@@ -7,7 +7,8 @@ namespace EinkTerminal.DeviceSimulator.Tests.Endpoints;
 public sealed class SimulatorControlTests
 {
     [Test]
-    public async Task given_a_registered_device_when_forgetting_the_registration_then_the_api_key_is_gone()
+    [DisplayName("given a registered device when forgetting the registration then the api key is gone")]
+    public async Task GivenARegisteredDeviceWhenForgettingTheRegistrationThenTheApiKeyIsGone()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);
@@ -19,7 +20,8 @@ public sealed class SimulatorControlTests
     }
 
     [Test]
-    public async Task given_a_registered_device_when_the_mac_address_changes_then_the_registration_is_forgotten()
+    [DisplayName("given a registered device when the mac address changes then the registration is forgotten")]
+    public async Task GivenARegisteredDeviceWhenTheMacAddressChangesThenTheRegistrationIsForgotten()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);
@@ -32,7 +34,8 @@ public sealed class SimulatorControlTests
     }
 
     [Test]
-    public async Task given_a_registered_device_when_only_the_battery_changes_then_the_registration_is_kept()
+    [DisplayName("given a registered device when only the battery changes then the registration is kept")]
+    public async Task GivenARegisteredDeviceWhenOnlyTheBatteryChangesThenTheRegistrationIsKept()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);
@@ -46,7 +49,8 @@ public sealed class SimulatorControlTests
     }
 
     [Test]
-    public async Task given_a_setup_retry_interval_when_updating_then_it_is_stored()
+    [DisplayName("given a setup retry interval when updating then it is stored")]
+    public async Task GivenASetupRetryIntervalWhenUpdatingThenItIsStored()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);
@@ -58,7 +62,8 @@ public sealed class SimulatorControlTests
     }
 
     [Test]
-    public async Task given_invalid_settings_when_updating_then_errors_are_returned_and_nothing_changes()
+    [DisplayName("given invalid settings when updating then errors are returned and nothing changes")]
+    public async Task GivenInvalidSettingsWhenUpdatingThenErrorsAreReturnedAndNothingChanges()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);
@@ -75,7 +80,8 @@ public sealed class SimulatorControlTests
     }
 
     [Test]
-    public async Task given_a_registered_device_when_reading_the_status_then_the_access_token_is_masked()
+    [DisplayName("given a registered device when reading the status then the access token is masked")]
+    public async Task GivenARegisteredDeviceWhenReadingTheStatusThenTheAccessTokenIsMasked()
     {
         await using var scenario = new SimulatorScenario();
         var control = CreateControl(scenario);

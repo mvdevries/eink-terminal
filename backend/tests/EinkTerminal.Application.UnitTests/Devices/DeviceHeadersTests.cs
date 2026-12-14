@@ -5,12 +5,13 @@ namespace EinkTerminal.Application.UnitTests.Devices;
 public sealed class DeviceHeadersTests
 {
     [Test]
+    [DisplayName("given a firmware header in any casing when read then the value is found")]
     [Arguments("FW-Version")]
     [Arguments("FW_Version")]
     [Arguments("fw-version")]
     [Arguments("fw_version")]
     [Arguments("Fw_VERSION")]
-    public async Task Given_a_firmware_header_in_any_casing_when_read_then_the_value_is_found(string name)
+    public async Task GivenAFirmwareHeaderInAnyCasingWhenReadThenTheValueIsFound(string name)
     {
         var headers = DeviceHeaders.From([Header(name, "1.6.0")]);
 
@@ -18,11 +19,12 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [DisplayName("given an access token header in any casing when read then the token is found")]
     [Arguments("Access-Token")]
     [Arguments("Access_Token")]
     [Arguments("ACCESS-TOKEN")]
     [Arguments("access_token")]
-    public async Task Given_an_access_token_header_in_any_casing_when_read_then_the_token_is_found(string name)
+    public async Task GivenAnAccessTokenHeaderInAnyCasingWhenReadThenTheTokenIsFound(string name)
     {
         var headers = DeviceHeaders.From([Header(name, "token-123")]);
 
@@ -30,11 +32,12 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [DisplayName("given an update source header in any casing when read then the wake reason is found")]
     [Arguments("Update-Source")]
     [Arguments("Update_Source")]
     [Arguments("update-source")]
     [Arguments("UPDATE_SOURCE")]
-    public async Task Given_an_update_source_header_in_any_casing_when_read_then_the_wake_reason_is_found(string name)
+    public async Task GivenAnUpdateSourceHeaderInAnyCasingWhenReadThenTheWakeReasonIsFound(string name)
     {
         var headers = DeviceHeaders.From([Header(name, "EXT1")]);
 
@@ -42,10 +45,11 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [DisplayName("given an id header in any casing when read then the mac is found")]
     [Arguments("ID")]
     [Arguments("Id")]
     [Arguments("id")]
-    public async Task Given_an_id_header_in_any_casing_when_read_then_the_mac_is_found(string name)
+    public async Task GivenAnIdHeaderInAnyCasingWhenReadThenTheMacIsFound(string name)
     {
         var headers = DeviceHeaders.From([Header(name, "AA:BB:CC:00:11:22")]);
 
@@ -53,10 +57,11 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [DisplayName("given signature headers in any casing when read then all three are found")]
     [Arguments("X-Timestamp", "X-Nonce", "X-Signature")]
     [Arguments("X_Timestamp", "X_Nonce", "X_Signature")]
     [Arguments("x-timestamp", "x_nonce", "X-SIGNATURE")]
-    public async Task Given_signature_headers_in_any_casing_when_read_then_all_three_are_found(string timestamp, string nonce, string signature)
+    public async Task GivenSignatureHeadersInAnyCasingWhenReadThenAllThreeAreFound(string timestamp, string nonce, string signature)
     {
         var headers = DeviceHeaders.From([Header(timestamp, "1781785364"), Header(nonce, "n-1"), Header(signature, "abcd")]);
 
@@ -66,9 +71,10 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
+    [DisplayName("given a percent charged header in any casing when read then the value is found")]
     [Arguments("Percent-Charged")]
     [Arguments("PERCENT_CHARGED")]
-    public async Task Given_a_percent_charged_header_in_any_casing_when_read_then_the_value_is_found(string name)
+    public async Task GivenAPercentChargedHeaderInAnyCasingWhenReadThenTheValueIsFound(string name)
     {
         var headers = DeviceHeaders.From([Header(name, "87.5")]);
 
@@ -76,7 +82,8 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
-    public async Task Given_a_missing_or_blank_header_when_read_then_it_is_null()
+    [DisplayName("given a missing or blank header when read then it is null")]
+    public async Task GivenAMissingOrBlankHeaderWhenReadThenItIsNull()
     {
         var headers = DeviceHeaders.From([Header("Model", "   "), Header("RSSI", null)]);
 
@@ -86,7 +93,8 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
-    public async Task Given_both_header_spellings_when_read_then_the_first_one_wins()
+    [DisplayName("given both header spellings when read then the first one wins")]
+    public async Task GivenBothHeaderSpellingsWhenReadThenTheFirstOneWins()
     {
         var headers = DeviceHeaders.From([Header("FW-Version", "1.0.0"), Header("FW_Version", "2.0.0")]);
 
@@ -94,7 +102,8 @@ public sealed class DeviceHeadersTests
     }
 
     [Test]
-    public async Task Given_a_header_with_padding_when_read_then_the_value_is_trimmed()
+    [DisplayName("given a header with padding when read then the value is trimmed")]
+    public async Task GivenAHeaderWithPaddingWhenReadThenTheValueIsTrimmed()
     {
         var headers = DeviceHeaders.From([Header("Model", "  og ")]);
 

@@ -19,7 +19,8 @@ public sealed class SelectiveDithererTests
     }
 
     [Test]
-    public async Task Given_no_mask_when_quantizing_then_every_pixel_takes_the_nearest_level()
+    [DisplayName("given no mask when quantizing then every pixel takes the nearest level")]
+    public async Task GivenNoMaskWhenQuantizingThenEveryPixelTakesTheNearestLevel()
     {
         var image = FlatGray(8, 8, 120);
 
@@ -29,7 +30,8 @@ public sealed class SelectiveDithererTests
     }
 
     [Test]
-    public async Task Given_a_masked_flat_gray_when_quantizing_then_the_masked_area_gets_a_dither_pattern()
+    [DisplayName("given a masked flat gray when quantizing then the masked area gets a dither pattern")]
+    public async Task GivenAMaskedFlatGrayWhenQuantizingThenTheMaskedAreaGetsADitherPattern()
     {
         var image = FlatGray(8, 8, 120);
 
@@ -40,7 +42,8 @@ public sealed class SelectiveDithererTests
     }
 
     [Test]
-    public async Task Given_a_masked_flat_gray_when_quantizing_then_the_unmasked_area_stays_flat()
+    [DisplayName("given a masked flat gray when quantizing then the unmasked area stays flat")]
+    public async Task GivenAMaskedFlatGrayWhenQuantizingThenTheUnmaskedAreaStaysFlat()
     {
         var image = FlatGray(8, 8, 120);
 
@@ -51,7 +54,8 @@ public sealed class SelectiveDithererTests
     }
 
     [Test]
-    public async Task Given_a_mask_of_another_size_when_quantizing_then_it_is_ignored()
+    [DisplayName("given a mask of another size when quantizing then it is ignored")]
+    public async Task GivenAMaskOfAnotherSizeWhenQuantizingThenItIsIgnored()
     {
         var image = FlatGray(8, 8, 120);
 
@@ -61,7 +65,8 @@ public sealed class SelectiveDithererTests
     }
 
     [Test]
-    public async Task Given_an_isolated_capture_when_building_a_mask_then_only_painted_pixels_are_dithered()
+    [DisplayName("given an isolated capture when building a mask then only painted pixels are dithered")]
+    public async Task GivenAnIsolatedCaptureWhenBuildingAMaskThenOnlyPaintedPixelsAreDithered()
     {
         var isolated = new GrayscaleImage(3, 1, new byte[] { 255, 0, 200 });
 

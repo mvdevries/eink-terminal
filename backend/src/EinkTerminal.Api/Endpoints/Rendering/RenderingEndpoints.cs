@@ -80,7 +80,16 @@ public sealed class RenderingEndpoints : IEndpoint
             : Enum.TryParse<RenderStatus>(status, ignoreCase: true, out var parsed) ? parsed : null;
 
     private static RenderSummaryResponse ToSummary(Render render) =>
-        new(render.Id.Value, render.ViewId?.Value, null, null, render.Status, render.DurationMs, render.CreatedAt);
+        new(
+            render.Id.Value,
+            render.ViewId?.Value,
+            null,
+            null,
+            render.Status,
+            render.DurationMs,
+            render.CreatedAt,
+            render.ContentHash,
+            render.ModifiedAt > render.CreatedAt ? render.ModifiedAt : render.CreatedAt);
 
     private static RenderResponse ToResponse(RenderDetail detail)
     {

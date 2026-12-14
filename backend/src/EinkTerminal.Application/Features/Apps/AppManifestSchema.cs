@@ -82,6 +82,29 @@ public static class AppManifestSchema
             .ToList();
     }
 
+    public static string? ReadViewPreview(JsonElement manifest, string viewKey)
+    {
+        if (!manifest.TryGetProperty("views", out var views) || views.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        return views.EnumerateArray()
+            .Where(view => view.ValueKind == JsonValueKind.Object && HasKey(view, viewKey))
+            .Select(PreviewOf)
+            .FirstOrDefault(preview => preview is not null);
+    }
+
+    private static bool HasKey(JsonElement view, string viewKey) =>
+        view.TryGetProperty("key", out var key)
+        && key.ValueKind == JsonValueKind.String
+        && string.Equals(key.GetString(), viewKey, StringComparison.Ordinal);
+
+    private static string? PreviewOf(JsonElement view) =>
+        view.TryGetProperty("preview", out var preview) && preview.ValueKind == JsonValueKind.String
+            ? preview.GetString()
+            : null;
+
     public static string? ReadDataEntry(JsonElement manifest)
     {
         if (manifest.TryGetProperty("data", out var data)

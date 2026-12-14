@@ -1,7 +1,7 @@
+using System.Globalization;
 using System.Text;
-using EinkTerminal.Application.Features.Platform;
 using EinkTerminal.Application.Options;
-using EinkTerminal.Domain.Platform;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace EinkTerminal.Api.Endpoints.Internal;
@@ -11,42 +11,32 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
     public void Configure(IEndpointRouteBuilder app)
     {
         var group = app.MapInternal();
-        group.MapGet("render/system/{name}", GetSystemViewAsync);
+        group.MapGet("render/system/{name}", GetSystemView);
     }
 
-    private static async Task<IResult> GetSystemViewAsync(
+    private static IResult GetSystemView(
         string name,
         string? reason,
-        string? message,
-        SystemSettingsProvider settings,
-        IOptions<EinkTerminalOptions> options,
-        CancellationToken cancellationToken)
+        [FromQuery(Name = "from")] string? fromTime,
+        string? until,
+        string? now,
+        string? night,
+        string? next,
+        string? apps,
+        IOptions<EinkTerminalOptions> options)
     {
-        switch (name)
+        return name switch
         {
-            case "idle":
-                return Html(SystemViewRenderer.Idle(await IdleMessageAsync(message, settings, cancellationToken)));
-            case "pending":
-                return Html(SystemViewRenderer.Pending(options.Value.EffectivePublicBaseUrl));
-            case "error":
-                return Html(SystemViewRenderer.Error(reason));
-            default:
-                return Results.NotFound();
-        }
+            "pending" => Html(SystemViewRenderer.Pending(options.Value.EffectivePublicBaseUrl)),
+            "error" => Html(SystemViewRenderer.Error(reason)),
+            "sleeping" => Html(SystemViewRenderer.Sleeping(fromTime, until, now, night, next)),
+            "nothing-scheduled" => Html(SystemViewRenderer.NothingScheduled(ParseAppCount(apps))),
+            _ => Results.NotFound()
+        };
     }
 
-    private static async Task<string> IdleMessageAsync(string? message, SystemSettingsProvider settings, CancellationToken cancellationToken)
-    {
-        if (!string.IsNullOrWhiteSpace(message))
-        {
-            return message;
-        }
-
-        var current = await settings.GetAsync(cancellationToken);
-        return string.IsNullOrWhiteSpace(current?.IdleMessage)
-            ? SystemSettings.DefaultIdleMessage
-            : current!.IdleMessage;
-    }
+    private static int ParseAppCount(string? apps) =>
+        int.TryParse(apps, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : 0;
 
     private static IResult Html(string content) => Results.Content(content, "text/html", Encoding.UTF8);
 }

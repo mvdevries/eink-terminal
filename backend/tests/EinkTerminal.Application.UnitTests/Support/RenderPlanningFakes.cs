@@ -11,14 +11,20 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
     public Uri ForSlide(SlideId slideId) =>
         new(BaseUri, $"internal/render/slides/{slideId.Value}");
 
-    public Uri ForSystemIdle(string message) =>
-        new(BaseUri, $"internal/render/system/idle?message={Uri.EscapeDataString(message)}");
-
     public Uri ForSystemPending() =>
         new(BaseUri, "internal/render/system/pending");
 
     public Uri ForSystemError(string reason) =>
         new(BaseUri, $"internal/render/system/error?reason={Uri.EscapeDataString(reason)}");
+
+    public Uri ForSystemSleeping(SleepingScreen screen) =>
+        new(BaseUri, $"internal/render/system/sleeping?from={screen.From:HH\\:mm}&until={screen.Until:HH\\:mm}&now={screen.Now:HH\\:mm}&night={screen.Night}&next={Uri.EscapeDataString(screen.NextSlideName ?? string.Empty)}");
+
+    public Uri ForSystemNothingScheduled(int appCount) =>
+        new(BaseUri, $"internal/render/system/nothing-scheduled?apps={appCount}");
+
+    public Uri ForStateView(ViewId viewId, DeviceScreenState state) =>
+        new(BaseUri, $"internal/render/views/{viewId.Value}?state={Uri.EscapeDataString(state.ToJson())}");
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(BaseUri, $"internal/apps/{slug}/{entry}?slide={slideId.Value}&position={position}");
@@ -26,8 +32,10 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
     public Uri ForView(ViewId viewId) =>
         new(BaseUri, $"internal/render/views/{viewId.Value}");
 
-    public Uri ForStandaloneAppView(string slug, string entry, ViewId viewId) =>
-        new(BaseUri, $"internal/apps/{slug}/{entry}?view={viewId.Value}");
+    public Uri ForStandaloneAppView(string slug, string entry, ViewId viewId, DeviceScreenState? state = null) =>
+        new(BaseUri, state is null
+            ? $"internal/apps/{slug}/{entry}?view={viewId.Value}"
+            : $"internal/apps/{slug}/{entry}?view={viewId.Value}&state={Uri.EscapeDataString(state.ToJson())}");
 }
 
 public static class SlidePlan

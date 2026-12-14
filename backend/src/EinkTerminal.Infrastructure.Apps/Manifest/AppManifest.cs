@@ -30,6 +30,8 @@ public sealed record ManifestView
     public string? Template { get; init; }
 
     public string? Entry { get; init; }
+
+    public string? Preview { get; init; }
 }
 
 public sealed record ManifestField

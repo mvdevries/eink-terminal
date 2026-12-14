@@ -13,6 +13,8 @@ function toRenderSummary(response: RenderSummaryResponse): RenderSummary {
     status: response.status,
     durationMs: response.durationMs,
     createdAt: response.createdAt,
+    contentHash: response.contentHash,
+    lastUsedAt: response.lastUsedAt,
   };
 }
 

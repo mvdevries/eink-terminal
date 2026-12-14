@@ -20,7 +20,13 @@ export function toAppSummary(response: AppSummaryResponse): AppSummary {
 }
 
 function toView(response: ViewResponse): View {
-  return { id: response.id, key: response.key, name: response.name, template: response.template };
+  return {
+    id: response.id,
+    key: response.key,
+    name: response.name,
+    template: response.template,
+    hasPreview: response.hasPreview,
+  };
 }
 
 function toSettingField(response: SettingFieldResponse): SettingField {

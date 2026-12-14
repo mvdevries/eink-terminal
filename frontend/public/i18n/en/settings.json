@@ -3,22 +3,27 @@
     "eyebrow": "Server",
     "title": "Settings",
     "save": "Save changes",
-    "account": "Account",
-    "changePassword": "Change password",
     "refreshSection": "Refresh",
     "storageSection": "Storage",
     "displaySection": "Display",
     "serverSection": "Server",
     "refreshMin": "Minimum refresh (seconds)",
     "refreshMax": "Maximum refresh (seconds)",
-    "retention": "Keep renders (days)",
-    "idleMessage": "Idle message",
+    "retention": "Keep renders (hours)",
     "timeZone": "Time zone",
+    "sleepScreen": "Sleep screen",
+    "nothingScheduledScreen": "Nothing scheduled screen",
+    "screenDefault": "Default screen",
+    "screenApp": "App",
+    "screenAppName": "App",
+    "screenViewName": "View",
+    "screenChoose": "Choose…",
     "baseUrl": "Public base URL",
     "refreshMinHelp": "The device never polls faster than this.",
     "refreshMaxHelp": "The device polls at least this often, also when the schedule has gaps.",
-    "retentionHelp": "Older renders are removed automatically.",
-    "idleMessageHelp": "Shown on the idle screen when the schedule has a gap.",
+    "retentionHelp": "Renders older than this many hours are removed automatically.",
+    "sleepScreenHelp": "Shown while no block is active and a later block is still planned.",
+    "nothingScheduledScreenHelp": "Shown when no block is planned at all.",
     "timeZoneHelp": "Block times follow this time zone.",
     "baseUrlHelp": "Set through the server configuration.",
     "loading": "Loading settings",
@@ -29,10 +34,9 @@
     "refreshMinRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
     "refreshMaxRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
     "refreshOrder": "The maximum must be at least the minimum.",
-    "retentionRange": "Enter a whole number of days between {{retentionMin}} and {{retentionMax}}.",
-    "idleMessageRequired": "Enter an idle message.",
-    "idleMessageLength": "Use at most {{idleMax}} characters.",
-    "timeZoneRequired": "Choose a time zone."
+    "retentionRange": "Enter a whole number of hours between {{retentionMin}} and {{retentionMax}}.",
+    "timeZoneRequired": "Choose a time zone.",
+    "screenViewRequired": "Choose a view."
   },
   "toasts": {
     "saved": "Settings saved"
@@ -40,7 +44,13 @@
   "errors": {
     "refreshInvalid": "The refresh times are not valid.",
     "retentionInvalid": "The retention period is not valid.",
-    "idleMessageInvalid": "The idle screen text is not valid.",
-    "timeZoneInvalid": "That time zone is unknown."
+    "timeZoneInvalid": "That time zone is unknown.",
+    "viewNotFound": "The chosen view no longer exists."
+  },
+  "profile": {
+    "title": "Profile",
+    "name": "Your name",
+    "save": "Save name",
+    "saved": "Name saved"
   }
 }

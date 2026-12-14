@@ -28,4 +28,5 @@ public sealed record CurrentDisplayResponse(
     string? Filename,
     DateTimeOffset? RenderedAt,
     int RefreshRateSeconds,
-    string Kind);
+    string Kind,
+    DateTimeOffset? SleepUntil);

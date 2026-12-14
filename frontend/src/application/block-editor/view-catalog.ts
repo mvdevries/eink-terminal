@@ -15,6 +15,7 @@ export interface ViewOption {
   readonly appSlug: string;
   readonly settingsSchema: readonly SettingField[];
   readonly appSettings?: JsonValue | null;
+  readonly hasPreview?: boolean;
 }
 
 function isRecord(value: JsonValue | null | undefined): value is Readonly<Record<string, JsonValue>> {
@@ -70,6 +71,7 @@ export class ViewCatalog {
             appSlug: app.value.slug,
             settingsSchema: app.value.settingsSchema,
             appSettings: app.value.settings,
+            hasPreview: view.hasPreview === true,
           }))
         : [],
     );

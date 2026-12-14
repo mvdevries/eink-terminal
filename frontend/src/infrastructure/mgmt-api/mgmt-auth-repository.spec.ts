@@ -29,13 +29,13 @@ describe('MgmtAuthRepository', () => {
     const pending = repository.getStatus();
     http
       .expectOne('/mgmt/auth/status')
-      .flush({ setupRequired: false, authenticated: true, username: 'admin' });
+      .flush({ setupRequired: false, authenticated: true, username: 'admin', name: 'admin' });
 
     const result = await pending;
 
     expect(result).toEqual({
       ok: true,
-      value: { setupRequired: false, authenticated: true, username: 'admin' },
+      value: { setupRequired: false, authenticated: true, username: 'admin', name: 'admin' },
     });
   });
 
@@ -62,13 +62,21 @@ describe('MgmtAuthRepository', () => {
   });
 
   it('given credentials when setting up then they are posted to setup', async () => {
-    const pending = repository.setUp({ username: 'admin', password: 'sample-password' });
+    const pending = repository.setUp({
+      username: 'admin',
+      password: 'sample-password',
+      name: 'Sample Owner',
+    });
     const request = http.expectOne('/mgmt/auth/setup');
     request.flush(null);
 
     await pending;
 
-    expect(request.request.body).toEqual({ username: 'admin', password: 'sample-password' });
+    expect(request.request.body).toEqual({
+      username: 'admin',
+      password: 'sample-password',
+      name: 'Sample Owner',
+    });
   });
 
   it('given a session when signing out then logout is posted', async () => {

@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { BlockEditorFeature } from '../../../application/block-editor/block-editor.feature';
 import { ViewCatalog } from '../../../application/block-editor/view-catalog';
+import { ViewPreviews } from '../../../application/block-editor/view-previews';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
 import {
   BlockValidation,
@@ -69,6 +70,7 @@ export class BlockEditorComponent {
   private readonly schedule = inject(ScheduleFeature);
   private readonly localized = inject(LocalizedText);
   private readonly catalog = inject(ViewCatalog);
+  private readonly previews = inject(ViewPreviews);
   private readonly router = inject(Router);
   private initializedFor: string | undefined;
 
@@ -105,7 +107,11 @@ export class BlockEditorComponent {
   );
   protected readonly slideRows = computed(() => {
     const options = this.catalog.options();
-    return buildSlideRows(this.block(), options.status === 'loaded' ? options.value : []);
+    return buildSlideRows(
+      this.block(),
+      options.status === 'loaded' ? options.value : [],
+      this.previews.byViewId(),
+    );
   });
   protected readonly toneOfSlide = toneOfSlide;
   protected readonly strip = computed(() => {
@@ -122,6 +128,12 @@ export class BlockEditorComponent {
   });
 
   constructor() {
+    effect(() => {
+      const options = this.catalog.options();
+      if (options.status === 'loaded') {
+        void this.previews.load(options.value);
+      }
+    });
     effect(() => {
       const blockId = this.blockId();
       const dayPlanId = this.dayPlanId();

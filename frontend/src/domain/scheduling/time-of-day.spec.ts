@@ -1,5 +1,4 @@
 import {
-  blockLengthInMinutes,
   endMinutesAfterMidnight,
   formatBlockEnd,
   formatBlockRange,
@@ -53,26 +52,6 @@ describe('formatTimeOfDay', () => {
   });
 });
 
-describe('blockLengthInMinutes', () => {
-  it('given a block within one day when measuring then the difference is returned', () => {
-    const length = blockLengthInMinutes('06:00:00', '09:30:00');
-
-    expect(length).toBe(210);
-  });
-
-  it('given a block past midnight when measuring then the length continues into the next day', () => {
-    const length = blockLengthInMinutes('22:00', '06:00');
-
-    expect(length).toBe(480);
-  });
-
-  it('given an invalid time when measuring then nothing is returned', () => {
-    const length = blockLengthInMinutes('22:00', 'later');
-
-    expect(length).toBeUndefined();
-  });
-});
-
 describe('endMinutesAfterMidnight', () => {
   it('given midnight as an end when reading it then it is the end of the day', () => {
     const minutes = endMinutesAfterMidnight('00:00:00');
@@ -88,10 +67,10 @@ describe('endMinutesAfterMidnight', () => {
 });
 
 describe('formatBlockEnd', () => {
-  it('given midnight as an end when formatting it then it shows 24:00', () => {
+  it('given midnight as an end when formatting it then it shows 00:00 as set', () => {
     const label = formatBlockEnd('00:00:00');
 
-    expect(label).toBe('24:00');
+    expect(label).toBe('00:00');
   });
 
   it('given a regular end with seconds when formatting it then hours and minutes show', () => {
@@ -102,9 +81,9 @@ describe('formatBlockEnd', () => {
 });
 
 describe('formatBlockRange', () => {
-  it('given a block until midnight when formatting the range then it ends at 24:00', () => {
+  it('given a block until midnight when formatting the range then it ends at 00:00', () => {
     const label = formatBlockRange('18:00:00', '00:00:00');
 
-    expect(label).toBe('18:00–24:00');
+    expect(label).toBe('18:00–00:00');
   });
 });

@@ -1,13 +1,13 @@
 {
   "slug": "woonwerk",
   "name": "WoonWerk",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "views": [
     {
       "key": "full",
       "name": "Reistijd",
       "template": "full",
-      "entry": "views/full.html"
+      "entry": "views/full.html", "preview": "preview.png"
     }
   ],
   "settings": [
@@ -63,6 +63,7 @@
     ]
   },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/fonts/InterVariable.woff2",

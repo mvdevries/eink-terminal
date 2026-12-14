@@ -47,7 +47,8 @@ export function aDisplay(overrides: Partial<CurrentDisplay> = {}): CurrentDispla
     filename: 'render-1.png',
     renderedAt: '2026-01-01T11:55:00.000Z',
     refreshRateSeconds: 600,
-    kind: 'render',
+    kind: 'content',
+    sleepUntil: null,
     ...overrides,
   };
 }
@@ -129,9 +130,10 @@ export class FakeSettingsRepository extends SettingsRepository {
       success({
         refreshMinSeconds: 60,
         refreshMaxSeconds: 3600,
-        retentionDays: 30,
-        idleMessage: 'idle',
+        retentionHours: 1,
         timeZone: 'UTC',
+        sleepScreenViewId: null,
+        nothingScheduledScreenViewId: null,
         baseUrl: this.baseUrl,
       }),
     );

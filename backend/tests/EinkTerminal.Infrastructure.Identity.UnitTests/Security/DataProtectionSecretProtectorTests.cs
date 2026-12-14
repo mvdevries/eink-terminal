@@ -9,7 +9,8 @@ public sealed class DataProtectionSecretProtectorTests
         new(DataProtectionProvider.Create("EinkTerminalTests"));
 
     [Test]
-    public async Task given_a_secret_when_protecting_then_the_ciphertext_differs_from_the_plaintext()
+    [DisplayName("given a secret when protecting then the ciphertext differs from the plaintext")]
+    public async Task GivenASecretWhenProtectingThenTheCiphertextDiffersFromThePlaintext()
     {
         var cipher = _protector.Protect("super-secret-api-key");
 
@@ -17,7 +18,8 @@ public sealed class DataProtectionSecretProtectorTests
     }
 
     [Test]
-    public async Task given_a_protected_secret_when_unprotecting_then_the_original_is_returned()
+    [DisplayName("given a protected secret when unprotecting then the original is returned")]
+    public async Task GivenAProtectedSecretWhenUnprotectingThenTheOriginalIsReturned()
     {
         var cipher = _protector.Protect("super-secret-api-key");
 

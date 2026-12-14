@@ -3,6 +3,7 @@
 
 import { Template } from '../models/template';
 export interface ViewResponse {
+  hasPreview: boolean;
   id: string;
   key: string;
   name: string;

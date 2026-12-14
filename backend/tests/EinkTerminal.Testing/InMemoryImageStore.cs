@@ -18,6 +18,8 @@ public sealed class InMemoryImageStore : IImageStore
     public Task<Stream?> OpenReadAsync(string path, CancellationToken cancellationToken) =>
         Task.FromResult<Stream?>(_images.TryGetValue(path, out var bytes) ? new MemoryStream(bytes) : null);
 
+    public void Clear() => _images.Clear();
+
     public Task DeleteAsync(string path, CancellationToken cancellationToken)
     {
         _images.TryRemove(path, out _);

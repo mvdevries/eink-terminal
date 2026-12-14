@@ -11,7 +11,8 @@ public sealed class AppSecretValuesTests
     ];
 
     [Test]
-    public async Task given_a_dictionary_secret_when_prepared_for_the_script_then_it_becomes_an_object()
+    [DisplayName("given a dictionary secret when prepared for the script then it becomes an object")]
+    public async Task GivenADictionarySecretWhenPreparedForTheScriptThenItBecomesAnObject()
     {
         var secrets = new Dictionary<string, string>
         {
@@ -27,7 +28,8 @@ public sealed class AppSecretValuesTests
     }
 
     [Test]
-    public async Task given_a_broken_dictionary_secret_when_prepared_for_the_script_then_it_becomes_an_empty_object()
+    [DisplayName("given a broken dictionary secret when prepared for the script then it becomes an empty object")]
+    public async Task GivenABrokenDictionarySecretWhenPreparedForTheScriptThenItBecomesAnEmptyObject()
     {
         var secrets = new Dictionary<string, string> { ["feeds"] = "not json" };
 
@@ -37,7 +39,8 @@ public sealed class AppSecretValuesTests
     }
 
     [Test]
-    public async Task given_secrets_outside_the_schema_when_revealed_then_only_schema_secrets_are_returned()
+    [DisplayName("given secrets outside the schema when revealed then only schema secrets are returned")]
+    public async Task GivenSecretsOutsideTheSchemaWhenRevealedThenOnlySchemaSecretsAreReturned()
     {
         var secrets = new Dictionary<string, string> { ["token"] = "generic-token", ["legacy"] = "old" };
 

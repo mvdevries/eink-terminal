@@ -3,6 +3,7 @@
 
 export interface AuthStatusResponse {
   authenticated: boolean;
+  name: (string | null);
   setupRequired: boolean;
   username: (string | null);
 }

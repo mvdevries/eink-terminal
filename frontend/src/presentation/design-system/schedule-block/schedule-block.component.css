@@ -9,36 +9,24 @@
   align-items: flex-start;
   inline-size: 100%;
   block-size: 100%;
-  min-block-size: var(--control-height-card);
+  min-block-size: var(--schedule-block-min-size, var(--control-height-card));
   overflow: hidden;
   padding: var(--space-1) var(--space-2);
-  border: var(--border);
-  background: var(--c-surface);
-  color: var(--c-text);
+  border: var(--block-border, var(--border));
+  background: var(--block-fill, var(--c-surface));
+  color: var(--block-text, var(--c-text));
   text-align: start;
   cursor: pointer;
 }
 
 .block:hover:not([data-selected]) {
-  background: var(--c-hover-surface);
-}
-
-.block[data-fill='morning'] {
-  background: var(--c-primary);
-  color: var(--c-on-primary);
-}
-
-.block[data-fill='morning']:hover:not([data-selected]) {
-  background: var(--c-hover-primary);
-}
-
-.block[data-fill='evening'] {
-  background: var(--hatch), var(--c-page);
+  box-shadow: inset 0 0 0 var(--space-hair) var(--block-text, var(--c-text));
 }
 
 .block[data-fill='night'] {
   border: var(--border-dashed);
   background: var(--c-night);
+  color: var(--c-text);
 }
 
 .label {
@@ -54,14 +42,14 @@
   line-height: var(--lh-micro);
 }
 
-.block[data-fill='focus'] .summary,
-.block[data-fill='night'] .summary {
-  color: var(--c-text-muted);
+.label,
+.summary {
+  padding-inline: var(--space-hair);
+  background: var(--block-label, transparent);
 }
 
-.block[data-fill='evening'] :is(.label, .summary) {
-  padding-inline: var(--space-hair);
-  background: var(--c-page);
+.block[data-fill='night'] .summary {
+  color: var(--c-text-muted);
 }
 
 .block[data-selected] {

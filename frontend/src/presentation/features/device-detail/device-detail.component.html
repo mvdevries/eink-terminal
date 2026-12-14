@@ -43,6 +43,13 @@
             [imageUrl]="previewUrl()"
             [alt]="t('devices.detail.previewAlt', { name: title() })"
           />
+          @if (state(); as current) {
+            <p class="state">
+              <eink-pill [variant]="current.tone">{{
+                t(current.text.key, current.text.parameters)
+              }}</eink-pill>
+            </p>
+          }
         </eink-section>
 
         <dl class="stats">

@@ -5,7 +5,8 @@ namespace EinkTerminal.Application.UnitTests.Identity;
 public sealed class PasswordPolicyTests
 {
     [Test]
-    public async Task Given_a_password_of_seven_characters_when_checked_then_it_is_rejected()
+    [DisplayName("given a password of seven characters when checked then it is rejected")]
+    public async Task GivenAPasswordOfSevenCharactersWhenCheckedThenItIsRejected()
     {
         var acceptable = PasswordPolicy.IsAcceptable(new string('a', 7));
 
@@ -13,7 +14,8 @@ public sealed class PasswordPolicyTests
     }
 
     [Test]
-    public async Task Given_a_password_of_eight_characters_when_checked_then_it_is_accepted()
+    [DisplayName("given a password of eight characters when checked then it is accepted")]
+    public async Task GivenAPasswordOfEightCharactersWhenCheckedThenItIsAccepted()
     {
         var acceptable = PasswordPolicy.IsAcceptable(new string('a', 8));
 
@@ -21,7 +23,8 @@ public sealed class PasswordPolicyTests
     }
 
     [Test]
-    public async Task Given_no_password_when_checked_then_it_is_rejected()
+    [DisplayName("given no password when checked then it is rejected")]
+    public async Task GivenNoPasswordWhenCheckedThenItIsRejected()
     {
         var acceptable = PasswordPolicy.IsAcceptable(null);
 

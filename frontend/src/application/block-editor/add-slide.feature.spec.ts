@@ -3,7 +3,7 @@ import { ScheduleRepository } from '../../domain/repositories/schedule-repositor
 import { FakeScheduleRepository, aBlock, aDayPlan } from '../schedule/scheduling-test-support';
 import { createTestDoubles, provideTestDoubles } from '../../testing/testing.providers';
 import { ToastsFeature } from '../toasts/toasts.feature';
-import { AddSlideFeature, SlideDraft, settingsOf, slideInputOf, viewsForLayout } from './add-slide.feature';
+import { AddSlideFeature, SlideDraft, settingsOf, slideInputOf } from './add-slide.feature';
 import { ViewOption } from './view-catalog';
 
 function option(viewId: string, template: 'full' | 'half'): ViewOption {
@@ -40,20 +40,6 @@ function option(viewId: string, template: 'full' | 'half'): ViewOption {
 }
 
 const OPTIONS = [option('full-view', 'full'), option('half-a', 'half'), option('half-b', 'half')];
-
-describe('viewsForLayout', () => {
-  it('given a full layout when filtering then only full views remain', () => {
-    const views = viewsForLayout(OPTIONS, 'full');
-
-    expect(views.map((view) => view.viewId)).toEqual(['full-view']);
-  });
-
-  it('given a split layout when filtering then only half views remain', () => {
-    const views = viewsForLayout(OPTIONS, 'split');
-
-    expect(views.map((view) => view.viewId)).toEqual(['half-a', 'half-b']);
-  });
-});
 
 describe('settingsOf', () => {
   it('given no filled values when converting then no settings are sent', () => {

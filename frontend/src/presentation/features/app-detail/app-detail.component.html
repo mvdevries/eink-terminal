@@ -53,7 +53,12 @@
               } @else {
                 <ul class="plain-list">
                   @for (view of app.views; track view.id) {
-                    <li class="list-row">
+                    <li class="list-row view-row">
+                      <eink-device-preview
+                        class="view-preview"
+                        [imageUrl]="previews.byViewId().get(view.id)"
+                        [alt]="t('apps.detail.previewAlt', { name: view.name })"
+                      />
                       <span class="strong">{{ view.name }}</span>
                       <span class="mono muted">{{ view.key }}</span>
                       <eink-pill>{{ t('common.layout.' + view.template) }}</eink-pill>

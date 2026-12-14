@@ -114,3 +114,7 @@
   background: transparent;
   color: var(--c-text);
 }
+
+.state {
+  margin: var(--space-3) 0 0;
+}

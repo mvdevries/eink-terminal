@@ -10,7 +10,7 @@
     "screenSpec": "800×480 · 2-bit",
     "previewAlt": "Huidig scherm van {{name}}",
     "battery": "Batterij",
-    "nextRefresh": "Volgende verversing",
+    "refresh": "Ververst",
     "lastSeen": "Laatst gezien",
     "editSchedule": "Schema bewerken",
     "empty": {
@@ -34,8 +34,6 @@
     "firmware": "Firmware",
     "refreshRate": "Verversingsinterval",
     "lastSeen": "Laatst gezien",
-    "sleepUntil": "Slaapt tot",
-    "notSleeping": "Slaapt niet",
     "behaviour": "Gedrag",
     "name": "Naam",
     "nameHelp": "Zichtbaar in het overzicht en in de apparatenlijst",
@@ -161,8 +159,8 @@
     "hoursAgo": "{{count}} u geleden",
     "daysAgo": "{{count}} d geleden",
     "due": "nu",
-    "inMinutes": "over {{count}} min",
-    "inHours": "over {{count}} u",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} u",
     "unknown": "onbekend"
   },
   "value": {
@@ -178,5 +176,12 @@
     "tooManyPending": "Er wachten te veel nieuwe apparaten op koppeling. Koppel of verwijder er eerst een paar.",
     "nameRequired": "Vul een naam in voor het apparaat.",
     "nameTooLong": "De naam van het apparaat is te lang."
+  },
+  "state": {
+    "pending": "Wacht op koppeling",
+    "error": "Er ging iets mis",
+    "nothingScheduled": "Niets ingepland",
+    "sleeping": "Slaapt",
+    "sleepingUntil": "Slaapt tot {{time}}"
   }
 }

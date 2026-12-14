@@ -11,7 +11,8 @@ public sealed class ViewCompositionFactoryTests
     private static readonly Uri ViewUrl = new("http://localhost/internal/render/views/1");
 
     [Test]
-    public async Task given_a_full_view_when_building_its_target_then_it_renders_full_screen_without_a_slide_placement()
+    [DisplayName("given a full view when building its target then it renders full screen without a slide placement")]
+    public async Task GivenAFullViewWhenBuildingItsTargetThenItRendersFullScreenWithoutASlidePlacement()
     {
         var standalone = StandaloneViews.Full();
 
@@ -26,7 +27,8 @@ public sealed class ViewCompositionFactoryTests
     }
 
     [Test]
-    public async Task given_a_full_view_when_building_its_target_then_the_key_matches_a_full_slide_placement_with_the_same_settings_and_data()
+    [DisplayName("given a full view when building its target then the key matches a full slide placement with the same settings and data")]
+    public async Task GivenAFullViewWhenBuildingItsTargetThenTheKeyMatchesAFullSlidePlacementWithTheSameSettingsAndData()
     {
         var standalone = StandaloneViews.Full();
         var hash = SlideCompositionFactory.SettingsAndDataHash(standalone.View.EffectiveSettings, standalone.Data);
@@ -37,7 +39,8 @@ public sealed class ViewCompositionFactoryTests
     }
 
     [Test]
-    public async Task given_the_same_view_with_other_data_when_building_its_target_then_the_key_differs()
+    [DisplayName("given the same view with other data when building its target then the key differs")]
+    public async Task GivenTheSameViewWithOtherDataWhenBuildingItsTargetThenTheKeyDiffers()
     {
         var standalone = StandaloneViews.Full();
 
@@ -48,7 +51,8 @@ public sealed class ViewCompositionFactoryTests
     }
 
     [Test]
-    public async Task given_a_half_view_when_building_its_target_then_it_renders_as_a_single_left_pane_on_a_full_screen()
+    [DisplayName("given a half view when building its target then it renders as a single left pane on a full screen")]
+    public async Task GivenAHalfViewWhenBuildingItsTargetThenItRendersAsASingleLeftPaneOnAFullScreen()
     {
         var standalone = StandaloneViews.Half();
         var full = StandaloneViews.Create(Template.Full, "agenda", "{}");
@@ -62,7 +66,8 @@ public sealed class ViewCompositionFactoryTests
     }
 
     [Test]
-    public async Task given_a_full_view_when_composing_then_it_has_one_full_pane_with_the_settings_and_data()
+    [DisplayName("given a full view when composing then it has one full pane with the settings and data")]
+    public async Task GivenAFullViewWhenComposingThenItHasOneFullPaneWithTheSettingsAndData()
     {
         var standalone = StandaloneViews.Full();
 
@@ -76,7 +81,8 @@ public sealed class ViewCompositionFactoryTests
     }
 
     [Test]
-    public async Task given_a_half_view_when_composing_then_it_has_one_left_pane_in_a_split_layout()
+    [DisplayName("given a half view when composing then it has one left pane in a split layout")]
+    public async Task GivenAHalfViewWhenComposingThenItHasOneLeftPaneInASplitLayout()
     {
         var standalone = StandaloneViews.Half();
 
@@ -85,5 +91,41 @@ public sealed class ViewCompositionFactoryTests
         await Assert.That(model.Layout).IsEqualTo(Layout.Split);
         await Assert.That(model.Views.Count).IsEqualTo(1);
         await Assert.That(model.Views[0].Position).IsEqualTo(ViewPosition.Left);
+    }
+
+    [Test]
+    [DisplayName("given the same view and data when the state differs then the content key differs")]
+    public async Task GivenTheSameViewAndDataWhenTheStateDiffersThenTheContentKeyDiffers()
+    {
+        var view = StandaloneViews.Full();
+
+        var first = ViewCompositionFactory.StateContentKeyOf(view.View, view.Data, DeviceScreenStateTests.Sample);
+        var second = ViewCompositionFactory.StateContentKeyOf(view.View, view.Data, DeviceScreenStateTests.Sample with { NextSlideName = "Weather" });
+
+        await Assert.That(second).IsNotEqualTo(first);
+    }
+
+    [Test]
+    [DisplayName("given the same state at a later moment when building the content key then it is unchanged")]
+    public async Task GivenTheSameStateAtALaterMomentWhenBuildingTheContentKeyThenItIsUnchanged()
+    {
+        var view = StandaloneViews.Full();
+
+        var first = ViewCompositionFactory.StateContentKeyOf(view.View, view.Data, DeviceScreenStateTests.Sample);
+        var later = ViewCompositionFactory.StateContentKeyOf(view.View, view.Data, DeviceScreenStateTests.Sample with { Now = DeviceScreenStateTests.Sample.Now.AddMinutes(17) });
+
+        await Assert.That(later).IsEqualTo(first);
+    }
+
+    [Test]
+    [DisplayName("given a state when composing the view then the entry url and payload carry it")]
+    public async Task GivenAStateWhenComposingTheViewThenTheEntryUrlAndPayloadCarryIt()
+    {
+        var view = StandaloneViews.Full();
+
+        var model = ViewCompositionFactory.ToComposition(view.View, new FakeInternalViewUrlBuilder(), view.Data, DeviceScreenStateTests.Sample);
+
+        await Assert.That(model.Views[0].EntryUrl.ToString()).Contains("&state=");
+        await Assert.That(model.Views[0].SettingsJson).Contains("\"deviceState\"");
     }
 }

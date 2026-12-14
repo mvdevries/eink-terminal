@@ -13,7 +13,8 @@ public sealed class JintDataScriptRequestTests
     private static readonly string[] AppHosts = ["api.example.com"];
 
     [Test]
-    public async Task given_a_post_request_with_an_object_body_when_run_then_the_body_is_sent_as_json()
+    [DisplayName("given a post request with an object body when run then the body is sent as json")]
+    public async Task GivenAPostRequestWithAnObjectBodyWhenRunThenTheBodyIsSentAsJson()
     {
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
         var runner = Runner(http);
@@ -35,7 +36,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_an_error_status_with_a_header_when_run_then_the_script_can_read_both()
+    [DisplayName("given an error status with a header when run then the script can read both")]
+    public async Task GivenAnErrorStatusWithAHeaderWhenRunThenTheScriptCanReadBoth()
     {
         var http = new FakeAppDataHttpClient("{}")
             .Responds(409, "conflict", new Dictionary<string, string> { ["x-session-id"] = "abc" });
@@ -55,7 +57,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_a_session_handshake_when_run_then_the_retry_carries_the_returned_header()
+    [DisplayName("given a session handshake when run then the retry carries the returned header")]
+    public async Task GivenASessionHandshakeWhenRunThenTheRetryCarriesTheReturnedHeader()
     {
         var http = new FakeAppDataHttpClient("{}")
             .Responds(409, "", new Dictionary<string, string> { ["x-session-id"] = "abc" })
@@ -78,7 +81,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_a_request_without_a_method_when_run_then_it_is_sent_as_get_without_body()
+    [DisplayName("given a request without a method when run then it is sent as get without body")]
+    public async Task GivenARequestWithoutAMethodWhenRunThenItIsSentAsGetWithoutBody()
     {
         var http = new FakeAppDataHttpClient("{}");
         var runner = Runner(http);
@@ -96,7 +100,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_a_request_to_a_disallowed_host_when_run_then_nothing_is_sent()
+    [DisplayName("given a request to a disallowed host when run then nothing is sent")]
+    public async Task GivenARequestToADisallowedHostWhenRunThenNothingIsSent()
     {
         var http = new FakeAppDataHttpClient("{}");
         var runner = Runner(http);
@@ -114,10 +119,11 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
+    [DisplayName("given an unsupported method when run then nothing is sent")]
     [Arguments("DELETE")]
     [Arguments("PUT")]
     [Arguments("CONNECT")]
-    public async Task given_an_unsupported_method_when_run_then_nothing_is_sent(string method)
+    public async Task GivenAnUnsupportedMethodWhenRunThenNothingIsSent(string method)
     {
         var http = new FakeAppDataHttpClient("{}");
         var runner = Runner(http);
@@ -135,7 +141,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_a_body_above_the_limit_when_run_then_nothing_is_sent()
+    [DisplayName("given a body above the limit when run then nothing is sent")]
+    public async Task GivenABodyAboveTheLimitWhenRunThenNothingIsSent()
     {
         var http = new FakeAppDataHttpClient("{}");
         var runner = Runner(http, new AppsOptions { DataScriptMaxRequestBodyBytes = 4 });
@@ -153,7 +160,8 @@ public sealed class JintDataScriptRequestTests
     }
 
     [Test]
-    public async Task given_an_invalid_request_header_when_run_then_nothing_is_sent()
+    [DisplayName("given an invalid request header when run then nothing is sent")]
+    public async Task GivenAnInvalidRequestHeaderWhenRunThenNothingIsSent()
     {
         var http = new FakeAppDataHttpClient("{}");
         var runner = Runner(http);

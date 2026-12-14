@@ -2,87 +2,64 @@ using System.Net;
 
 namespace EinkTerminal.Api.IntegrationTests.QuickCycles;
 
-public sealed class InternalViewEndpointTests
+[ClassDataSource<QuickCycleApi>(Shared = SharedType.PerClass)]
+[NotInParallel(nameof(InternalViewEndpointTests))]
+public sealed class InternalViewEndpointTests(QuickCycleApi api)
 {
     private const string AppDocument = "<!DOCTYPE html><html><head><title>Cycle</title></head><body>cycle view</body></html>";
 
+    [TUnit.Core.Before(TUnit.Core.HookType.Test)]
+    public Task ResetAsync() => api.ResetAsync();
+
     [Test]
-    public async Task Given_an_app_view_when_requesting_its_render_page_then_it_frames_the_view_with_its_view_id()
+    [DisplayName("given an app view when requesting its render page then it frames the view with its view id")]
+    public async Task GivenAnAppViewWhenRequestingItsRenderPageThenItFramesTheViewWithItsViewId()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            var apps = await api.AddAppsAsync(1);
-            var viewId = apps[0].Views[0].Id.Value;
-            using var client = api.CreateClient();
+        var apps = await api.AddAppsAsync(1);
+        var viewId = apps[0].Views[0].Id.Value;
+        using var client = api.CreateClient();
 
-            var html = await client.GetStringAsync($"/internal/render/views/{viewId}");
+        var html = await client.GetStringAsync($"/internal/render/views/{viewId}");
 
-            await Assert.That(html.StartsWith("<!DOCTYPE html>", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(html.Contains($"/internal/apps/cycle-1/index.html?view={viewId}", StringComparison.Ordinal)).IsTrue();
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(html.StartsWith("<!DOCTYPE html>", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(html.Contains($"/internal/apps/cycle-1/index.html?view={viewId}", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
-    public async Task Given_an_unknown_view_when_requesting_its_render_page_then_it_is_not_found()
+    [DisplayName("given an unknown view when requesting its render page then it is not found")]
+    public async Task GivenAnUnknownViewWhenRequestingItsRenderPageThenItIsNotFound()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            using var client = api.CreateClient();
+        using var client = api.CreateClient();
 
-            using var response = await client.GetAsync($"/internal/render/views/{Guid.CreateVersion7()}");
+        using var response = await client.GetAsync($"/internal/render/views/{Guid.CreateVersion7()}");
 
-            await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
-    public async Task Given_an_app_view_when_requesting_its_entry_with_the_view_id_then_the_settings_and_data_are_injected()
+    [DisplayName("given an app view when requesting its entry with the view id then the settings and data are injected")]
+    public async Task GivenAnAppViewWhenRequestingItsEntryWithTheViewIdThenTheSettingsAndDataAreInjected()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            var apps = await api.AddAppsAsync(1);
-            api.WriteAppFile("cycle-1", "index.html", AppDocument);
-            using var client = api.CreateClient();
+        var apps = await api.AddAppsAsync(1);
+        api.WriteAppFile("cycle-1", "index.html", AppDocument);
+        using var client = api.CreateClient();
 
-            var html = await client.GetStringAsync($"/internal/apps/cycle-1/index.html?view={apps[0].Views[0].Id.Value}");
+        var html = await client.GetStringAsync($"/internal/apps/cycle-1/index.html?view={apps[0].Views[0].Id.Value}");
 
-            await Assert.That(html.Contains("window.settings=payload.settings", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(html.Contains("cycle view", StringComparison.Ordinal)).IsTrue();
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(html.Contains("window.settings=payload.settings", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(html.Contains("cycle view", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
-    public async Task Given_an_unknown_view_id_when_requesting_an_app_entry_then_the_file_is_served_without_a_payload()
+    [DisplayName("given an unknown view id when requesting an app entry then the file is served without a payload")]
+    public async Task GivenAnUnknownViewIdWhenRequestingAnAppEntryThenTheFileIsServedWithoutAPayload()
     {
-        var api = await QuickCycleApi.StartAsync();
-        try
-        {
-            await api.AddAppsAsync(1);
-            api.WriteAppFile("cycle-1", "index.html", AppDocument);
-            using var client = api.CreateClient();
+        await api.AddAppsAsync(1);
+        api.WriteAppFile("cycle-1", "index.html", AppDocument);
+        using var client = api.CreateClient();
 
-            var html = await client.GetStringAsync($"/internal/apps/cycle-1/index.html?view={Guid.CreateVersion7()}");
+        var html = await client.GetStringAsync($"/internal/apps/cycle-1/index.html?view={Guid.CreateVersion7()}");
 
-            await Assert.That(html).IsEqualTo(AppDocument);
-        }
-        finally
-        {
-            await api.DisposeAsync();
-        }
+        await Assert.That(html).IsEqualTo(AppDocument);
     }
 }

@@ -26,6 +26,8 @@ public sealed class IdentityEndpoints : IEndpoint
             .WithName("Logout").Produces(StatusCodes.Status204NoContent);
         auth.MapPost("auth/password", ChangePasswordAsync)
             .WithName("ChangePassword").Produces(StatusCodes.Status204NoContent);
+        auth.MapPut("auth/profile", UpdateProfileAsync)
+            .WithName("UpdateProfile").Produces<AuthStatusResponse>();
 
         var tokens = app.MapManagement("ApiTokens");
         tokens.MapGet("api-tokens", ListTokensAsync)
@@ -41,12 +43,15 @@ public sealed class IdentityEndpoints : IEndpoint
         var setupRequired = await handler.SetupRequiredAsync(cancellationToken);
         var authenticated = http.User.Identity?.IsAuthenticated == true;
         var username = authenticated ? http.User.Identity?.Name : null;
-        return Results.Ok(new AuthStatusResponse(setupRequired, authenticated, username));
+        var name = authenticated && TryGetUserId(http.User, out var userId)
+            ? await handler.NameOfAsync(userId, cancellationToken)
+            : null;
+        return Results.Ok(new AuthStatusResponse(setupRequired, authenticated, username, name ?? username));
     }
 
     private static async Task<IResult> SetupAsync(SetupRequest request, CreateOwnerHandler handler, HttpContext http, CancellationToken cancellationToken)
     {
-        var result = await handler.ExecuteAsync(request.Username, request.Password, cancellationToken);
+        var result = await handler.ExecuteAsync(request.Username, request.Name, request.Password, cancellationToken);
         if (result.IsFailure)
         {
             return result.Error.ToProblem();
@@ -83,6 +88,19 @@ public sealed class IdentityEndpoints : IEndpoint
 
         var result = await handler.ExecuteAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
         return result.IsFailure ? result.Error.ToProblem() : Results.NoContent();
+    }
+
+    private static async Task<IResult> UpdateProfileAsync(UpdateProfileRequest request, RenameUserHandler handler, HttpContext http, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(http.User, out var userId))
+        {
+            return Results.Unauthorized();
+        }
+
+        var result = await handler.ExecuteAsync(userId, request.Name, cancellationToken);
+        return result.IsFailure
+            ? result.Error.ToProblem()
+            : Results.Ok(new AuthStatusResponse(false, true, result.Value.Username, result.Value.Name));
     }
 
     private static async Task<IResult> ListTokensAsync(ListApiTokensHandler handler, CancellationToken cancellationToken)

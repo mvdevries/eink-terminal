@@ -4,6 +4,7 @@ Feature: Real stack first run
 
   Scenario: Setting up a fresh server and signing in shows the overview
     When I open the address "/setup"
+    And I fill in "Name" with "Sample Owner"
     And I fill in "Username" with "owner"
     And I fill in "Password" with "generic-password-123"
     And I fill in "Repeat password" with "generic-password-123"

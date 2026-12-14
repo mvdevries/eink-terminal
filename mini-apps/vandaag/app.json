@@ -1,9 +1,9 @@
 {
   "slug": "vandaag",
   "name": "Vandaag",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "views": [
-    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
+    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html", "preview": "preview.png" }
   ],
   "settings": [
     { "key": "latitude", "label": "Breedtegraad", "type": "number", "required": true, "min": -90, "max": 90, "default": 52.3789 },
@@ -32,6 +32,7 @@
     ]
   },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/dom.js",

@@ -69,6 +69,8 @@ function summaryOf(app: App): AppSummary {
 
 export class FakeCatalogAppRepository extends AppRepository {
   apps: readonly App[] = [];
+  preview: Blob | undefined;
+  previewRequests: EntityId[] = [];
 
   override list(): Promise<Result<readonly AppSummary[]>> {
     return Promise.resolve(success(this.apps.map(summaryOf)));
@@ -78,6 +80,15 @@ export class FakeCatalogAppRepository extends AppRepository {
     const found = this.apps.find((app) => app.id === id);
     const result: Result<App> =
       found === undefined ? failure({ kind: 'notFound', code: 'app.not_found' }) : success(found);
+    return Promise.resolve(result);
+  }
+
+  override getViewPreview(_appId: EntityId, viewId: EntityId): Promise<Result<Blob>> {
+    this.previewRequests.push(viewId);
+    const result: Result<Blob> =
+      this.preview === undefined
+        ? failure({ kind: 'notFound', code: 'app.not_found' })
+        : success(this.preview);
     return Promise.resolve(result);
   }
 

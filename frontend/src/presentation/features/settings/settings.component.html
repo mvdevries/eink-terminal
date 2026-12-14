@@ -61,60 +61,20 @@
                   controlId="settings-retention"
                   [label]="t('settings.page.retention')"
                   [helpText]="t('settings.page.retentionHelp')"
-                  [errorText]="errorText('retentionDays')"
+                  [errorText]="errorText('retentionHours')"
                 >
                   <input
                     id="settings-retention"
                     class="control"
                     type="number"
                     inputmode="numeric"
-                    [attr.min]="limits.retentionMinDays"
-                    [attr.max]="limits.retentionMaxDays"
-                    [attr.aria-invalid]="errorText('retentionDays') ? true : null"
-                    [value]="draft().retentionDays"
-                    (input)="update('retentionDays', $event)"
+                    [attr.min]="limits.retentionMinHours"
+                    [attr.max]="limits.retentionMaxHours"
+                    [attr.aria-invalid]="errorText('retentionHours') ? true : null"
+                    [value]="draft().retentionHours"
+                    (input)="update('retentionHours', $event)"
                   />
                 </eink-field>
-              </eink-section>
-            </div>
-
-            <div class="column">
-              <eink-section [heading]="t('settings.page.displaySection')">
-                <div class="group">
-                  <eink-field
-                    controlId="settings-idle-message"
-                    [label]="t('settings.page.idleMessage')"
-                    [helpText]="t('settings.page.idleMessageHelp')"
-                    [errorText]="errorText('idleMessage')"
-                  >
-                    <input
-                      id="settings-idle-message"
-                      class="control"
-                      type="text"
-                      [attr.maxlength]="limits.idleMessageMaxLength"
-                      [attr.aria-invalid]="errorText('idleMessage') ? true : null"
-                      [value]="draft().idleMessage"
-                      (input)="update('idleMessage', $event)"
-                    />
-                  </eink-field>
-                  <eink-field
-                    controlId="settings-time-zone"
-                    [label]="t('settings.page.timeZone')"
-                    [helpText]="t('settings.page.timeZoneHelp')"
-                    [errorText]="errorText('timeZone')"
-                  >
-                    <select
-                      id="settings-time-zone"
-                      class="control"
-                      [attr.aria-invalid]="errorText('timeZone') ? true : null"
-                      (change)="update('timeZone', $event)"
-                    >
-                      @for (zone of timeZones(); track zone) {
-                        <option [value]="zone" [selected]="zone === draft().timeZone">{{ zone }}</option>
-                      }
-                    </select>
-                  </eink-field>
-                </div>
               </eink-section>
 
               <eink-section [heading]="t('settings.page.serverSection')">
@@ -133,19 +93,61 @@
                   />
                 </eink-field>
               </eink-section>
+            </div>
 
-              <eink-section [heading]="t('settings.page.account')">
-                <a class="link" routerLink="/settings/password">{{ t('settings.page.changePassword') }}</a>
+            <div class="column">
+              <eink-section [heading]="t('settings.page.displaySection')">
+                <div class="group">
+                  <eink-field
+                    controlId="settings-time-zone"
+                    [label]="t('settings.page.timeZone')"
+                    [helpText]="t('settings.page.timeZoneHelp')"
+                    [errorText]="errorText('timeZone')"
+                  >
+                    <select
+                      id="settings-time-zone"
+                      class="control"
+                      [attr.aria-invalid]="errorText('timeZone') ? true : null"
+                      (change)="update('timeZone', $event)"
+                    >
+                      @for (zone of timeZones(); track zone) {
+                        <option [value]="zone" [selected]="zone === draft().timeZone">{{ zone }}</option>
+                      }
+                    </select>
+                  </eink-field>
+                  <eink-screen-choice
+                    controlId="settings-sleep-screen"
+                    [label]="t('settings.page.sleepScreen')"
+                    [helpText]="t('settings.page.sleepScreenHelp')"
+                    [options]="viewOptions()"
+                    [value]="draft().sleepScreen"
+                    [errorText]="errorText('sleepScreen')"
+                    (changed)="chooseScreen('sleepScreen', $event)"
+                  />
+                  <eink-screen-choice
+                    controlId="settings-nothing-scheduled-screen"
+                    [label]="t('settings.page.nothingScheduledScreen')"
+                    [helpText]="t('settings.page.nothingScheduledScreenHelp')"
+                    [options]="viewOptions()"
+                    [value]="draft().nothingScheduledScreen"
+                    [errorText]="errorText('nothingScheduledScreen')"
+                    (changed)="chooseScreen('nothingScheduledScreen', $event)"
+                  />
+                </div>
               </eink-section>
             </div>
           </div>
 
           <div class="actions">
-            <eink-button type="submit" variant="primary" [busy]="saving()">
+            <eink-button type="submit" variant="primary" [busy]="saving()" [disabled]="!changed()">
               {{ t('settings.page.save') }}
             </eink-button>
           </div>
         </form>
+
+        <eink-profile-section />
+        <eink-password-section />
+        <eink-api-tokens-section />
       }
     }
   }

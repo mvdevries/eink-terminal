@@ -13,7 +13,8 @@ public sealed class JintDataScriptRunnerTests
     private static readonly string[] NoHosts = [];
 
     [Test]
-    public async Task given_a_script_that_returns_data_when_run_then_the_object_is_returned()
+    [DisplayName("given a script that returns data when run then the object is returned")]
+    public async Task GivenAScriptThatReturnsDataWhenRunThenTheObjectIsReturned()
     {
         var runner = Runner(new AppsOptions());
 
@@ -30,7 +31,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_script_without_a_data_function_when_run_then_it_reports_no_entry()
+    [DisplayName("given a script without a data function when run then it reports no entry")]
+    public async Task GivenAScriptWithoutADataFunctionWhenRunThenItReportsNoEntry()
     {
         var runner = Runner(new AppsOptions());
 
@@ -41,7 +43,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_script_that_touches_the_clr_when_run_then_it_fails()
+    [DisplayName("given a script that touches the clr when run then it fails")]
+    public async Task GivenAScriptThatTouchesTheClrWhenRunThenItFails()
     {
         var runner = Runner(new AppsOptions());
 
@@ -57,7 +60,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_script_that_never_ends_when_run_then_it_is_stopped()
+    [DisplayName("given a script that never ends when run then it is stopped")]
+    public async Task GivenAScriptThatNeverEndsWhenRunThenItIsStopped()
     {
         var runner = Runner(new AppsOptions { DataScriptMaxStatements = 2000 });
 
@@ -73,7 +77,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_script_that_returns_too_much_when_run_then_it_is_rejected()
+    [DisplayName("given a script that returns too much when run then it is rejected")]
+    public async Task GivenAScriptThatReturnsTooMuchWhenRunThenItIsRejected()
     {
         var runner = Runner(new AppsOptions { DataScriptMaxOutputBytes = 8 });
 
@@ -89,7 +94,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_fetch_to_a_disallowed_host_when_run_then_it_is_blocked()
+    [DisplayName("given a fetch to a disallowed host when run then it is blocked")]
+    public async Task GivenAFetchToADisallowedHostWhenRunThenItIsBlocked()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -108,7 +114,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_fetch_to_an_allowed_host_when_run_then_the_data_is_used()
+    [DisplayName("given a fetch to an allowed host when run then the data is used")]
+    public async Task GivenAFetchToAnAllowedHostWhenRunThenTheDataIsUsed()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -127,7 +134,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_request_headers_to_an_allowed_host_when_run_then_they_are_sent()
+    [DisplayName("given request headers to an allowed host when run then they are sent")]
+    public async Task GivenRequestHeadersToAnAllowedHostWhenRunThenTheyAreSent()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -147,7 +155,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_headers_to_a_disallowed_host_when_run_then_nothing_is_sent()
+    [DisplayName("given headers to a disallowed host when run then nothing is sent")]
+    public async Task GivenHeadersToADisallowedHostWhenRunThenNothingIsSent()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -167,63 +176,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_per_app_host_inside_the_global_scope_when_run_then_it_is_allowed()
-    {
-        var options = new AppsOptions { AllowedDataHosts = ["example.com"] };
-        var http = new FakeAppDataHttpClient("{\"ok\":true}");
-        var runner = new JintDataScriptRunner(Options.Create(options), http);
-
-        var result = await runner.RunAsync(
-            "function data(ctx){ return ctx.http.getJson('https://api.example.com/x'); }",
-            Settings,
-            Secrets,
-            ["api.example.com"],
-            CancellationToken.None);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(http.Requests.Count).IsEqualTo(1);
-    }
-
-    [Test]
-    public async Task given_a_global_host_outside_the_per_app_scope_when_run_then_it_is_blocked()
-    {
-        var options = new AppsOptions { AllowedDataHosts = ["example.com"] };
-        var http = new FakeAppDataHttpClient("{\"ok\":true}");
-        var runner = new JintDataScriptRunner(Options.Create(options), http);
-
-        var result = await runner.RunAsync(
-            "function data(ctx){ return ctx.http.getJson('https://other.example.com/x'); }",
-            Settings,
-            Secrets,
-            ["api.example.com"],
-            CancellationToken.None);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Error.Code).IsEqualTo("app.data_script.host_not_allowed");
-        await Assert.That(http.Requests.Count).IsEqualTo(0);
-    }
-
-    [Test]
-    public async Task given_a_per_app_host_outside_the_global_scope_when_run_then_it_is_blocked()
-    {
-        var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
-        var http = new FakeAppDataHttpClient("{\"ok\":true}");
-        var runner = new JintDataScriptRunner(Options.Create(options), http);
-
-        var result = await runner.RunAsync(
-            "function data(ctx){ return ctx.http.getJson('https://api.other.com/x'); }",
-            Settings,
-            Secrets,
-            ["api.other.com"],
-            CancellationToken.None);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Error.Code).IsEqualTo("app.data_script.host_not_allowed");
-        await Assert.That(http.Requests.Count).IsEqualTo(0);
-    }
-
-    [Test]
-    public async Task given_an_invalid_header_name_when_run_then_it_is_rejected()
+    [DisplayName("given an invalid header name when run then it is rejected")]
+    public async Task GivenAnInvalidHeaderNameWhenRunThenItIsRejected()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -243,7 +197,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_an_invalid_header_value_when_run_then_it_is_rejected()
+    [DisplayName("given an invalid header value when run then it is rejected")]
+    public async Task GivenAnInvalidHeaderValueWhenRunThenItIsRejected()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -263,7 +218,8 @@ public sealed class JintDataScriptRunnerTests
     }
 
     [Test]
-    public async Task given_a_rejected_secret_header_when_run_then_the_secret_is_not_in_the_error()
+    [DisplayName("given a rejected secret header when run then the secret is not in the error")]
+    public async Task GivenARejectedSecretHeaderWhenRunThenTheSecretIsNotInTheError()
     {
         var options = new AppsOptions { AllowedDataHosts = ["api.example.com"] };
         var http = new FakeAppDataHttpClient("{\"ok\":true}");
@@ -287,7 +243,8 @@ public sealed class JintDataScriptRunnerTests
         new(Options.Create(options), new FakeAppDataHttpClient("{}"));
 
     [Test]
-    public async Task given_a_dictionary_secret_when_run_then_the_script_can_walk_its_entries()
+    [DisplayName("given a dictionary secret when run then the script can walk its entries")]
+    public async Task GivenADictionarySecretWhenRunThenTheScriptCanWalkItsEntries()
     {
         var runner = Runner(new AppsOptions());
         var secrets = JsonDocument.Parse("{\"feeds\":{\"Work\":\"https://example.com/a.ics\",\"Home\":\"https://example.com/b.ics\"}}");

@@ -9,7 +9,8 @@ public sealed class HttpAppDataClientTests
     private static readonly Uri Url = new("https://api.example.com/rpc");
 
     [Test]
-    public async Task given_a_conflict_response_when_sent_then_status_headers_and_body_are_returned()
+    [DisplayName("given a conflict response when sent then status headers and body are returned")]
+    public async Task GivenAConflictResponseWhenSentThenStatusHeadersAndBodyAreReturned()
     {
         var handler = new RecordingHandler(HttpStatusCode.Conflict, "conflict", ("X-Session-Id", "abc"));
         var client = new HttpAppDataClient(new HttpClient(handler));
@@ -22,7 +23,8 @@ public sealed class HttpAppDataClientTests
     }
 
     [Test]
-    public async Task given_a_body_without_content_type_when_sent_then_it_goes_out_as_json()
+    [DisplayName("given a body without content type when sent then it goes out as json")]
+    public async Task GivenABodyWithoutContentTypeWhenSentThenItGoesOutAsJson()
     {
         var handler = new RecordingHandler(HttpStatusCode.OK, "{}");
         var client = new HttpAppDataClient(new HttpClient(handler));
@@ -35,7 +37,8 @@ public sealed class HttpAppDataClientTests
     }
 
     [Test]
-    public async Task given_a_content_type_header_when_sent_then_it_is_used_for_the_body()
+    [DisplayName("given a content type header when sent then it is used for the body")]
+    public async Task GivenAContentTypeHeaderWhenSentThenItIsUsedForTheBody()
     {
         var handler = new RecordingHandler(HttpStatusCode.OK, "{}");
         var client = new HttpAppDataClient(new HttpClient(handler));
@@ -48,7 +51,8 @@ public sealed class HttpAppDataClientTests
     }
 
     [Test]
-    public async Task given_a_response_above_the_limit_when_sent_then_it_fails()
+    [DisplayName("given a response above the limit when sent then it fails")]
+    public async Task GivenAResponseAboveTheLimitWhenSentThenItFails()
     {
         var handler = new RecordingHandler(HttpStatusCode.OK, "0123456789");
         var client = new HttpAppDataClient(new HttpClient(handler));

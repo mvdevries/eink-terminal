@@ -1,11 +1,12 @@
-import { formatBlockRange } from '../../../domain/scheduling/time-of-day';
+import { formatBlockRange, formatTimeOfDay } from '../../../domain/scheduling/time-of-day';
 import { EntityId } from '../../../domain/common/values';
 import { DayPlan } from '../../../domain/scheduling/day-plan';
 import { ScheduleDay, WEEKDAYS, Weekday } from '../../../domain/scheduling/schedule';
 import {
   BlockFillKind,
-  fillOfBlock,
+  fillOfBlockAt,
   intervalMinutesOfBlock,
+  sortDayPlansByWeekdayAndStart,
   sortedBlocks,
   spanOfBlock,
 } from '../../../application/schedule/schedule-calculations';
@@ -32,7 +33,6 @@ export interface PositionedBlock {
 export interface DayColumn {
   readonly weekday: Weekday;
   readonly dayPlanId: EntityId;
-  readonly planName: string;
   readonly blocks: readonly PositionedBlock[];
   readonly today: boolean;
   readonly nowPercent: number | undefined;
@@ -55,7 +55,7 @@ function percentOfGrid(minutes: number): number {
 }
 
 function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
-  return sortedBlocks(plan.blocks).flatMap((block) => {
+  return sortedBlocks(plan.blocks).flatMap((block, index) => {
     const span = spanOfBlock(block);
     if (span === undefined || span.endMinutes <= GRID_START_MINUTES) {
       return [];
@@ -68,7 +68,7 @@ function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
         label: formatBlockRange(block.start, block.end),
         slideCount: block.slides.length,
         intervalMinutes: intervalMinutesOfBlock(block),
-        fill: fillOfBlock(block),
+        fill: fillOfBlockAt(index),
         startPercent,
         sizePercent: percentOfGrid(span.endMinutes) - startPercent,
       },
@@ -83,43 +83,70 @@ export function nowLinePercent(now: NowMarker | undefined): number | undefined {
   return percentOfGrid(now.minutes);
 }
 
+function firstStartMinutes(plan: DayPlan): number {
+  const starts = plan.blocks.map((block) => spanOfBlock(block)?.startMinutes ?? GRID_END_MINUTES);
+  return Math.min(GRID_END_MINUTES, ...starts);
+}
+
+function sortedByStart(blocks: readonly PositionedBlock[]): readonly PositionedBlock[] {
+  return [...blocks].sort((first, second) => first.startPercent - second.startPercent);
+}
+
+function fillsInWeekOrder(columns: readonly (readonly PositionedBlock[])[]): ReadonlyMap<EntityId, number> {
+  const fills = new Map<EntityId, number>();
+  for (const block of columns.flat()) {
+    if (!fills.has(block.id)) {
+      fills.set(block.id, fills.size);
+    }
+  }
+  return fills;
+}
+
 export function buildDayColumns(
   dayPlans: readonly DayPlan[],
   assignments: readonly ScheduleDay[],
   now: NowMarker | undefined,
 ): readonly DayColumn[] {
-  return WEEKDAYS.map((weekday) => {
-    const plans = assignments
+  const plansPerDay = WEEKDAYS.map((weekday) =>
+    assignments
       .filter((day) => day.weekday === weekday)
       .map((day) => dayPlans.find((candidate) => candidate.id === day.dayPlanId))
-      .filter((plan): plan is DayPlan => plan !== undefined);
-    return {
-      weekday,
-      dayPlanId: plans[0]?.id ?? '',
-      planName: plans.map((plan) => plan.name).join(' + '),
-      blocks: plans.flatMap((plan) => positionBlocks(plan)),
-      today: now?.weekday === weekday,
-      nowPercent: nowLinePercent(now),
-    };
-  });
+      .filter((plan): plan is DayPlan => plan !== undefined)
+      .sort((first, second) => firstStartMinutes(first) - firstStartMinutes(second)),
+  );
+  const blocksPerDay = plansPerDay.map((plans) =>
+    sortedByStart(plans.flatMap((plan) => positionBlocks(plan))),
+  );
+  const fills = fillsInWeekOrder(blocksPerDay);
+  return WEEKDAYS.map((weekday, index) => ({
+    weekday,
+    dayPlanId: plansPerDay[index]?.[0]?.id ?? '',
+    blocks: (blocksPerDay[index] ?? []).map((block) => ({
+      ...block,
+      fill: fillOfBlockAt(fills.get(block.id) ?? 0),
+    })),
+    today: now?.weekday === weekday,
+    nowPercent: nowLinePercent(now),
+  }));
 }
 
 export function buildPlanChips(
   dayPlans: readonly DayPlan[],
   assignments: readonly ScheduleDay[],
 ): readonly PlanChip[] {
-  return dayPlans.map((plan) => ({
+  return sortDayPlansByWeekdayAndStart(dayPlans, assignments).map((plan) => ({
     id: plan.id,
     name: plan.name,
-    weekdays: assignments.filter((day) => day.dayPlanId === plan.id).map((day) => day.weekday),
+    weekdays: WEEKDAYS.filter((weekday) =>
+      assignments.some((day) => day.dayPlanId === plan.id && day.weekday === weekday),
+    ),
   }));
 }
 
 export function buildHourLabels(): readonly HourLabel[] {
   const labels: HourLabel[] = [];
   for (let minutes = GRID_START_MINUTES; minutes <= GRID_END_MINUTES; minutes += GRID_HOUR_STEP * 60) {
-    const hour = String(minutes / 60).padStart(2, '0');
-    labels.push({ text: `${hour}:00`, percent: percentOfGrid(minutes) });
+    labels.push({ text: formatTimeOfDay(minutes), percent: percentOfGrid(minutes) });
   }
   return labels;
 }

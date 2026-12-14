@@ -5,7 +5,8 @@ namespace EinkTerminal.RenderWorker.UnitTests.Imaging;
 public sealed class FloydSteinbergDithererTests
 {
     [Test]
-    public async Task Given_a_pure_black_and_white_pair_when_dithering_to_two_bit_then_the_endpoints_map_to_the_outer_levels()
+    [DisplayName("given a pure black and white pair when dithering to two bit then the endpoints map to the outer levels")]
+    public async Task GivenAPureBlackAndWhitePairWhenDitheringToTwoBitThenTheEndpointsMapToTheOuterLevels()
     {
         var image = new GrayscaleImage(2, 1, new byte[] { 0, 255 });
 
@@ -16,7 +17,8 @@ public sealed class FloydSteinbergDithererTests
     }
 
     [Test]
-    public async Task Given_a_value_on_an_exact_level_when_dithering_to_two_bit_then_every_pixel_uses_that_level()
+    [DisplayName("given a value on an exact level when dithering to two bit then every pixel uses that level")]
+    public async Task GivenAValueOnAnExactLevelWhenDitheringToTwoBitThenEveryPixelUsesThatLevel()
     {
         var image = Flat(4, 4, 85);
 
@@ -26,7 +28,8 @@ public sealed class FloydSteinbergDithererTests
     }
 
     [Test]
-    public async Task Given_a_mid_gray_image_when_dithering_to_one_bit_then_both_tones_appear()
+    [DisplayName("given a mid gray image when dithering to one bit then both tones appear")]
+    public async Task GivenAMidGrayImageWhenDitheringToOneBitThenBothTonesAppear()
     {
         var image = Flat(8, 8, 128);
 
@@ -37,7 +40,8 @@ public sealed class FloydSteinbergDithererTests
     }
 
     [Test]
-    public async Task Given_a_one_bit_result_when_inspecting_the_indices_then_none_exceed_the_palette()
+    [DisplayName("given a one bit result when inspecting the indices then none exceed the palette")]
+    public async Task GivenAOneBitResultWhenInspectingTheIndicesThenNoneExceedThePalette()
     {
         var image = Flat(8, 8, 200);
 

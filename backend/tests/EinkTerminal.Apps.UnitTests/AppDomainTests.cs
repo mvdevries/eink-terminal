@@ -8,7 +8,8 @@ public sealed class AppDomainTests
     private static readonly AppSource Source = new(SourceType.Zip, "weather.zip", DateTimeOffset.UnixEpoch);
 
     [Test]
-    public async Task given_a_valid_import_when_created_then_the_app_is_ok()
+    [DisplayName("given a valid import when created then the app is ok")]
+    public async Task GivenAValidImportWhenCreatedThenTheAppIsOk()
     {
         using var manifest = JsonDocument.Parse("{}");
 
@@ -20,7 +21,8 @@ public sealed class AppDomainTests
     }
 
     [Test]
-    public async Task given_a_failed_import_when_created_then_the_app_is_broken_with_the_error()
+    [DisplayName("given a failed import when created then the app is broken with the error")]
+    public async Task GivenAFailedImportWhenCreatedThenTheAppIsBrokenWithTheError()
     {
         using var manifest = JsonDocument.Parse("{}");
 
@@ -31,7 +33,8 @@ public sealed class AppDomainTests
     }
 
     [Test]
-    public async Task given_an_app_when_a_secret_is_set_twice_then_it_is_updated_in_place()
+    [DisplayName("given an app when a secret is set twice then it is updated in place")]
+    public async Task GivenAnAppWhenASecretIsSetTwiceThenItIsUpdatedInPlace()
     {
         var app = NewApp();
 
@@ -43,7 +46,8 @@ public sealed class AppDomainTests
     }
 
     [Test]
-    public async Task given_an_app_with_secrets_when_pruned_then_only_kept_keys_remain()
+    [DisplayName("given an app with secrets when pruned then only kept keys remain")]
+    public async Task GivenAnAppWithSecretsWhenPrunedThenOnlyKeptKeysRemain()
     {
         var app = NewApp();
         app.SetSecret("apiKey", "protected:a");
@@ -56,7 +60,8 @@ public sealed class AppDomainTests
     }
 
     [Test]
-    public async Task given_a_cache_entry_when_within_its_ttl_then_it_is_fresh()
+    [DisplayName("given a cache entry when within its ttl then it is fresh")]
+    public async Task GivenACacheEntryWhenWithinItsTtlThenItIsFresh()
     {
         using var data = JsonDocument.Parse("{}");
         var fetchedAt = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);

@@ -20,7 +20,8 @@
     "empty": {
       "heading": "No apps installed",
       "description": "Upload a zip with an app.json to install your first app."
-    }
+    },
+    "previewAlt": "Preview of {{name}}"
   },
   "detail": {
     "eyebrow": "Apps",
@@ -59,7 +60,8 @@
       "add": "Add row",
       "remove": "Remove",
       "empty": "No rows yet."
-    }
+    },
+    "previewAlt": "Preview of view {{name}}"
   },
   "errors": {
     "appInUse": "This app is used in slides and cannot be deleted",

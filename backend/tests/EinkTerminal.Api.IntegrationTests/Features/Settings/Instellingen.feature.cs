@@ -142,8 +142,8 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("toont het antwoord de standaardinstellingen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 11
-    await testRunner.WhenAsync("ik de instellingen bijwerk naar verversing 120 tot 1800, bewaartermijn 14, idle-t" +
-                        "ekst \"Back soon\" en tijdzone \"UTC\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("ik de instellingen bijwerk naar verversing 120 tot 1800, bewaartermijn 14 uur en " +
+                        "tijdzone \"UTC\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 12
     await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
@@ -155,8 +155,8 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 15
-    await testRunner.AndAsync("toont het antwoord verversing 120 tot 1800, bewaartermijn 14, idle-tekst \"Back so" +
-                        "on\" en tijdzone \"UTC\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("toont het antwoord verversing 120 tot 1800, bewaartermijn 14 uur en tijdzone \"UTC" +
+                        "\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

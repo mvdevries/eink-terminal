@@ -21,11 +21,13 @@ public sealed class ImportAppHandler(
 
         var source = new AppSource(SourceType.Zip, fileName, timeProvider.GetUtcNow());
         var app = await LoadBySlugAsync(stage.Slug, cancellationToken);
+        var viewIdsBefore = ViewIdsOf(app);
 
         app = stage.ValidationError is not null
             ? ApplyBroken(app, stage, source)
             : ApplyOk(app, stage, source);
 
+        await ClearRemovedScreenViewsAsync(viewIdsBefore.Except(ViewIdsOf(app)).ToList(), cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
         return await AppDetailBuilder.BuildAsync(app, context, cancellationToken);
@@ -64,6 +66,20 @@ public sealed class ImportAppHandler(
         existing.PruneSecrets(model.SecretsSchema.Select(field => field.Key).ToHashSet());
         existing.SetSettings(AppSettingsJson.Prune(existing.Settings, model.SettingsSchema));
         return existing;
+    }
+
+    private static IReadOnlyList<ViewId> ViewIdsOf(App? app) =>
+        app?.Views.Select(view => view.Id).ToList() ?? [];
+
+    private async Task ClearRemovedScreenViewsAsync(IReadOnlyList<ViewId> removedViewIds, CancellationToken cancellationToken)
+    {
+        if (removedViewIds.Count == 0)
+        {
+            return;
+        }
+
+        var settings = await context.SystemSettings.FirstOrDefaultAsync(cancellationToken);
+        settings?.ClearScreenViews(removedViewIds);
     }
 
     private Task<App?> LoadBySlugAsync(string slug, CancellationToken cancellationToken) =>

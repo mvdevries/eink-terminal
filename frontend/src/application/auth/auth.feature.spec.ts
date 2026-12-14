@@ -21,7 +21,7 @@ describe('AuthFeature', () => {
   });
 
   it('given a fresh feature when the status is loaded then it exposes the server status', async () => {
-    repository.status = { setupRequired: false, authenticated: true, username: 'owner' };
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
 
     await feature.loadStatus();
 
@@ -41,12 +41,16 @@ describe('AuthFeature', () => {
   });
 
   it('given valid credentials when setting up then the owner is authenticated', async () => {
-    const created = await feature.setUp({ username: 'owner', password: 'generic-password' });
+    const created = await feature.setUp({
+      username: 'owner',
+      password: 'generic-password',
+      name: 'Sample Owner',
+    });
 
     expect(created).toBe(true);
     expect(feature.status()).toEqual({
       status: 'loaded',
-      value: { setupRequired: false, authenticated: true, username: 'owner' },
+      value: { setupRequired: false, authenticated: true, username: 'owner', name: 'Sample Owner' },
     });
     expect(feature.busy()).toBe(false);
   });
@@ -54,7 +58,11 @@ describe('AuthFeature', () => {
   it('given a rejected setup when setting up then an error toast shows and nobody is authenticated', async () => {
     repository.failure = { kind: 'conflict', code: 'auth.setup.already_completed' };
 
-    const created = await feature.setUp({ username: 'owner', password: 'generic-password' });
+    const created = await feature.setUp({
+      username: 'owner',
+      password: 'generic-password',
+      name: 'Sample Owner',
+    });
 
     expect(created).toBe(false);
     expect(TestBed.inject(ToastsFeature).toasts().at(-1)).toMatchObject({
@@ -97,7 +105,7 @@ describe('AuthFeature', () => {
 
     expect(feature.status()).toEqual({
       status: 'loaded',
-      value: { setupRequired: false, authenticated: false, username: null },
+      value: { setupRequired: false, authenticated: false, username: null, name: null },
     });
   });
 
@@ -140,5 +148,17 @@ describe('AuthFeature', () => {
     expect(repository.passwordChanges).toEqual([
       { currentPassword: 'old', newPassword: 'new-generic-password' },
     ]);
+  });
+
+  it('given a signed-in owner when renaming then the status carries the new name', async () => {
+    repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
+
+    const renamed = await feature.rename('Sample Owner');
+
+    expect(renamed).toBe(true);
+    expect(feature.status()).toEqual({
+      status: 'loaded',
+      value: { setupRequired: false, authenticated: true, username: 'owner', name: 'Sample Owner' },
+    });
   });
 });

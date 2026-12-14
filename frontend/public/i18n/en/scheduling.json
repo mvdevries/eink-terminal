@@ -8,7 +8,7 @@
     "dayPlans": "Day plans",
     "newDayPlan": "New day plan",
     "gaps": "gaps → fallback clock",
-    "gridLabel": "Week schedule from 06:00 to 24:00",
+    "gridLabel": "Week schedule, midnight to midnight",
     "blockSummary": "Slides {{count}} · {{minutes}} min",
     "errorTitle": "The schedule could not be loaded"
   },
@@ -50,7 +50,7 @@
     "backToSchedule": "Back to the schedule",
     "start": "Start",
     "end": "End",
-    "endHelp": "Choose 00:00 to run the block until midnight (24:00).",
+    "endHelp": "Choose 00:00 to run the block until midnight.",
     "validation": {
       "invalidStart": "Enter a valid start time",
       "invalidEnd": "Enter a valid end time",

@@ -37,6 +37,17 @@
   font-size: var(--fs-small);
 }
 
+.app {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.preview {
+  flex: none;
+  inline-size: var(--slide-preview-width);
+}
+
 .name {
   display: block;
   font-weight: var(--fw-semibold);

@@ -1,4 +1,4 @@
-import { CurrentDisplay, Device, DeviceLog } from '../../../domain/devices/device';
+import { CurrentDisplay, CurrentDisplayKind, Device, DeviceLog } from '../../../domain/devices/device';
 import { CurrentDisplayResponse } from '../generated/models/current-display-response';
 import { DeviceLogResponse } from '../generated/models/device-log-response';
 import { DeviceResponse } from '../generated/models/device-response';
@@ -30,12 +30,29 @@ export function toDeviceLog(response: DeviceLogResponse): DeviceLog {
   };
 }
 
+const DISPLAY_KINDS: readonly CurrentDisplayKind[] = [
+  'content',
+  'pending',
+  'sleeping',
+  'nothingScheduled',
+  'error',
+];
+
+function toDisplayKind(response: CurrentDisplayResponse): CurrentDisplayKind {
+  const known = DISPLAY_KINDS.find((kind) => kind === response.kind);
+  if (known !== undefined) {
+    return known;
+  }
+  return response.renderId === null ? 'nothingScheduled' : 'content';
+}
+
 export function toCurrentDisplay(response: CurrentDisplayResponse): CurrentDisplay {
   return {
     renderId: response.renderId,
     filename: response.filename,
     renderedAt: response.renderedAt,
     refreshRateSeconds: response.refreshRateSeconds,
-    kind: response.kind,
+    kind: toDisplayKind(response),
+    sleepUntil: response.sleepUntil,
   };
 }

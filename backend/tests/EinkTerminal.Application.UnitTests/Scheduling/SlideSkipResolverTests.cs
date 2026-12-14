@@ -6,12 +6,13 @@ namespace EinkTerminal.Application.UnitTests.Scheduling;
 public sealed class SlideSkipResolverTests
 {
     [Test]
+    [DisplayName("given app data when checking for skip then only a true skip counts")]
     [Arguments("{\"skip\":true,\"rows\":[]}", true)]
     [Arguments("{\"skip\":false}", false)]
     [Arguments("{\"skip\":\"true\"}", false)]
     [Arguments("{}", false)]
     [Arguments("[]", false)]
-    public async Task given_app_data_when_checking_for_skip_then_only_a_true_skip_counts(string json, bool expected)
+    public async Task GivenAppDataWhenCheckingForSkipThenOnlyATrueSkipCounts(string json, bool expected)
     {
         using var data = JsonDocument.Parse(json);
 
@@ -21,7 +22,8 @@ public sealed class SlideSkipResolverTests
     }
 
     [Test]
-    public async Task given_no_data_when_checking_for_skip_then_the_slide_is_shown()
+    [DisplayName("given no data when checking for skip then the slide is shown")]
+    public async Task GivenNoDataWhenCheckingForSkipThenTheSlideIsShown()
     {
         var skip = SlideSkipResolver.AsksToSkip(null);
 

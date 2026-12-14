@@ -1,6 +1,7 @@
 using System.Text.Json;
 using EinkTerminal.Application.Features.Apps;
 using EinkTerminal.Domain.Apps;
+using EinkTerminal.Domain.Platform;
 
 namespace EinkTerminal.Apps.UnitTests;
 
@@ -9,7 +10,8 @@ public sealed class AppUsageCountTests
     private static readonly AppSource Source = new(SourceType.Zip, "app.zip", DateTimeOffset.UnixEpoch);
 
     [Test]
-    public async Task given_placements_of_two_views_when_counted_then_they_are_summed_per_app()
+    [DisplayName("given placements of two views when counted then they are summed per app")]
+    public async Task GivenPlacementsOfTwoViewsWhenCountedThenTheyAreSummedPerApp()
     {
         var weather = NewApp("weather", "full", "half");
         var clock = NewApp("clock", "main");
@@ -22,7 +24,43 @@ public sealed class AppUsageCountTests
     }
 
     [Test]
-    public async Task given_an_app_without_placements_when_counted_then_the_count_is_zero()
+    [DisplayName("given views chosen for both state screens when listing them then both are returned")]
+    public async Task GivenViewsChosenForBothStateScreensWhenListingThemThenBothAreReturned()
+    {
+        var weather = NewApp("weather", "full", "half");
+        var settings = SystemSettings.Create(60, 3600, 1, "UTC", weather.Views[0].Id, weather.Views[1].Id).Value;
+
+        var chosen = AppUsageQuery.ChosenScreenViewIds(settings);
+
+        await Assert.That(chosen.Count).IsEqualTo(2);
+        await Assert.That(chosen.Contains(weather.Views[0].Id)).IsTrue();
+        await Assert.That(chosen.Contains(weather.Views[1].Id)).IsTrue();
+    }
+
+    [Test]
+    [DisplayName("given no settings when listing chosen state screens then none are returned")]
+    public async Task GivenNoSettingsWhenListingChosenStateScreensThenNoneAreReturned()
+    {
+        var chosen = AppUsageQuery.ChosenScreenViewIds(null);
+
+        await Assert.That(chosen.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [DisplayName("given a view chosen as state screen when counted then it adds to the used in count")]
+    public async Task GivenAViewChosenAsStateScreenWhenCountedThenItAddsToTheUsedInCount()
+    {
+        var weather = NewApp("weather", "full");
+        var settings = SystemSettings.Create(60, 3600, 1, "UTC", weather.Views[0].Id, null).Value;
+
+        var counts = AppUsageQuery.CountPlacements([weather], [weather.Views[0].Id, .. AppUsageQuery.ChosenScreenViewIds(settings)]);
+
+        await Assert.That(counts[weather.Id]).IsEqualTo(2);
+    }
+
+    [Test]
+    [DisplayName("given an app without placements when counted then the count is zero")]
+    public async Task GivenAnAppWithoutPlacementsWhenCountedThenTheCountIsZero()
     {
         var weather = NewApp("weather", "full");
 
@@ -32,7 +70,8 @@ public sealed class AppUsageCountTests
     }
 
     [Test]
-    public async Task given_an_app_when_summarized_then_the_used_in_count_is_filled()
+    [DisplayName("given an app when summarized then the used in count is filled")]
+    public async Task GivenAnAppWhenSummarizedThenTheUsedInCountIsFilled()
     {
         var weather = NewApp("weather", "full");
 

@@ -6,20 +6,44 @@ namespace EinkTerminal.Application.Features.Rendering;
 public static class RenderFilename
 {
     public const int MaxLength = 30;
+    public const int ScreenKeyLength = 13;
+    public const int TimestampLength = 10;
 
-    private const int HashLength = 8;
-    private const int TimestampLength = 10;
-    private const int SlugRoom = MaxLength - HashLength - TimestampLength - 2;
+    private const int ContentHashLength = MaxLength - ScreenKeyLength - TimestampLength - 2;
+    private const int MaxSlugRoom = 8;
+    private const string FallbackSlug = "view";
 
-    public static string Build(string slug, string contentHash, long firstSeenUnixSeconds)
+    public static string Build(string slug, string screenIdentity, string contentHash, long firstSeenUnixSeconds)
     {
-        var hash = contentHash.Length >= HashLength
-            ? contentHash[..HashLength]
-            : contentHash.PadRight(HashLength, '0');
+        var screenKey = ScreenKey(slug, screenIdentity);
+        var hash = PadOrCut(contentHash, ContentHashLength);
         var timestamp = firstSeenUnixSeconds.ToString("D" + TimestampLength, CultureInfo.InvariantCulture);
-        var safeSlug = Slugify(slug);
-        return $"{safeSlug}-{hash}-{timestamp}";
+        return $"{screenKey}-{hash}-{timestamp}";
     }
+
+    public static string ScreenIdentityOf(RenderTarget target) =>
+        target.SlideViewId is { } slideViewId
+            ? slideViewId.Value.ToString("N", CultureInfo.InvariantCulture)
+            : target.ViewId is { } viewId
+                ? viewId.Value.ToString("N", CultureInfo.InvariantCulture)
+                : target.Slug;
+
+    public static string ScreenKey(string slug, string screenIdentity)
+    {
+        var slugPart = ShortSlug(slug);
+        var identityHashLength = ScreenKeyLength - slugPart.Length - 1;
+        var identityHash = ContentHash.Compute(screenIdentity)[..identityHashLength];
+        return $"{slugPart}-{identityHash}";
+    }
+
+    private static string ShortSlug(string slug)
+    {
+        var safeSlug = Slugify(slug);
+        return safeSlug.Length > MaxSlugRoom ? safeSlug[..MaxSlugRoom].TrimEnd('-') : safeSlug;
+    }
+
+    private static string PadOrCut(string value, int length) =>
+        value.Length >= length ? value[..length] : value.PadRight(length, '0');
 
     private static string Slugify(string value)
     {
@@ -37,11 +61,6 @@ public static class RenderFilename
         }
 
         var slug = builder.ToString().Trim('-');
-        if (slug.Length == 0)
-        {
-            slug = "view";
-        }
-
-        return slug.Length > SlugRoom ? slug[..SlugRoom].TrimEnd('-') : slug;
+        return slug.Length == 0 ? FallbackSlug : slug;
     }
 }

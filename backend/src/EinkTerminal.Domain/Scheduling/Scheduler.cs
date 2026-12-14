@@ -29,12 +29,56 @@ public static class Scheduler
             }
 
             var untilBlockEnd = covering.EndSeconds - nowSeconds;
-            return ScheduleResolution.Idle(settings.Clamp(untilBlockEnd));
+            return ResolveWithoutSlide(schedule, dayPlans, now, settings.Clamp(untilBlockEnd), skippedSlides);
         }
 
-        var untilNext = SecondsUntilNextBlock(schedule, dayPlans, weekday, nowSeconds);
-        var refresh = untilNext is null ? settings.MaxRefreshSeconds : settings.Clamp(untilNext.Value);
-        return ScheduleResolution.Idle(refresh);
+        var untilNext = SecondsUntilNextBlock(schedule, dayPlans, weekday, nowSeconds, _ => true);
+        var refresh = untilNext is null ? settings.MaxRefreshSeconds : settings.Clamp(untilNext.Value.Seconds);
+        return ResolveWithoutSlide(schedule, dayPlans, now, refresh, skippedSlides);
+    }
+
+    private static ScheduleResolution ResolveWithoutSlide(
+        Schedule schedule,
+        IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans,
+        DateTimeOffset now,
+        int refreshRateSeconds,
+        IReadOnlySet<SlideId>? skippedSlides)
+    {
+        var nowSeconds = now.TimeOfDay.TotalSeconds;
+        var next = SecondsUntilNextBlock(schedule, dayPlans, now.DayOfWeek, nowSeconds, HasSlides);
+        if (next is null)
+        {
+            return ScheduleResolution.NothingScheduled(refreshRateSeconds);
+        }
+
+        var sleepFrom = SleepStart(schedule, dayPlans, now, nowSeconds);
+        var sleepUntil = StartOfDay(now).AddDays(next.Value.DayOffset).Add(next.Value.Block.Start.ToTimeSpan());
+        return ScheduleResolution.Sleeping(refreshRateSeconds, sleepFrom, sleepUntil, FirstSlide(next.Value.Block, skippedSlides));
+    }
+
+    private static bool HasSlides(Block block) => block.Slides.Count > 0;
+
+    private static Slide FirstSlide(Block block, IReadOnlySet<SlideId>? skippedSlides)
+    {
+        var ordered = block.Slides.OrderBy(slide => slide.Order).ToList();
+        return ordered.FirstOrDefault(slide => skippedSlides is null || !skippedSlides.Contains(slide.Id)) ?? ordered[0];
+    }
+
+    private static DateTimeOffset SleepStart(
+        Schedule schedule,
+        IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans,
+        DateTimeOffset now,
+        double nowSeconds)
+    {
+        var lastEnd = PlansFor(schedule, dayPlans, now.DayOfWeek)
+            .SelectMany(plan => plan.Blocks)
+            .Where(block => HasSlides(block) && block.EndSeconds <= nowSeconds)
+            .OrderByDescending(block => block.EndSeconds)
+            .Select(block => (TimeOnly?)block.End)
+            .FirstOrDefault();
+
+        var startOfDay = StartOfDay(now);
+        return lastEnd is { } end ? startOfDay.Add(end.ToTimeSpan()) : startOfDay;
     }
 
     private static ScheduleResolution ResolveActiveSlide(
@@ -70,6 +114,8 @@ public static class Scheduler
         return ScheduleResolution.OnSlide(block.Id, active, settings.Clamp(untilChange));
     }
 
+    private static DateTimeOffset StartOfDay(DateTimeOffset now) => new(now.Date, now.Offset);
+
     private static IReadOnlyList<DayPlan> PlansFor(Schedule schedule, IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans, DayOfWeek weekday) =>
         schedule.DayPlansFor(weekday)
             .Select(dayPlanId => dayPlans.GetValueOrDefault(dayPlanId))
@@ -82,17 +128,18 @@ public static class Scheduler
             .OrderBy(block => block.Start)
             .FirstOrDefault();
 
-    private static double? SecondsUntilNextBlock(
+    private static (Block Block, double Seconds, int DayOffset)? SecondsUntilNextBlock(
         Schedule schedule,
         IReadOnlyDictionary<DayPlanId, DayPlan> dayPlans,
         DayOfWeek weekday,
-        double nowSeconds)
+        double nowSeconds,
+        Func<Block, bool> include)
     {
-        double? best = null;
+        (Block Block, double Seconds, int DayOffset)? best = null;
         for (var offset = 0; offset <= 7; offset++)
         {
             var day = (DayOfWeek)(((int)weekday + offset) % 7);
-            foreach (var block in PlansFor(schedule, dayPlans, day).SelectMany(plan => plan.Blocks))
+            foreach (var block in PlansFor(schedule, dayPlans, day).SelectMany(plan => plan.Blocks).Where(include))
             {
                 var delta = (offset * SecondsPerDay) + SecondsOf(block.Start) - nowSeconds;
                 if (delta <= 0)
@@ -100,9 +147,9 @@ public static class Scheduler
                     continue;
                 }
 
-                if (best is null || delta < best)
+                if (best is null || delta < best.Value.Seconds)
                 {
-                    best = delta;
+                    best = (block, delta, offset);
                 }
             }
         }

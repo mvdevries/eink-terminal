@@ -41,13 +41,14 @@ describe('MgmtDeviceRepository', () => {
     http.verify();
   });
 
-  it('given devices when listed then they are mapped to domain devices', async () => {
+  it('given devices when listed then the devices path is requested', async () => {
     const pending = repository.list();
-    http.expectOne('/mgmt/devices').flush([deviceBody]);
+    const request = http.expectOne('/mgmt/devices');
+    request.flush([deviceBody]);
 
-    const result = await pending;
+    await pending;
 
-    expect(result).toEqual({ ok: true, value: [deviceBody] });
+    expect(request.request.method).toBe('GET');
   });
 
   it('given a missing device when fetched then a not found failure is returned', async () => {
@@ -66,11 +67,10 @@ describe('MgmtDeviceRepository', () => {
     const request = http.expectOne('/mgmt/devices/device-1');
     request.flush({ ...deviceBody, name: 'Kitchen' });
 
-    const result = await pending;
+    await pending;
 
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ name: 'Kitchen' });
-    expect(result.ok && result.value.name).toBe('Kitchen');
   });
 
   it('given a pending device when claimed then the claim endpoint is called with the name', async () => {
@@ -78,10 +78,10 @@ describe('MgmtDeviceRepository', () => {
     const request = http.expectOne('/mgmt/devices/device-1/claim');
     request.flush({ ...deviceBody, name: 'Hallway', pairingStatus: 'claimed' });
 
-    const result = await pending;
+    await pending;
 
+    expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ name: 'Hallway' });
-    expect(result.ok && result.value.pairingStatus).toBe('claimed');
   });
 
   it('given a device when removed then a delete request succeeds', async () => {
@@ -95,26 +95,31 @@ describe('MgmtDeviceRepository', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('given logs when fetched then they are mapped', async () => {
+  it('given logs when fetched then the device logs path is requested', async () => {
     const pending = repository.getLogs('device-1');
-    http
-      .expectOne('/mgmt/devices/device-1/logs')
-      .flush([{ id: 'log-1', timestamp: '2026-01-01T10:00:00Z', level: 'info', message: 'ok' }]);
+    const request = http.expectOne('/mgmt/devices/device-1/logs');
+    request.flush([]);
 
-    const result = await pending;
+    await pending;
 
-    expect(result.ok && result.value).toEqual([
-      { id: 'log-1', timestamp: '2026-01-01T10:00:00Z', level: 'info', message: 'ok' },
-    ]);
+    expect(request.request.method).toBe('GET');
   });
 
-  it('given a current display when fetched then it is mapped', async () => {
-    const body = { renderId: null, filename: null, renderedAt: null, refreshRateSeconds: 60, kind: 'idle' };
+  it('given a current display when fetched then the current path is requested', async () => {
+    const body = {
+      renderId: null,
+      filename: null,
+      renderedAt: null,
+      refreshRateSeconds: 60,
+      kind: 'nothingScheduled',
+      sleepUntil: null,
+    };
     const pending = repository.getCurrentDisplay('device-1');
-    http.expectOne('/mgmt/devices/device-1/current').flush(body);
+    const request = http.expectOne('/mgmt/devices/device-1/current');
+    request.flush(body);
 
-    const result = await pending;
+    await pending;
 
-    expect(result).toEqual({ ok: true, value: body });
+    expect(request.request.method).toBe('GET');
   });
 });

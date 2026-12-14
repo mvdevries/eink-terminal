@@ -1,9 +1,9 @@
 {
   "slug": "weer",
   "name": "Weer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "views": [
-    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html" }
+    { "key": "full", "name": "Volledig", "template": "full", "entry": "views/full.html", "preview": "preview.png" }
   ],
   "settings": [
     { "key": "locationName", "label": "Plaatsnaam", "type": "string", "default": "Amsterdam Centraal" },
@@ -17,6 +17,7 @@
     "allowedHosts": ["api.open-meteo.com"]
   },
   "files": [
+    "preview.png",
     "views/full.html",
     "assets/style.css",
     "assets/dom.js",

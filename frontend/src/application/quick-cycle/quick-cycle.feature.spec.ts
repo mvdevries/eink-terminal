@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { failure } from '../../domain/common/result';
-import { QUICK_CYCLE_MAX_VIEWS } from '../../domain/quick-cycle/quick-cycle';
 import { provideTestDoubles } from '../../testing/testing.providers';
 import { ToastsFeature } from '../toasts/toasts.feature';
 import { FakeQuickCycleRepository, aQuickCycle, quickCycleProviders } from './quick-cycle-test-support';
@@ -57,25 +56,6 @@ describe('QuickCycleFeature', () => {
     feature.removeViewAt(1);
 
     expect(feature.draft().viewIds).toEqual(['view-3', 'view-2']);
-  });
-
-  it('given a view already in the cycle when checked then it cannot be added again', async () => {
-    await feature.load('device-1');
-
-    const result = feature.canAddView('view-1');
-
-    expect(result).toBe(false);
-  });
-
-  it('given twenty views when loaded then the cycle is full', async () => {
-    repository.stored = aQuickCycle({
-      viewIds: Array.from({ length: QUICK_CYCLE_MAX_VIEWS }, (_, index) => `view-${index + 1}`),
-    });
-
-    await feature.load('device-1');
-
-    expect(feature.full()).toBe(true);
-    expect(feature.canAddView('view-new')).toBe(false);
   });
 
   it('given a timeout out of range when set then the field has an error and saving is blocked', async () => {

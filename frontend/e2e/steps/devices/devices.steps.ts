@@ -134,7 +134,8 @@ function handleDeviceRoute(route: Route, state: MgmtState, path: string): Promis
       filename: null,
       renderedAt: null,
       refreshRateSeconds: 600,
-      kind: 'render',
+      kind: 'nothingScheduled',
+      sleepUntil: null,
     });
   }
   if (method === 'POST' || method === 'PUT') {
@@ -163,10 +164,11 @@ async function installMgmt(page: Page, state: MgmtState): Promise<void> {
     if (path === '/mgmt/settings') {
       return respond(route, {
         baseUrl: 'http://localhost:5080',
-        idleMessage: 'idle',
+        nothingScheduledScreenViewId: null,
         refreshMaxSeconds: 3600,
         refreshMinSeconds: 60,
-        retentionDays: 30,
+        retentionHours: 1,
+        sleepScreenViewId: null,
         timeZone: 'UTC',
       });
     }

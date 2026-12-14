@@ -1,4 +1,7 @@
+using EinkTerminal.Application.Features.Platform;
+using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Devices;
+using EinkTerminal.Domain.Platform;
 using EinkTerminal.Domain.Scheduling;
 using EinkTerminal.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -13,13 +16,15 @@ public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver 
         CancellationToken cancellationToken,
         bool refreshData = false)
     {
-        var settings = await ReadSettingsAsync(cancellationToken);
+        var systemSettings = await context.SystemSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        var settings = SchedulerSettingsFrom(systemSettings);
+        var localNow = SettingsTimeZone.ToLocal(now, systemSettings?.TimeZone);
 
         var schedule = await context.Schedules
             .SingleOrDefaultAsync(value => value.DeviceId == deviceId, cancellationToken);
         if (schedule is null)
         {
-            return ScheduleResolution.Idle(settings.MaxRefreshSeconds);
+            return ScheduleResolution.NothingScheduled(settings.MaxRefreshSeconds);
         }
 
         var plans = await context.DayPlans
@@ -28,12 +33,35 @@ public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver 
         var lookup = plans.ToDictionary(plan => plan.Id);
         var skipped = await skipResolver.FindSkippedAsync(plans, refreshData, cancellationToken);
 
-        return Scheduler.Resolve(schedule, lookup, now, settings, skipped);
+        var resolution = Scheduler.Resolve(schedule, lookup, localNow, settings, skipped);
+        return await WithNextSlideNameAsync(resolution, cancellationToken);
     }
 
-    private async Task<SchedulerSettings> ReadSettingsAsync(CancellationToken cancellationToken)
+    private async Task<ScheduleResolution> WithNextSlideNameAsync(ScheduleResolution resolution, CancellationToken cancellationToken)
     {
-        var settings = await context.SystemSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        var viewId = FirstViewIdOf(resolution.NextSlide);
+        if (viewId is null)
+        {
+            return resolution;
+        }
+
+        var targetViewId = viewId.Value;
+        var name = await context.Apps.AsNoTracking()
+            .Where(app => app.Views.Any(view => view.Id == targetViewId))
+            .Select(app => app.Name)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return string.IsNullOrWhiteSpace(name) ? resolution : resolution with { NextSlideName = name };
+    }
+
+    private static ViewId? FirstViewIdOf(Slide? slide) =>
+        slide?.Views
+            .OrderBy(view => view.Position)
+            .Select(view => (ViewId?)view.ViewId)
+            .FirstOrDefault();
+
+    private static SchedulerSettings SchedulerSettingsFrom(SystemSettings? settings)
+    {
         if (settings is null || settings.RefreshMinSeconds <= 0 || settings.RefreshMaxSeconds < settings.RefreshMinSeconds)
         {
             return SchedulerSettings.Default;

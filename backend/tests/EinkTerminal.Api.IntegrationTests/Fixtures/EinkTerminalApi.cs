@@ -20,6 +20,16 @@ public class EinkTerminalApi : AppFixture<Program>
 
     public AllowAllDeviceRequestVerifier DeviceVerifier { get; } = new();
 
+    public virtual async Task ResetAsync()
+    {
+        await Database.ResetAsync();
+        Clock.SetUtcNow(Now);
+        Images.Clear();
+        RenderClient.Fails = false;
+        RenderClient.Calls.Clear();
+        DeviceVerifier.Proofs.Clear();
+    }
+
     protected override async ValueTask PreSetupAsync()
     {
         var postgres = await SharedTestContainers.Postgres.Value;

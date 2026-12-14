@@ -7,7 +7,8 @@ public sealed class PasswordHasherTests
     private readonly PasswordHasher _hasher = new();
 
     [Test]
-    public async Task given_a_hashed_password_when_verifying_the_same_password_then_it_succeeds()
+    [DisplayName("given a hashed password when verifying the same password then it succeeds")]
+    public async Task GivenAHashedPasswordWhenVerifyingTheSamePasswordThenItSucceeds()
     {
         var hash = _hasher.Hash("correct-horse-battery");
 
@@ -17,7 +18,8 @@ public sealed class PasswordHasherTests
     }
 
     [Test]
-    public async Task given_a_hashed_password_when_verifying_a_different_password_then_it_fails()
+    [DisplayName("given a hashed password when verifying a different password then it fails")]
+    public async Task GivenAHashedPasswordWhenVerifyingADifferentPasswordThenItFails()
     {
         var hash = _hasher.Hash("correct-horse-battery");
 
@@ -27,7 +29,8 @@ public sealed class PasswordHasherTests
     }
 
     [Test]
-    public async Task given_the_same_password_when_hashing_twice_then_the_hashes_differ()
+    [DisplayName("given the same password when hashing twice then the hashes differ")]
+    public async Task GivenTheSamePasswordWhenHashingTwiceThenTheHashesDiffer()
     {
         var first = _hasher.Hash("correct-horse-battery");
         var second = _hasher.Hash("correct-horse-battery");
@@ -36,7 +39,8 @@ public sealed class PasswordHasherTests
     }
 
     [Test]
-    public async Task given_a_malformed_hash_when_verifying_then_it_fails()
+    [DisplayName("given a malformed hash when verifying then it fails")]
+    public async Task GivenAMalformedHashWhenVerifyingThenItFails()
     {
         var verified = _hasher.Verify("correct-horse-battery", "not-a-valid-hash");
 

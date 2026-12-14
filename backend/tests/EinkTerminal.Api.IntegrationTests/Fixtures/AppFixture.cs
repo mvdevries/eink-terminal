@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using TUnit.Core.Interfaces;
 
 namespace EinkTerminal.Api.IntegrationTests.Fixtures;
 
-public abstract class AppFixture<TProgram> where TProgram : class
+public abstract class AppFixture<TProgram> : IAsyncInitializer, IAsyncDisposable where TProgram : class
 {
     private WebApplicationFactory<TProgram>? _factory;
 
@@ -20,7 +21,7 @@ public abstract class AppFixture<TProgram> where TProgram : class
     protected virtual void ConfigureApp(IWebHostBuilder builder) { }
     protected virtual void ConfigureServices(IServiceCollection services) { }
 
-    public async ValueTask InitializeAsync()
+    public async Task InitializeAsync()
     {
         await PreSetupAsync();
         _factory = new WebApplicationFactory<TProgram>().WithWebHostBuilder(builder =>

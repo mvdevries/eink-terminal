@@ -32,6 +32,14 @@ public sealed class Render : AggregateRoot<RenderId>
 
     public DateTimeOffset ExpiresAt { get; private set; }
 
+    public void ExtendExpiry(DateTimeOffset expiresAt)
+    {
+        if (expiresAt > ExpiresAt)
+        {
+            ExpiresAt = expiresAt;
+        }
+    }
+
     public static Render Succeeded(
         ViewId? viewId,
         SlideViewId? slideViewId,
