@@ -15,6 +15,7 @@ const SUMMARY: AppSummary = {
   lastError: null,
   viewCount: 2,
   usedInCount: 3,
+  templates: ['full'],
 };
 
 class FakeAppRepository extends AppRepository {

@@ -40,38 +40,12 @@
 
 .create {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.create-field {
-  flex: 1 1 auto;
-}
-
-.create eink-button {
-  align-self: flex-start;
-  margin-block-start: var(--lh-small);
-}
-
-.input {
-  inline-size: 100%;
-  block-size: var(--control-height);
-  padding: var(--control-padding-input);
-  border: var(--border);
-  background: var(--c-surface);
-}
-
-.input[aria-invalid='true'] {
-  border-color: var(--c-signal);
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .status {
   color: var(--c-text-muted);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .cell {

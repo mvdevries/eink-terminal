@@ -1,6 +1,5 @@
 {
   "list": {
-    "eyebrow": "Installed apps",
     "title": "Apps",
     "upload": "Upload app",
     "uploading": "Uploading...",
@@ -13,8 +12,10 @@
     "version": "Version",
     "usedIn": "Used in",
     "status": "Status",
-    "viewCount": "{{count}} views",
-    "usedInCount": "{{count}} slides",
+    "usedInCount": {
+      "one": "{{count}} time",
+      "other": "{{count}} times"
+    },
     "statusOk": "ok",
     "invalid": "app.json invalid",
     "empty": {
@@ -34,10 +35,8 @@
     "noViews": "This app has no views.",
     "files": "Files",
     "usedIn": "Used in",
-    "notUsed": "Not used in any slide.",
-    "update": "Update app",
+    "notUsed": "Not used in the planning.",
     "updateLabel": "Upload new version (zip)",
-    "updateHelp": "Upload a zip with the same slug to update in place. Settings and secrets are kept.",
     "updating": "Updating app...",
     "settings": "Settings",
     "noSettings": "This app has no settings.",
@@ -49,7 +48,7 @@
     "secretSet": "Set",
     "secretNotSet": "Not set",
     "delete": "Delete app",
-    "deleteBlocked": "This app is used in slides. Change those slides first.",
+    "deleteBlocked": "This app is in the planning. Remove it there first.",
     "deleteConfirm": "Delete {{name}} and its files? This cannot be undone.",
     "deleteConfirmAction": "Yes, delete app",
     "secretShow": "Show value",
@@ -64,7 +63,7 @@
     "previewAlt": "Preview of view {{name}}"
   },
   "errors": {
-    "appInUse": "This app is used in slides and cannot be deleted",
+    "appInUse": "This app is in the planning and cannot be deleted",
     "invalidPackage": "Choose a non-empty .zip file",
     "packageTooLarge": "This package is too large",
     "tooManyEntries": "The package contains too many files",

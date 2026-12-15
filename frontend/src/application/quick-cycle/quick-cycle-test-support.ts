@@ -64,6 +64,7 @@ function summaryOf(app: App): AppSummary {
     lastError: app.lastError,
     viewCount: app.views.length,
     usedInCount: 0,
+    templates: ['full'],
   };
 }
 

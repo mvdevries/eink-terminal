@@ -10,7 +10,6 @@ public sealed record SystemSettingsUpdate(
     int RefreshMinSeconds,
     int RefreshMaxSeconds,
     int RetentionHours,
-    string TimeZone,
     ViewId? SleepScreenViewId,
     ViewId? NothingScheduledScreenViewId);
 
@@ -43,7 +42,6 @@ public sealed class ManageSystemSettings(DatabaseContext database)
             update.RefreshMinSeconds,
             update.RefreshMaxSeconds,
             update.RetentionHours,
-            update.TimeZone,
             update.SleepScreenViewId,
             update.NothingScheduledScreenViewId);
         if (result.IsFailure)

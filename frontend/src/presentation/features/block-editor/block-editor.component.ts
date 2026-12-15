@@ -8,9 +8,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { BlockEditorFeature } from '../../../application/block-editor/block-editor.feature';
 import { ViewCatalog } from '../../../application/block-editor/view-catalog';
 import { ViewPreviews } from '../../../application/block-editor/view-previews';
@@ -26,7 +26,7 @@ import { ButtonComponent } from '../../design-system/button/button.component';
 import { DayStripComponent } from '../../design-system/day-strip/day-strip.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { SlideRowComponent } from '../../design-system/slide-row/slide-row.component';
 import {
@@ -42,15 +42,17 @@ import {
   toneOfSlide,
 } from './block-editor.view-model';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { addSlideLink, blockLink, scheduleLink } from '../schedule/schedule-links';
+import { DragHandleComponent } from '../../design-system/drag-handle/drag-handle.component';
 
 const SECONDS_PER_MINUTE = 60;
 
 @Component({
   selector: 'eink-block-editor',
   imports: [
+    DragHandleComponent,
     TranslocoDirective,
-    RouterLink,
-    PageHeaderComponent,
+    PageComponent,
     ButtonComponent,
     DayStripComponent,
     EmptyStateComponent,
@@ -59,7 +61,6 @@ const SECONDS_PER_MINUTE = 60;
     SlideRowComponent,
     CdkDropList,
     CdkDrag,
-    CdkDragHandle,
   ],
   templateUrl: './block-editor.component.html',
   styleUrl: './block-editor.component.css',
@@ -74,8 +75,12 @@ export class BlockEditorComponent {
   private readonly router = inject(Router);
   private initializedFor: string | undefined;
 
+  readonly deviceId = input.required<string>();
   readonly blockId = input.required<string>();
   readonly dayPlanId = input<string>();
+
+  protected readonly scheduleLink = computed(() => scheduleLink(this.deviceId()));
+  protected readonly addSlideLink = computed(() => addSlideLink(this.deviceId(), this.blockId()));
 
   protected readonly dayPlan = this.feature.dayPlan;
   protected readonly busy = this.feature.busy;
@@ -172,7 +177,7 @@ export class BlockEditorComponent {
     const savedId = await this.feature.saveBlock(this.blockInput());
     const dayPlanId = this.resolvedDayPlanId();
     if (savedId !== undefined && this.isNew() && dayPlanId !== undefined) {
-      await this.router.navigate(['/schedule/blocks', savedId], {
+      await this.router.navigate([blockLink(this.deviceId(), savedId)], {
         queryParams: { dayPlanId },
         replaceUrl: true,
       });
@@ -181,7 +186,7 @@ export class BlockEditorComponent {
 
   protected async deleteBlock(): Promise<void> {
     if (await this.feature.deleteBlock()) {
-      await this.router.navigate(['/schedule']);
+      await this.router.navigateByUrl(this.scheduleLink());
     }
   }
 
@@ -217,7 +222,7 @@ export class BlockEditorComponent {
   }
 
   private async findDayPlanOf(blockId: EntityId): Promise<EntityId | undefined> {
-    await this.schedule.open();
+    await this.schedule.open(this.deviceId());
     return this.schedule.dayPlanOfBlock(blockId)?.id;
   }
 

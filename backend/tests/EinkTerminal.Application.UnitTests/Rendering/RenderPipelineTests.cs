@@ -136,9 +136,25 @@ public sealed class RenderPipelineTests
         await Assert.That(images.Images.Count).IsEqualTo(0);
     }
 
+    [Test]
+    [DisplayName("given new content for the same screen when rendering then the filename keeps its screen key and gets a new version")]
+    public async Task GivenNewContentForTheSameScreenWhenRenderingThenTheFilenameKeepsItsScreenKeyAndGetsANewVersion()
+    {
+        var repository = new InMemoryRenderRepository();
+        var images = new InMemoryImageStore();
+        var pipeline = NewPipeline(repository, new FakeRenderClient(), images);
+        var slideViewId = SlideViewId.New();
+
+        var first = await pipeline.RenderAsync(PlacementTarget("content-1", slideViewId), CancellationToken.None);
+        var second = await pipeline.RenderAsync(PlacementTarget("content-2", slideViewId), CancellationToken.None);
+
+        await Assert.That(second.Filename[..RenderFilename.ScreenKeyLength]).IsEqualTo(first.Filename[..RenderFilename.ScreenKeyLength]);
+        await Assert.That(second.Filename).IsNotEqualTo(first.Filename);
+    }
+
     private static RenderTarget PlacementTarget(string contentKey, SlideViewId slideViewId) =>
         Targets.Slide(contentKey) with { SlideViewId = slideViewId };
 
     private static RenderPipeline NewPipeline(InMemoryRenderRepository repository, IRenderClient client, InMemoryImageStore images) =>
-        new(repository, client, images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
+        new(repository, client, images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
 }

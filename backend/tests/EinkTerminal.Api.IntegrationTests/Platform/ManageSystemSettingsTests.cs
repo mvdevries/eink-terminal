@@ -93,7 +93,7 @@ public sealed class ManageSystemSettingsTests(SharedDatabase shared)
     private async Task<Result<SystemSettings>> UpdateAsync(ViewId? sleepScreenViewId, ViewId? nothingScheduledScreenViewId)
     {
         await using var context = Database.CreateContext();
-        var update = new SystemSettingsUpdate(60, 3600, 2, "UTC", sleepScreenViewId, nothingScheduledScreenViewId);
+        var update = new SystemSettingsUpdate(60, 3600, 2, sleepScreenViewId, nothingScheduledScreenViewId);
         return await new ManageSystemSettings(context).UpdateAsync(update, CancellationToken.None);
     }
 

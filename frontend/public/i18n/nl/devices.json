@@ -1,6 +1,5 @@
 {
   "overview": {
-    "eyebrow": "Vandaag",
     "title": "Overzicht",
     "loading": "Apparaten laden",
     "retry": "Opnieuw proberen",
@@ -12,7 +11,6 @@
     "battery": "Batterij",
     "refresh": "Ververst",
     "lastSeen": "Laatst gezien",
-    "editSchedule": "Schema bewerken",
     "empty": {
       "heading": "Nog geen apparaat gekoppeld",
       "description": "Koppel je TRMNL om schermen te tonen.",
@@ -40,10 +38,7 @@
     "rename": "Hernoemen",
     "renameRequired": "Vul een naam in",
     "renameTooLong": "Die naam is te lang",
-    "schedule": "Schema",
-    "scheduleLinked": "Dit apparaat volgt zijn eigen schema",
-    "scheduleMissing": "Er is geen schema aan dit apparaat gekoppeld",
-    "openSchedule": "Schema openen",
+    "schedule": "Planning",
     "notFound": {
       "heading": "Apparaat niet gevonden",
       "description": "Het is mogelijk verwijderd."
@@ -66,7 +61,7 @@
     "delete": {
       "action": "Apparaat verwijderen",
       "heading": "Dit apparaat verwijderen?",
-      "description": "Het apparaat wordt weer onbekend en staat bij het volgende contact als wachtend. Het schema wordt mee verwijderd.",
+      "description": "Het apparaat wordt weer onbekend en staat bij het volgende contact als wachtend. De planning wordt mee verwijderd.",
       "confirm": "Verwijderen",
       "cancel": "Annuleren"
     },
@@ -115,7 +110,7 @@
     "cancel": "Annuleren",
     "finish": "Koppelen afronden",
     "step1": {
-      "heading": "Wijs het apparaat hierheen",
+      "heading": "Server instellen",
       "instruction": "Houd de knop achterop ingedrukt, verbind met de TRMNL-wifi en kies Custom server.",
       "serverUrl": "Server-URL",
       "copyUrl": "URL kopiëren",
@@ -123,7 +118,7 @@
       "unavailable": "De server-URL kon niet worden geladen"
     },
     "step2": {
-      "heading": "Wacht tot het contact maakt",
+      "heading": "Wachten op contact",
       "listening": "Luistert op /api/setup. Nieuwe apparaten verschijnen hier.",
       "none": "Nog geen nieuwe apparaten",
       "loading": "Apparaten zoeken",
@@ -131,16 +126,14 @@
       "details": "friendly id {{friendlyId}} · fw {{version}} · gezien {{time}}"
     },
     "step3": {
-      "heading": "Geef het een naam",
+      "heading": "Naam geven",
       "name": "Naam",
       "nameHelp": "Kies een naam die je herkent",
       "nameRequired": "Vul een naam in",
       "nameTooLong": "Die naam is te lang",
-      "choose": "Kies eerst een apparaat in de lijst",
       "claim": "Claimen",
       "claimed": "{{name}} geclaimd",
-      "emptySchedule": "Er wordt een nieuw, leeg schema aan het apparaat gekoppeld",
-      "localOnly": "Koppelen kan alleen lokaal"
+      "emptySchedule": "Er wordt een nieuwe, lege planning aan het apparaat gekoppeld"
     },
     "toasts": {
       "claimed": "Apparaat geclaimd"

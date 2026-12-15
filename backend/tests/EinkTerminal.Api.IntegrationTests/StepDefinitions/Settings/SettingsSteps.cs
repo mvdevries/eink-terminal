@@ -30,14 +30,13 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
     public async Task WhenIkDeInstellingenOpvraag() =>
         state.Response = await client.Client.GetAsync("/mgmt/settings");
 
-    [When("ik de instellingen bijwerk naar verversing {int} tot {int}, bewaartermijn {int} uur en tijdzone {string}")]
-    public async Task WhenIkDeInstellingenBijwerk(int refreshMin, int refreshMax, int retentionHours, string timeZone) =>
+    [When("ik de instellingen bijwerk naar verversing {int} tot {int} en bewaartermijn {int} uur")]
+    public async Task WhenIkDeInstellingenBijwerk(int refreshMin, int refreshMax, int retentionHours) =>
         state.Response = await client.Client.PutAsJsonAsync("/mgmt/settings", new
         {
             refreshMinSeconds = refreshMin,
             refreshMaxSeconds = refreshMax,
             retentionHours,
-            timeZone,
             sleepScreenViewId = (Guid?)null,
             nothingScheduledScreenViewId = (Guid?)null,
         });
@@ -48,11 +47,11 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
             SystemSettings.DefaultRefreshMinSeconds,
             SystemSettings.DefaultRefreshMaxSeconds,
             SystemSettings.DefaultRetentionHours,
-            SystemSettings.DefaultTimeZone);
+            EinkTerminalApi.ServerTimeZoneId);
 
-    [Then("toont het antwoord verversing {int} tot {int}, bewaartermijn {int} uur en tijdzone {string}")]
-    public async Task ThenToontHetAntwoordDeInstellingen(int refreshMin, int refreshMax, int retentionHours, string timeZone) =>
-        await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, timeZone);
+    [Then("toont het antwoord verversing {int} tot {int}, bewaartermijn {int} uur en de tijdzone van de server")]
+    public async Task ThenToontHetAntwoordDeInstellingen(int refreshMin, int refreshMax, int retentionHours) =>
+        await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, EinkTerminalApi.ServerTimeZoneId);
 
     private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionHours, string timeZone)
     {

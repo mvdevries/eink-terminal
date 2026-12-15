@@ -15,6 +15,8 @@ public static class ServiceCollectionExtensions
         services.Configure<RenderBackgroundOptions>(configuration.GetSection(RenderBackgroundOptions.SectionName));
 
         services.AddScoped<IRenderRepository, EfRenderRepository>();
+        services.AddScoped<IRenderLabels, EfRenderLabels>();
+        services.AddScoped<IScreenNumbers, EfScreenNumbers>();
         services.AddSingleton<IImageStore, FileSystemImageStore>();
         services.AddSingleton<IInternalViewUrlBuilder, InternalViewUrlBuilder>();
         services.AddScoped<SlideResolver>();

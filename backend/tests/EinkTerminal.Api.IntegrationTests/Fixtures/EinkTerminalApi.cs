@@ -8,6 +8,8 @@ namespace EinkTerminal.Api.IntegrationTests.Fixtures;
 
 public class EinkTerminalApi : AppFixture<Program>
 {
+    public const string ServerTimeZoneId = "Europe/Amsterdam";
+
     public static readonly DateTimeOffset Now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
     public TestDatabase Database { get; private set; } = null!;
@@ -43,6 +45,7 @@ public class EinkTerminalApi : AppFixture<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Postgres", Database.ConnectionString);
         builder.UseSetting("EinkTerminal:BaseUrl", "http://eink.test");
+        builder.UseSetting("EinkTerminal:TimeZone", ServerTimeZoneId);
     }
 
     protected override void ConfigureServices(IServiceCollection services)

@@ -8,8 +8,8 @@ Scenario: De instellingen opvragen, bijwerken en teruglezen
     When ik de instellingen opvraag
     Then is de HTTP-statuscode 200
     And toont het antwoord de standaardinstellingen
-    When ik de instellingen bijwerk naar verversing 120 tot 1800, bewaartermijn 14 uur en tijdzone "UTC"
+    When ik de instellingen bijwerk naar verversing 120 tot 1800 en bewaartermijn 14 uur
     Then is de HTTP-statuscode 200
     When ik de instellingen opvraag
     Then is de HTTP-statuscode 200
-    And toont het antwoord verversing 120 tot 1800, bewaartermijn 14 uur en tijdzone "UTC"
+    And toont het antwoord verversing 120 tot 1800, bewaartermijn 14 uur en de tijdzone van de server

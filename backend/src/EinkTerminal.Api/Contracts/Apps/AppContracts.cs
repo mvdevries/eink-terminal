@@ -11,7 +11,8 @@ public sealed record AppSummaryResponse(
     AppStatus Status,
     string? LastError,
     int ViewCount,
-    int UsedInCount);
+    int UsedInCount,
+    IReadOnlyList<Template> Templates);
 
 public sealed record AppResponse(
     Guid Id,
@@ -51,3 +52,5 @@ public sealed record UpdateAppSettingsRequest(JsonElement Settings);
 public sealed record UpdateAppSecretsRequest(IReadOnlyDictionary<string, string?> Secrets);
 
 public sealed record AppSecretsResponse(IReadOnlyDictionary<string, string> Secrets);
+
+public sealed record ShowcaseItemResponse(Guid AppId, Guid ViewId);

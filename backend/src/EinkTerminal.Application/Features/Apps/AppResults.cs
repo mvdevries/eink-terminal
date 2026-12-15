@@ -11,7 +11,8 @@ public sealed record AppSummary(
     AppStatus Status,
     string? LastError,
     int ViewCount,
-    int UsedInCount);
+    int UsedInCount,
+    IReadOnlyList<Template> Templates);
 
 public sealed record AppDetail(
     Guid Id,

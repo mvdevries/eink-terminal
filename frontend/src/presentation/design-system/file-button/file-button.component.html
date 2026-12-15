@@ -1,0 +1,10 @@
+<input
+  #picker
+  class="visually-hidden"
+  type="file"
+  tabindex="-1"
+  aria-hidden="true"
+  [accept]="accept()"
+  (change)="emitChosenFile($event)"
+/>
+<eink-button [variant]="variant()" [busy]="busy()" (activated)="picker.click()"><ng-content /></eink-button>

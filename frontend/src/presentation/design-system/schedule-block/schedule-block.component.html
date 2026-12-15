@@ -7,6 +7,9 @@
   (click)="activated.emit()"
 >
   <span class="label">{{ label() }}</span>
+  @if (name(); as text) {
+    <span class="name">{{ text }}</span>
+  }
   @if (summary(); as text) {
     <span class="summary">{{ text }}</span>
   }

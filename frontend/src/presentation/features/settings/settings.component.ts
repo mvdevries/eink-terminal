@@ -22,7 +22,7 @@ import { Settings } from '../../../domain/settings/settings';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
 import { ApiTokensSectionComponent } from './api-tokens-section.component';
@@ -34,7 +34,6 @@ const EMPTY_DRAFT: SettingsDraft = {
   refreshMinSeconds: '',
   refreshMaxSeconds: '',
   retentionHours: '',
-  timeZone: '',
   sleepScreen: DEFAULT_SCREEN,
   nothingScheduledScreen: DEFAULT_SCREEN,
 };
@@ -46,7 +45,7 @@ const NO_OPTIONS: readonly ViewOption[] = [];
   selector: 'eink-settings',
   imports: [
     TranslocoDirective,
-    PageHeaderComponent,
+    PageComponent,
     SectionComponent,
     FieldComponent,
     ButtonComponent,
@@ -99,12 +98,6 @@ export class SettingsComponent {
     return this.submitAttempted() ? errors : NO_ERRORS;
   });
 
-  protected readonly timeZones = computed<readonly string[]>(() => {
-    const current = this.draftState().timeZone;
-    const known = Intl.supportedValuesOf('timeZone');
-    return current === '' || known.includes(current) ? known : [current, ...known];
-  });
-
   constructor() {
     void this.feature.load();
     void this.catalog.load();
@@ -122,6 +115,10 @@ export class SettingsComponent {
 
   protected submit(event: Event): void {
     event.preventDefault();
+    void this.save();
+  }
+
+  protected saveChanges(): void {
     void this.save();
   }
 

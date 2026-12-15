@@ -14,7 +14,6 @@ const VALID_DRAFT: SettingsDraft = {
   refreshMinSeconds: '60',
   refreshMaxSeconds: '3600',
   retentionHours: '1',
-  timeZone: 'Europe/Amsterdam',
   sleepScreen: DEFAULT_SCREEN,
   nothingScheduledScreen: DEFAULT_SCREEN,
 };
@@ -95,12 +94,6 @@ describe('validateSettingsDraft', () => {
     expect(errors.retentionHours).toBeUndefined();
   });
 
-  it('given no time zone when validating then the time zone is required', () => {
-    const errors = validateSettingsDraft({ ...VALID_DRAFT, timeZone: '' });
-
-    expect(errors.timeZone).toBe('timeZoneRequired');
-  });
-
   it('given an app screen without a view when validating then the view is required', () => {
     const errors = validateSettingsDraft({
       ...VALID_DRAFT,
@@ -160,8 +153,10 @@ describe('toChange', () => {
       nothingScheduledScreen: { mode: 'app', appId: 'app-2', viewId: 'view-2' },
     });
 
+    const { timeZone: _serverTimeZone, ...storedChange } = STORED;
+    expect(_serverTimeZone).toBe('Europe/Amsterdam');
     expect(change).toEqual({
-      ...STORED,
+      ...storedChange,
       retentionHours: 24,
       sleepScreenViewId: 'view-1',
       nothingScheduledScreenViewId: 'view-2',

@@ -3,6 +3,8 @@
 }
 
 .panel {
+  box-sizing: border-box;
+  block-size: 100%;
   padding: var(--space-4);
   border: var(--border);
   background: var(--c-surface);

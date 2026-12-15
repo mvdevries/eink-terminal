@@ -4,12 +4,19 @@
     @case ('loaded') {
       @if (state.status === 'loaded') {
         @let app = state.value;
-        <eink-page-header
+        <eink-page
           [title]="app.name"
           [breadcrumbLabel]="t('apps.detail.breadcrumbLabel')"
           [breadcrumbs]="[{ label: t('apps.detail.eyebrow'), route: '/apps' }, { label: title(app) }]"
         >
-          <div einkPageHeaderActions>
+          <div einkPageActions>
+            <eink-file-button
+              accept=".zip,application/zip"
+              [busy]="feature.uploading()"
+              (fileChosen)="updatePackage($event)"
+            >
+              {{ feature.uploading() ? t('apps.list.uploading') : t('apps.detail.updateLabel') }}
+            </eink-file-button>
             <span [attr.title]="feature.removalBlocked() ? t('apps.detail.deleteBlocked') : null">
               <eink-button
                 variant="danger"
@@ -20,257 +27,242 @@
               </eink-button>
             </span>
           </div>
-        </eink-page-header>
 
-        @if (confirmingDelete()) {
-          <eink-panel variant="sunken">
-            <div class="confirm" role="alertdialog" aria-labelledby="delete-confirm-text">
-              <p id="delete-confirm-text">{{ t('apps.detail.deleteConfirm', { name: app.name }) }}</p>
-              <div class="row-actions">
-                <eink-button (activated)="cancelDelete()">{{ t('common.actions.cancel') }}</eink-button>
-                <eink-button variant="danger" [busy]="feature.removing()" (activated)="confirmDelete()">
-                  {{ t('apps.detail.deleteConfirmAction') }}
-                </eink-button>
+          @if (uploadErrorText(); as message) {
+            <p class="update-error" role="alert">{{ message }}</p>
+          }
+          @if (feature.uploading()) {
+            <p class="muted" role="status">{{ t('apps.detail.updating') }}</p>
+          }
+
+          @if (confirmingDelete()) {
+            <eink-panel variant="sunken">
+              <div class="confirm" role="alertdialog" aria-labelledby="delete-confirm-text">
+                <p id="delete-confirm-text">{{ t('apps.detail.deleteConfirm', { name: app.name }) }}</p>
+                <div class="row-actions">
+                  <eink-button (activated)="cancelDelete()">{{ t('common.actions.cancel') }}</eink-button>
+                  <eink-button variant="danger" [busy]="feature.removing()" (activated)="confirmDelete()">
+                    {{ t('apps.detail.deleteConfirmAction') }}
+                  </eink-button>
+                </div>
               </div>
-            </div>
-          </eink-panel>
-        }
+            </eink-panel>
+          }
 
-        @if (app.status === 'broken') {
-          <div class="broken" role="alert">
-            <eink-pill variant="inverse">{{ t('apps.detail.broken') }}</eink-pill>
-            @if (app.lastError) {
-              <p class="broken-message">{{ app.lastError }}</p>
-            }
-          </div>
-        }
-
-        <div class="layout">
-          <div class="main">
-            <eink-section [heading]="t('apps.detail.views')">
-              @if (app.views.length === 0) {
-                <p class="muted">{{ t('apps.detail.noViews') }}</p>
-              } @else {
-                <ul class="plain-list">
-                  @for (view of app.views; track view.id) {
-                    <li class="list-row view-row">
-                      <eink-device-preview
-                        class="view-preview"
-                        [imageUrl]="previews.byViewId().get(view.id)"
-                        [alt]="t('apps.detail.previewAlt', { name: view.name })"
-                      />
-                      <span class="strong">{{ view.name }}</span>
-                      <span class="mono muted">{{ view.key }}</span>
-                      <eink-pill>{{ t('common.layout.' + view.template) }}</eink-pill>
-                    </li>
-                  }
-                </ul>
+          @if (app.status === 'broken') {
+            <div class="broken" role="alert">
+              <eink-pill variant="inverse">{{ t('apps.detail.broken') }}</eink-pill>
+              @if (app.lastError) {
+                <p class="broken-message">{{ app.lastError }}</p>
               }
-            </eink-section>
+            </div>
+          }
 
-            <div class="columns">
-              <eink-section [heading]="t('apps.detail.files')">
-                <ul class="plain-list mono">
-                  @for (file of app.files; track file) {
-                    <li>{{ file }}</li>
-                  }
-                </ul>
-              </eink-section>
-
-              <eink-section [heading]="t('apps.detail.usedIn')">
-                @if (app.usedIn.length === 0) {
-                  <p class="muted">{{ t('apps.detail.notUsed') }}</p>
+          <div class="two-columns">
+            <div class="column">
+              <eink-section [heading]="t('apps.detail.views')">
+                @if (app.views.length === 0) {
+                  <p class="muted">{{ t('apps.detail.noViews') }}</p>
                 } @else {
                   <ul class="plain-list">
-                    @for (usage of app.usedIn; track usage.blockId + usage.slideId) {
-                      <li>
-                        {{ usage.dayPlanName }}
-                        <span class="muted mono">{{ usage.viewKey }}</span>
+                    @for (view of app.views; track view.id) {
+                      <li class="list-row view-row">
+                        <eink-device-preview
+                          class="view-preview"
+                          [imageUrl]="previews.byViewId().get(view.id)"
+                          [alt]="t('apps.detail.previewAlt', { name: view.name })"
+                        />
+                        <span class="strong">{{ view.name }}</span>
+                        <span class="mono muted">{{ view.key }}</span>
+                        <eink-pill>{{ t('common.layout.' + view.template) }}</eink-pill>
                       </li>
                     }
                   </ul>
                 }
               </eink-section>
+
+              <div class="two-columns">
+                <eink-section [heading]="t('apps.detail.files')">
+                  <ul class="plain-list mono">
+                    @for (file of app.files; track file) {
+                      <li>{{ file }}</li>
+                    }
+                  </ul>
+                </eink-section>
+
+                <eink-section [heading]="t('apps.detail.usedIn')">
+                  @if (app.usedIn.length === 0) {
+                    <p class="muted">{{ t('apps.detail.notUsed') }}</p>
+                  } @else {
+                    <ul class="plain-list">
+                      @for (usage of app.usedIn; track usage.blockId + usage.slideId) {
+                        <li>
+                          {{ usage.dayPlanName }}
+                          <span class="muted mono">{{ usage.viewKey }}</span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </eink-section>
+              </div>
             </div>
 
-            <eink-section [heading]="t('apps.detail.update')">
-              <div class="update">
-                <p class="muted">{{ t('apps.detail.updateHelp') }}</p>
-                <input
-                  #updatePicker
-                  class="visually-hidden"
-                  type="file"
-                  accept=".zip,application/zip"
-                  tabindex="-1"
-                  aria-hidden="true"
-                  (change)="chooseFile($event)"
-                />
-                <div class="update-actions">
-                  <eink-button [busy]="feature.uploading()" (activated)="updatePicker.click()">
-                    {{ feature.uploading() ? t('apps.list.uploading') : t('apps.detail.updateLabel') }}
-                  </eink-button>
-                </div>
-                @if (uploadErrorText(); as message) {
-                  <p class="update-error" role="alert">{{ message }}</p>
-                }
-              </div>
-              @if (feature.uploading()) {
-                <p class="muted" role="status">{{ t('apps.detail.updating') }}</p>
-              }
-            </eink-section>
-          </div>
-
-          <div class="side">
-            <eink-panel>
-              <form class="form" novalidate (submit)="submitSettings($event)">
-                <h2 class="form-heading">{{ t('apps.detail.settings') }}</h2>
-                @if (app.settingsSchema.length === 0) {
-                  <p class="muted">{{ t('apps.detail.noSettings') }}</p>
-                }
-                @for (field of app.settingsSchema; track field.key) {
-                  @if (field.type === 'boolean') {
-                    <eink-choice
-                      [label]="field.label"
-                      [checked]="flagValue(feature.settingValues(), field.key)"
-                      (checkedChange)="changeFlag(field.key, $event)"
-                    />
-                  } @else {
-                    <eink-field
-                      [controlId]="'setting-' + field.key"
-                      [label]="field.label"
-                      [errorText]="errorText(feature.settingErrors(), field.key)"
-                    >
-                      @switch (field.type) {
-                        @case ('select') {
-                          <select
-                            class="control"
-                            [id]="'setting-' + field.key"
-                            [value]="textValue(feature.settingValues(), field.key)"
-                            (change)="changeSetting(field.key, $event)"
-                          >
-                            @if (offersEmptyOption(field)) {
-                              <option value=""></option>
-                            }
-                            @for (option of optionsOf(field); track option) {
-                              <option
-                                [value]="option"
-                                [selected]="option === textValue(feature.settingValues(), field.key)"
-                              >
-                                {{ option }}
-                              </option>
-                            }
-                          </select>
-                        }
-                        @case ('textarea') {
-                          <textarea
-                            class="control area"
-                            rows="4"
-                            [id]="'setting-' + field.key"
-                            [value]="textValue(feature.settingValues(), field.key)"
-                            (input)="changeSetting(field.key, $event)"
-                          ></textarea>
-                        }
-                        @case ('json') {
-                          <eink-code-editor
-                            [controlId]="'setting-' + field.key"
-                            [rows]="10"
-                            [value]="textValue(feature.settingValues(), field.key)"
-                            (valueChange)="changeSettingText(field.key, $event)"
-                          />
-                        }
-                        @case ('dictionary') {
-                          <eink-dictionary-editor
-                            [controlId]="'setting-' + field.key"
-                            [rows]="dictionaryValue(feature.settingValues(), field.key)"
-                            [labels]="dictionaryLabels()"
-                            (rowsChange)="changeDictionarySetting(field.key, $event)"
-                          />
-                        }
-                        @case ('number') {
-                          <input
-                            class="control"
-                            type="number"
-                            [id]="'setting-' + field.key"
-                            [attr.min]="field.min"
-                            [attr.max]="field.max"
-                            [value]="textValue(feature.settingValues(), field.key)"
-                            (input)="changeSetting(field.key, $event)"
-                          />
-                        }
-                        @default {
-                          <input
-                            class="control"
-                            type="text"
-                            [id]="'setting-' + field.key"
-                            [value]="textValue(feature.settingValues(), field.key)"
-                            (input)="changeSetting(field.key, $event)"
-                          />
-                        }
-                      }
-                    </eink-field>
-                  }
-                }
-                @if (app.settingsSchema.length > 0) {
-                  <eink-button type="submit" [busy]="feature.saving()">{{
-                    t('apps.detail.saveSettings')
-                  }}</eink-button>
-                }
-              </form>
-            </eink-panel>
-
-            <eink-panel>
-              <form class="form" novalidate (submit)="submitSecrets($event)">
-                <h2 class="form-heading">{{ t('apps.detail.secrets') }}</h2>
-                <p class="muted">{{ t('apps.detail.secretsHelp') }}</p>
-                @if (app.secretsSchema.length === 0) {
-                  <p class="muted">{{ t('apps.detail.noSecrets') }}</p>
-                }
-                @for (field of app.secretsSchema; track field.key) {
-                  <eink-field
-                    [controlId]="'secret-' + field.key"
-                    [label]="field.label"
-                    [helpText]="secretHelp(field)"
-                    [errorText]="errorText(feature.secretErrors(), field.key)"
-                  >
-                    @if (isDictionaryField(field)) {
-                      <eink-dictionary-editor
-                        [controlId]="'secret-' + field.key"
-                        [rows]="dictionaryValue(feature.secretValues(), field.key)"
-                        [labels]="dictionaryLabels()"
-                        [masked]="true"
-                        (rowsChange)="changeDictionarySecret(field.key, $event)"
-                      />
-                    } @else {
-                      <eink-secret-input
-                        [controlId]="'secret-' + field.key"
-                        [value]="textValue(feature.secretValues(), field.key)"
-                        [showLabel]="t('apps.detail.secretShow')"
-                        [hideLabel]="t('apps.detail.secretHide')"
-                        (valueChange)="changeSecretText(field.key, $event)"
-                      />
+            <div class="column">
+              <eink-section [heading]="t('apps.detail.settings')">
+                <eink-panel>
+                  <form class="form" novalidate (submit)="submitSettings($event)">
+                    @if (app.settingsSchema.length === 0) {
+                      <p class="muted">{{ t('apps.detail.noSettings') }}</p>
                     }
-                  </eink-field>
-                }
-                @if (app.secretsSchema.length > 0) {
-                  <eink-button type="submit" [busy]="feature.savingSecrets()">
-                    {{ t('apps.detail.saveSecrets') }}
-                  </eink-button>
-                }
-              </form>
-            </eink-panel>
+                    @for (field of app.settingsSchema; track field.key) {
+                      @if (field.type === 'boolean') {
+                        <eink-choice
+                          [label]="field.label"
+                          [checked]="flagValue(feature.settingValues(), field.key)"
+                          (checkedChange)="changeFlag(field.key, $event)"
+                        />
+                      } @else {
+                        <eink-field
+                          [controlId]="'setting-' + field.key"
+                          [label]="field.label"
+                          [errorText]="errorText(feature.settingErrors(), field.key)"
+                        >
+                          @switch (field.type) {
+                            @case ('select') {
+                              <select
+                                [id]="'setting-' + field.key"
+                                [value]="textValue(feature.settingValues(), field.key)"
+                                (change)="changeSetting(field.key, $event)"
+                              >
+                                @if (offersEmptyOption(field)) {
+                                  <option value=""></option>
+                                }
+                                @for (option of optionsOf(field); track option) {
+                                  <option
+                                    [value]="option"
+                                    [selected]="option === textValue(feature.settingValues(), field.key)"
+                                  >
+                                    {{ option }}
+                                  </option>
+                                }
+                              </select>
+                            }
+                            @case ('textarea') {
+                              <textarea
+                                rows="4"
+                                [id]="'setting-' + field.key"
+                                [value]="textValue(feature.settingValues(), field.key)"
+                                (input)="changeSetting(field.key, $event)"
+                              ></textarea>
+                            }
+                            @case ('json') {
+                              <eink-code-editor
+                                [controlId]="'setting-' + field.key"
+                                [rows]="10"
+                                [value]="textValue(feature.settingValues(), field.key)"
+                                (valueChange)="changeSettingText(field.key, $event)"
+                              />
+                            }
+                            @case ('dictionary') {
+                              <eink-dictionary-editor
+                                [controlId]="'setting-' + field.key"
+                                [rows]="dictionaryValue(feature.settingValues(), field.key)"
+                                [labels]="dictionaryLabels()"
+                                (rowsChange)="changeDictionarySetting(field.key, $event)"
+                              />
+                            }
+                            @case ('number') {
+                              <input
+                                type="number"
+                                [id]="'setting-' + field.key"
+                                [attr.min]="field.min"
+                                [attr.max]="field.max"
+                                [value]="textValue(feature.settingValues(), field.key)"
+                                (input)="changeSetting(field.key, $event)"
+                              />
+                            }
+                            @default {
+                              <input
+                                type="text"
+                                [id]="'setting-' + field.key"
+                                [value]="textValue(feature.settingValues(), field.key)"
+                                (input)="changeSetting(field.key, $event)"
+                              />
+                            }
+                          }
+                        </eink-field>
+                      }
+                    }
+                    @if (app.settingsSchema.length > 0) {
+                      <div class="form-actions">
+                        <eink-button variant="primary" type="submit" [busy]="feature.saving()">{{
+                          t('apps.detail.saveSettings')
+                        }}</eink-button>
+                      </div>
+                    }
+                  </form>
+                </eink-panel>
+              </eink-section>
+
+              <eink-section [heading]="t('apps.detail.secrets')">
+                <eink-panel>
+                  <form class="form" novalidate (submit)="submitSecrets($event)">
+                    <p class="muted">{{ t('apps.detail.secretsHelp') }}</p>
+                    @if (app.secretsSchema.length === 0) {
+                      <p class="muted">{{ t('apps.detail.noSecrets') }}</p>
+                    }
+                    @for (field of app.secretsSchema; track field.key) {
+                      <eink-field
+                        [controlId]="'secret-' + field.key"
+                        [label]="field.label"
+                        [helpText]="secretHelp(field)"
+                        [errorText]="errorText(feature.secretErrors(), field.key)"
+                      >
+                        @if (isDictionaryField(field)) {
+                          <eink-dictionary-editor
+                            [controlId]="'secret-' + field.key"
+                            [rows]="dictionaryValue(feature.secretValues(), field.key)"
+                            [labels]="dictionaryLabels()"
+                            [masked]="true"
+                            (rowsChange)="changeDictionarySecret(field.key, $event)"
+                          />
+                        } @else {
+                          <eink-secret-input
+                            [controlId]="'secret-' + field.key"
+                            [value]="textValue(feature.secretValues(), field.key)"
+                            [showLabel]="t('apps.detail.secretShow')"
+                            [hideLabel]="t('apps.detail.secretHide')"
+                            (valueChange)="changeSecretText(field.key, $event)"
+                          />
+                        }
+                      </eink-field>
+                    }
+                    @if (app.secretsSchema.length > 0) {
+                      <div class="form-actions">
+                        <eink-button variant="primary" type="submit" [busy]="feature.savingSecrets()">
+                          {{ t('apps.detail.saveSecrets') }}
+                        </eink-button>
+                      </div>
+                    }
+                  </form>
+                </eink-panel>
+              </eink-section>
+            </div>
           </div>
-        </div>
+        </eink-page>
       }
     }
     @case ('failed') {
-      <eink-page-header [eyebrow]="t('apps.detail.eyebrow')" [title]="t('apps.detail.title')" />
-      <eink-panel>
-        <p>{{ t('errors.loadFailed') }}</p>
-      </eink-panel>
+      <eink-page [subtitle]="t('apps.detail.eyebrow')" [title]="t('apps.detail.title')">
+        <eink-panel>
+          <p>{{ t('errors.loadFailed') }}</p>
+        </eink-panel>
+      </eink-page>
     }
     @default {
-      <eink-page-header [eyebrow]="t('apps.detail.eyebrow')" [title]="t('apps.detail.title')" />
-      <p class="muted" role="status">{{ t('apps.detail.loading') }}</p>
+      <eink-page [subtitle]="t('apps.detail.eyebrow')" [title]="t('apps.detail.title')">
+        <p class="muted" role="status">{{ t('apps.detail.loading') }}</p>
+      </eink-page>
     }
   }
 </ng-container>

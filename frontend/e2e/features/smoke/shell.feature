@@ -9,5 +9,5 @@ Feature: Application shell
 
   Scenario: The navigation lists the main screens
     When I open the address "/overview"
-    Then the navigation has the link "Schedule"
-    And the navigation has the link "Apps"
+    Then the navigation has the link "Apps"
+    And the navigation has the link "Render history"

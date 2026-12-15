@@ -81,7 +81,6 @@ const SETTINGS_CODE_KEYS: Readonly<Record<string, string>> = {
   'system_settings.refresh_range_invalid': 'settings.errors.refreshInvalid',
   'system_settings.retention_invalid': 'settings.errors.retentionInvalid',
   'system_settings.view_not_found': 'settings.errors.viewNotFound',
-  'system_settings.time_zone_invalid': 'settings.errors.timeZoneInvalid',
 };
 
 const AUTH_CODE_PREFIX = 'auth.';

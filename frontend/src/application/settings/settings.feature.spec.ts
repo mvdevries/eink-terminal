@@ -20,7 +20,6 @@ const CHANGE: SettingsChange = {
   refreshMinSeconds: 120,
   refreshMaxSeconds: 1800,
   retentionHours: 24,
-  timeZone: 'Europe/London',
   sleepScreenViewId: 'view-1',
   nothingScheduledScreenViewId: null,
 };

@@ -20,7 +20,7 @@ public interface IRenderRepository
 
     Task<IReadOnlyList<Render>> ListPageAsync(RenderStatus? status, AppId? appId, DateTimeOffset? beforeCreatedAt, int take, CancellationToken cancellationToken);
 
-    Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken);
+    Task<RenderNeighbour?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Render>> ListExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken);
 

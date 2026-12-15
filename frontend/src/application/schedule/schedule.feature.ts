@@ -1,11 +1,9 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 import { MgmtError } from '../../domain/common/mgmt-error';
 import { EntityId } from '../../domain/common/values';
-import { Device } from '../../domain/devices/device';
 import { ScheduleRepository } from '../../domain/repositories/schedule-repository';
 import { DayPlan } from '../../domain/scheduling/day-plan';
 import { Schedule, ScheduleDay, WEEKDAYS, Weekday } from '../../domain/scheduling/schedule';
-import { DevicesFeature } from '../devices/devices.feature';
 import { Clock } from '../interfaces/clock';
 import { IDLE, Loadable } from '../loadable';
 import { ToastsFeature } from '../toasts/toasts.feature';
@@ -20,8 +18,6 @@ export interface NowMarker {
   readonly weekday: Weekday;
   readonly minutes: number;
 }
-
-const NO_DEVICE_ERROR: MgmtError = { kind: 'notFound', code: 'no_device' };
 
 const OVERLAPPING_DAY_PLANS_ERROR: MgmtError = { kind: 'invalid', code: 'schedule.overlapping_day_plans' };
 
@@ -46,14 +42,9 @@ function plansOverlap(first: DayPlan, second: DayPlan): boolean {
   });
 }
 
-function pickDevice(devices: readonly Device[]): Device | undefined {
-  return devices.find((device) => device.pairingStatus === 'claimed') ?? devices[0];
-}
-
 @Injectable({ providedIn: 'root' })
 export class ScheduleFeature {
   private readonly repository = inject(ScheduleRepository);
-  private readonly devicesFeature = inject(DevicesFeature);
   private readonly toasts = inject(ToastsFeature);
   private readonly clock = inject(Clock);
   private readonly scheduleState = signal<Loadable<Schedule>>(IDLE);
@@ -108,12 +99,8 @@ export class ScheduleFeature {
     });
   });
 
-  async open(): Promise<void> {
-    const alreadyLoaded = this.scheduleState().status === 'loaded';
-    if (!alreadyLoaded) {
-      this.markLoading();
-    }
-    await this.loadForFirstDevice();
+  async open(deviceId: EntityId): Promise<void> {
+    await this.loadSchedule(deviceId, !this.isLoadedFor(deviceId));
   }
 
   async reload(): Promise<void> {
@@ -195,19 +182,9 @@ export class ScheduleFeature {
     this.dayPlansState.set({ status: 'loading' });
   }
 
-  private async loadForFirstDevice(): Promise<void> {
-    await this.devicesFeature.load();
-    const devices = this.devicesFeature.devices();
-    if (devices.status === 'failed') {
-      this.fail(devices.error);
-      return;
-    }
-    const device = devices.status === 'loaded' ? pickDevice(devices.value) : undefined;
-    if (device === undefined) {
-      this.fail(NO_DEVICE_ERROR);
-      return;
-    }
-    await this.loadSchedule(device.id, this.scheduleState().status !== 'loaded');
+  private isLoadedFor(deviceId: EntityId): boolean {
+    const schedule = this.scheduleState();
+    return schedule.status === 'loaded' && schedule.value.deviceId === deviceId;
   }
 
   private async loadSchedule(deviceId: EntityId, showLoading: boolean): Promise<void> {

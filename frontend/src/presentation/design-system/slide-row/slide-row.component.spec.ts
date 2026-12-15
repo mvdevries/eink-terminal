@@ -67,10 +67,10 @@ describe('SlideRowComponent', () => {
     const removals: number[] = [];
     fixture.componentInstance.removed.subscribe(() => removals.push(1));
 
-    const remove = requireElement(elementOf(fixture), '.remove');
+    const remove = requireElement(elementOf(fixture), '.remove button');
     remove.click();
 
-    expect(remove.textContent).toBe('Remove');
+    expect(remove.textContent.trim()).toBe('Remove');
     expect(removals).toHaveLength(1);
   });
 });

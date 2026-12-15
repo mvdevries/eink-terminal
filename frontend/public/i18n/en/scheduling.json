@@ -3,13 +3,14 @@
   "retry": "Try again",
   "breadcrumbLabel": "Breadcrumb",
   "schedule": {
-    "eyebrow": "One schedule per device",
     "title": "Schedule",
     "dayPlans": "Day plans",
     "newDayPlan": "New day plan",
-    "gaps": "gaps → fallback clock",
     "gridLabel": "Week schedule, midnight to midnight",
-    "blockSummary": "Slides {{count}} · {{minutes}} min",
+    "blockSummary": {
+      "one": "{{count}} app · {{minutes}} min",
+      "other": "{{count}} apps · {{minutes}} min"
+    },
     "errorTitle": "The schedule could not be loaded"
   },
   "dayPlans": {
@@ -25,18 +26,21 @@
     "plan": "Plan",
     "dayRange": "00 – 24",
     "actions": "Actions",
-    "summary": "Blocks {{blocks}} · Views {{views}}",
     "assign": "{{weekday}}: {{plan}}",
     "rename": "Rename",
-    "onePerWeekday": "Several plans per weekday",
-    "onePerWeekdayDescription": "A weekday can use several plans, as long as their blocks do not overlap in time. Edit a plan once and it changes on every day that uses it.",
-    "gapsAndSleep": "Gaps and sleep",
-    "gapsAndSleepDescription": "Between blocks the device shows the fallback clock. During sleep hours it does not refresh.",
     "toasts": {
       "assignmentsSaved": "Assignments saved",
       "created": "Day plan created",
       "renamed": "Day plan renamed",
       "removed": "Day plan deleted"
+    },
+    "blockCount": {
+      "one": "{{count}} block",
+      "other": "{{count}} blocks"
+    },
+    "viewCount": {
+      "one": "{{count}} view",
+      "other": "{{count}} views"
     }
   },
   "block": {
@@ -63,27 +67,28 @@
     "order": "Order",
     "inSequence": "In sequence",
     "shuffle": "Shuffle",
-    "slides": "Slides",
+    "slides": "Apps",
     "slidesMeta": "{{count}} · cycle {{minutes}} min",
-    "saveFirst": "Save the block first, then add slides.",
-    "noSlidesWarning": "This block has no slides, so the device shows nothing useful during this window.",
-    "slideAlt": "Preview of slide {{position}}",
+    "saveFirst": "Save the block first, then add apps.",
+    "noSlidesWarning": "This block has no apps, so the device shows nothing useful during this window.",
+    "slideAlt": "Preview of app {{position}}",
     "removeSlide": "Remove",
-    "addSlide": "Add slide",
+    "addSlide": "Add app",
     "toasts": {
       "saved": "Block saved",
       "deleted": "Block deleted"
     },
-    "dragSlide": "Drag slide {{position}} to another place"
+    "dragSlide": "Drag app {{position}} to another place",
+    "timePlaceholder": "hh:mm"
   },
   "addSlide": {
-    "title": "Add slide",
+    "title": "Add app",
     "layout": "Layout",
     "fullScreen": "Full screen",
     "fullScreenDescription": "1 view · 800×480",
     "leftRight": "Left + right",
     "leftRightDescription": "2 views · 400×480 each",
-    "previewAlt": "Preview of the slide",
+    "previewAlt": "Preview of the screen",
     "position": {
       "full": "View",
       "left": "Left view",
@@ -95,9 +100,9 @@
     "settings": "Settings for this placement",
     "settingHelp": "Leave empty to use the app default",
     "appDefault": "App default",
-    "add": "Add slide",
+    "add": "Add app",
     "toasts": {
-      "added": "Slide added"
+      "added": "App added"
     },
     "settingHelpWithValue": "Leave empty for the app setting: {{value}}",
     "appDefaultWithValue": "App setting ({{value}})"
@@ -111,14 +116,14 @@
     "no_device": "No device is paired yet, so there is no schedule to show",
     "view_required": "Choose a view for every position",
     "unknown_day_plan": "That day plan does not belong to this schedule",
-    "invalid_full_layout": "A full slide needs exactly one view",
-    "invalid_split_layout": "A split slide needs a left and a right view",
-    "incomplete_order": "The slide order must list every slide exactly once",
+    "invalid_full_layout": "Full screen needs exactly one app",
+    "invalid_split_layout": "Left + right needs a left and a right app",
+    "incomplete_order": "The order must list every app exactly once",
     "schedule_not_found": "This device has no schedule yet. Pair the device again to get a schedule.",
     "schedule_not_loaded": "The schedule has not loaded yet. Wait a moment or refresh the page.",
     "day_plan_not_found": "This day plan no longer exists. Refresh the page.",
     "block_not_found": "This block no longer exists. Refresh the page.",
-    "slide_not_found": "This slide no longer exists. Refresh the page.",
+    "slide_not_found": "This app is no longer in the block. Refresh the page.",
     "duplicate_assignment": "That plan is already on that weekday",
     "overlapping_day_plans": "These plans overlap in time on the same weekday. Change the times or pick another plan.",
     "block_overlaps_other_day_plan": "This block overlaps a block of another plan on the same weekday."

@@ -35,6 +35,15 @@
   font-weight: var(--fw-semibold);
 }
 
+.name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .summary {
   margin-block-start: var(--space-hair);
   font-family: var(--font-mono);
@@ -43,6 +52,7 @@
 }
 
 .label,
+.name,
 .summary {
   padding-inline: var(--space-hair);
   background: var(--block-label, transparent);

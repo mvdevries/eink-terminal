@@ -34,6 +34,13 @@ function renderDetail(id: string, filename: string, previousId: string | null, n
     expiresAt: '2026-01-08T10:00:00Z',
     previousId,
     nextId,
+    previousCreatedAt: previousId === null ? null : '2026-01-01T09:55:00Z',
+    nextCreatedAt: nextId === null ? null : '2026-01-01T10:05:00Z',
+    appName: null,
+    viewName: null,
+    placementDayPlanName: null,
+    placementStart: null,
+    placementEnd: null,
   };
 }
 
@@ -71,5 +78,5 @@ Then('the render detail shows the file {string}', async ({ page }, filename: str
 });
 
 Then('the render detail offers a previous render', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^← / })).toBeEnabled();
 });

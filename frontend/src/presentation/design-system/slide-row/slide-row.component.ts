@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DevicePreviewComponent } from '../device-preview/device-preview.component';
 import { PillComponent } from '../pill/pill.component';
+import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'eink-slide-row',
-  imports: [DevicePreviewComponent, PillComponent],
+  imports: [DevicePreviewComponent, PillComponent, ButtonComponent],
   templateUrl: './slide-row.component.html',
   styleUrl: './slide-row.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,5 @@
 {
   "history": {
-    "eyebrow": "Renders",
     "title": "Render history",
     "app": "App",
     "allApps": "All apps",
@@ -18,7 +17,7 @@
     "retry": "Try again",
     "empty": {
       "heading": "No renders yet",
-      "description": "Renders appear here after the scheduler has rendered a slide."
+      "description": "Renders appear here after the scheduler has rendered a screen."
     },
     "emptyFiltered": {
       "heading": "No renders match",
@@ -30,13 +29,13 @@
     "historyCrumb": "Render history",
     "breadcrumbLabel": "Breadcrumb",
     "downloadPng": "Download PNG",
-    "previous": "Previous",
-    "next": "Next",
+    "previous": "← {{time}}",
+    "next": "{{time}} →",
     "details": "Details",
     "rendered": "Rendered",
     "duration": "Duration",
     "file": "File",
-    "slide": "Slide",
+    "slide": "Place in planning",
     "view": "View",
     "size": "Size",
     "hash": "Content hash",
@@ -59,7 +58,7 @@
   "errors": {
     "notFound": "This render no longer exists. Refresh the page.",
     "imageNotFound": "The image of this render is no longer available.",
-    "slideRequired": "Choose a slide to render.",
+    "slideRequired": "Choose an app to render.",
     "systemViewUnavailable": "This system screen cannot be rendered right now.",
     "invalidStatus": "This render has an unknown status."
   }

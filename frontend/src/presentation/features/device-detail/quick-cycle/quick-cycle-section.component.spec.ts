@@ -145,7 +145,7 @@ describe('QuickCycleSectionComponent', () => {
     cycles.stored = aQuickCycle({ viewIds: ['view-1'] });
     await render();
 
-    element.querySelector<HTMLButtonElement>('.view .remove')?.click();
+    element.querySelector<HTMLButtonElement>('.view .remove button')?.click();
     await settle();
 
     expect(element.querySelector('[data-testid="quick-cycle-empty"]')).not.toBeNull();

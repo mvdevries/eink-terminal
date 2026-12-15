@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DeviceDetailFeature } from '../../../application/device-detail/device-detail.feature';
 import {
@@ -20,8 +20,6 @@ import {
   deviceHealth,
   displayState,
   elapsedDescriptor,
-  formatClock,
-  formatTimestamp,
   healthTone,
   refreshRateDescriptor,
   wifiDescriptor,
@@ -33,12 +31,14 @@ import { ButtonComponent } from '../../design-system/button/button.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { TableColumn, TableComponent } from '../../design-system/table/table.component';
 import { QuickCycleSectionComponent } from './quick-cycle/quick-cycle-section.component';
+import { scheduleLink } from '../schedule/schedule-links';
+import { formatDateTime, formatTime } from '../../../application/common/date-time-format';
 
 export const LOG_LEVEL_FILTERS: readonly LogLevelFilter[] = ['all', 'info', 'warn', 'error'];
 
@@ -60,12 +60,11 @@ export interface DetailStat {
   selector: 'eink-device-detail',
   imports: [
     TranslocoDirective,
-    RouterLink,
     ButtonComponent,
     DevicePreviewComponent,
     EmptyStateComponent,
     FieldComponent,
-    PageHeaderComponent,
+    PageComponent,
     PanelComponent,
     PillComponent,
     QuickCycleSectionComponent,
@@ -84,6 +83,8 @@ export class DeviceDetailComponent {
   private readonly text = inject(LocalizedText);
 
   readonly id = input.required<string>();
+
+  protected readonly scheduleLink = computed(() => scheduleLink(this.id()));
 
   protected readonly device = this.feature.device;
   protected readonly display = this.feature.currentDisplay;
@@ -135,7 +136,7 @@ export class DeviceDetailComponent {
   protected readonly renderedAt = computed(() => {
     const state = this.display();
     return state.status === 'loaded'
-      ? formatClock(state.value.renderedAt, this.languageProvider.activeLanguage())
+      ? formatTime(state.value.renderedAt, this.languageProvider.activeLanguage())
       : undefined;
   });
 
@@ -191,7 +192,7 @@ export class DeviceDetailComponent {
     const locale = this.languageProvider.activeLanguage();
     return this.feature.shownLogs().map((log) => ({
       id: log.id,
-      time: formatTimestamp(log.timestamp, locale) ?? log.timestamp,
+      time: formatDateTime(log.timestamp, locale),
       level: log.level,
       message: log.message,
     }));

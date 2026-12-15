@@ -8,7 +8,6 @@ const settingsBody = {
   refreshMinSeconds: 60,
   refreshMaxSeconds: 900,
   retentionHours: 1,
-  timeZone: 'UTC',
   sleepScreenViewId: null,
   nothingScheduledScreenViewId: null,
   baseUrl: 'http://localhost',
@@ -49,7 +48,6 @@ describe('MgmtSettingsRepository', () => {
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
       retentionHours: 1,
-      timeZone: 'UTC',
       sleepScreenViewId: 'view-1',
       nothingScheduledScreenViewId: null,
     });

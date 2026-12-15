@@ -10,6 +10,7 @@ import { PanelComponent } from '../../design-system/panel/panel.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { TableColumn, TableComponent } from '../../design-system/table/table.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { formatDateTime } from '../../../application/common/date-time-format';
 
 @Component({
   selector: 'eink-api-tokens-section',
@@ -96,9 +97,6 @@ export class ApiTokensSectionComponent {
     if (timestamp === null) {
       return this.localized.translate('auth.apiTokens.neverUsed');
     }
-    return new Intl.DateTimeFormat(this.localized.locale(), {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(timestamp));
+    return formatDateTime(timestamp, this.localized.locale());
   }
 }

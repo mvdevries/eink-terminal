@@ -10,7 +10,7 @@ Scenario: A device without a schedule shows the nothing scheduled screen
     And the device shows the nothing scheduled screen
 
 Scenario: A device whose next block starts later today shows the sleeping screen
-    Given the settings use time zone "Europe/Amsterdam"
+    Given the server uses time zone "Europe/Amsterdam"
     And an app with one view
     And a claimed device with a block from "16:00" to "17:00" later today
     And ik ben ingelogd als eigenaar "beheerder" met wachtwoord "correct-horse"
@@ -22,7 +22,7 @@ Scenario: A device whose next block starts later today shows the sleeping screen
     And the device is reported as sleeping until "2026-12-14T15:00:00Z"
 
 Scenario: A chosen app view replaces the sleeping screen
-    Given the settings use time zone "Europe/Amsterdam"
+    Given the server uses time zone "Europe/Amsterdam"
     And an app with one view
     And a claimed device with a block from "16:00" to "17:00" later today
     And ik ben ingelogd als eigenaar "beheerder" met wachtwoord "correct-horse"
@@ -34,7 +34,7 @@ Scenario: A chosen app view replaces the sleeping screen
     And the device shows the render of the app view
 
 Scenario: A failing render of the chosen app view falls back to the sleeping screen
-    Given the settings use time zone "Europe/Amsterdam"
+    Given the server uses time zone "Europe/Amsterdam"
     And an app with one view
     And a claimed device with a block from "16:00" to "17:00" later today
     And ik ben ingelogd als eigenaar "beheerder" met wachtwoord "correct-horse"

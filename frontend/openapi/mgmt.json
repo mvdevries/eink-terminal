@@ -1541,6 +1541,65 @@
           }
         }
       }
+    },
+    "/mgmt/showcase": {
+      "get": {
+        "tags": [
+          "Showcase"
+        ],
+        "operationId": "GetShowcase",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShowcaseItemResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mgmt/showcase/{appId}/{viewId}": {
+      "get": {
+        "tags": [
+          "Showcase"
+        ],
+        "operationId": "GetShowcaseImage",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "viewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1727,7 +1786,8 @@
           "status",
           "lastError",
           "viewCount",
-          "usedInCount"
+          "usedInCount",
+          "templates"
         ],
         "type": "object",
         "properties": {
@@ -1760,6 +1820,12 @@
           "usedInCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
           }
         }
       },
@@ -2297,7 +2363,14 @@
           "createdAt",
           "expiresAt",
           "previousId",
-          "nextId"
+          "nextId",
+          "previousCreatedAt",
+          "nextCreatedAt",
+          "appName",
+          "viewName",
+          "placementDayPlanName",
+          "placementStart",
+          "placementEnd"
         ],
         "type": "object",
         "properties": {
@@ -2367,6 +2440,50 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "previousCreatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "nextCreatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "appName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "viewName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placementDayPlanName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placementStart": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "placementEnd": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2652,6 +2769,23 @@
           }
         }
       },
+      "ShowcaseItemResponse": {
+        "required": [
+          "appId",
+          "viewId"
+        ],
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "viewId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "SlideRequest": {
         "required": [
           "layout",
@@ -2847,7 +2981,6 @@
           "refreshMinSeconds",
           "refreshMaxSeconds",
           "retentionHours",
-          "timeZone",
           "sleepScreenViewId",
           "nothingScheduledScreenViewId"
         ],
@@ -2864,9 +2997,6 @@
           "retentionHours": {
             "type": "integer",
             "format": "int32"
-          },
-          "timeZone": {
-            "type": "string"
           },
           "sleepScreenViewId": {
             "type": [
@@ -2972,6 +3102,9 @@
     },
     {
       "name": "Settings"
+    },
+    {
+      "name": "Showcase"
     }
   ]
 }

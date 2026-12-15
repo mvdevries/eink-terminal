@@ -60,7 +60,7 @@ public sealed class StateScreenAppUsageTests(SharedDatabase shared)
         var app = App.CreateOk("screen-app", "Screen app", "1.0.0", "/apps/screen-app", JsonDocument.Parse("{}"), Source);
         app.ReplaceViews([View.Create("main", "Main", Template.Full, "index.html")]);
         await Database.PersistAsync(app);
-        var settings = SystemSettings.Create(60, 3600, 1, "UTC", chooseForSleep ? app.Views[0].Id : null, null).Value;
+        var settings = SystemSettings.Create(60, 3600, 1, chooseForSleep ? app.Views[0].Id : null, null).Value;
         await Database.PersistAsync(settings);
         return app;
     }

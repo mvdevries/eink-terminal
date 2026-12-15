@@ -19,7 +19,6 @@ export function toUpdateSettingsRequest(change: SettingsChange): UpdateSettingsR
     refreshMinSeconds: change.refreshMinSeconds,
     refreshMaxSeconds: change.refreshMaxSeconds,
     retentionHours: change.retentionHours,
-    timeZone: change.timeZone,
     sleepScreenViewId: change.sleepScreenViewId,
     nothingScheduledScreenViewId: change.nothingScheduledScreenViewId,
   };

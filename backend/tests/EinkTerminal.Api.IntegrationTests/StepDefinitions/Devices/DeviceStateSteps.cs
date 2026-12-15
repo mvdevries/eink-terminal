@@ -27,15 +27,11 @@ public sealed class DeviceStateSteps(
     public async Task GivenAClaimedDeviceWithoutASchedule() =>
         await database.PersistAsync(ProvisionClaimedDevice());
 
-    [Given("the settings use time zone {string}")]
-    public async Task GivenTheSettingsUseTimeZone(string timeZone)
+    [Given("the server uses time zone {string}")]
+    public async Task GivenTheServerUsesTimeZone(string timeZone)
     {
-        var settings = SystemSettings.Create(
-            SystemSettings.DefaultRefreshMinSeconds,
-            SystemSettings.DefaultRefreshMaxSeconds,
-            SystemSettings.DefaultRetentionHours,
-            timeZone).Value;
-        await database.PersistAsync(settings);
+        await Assert.That(timeZone).IsEqualTo(EinkTerminalApi.ServerTimeZoneId);
+        await database.PersistAsync(SystemSettings.CreateDefault());
     }
 
     [Given("an app with one view")]

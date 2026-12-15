@@ -13,6 +13,7 @@ import {
 } from '../../../application/app-detail/settings-form';
 import { App, SettingField } from '../../../domain/apps/app';
 import { ButtonComponent } from '../../design-system/button/button.component';
+import { FileButtonComponent } from '../../design-system/file-button/file-button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';
 import { CodeEditorComponent } from '../../design-system/code-editor/code-editor.component';
 import {
@@ -20,7 +21,7 @@ import {
   DictionaryEditorLabels,
 } from '../../design-system/dictionary-editor/dictionary-editor.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
@@ -32,8 +33,9 @@ import { LocalizedText } from '../../i18n/localized-text.service';
 @Component({
   selector: 'eink-app-detail',
   imports: [
+    FileButtonComponent,
     TranslocoDirective,
-    PageHeaderComponent,
+    PageComponent,
     ButtonComponent,
     ChoiceComponent,
     CodeEditorComponent,
@@ -173,16 +175,8 @@ export class AppDetailComponent {
     void this.feature.saveSecrets();
   }
 
-  protected async chooseFile(event: Event): Promise<void> {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    const file = input.files?.item(0);
-    input.value = '';
-    if (file !== null && file !== undefined) {
-      await this.feature.updatePackage({ fileName: file.name, content: file });
-    }
+  protected async updatePackage(file: File): Promise<void> {
+    await this.feature.updatePackage({ fileName: file.name, content: file });
   }
 
   protected askDelete(): void {

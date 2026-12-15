@@ -3,8 +3,7 @@
   "actions": {
     "cancel": "Annuleren",
     "delete": "Verwijderen",
-    "edit": "Bewerken",
-    "close": "Sluiten"
+    "edit": "Bewerken"
   },
   "weekdays": {
     "monday": "Ma",
@@ -15,12 +14,10 @@
     "saturday": "Za",
     "sunday": "Zo"
   },
-  "status": {
-    "now": "nu"
-  },
+  "status": {},
   "layout": {
-    "full": "Volledig scherm",
-    "half": "Half scherm",
+    "full": "Volledig",
+    "half": "Half",
     "split": "Links + rechts"
   }
 }

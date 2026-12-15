@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AddSlideFeature,
@@ -15,9 +15,10 @@ import { Layout, ViewPosition } from '../../../domain/scheduling/day-plan';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
-import { DialogComponent } from '../../design-system/dialog/dialog.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
+import { blockLink, scheduleLink } from '../schedule/schedule-links';
 
 export interface PositionChoices {
   readonly position: ViewPosition;
@@ -33,11 +34,10 @@ const INITIAL_DRAFT: SlideDraft = { layout: 'full', placements: {} };
   selector: 'eink-add-slide',
   imports: [
     TranslocoDirective,
-    RouterLink,
     ButtonComponent,
     ChoiceComponent,
     DevicePreviewComponent,
-    DialogComponent,
+    PageComponent,
     EmptyStateComponent,
     FieldComponent,
   ],
@@ -50,6 +50,7 @@ export class AddSlideComponent implements OnInit {
   private readonly catalog = inject(ViewCatalog);
   private readonly router = inject(Router);
 
+  readonly deviceId = input.required<string>();
   readonly blockId = input.required<string>();
   readonly dayPlanId = input<string>();
 
@@ -58,7 +59,8 @@ export class AddSlideComponent implements OnInit {
   protected readonly viewRequired = this.feature.viewRequired;
   protected readonly draft = signal<SlideDraft>(INITIAL_DRAFT);
   protected readonly layouts: readonly Layout[] = ['full', 'split'];
-  protected readonly backLink = computed(() => ['/schedule/blocks', this.blockId()]);
+  protected readonly scheduleLink = computed(() => scheduleLink(this.deviceId()));
+  protected readonly backLink = computed(() => blockLink(this.deviceId(), this.blockId()));
   protected readonly backQuery = computed(() => ({ dayPlanId: this.dayPlanId() }));
   protected readonly choices = computed<readonly PositionChoices[]>(() => {
     const options = this.options();
@@ -161,7 +163,7 @@ export class AddSlideComponent implements OnInit {
     }
     const added = await this.feature.add(dayPlanId, this.blockId(), this.draft(), options.value);
     if (added) {
-      await this.router.navigate(this.backLink(), { queryParams: this.backQuery() });
+      await this.router.navigate([this.backLink()], { queryParams: this.backQuery() });
     }
   }
 }

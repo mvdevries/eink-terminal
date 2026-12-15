@@ -1,21 +1,28 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthFeature } from '../../../application/auth/auth.feature';
 import { passwordIssue } from '../../../application/auth/password-rules';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { AuthLayoutComponent } from '../../design-system/auth-layout/auth-layout.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { ShowcaseFeature } from '../../../application/showcase/showcase.feature';
 
 @Component({
   selector: 'eink-setup',
-  imports: [TranslocoDirective, PageHeaderComponent, FieldComponent, ButtonComponent],
+  imports: [TranslocoDirective, AuthLayoutComponent, FieldComponent, ButtonComponent],
   templateUrl: './setup.component.html',
   styleUrl: './setup.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SetupComponent {
+export class SetupComponent implements OnInit {
+  protected readonly showcase = inject(ShowcaseFeature);
+
+  ngOnInit(): void {
+    void this.showcase.load();
+  }
+
   private readonly auth = inject(AuthFeature);
   private readonly router = inject(Router);
   private readonly localized = inject(LocalizedText);

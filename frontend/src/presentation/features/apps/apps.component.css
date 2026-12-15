@@ -1,12 +1,3 @@
-:host {
-  display: block;
-}
-
-.actions {
-  display: flex;
-  gap: var(--space-3);
-}
-
 .status {
   color: var(--c-text-muted);
 }
@@ -63,4 +54,10 @@
 
 .last-error {
   color: var(--c-signal);
+}
+
+.templates {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }

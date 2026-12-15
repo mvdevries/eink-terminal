@@ -81,14 +81,17 @@ public sealed class EfRenderRepository(DatabaseContext context) : IRenderReposit
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken)
+    public async Task<RenderNeighbour?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken)
     {
         var query = newer
             ? context.Renders.AsNoTracking().Where(render => render.CreatedAt > createdAt).OrderBy(render => render.CreatedAt)
             : context.Renders.AsNoTracking().Where(render => render.CreatedAt < createdAt).OrderByDescending(render => render.CreatedAt);
 
-        var ids = await query.Select(render => render.Id).Take(1).ToListAsync(cancellationToken);
-        return ids.Count > 0 ? ids[0] : null;
+        var neighbours = await query
+            .Select(render => new RenderNeighbour(render.Id, render.CreatedAt))
+            .Take(1)
+            .ToListAsync(cancellationToken);
+        return neighbours.Count > 0 ? neighbours[0] : null;
     }
 
     public async Task<IReadOnlyList<Render>> ListExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken) =>

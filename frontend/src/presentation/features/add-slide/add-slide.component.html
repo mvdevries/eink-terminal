@@ -1,114 +1,128 @@
 <ng-container *transloco="let t">
-  <eink-dialog
+  <eink-page
     [title]="t('scheduling.addSlide.title')"
-    [closeLabel]="t('common.actions.close')"
-    [width]="560"
+    [breadcrumbs]="[
+      { label: t('scheduling.block.eyebrow'), route: scheduleLink() },
+      { label: t('scheduling.block.title'), route: backLink() },
+      { label: t('scheduling.addSlide.title') },
+    ]"
+    [breadcrumbLabel]="t('scheduling.breadcrumbLabel')"
   >
+    <div einkPageActions>
+      <eink-button [route]="backLink()" [queryParams]="backQuery()">{{
+        t('common.actions.cancel')
+      }}</eink-button>
+      <eink-button variant="primary" [busy]="busy()" [disabled]="!canAdd()" (activated)="add()">{{
+        t('scheduling.addSlide.add')
+      }}</eink-button>
+    </div>
+
     @let state = options();
     @if (state.status === 'loaded') {
-      <div class="layouts" role="radiogroup" [attr.aria-label]="t('scheduling.addSlide.layout')">
-        <eink-choice
-          kind="card"
-          name="layout"
-          value="full"
-          [label]="t('scheduling.addSlide.fullScreen')"
-          [description]="t('scheduling.addSlide.fullScreenDescription')"
-          [checked]="draft().layout === 'full'"
-          (checkedChange)="selectLayout('full')"
-        />
-        <eink-choice
-          kind="card"
-          name="layout"
-          value="split"
-          [label]="t('scheduling.addSlide.leftRight')"
-          [description]="t('scheduling.addSlide.leftRightDescription')"
-          [checked]="draft().layout === 'split'"
-          (checkedChange)="selectLayout('split')"
-        />
-      </div>
-
-      <div class="previews">
-        @if (draft().layout === 'full') {
-          <eink-device-preview layout="full" [alt]="t('scheduling.addSlide.previewAlt')" />
-        } @else {
-          <eink-device-preview layout="half" [alt]="t('scheduling.addSlide.previewAlt')" />
-          <eink-device-preview layout="half" [alt]="t('scheduling.addSlide.previewAlt')" />
-        }
-      </div>
-
-      <div class="positions">
-        @for (choice of choices(); track choice.position) {
-          <fieldset class="position">
-            <legend class="position-title">{{ t('scheduling.addSlide.position.' + choice.position) }}</legend>
-            @if (choice.available.length === 0) {
-              <p class="hint">{{ t('scheduling.addSlide.noViews') }}</p>
-            }
-            @if (viewRequired() && !choice.selected) {
-              <p class="error" role="alert">{{ t('scheduling.errors.view_required') }}</p>
-            }
-            @for (option of choice.available; track option.viewId) {
-              <eink-choice
-                kind="radio"
-                [name]="'view-' + choice.position"
-                [value]="option.viewId"
-                [label]="option.viewName"
-                [description]="option.appName"
-                [checked]="choice.selected?.viewId === option.viewId"
-                (checkedChange)="selectView(choice.position, option.viewId)"
-              />
-            }
-            @for (option of choice.unavailable; track option.viewId) {
-              <span class="unavailable">
-                {{
-                  t(
-                    draft().layout === 'full'
-                      ? 'scheduling.addSlide.halfOnly'
-                      : 'scheduling.addSlide.fullOnly',
-                    {
-                      name: option.viewName,
-                    }
-                  )
-                }}
-              </span>
-            }
-            @if (choice.selected; as selected) {
-              @if (selected.settingsSchema.length > 0) {
-                <h3 class="settings-title">{{ t('scheduling.addSlide.settings') }}</h3>
-                @for (field of selected.settingsSchema; track field.key) {
-                  <eink-field
-                    [controlId]="'setting-' + choice.position + '-' + field.key"
-                    [label]="field.label"
-                    [helpText]="settingHelp(t, selected, field)"
-                  >
-                    @if (field.options !== null || field.type === 'boolean') {
-                      <select
-                        class="control"
-                        [id]="'setting-' + choice.position + '-' + field.key"
-                        (change)="updateSetting(choice.position, field, $event)"
-                      >
-                        <option value="">{{ appDefaultLabel(t, selected, field) }}</option>
-                        @for (value of field.options ?? ['true', 'false']; track value) {
-                          <option [value]="value" [selected]="choice.settings[field.key] === value">
-                            {{ value }}
-                          </option>
+      <div class="two-columns">
+        <div class="column">
+          <eink-device-preview
+            [layout]="draft().layout === 'full' ? 'full' : 'split'"
+            [hero]="true"
+            [alt]="t('scheduling.addSlide.previewAlt')"
+          />
+          <div class="layouts" role="radiogroup" [attr.aria-label]="t('scheduling.addSlide.layout')">
+            <eink-choice
+              kind="card"
+              name="layout"
+              value="full"
+              [label]="t('scheduling.addSlide.fullScreen')"
+              [description]="t('scheduling.addSlide.fullScreenDescription')"
+              [checked]="draft().layout === 'full'"
+              (checkedChange)="selectLayout('full')"
+            />
+            <eink-choice
+              kind="card"
+              name="layout"
+              value="split"
+              [label]="t('scheduling.addSlide.leftRight')"
+              [description]="t('scheduling.addSlide.leftRightDescription')"
+              [checked]="draft().layout === 'split'"
+              (checkedChange)="selectLayout('split')"
+            />
+          </div>
+        </div>
+        <div class="column">
+          @for (choice of choices(); track choice.position) {
+            <fieldset class="position">
+              <legend class="position-title">
+                {{ t('scheduling.addSlide.position.' + choice.position) }}
+              </legend>
+              @if (choice.available.length === 0) {
+                <p class="hint">{{ t('scheduling.addSlide.noViews') }}</p>
+              }
+              @if (viewRequired() && !choice.selected) {
+                <p class="error" role="alert">{{ t('scheduling.errors.view_required') }}</p>
+              }
+              <div class="options">
+                @for (option of choice.available; track option.viewId) {
+                  <eink-choice
+                    kind="radio"
+                    [name]="'view-' + choice.position"
+                    [value]="option.viewId"
+                    [label]="option.viewName"
+                    [description]="option.appName"
+                    [checked]="choice.selected?.viewId === option.viewId"
+                    (checkedChange)="selectView(choice.position, option.viewId)"
+                  />
+                }
+                @for (option of choice.unavailable; track option.viewId) {
+                  <span class="unavailable">
+                    {{
+                      t(
+                        draft().layout === 'full'
+                          ? 'scheduling.addSlide.halfOnly'
+                          : 'scheduling.addSlide.fullOnly',
+                        {
+                          name: option.viewName,
                         }
-                      </select>
-                    } @else {
-                      <input
-                        class="control"
-                        [id]="'setting-' + choice.position + '-' + field.key"
-                        [type]="inputTypeOf(field)"
-                        [value]="choice.settings[field.key] ?? ''"
-                        [attr.placeholder]="appValue(selected, field) ?? null"
-                        (input)="updateSetting(choice.position, field, $event)"
-                      />
-                    }
-                  </eink-field>
+                      )
+                    }}
+                  </span>
+                }
+              </div>
+              @if (choice.selected; as selected) {
+                @if (selected.settingsSchema.length > 0) {
+                  <h3 class="settings-title">{{ t('scheduling.addSlide.settings') }}</h3>
+                  @for (field of selected.settingsSchema; track field.key) {
+                    <eink-field
+                      [controlId]="'setting-' + choice.position + '-' + field.key"
+                      [label]="field.label"
+                      [helpText]="settingHelp(t, selected, field)"
+                    >
+                      @if (field.options !== null || field.type === 'boolean') {
+                        <select
+                          [id]="'setting-' + choice.position + '-' + field.key"
+                          (change)="updateSetting(choice.position, field, $event)"
+                        >
+                          <option value="">{{ appDefaultLabel(t, selected, field) }}</option>
+                          @for (value of field.options ?? ['true', 'false']; track value) {
+                            <option [value]="value" [selected]="choice.settings[field.key] === value">
+                              {{ value }}
+                            </option>
+                          }
+                        </select>
+                      } @else {
+                        <input
+                          [id]="'setting-' + choice.position + '-' + field.key"
+                          [type]="inputTypeOf(field)"
+                          [value]="choice.settings[field.key] ?? ''"
+                          [attr.placeholder]="appValue(selected, field) ?? null"
+                          (input)="updateSetting(choice.position, field, $event)"
+                        />
+                      }
+                    </eink-field>
+                  }
                 }
               }
-            }
-          </fieldset>
-        }
+            </fieldset>
+          }
+        </div>
       </div>
     } @else if (state.status === 'failed') {
       <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
@@ -117,13 +131,5 @@
     } @else {
       <p class="hint" role="status">{{ t('scheduling.loading') }}</p>
     }
-    <div einkDialogActions class="actions">
-      <a class="action" [routerLink]="backLink()" [queryParams]="backQuery()">{{
-        t('common.actions.cancel')
-      }}</a>
-      <eink-button variant="primary" [busy]="busy()" [disabled]="!canAdd()" (activated)="add()">{{
-        t('scheduling.addSlide.add')
-      }}</eink-button>
-    </div>
-  </eink-dialog>
+  </eink-page>
 </ng-container>

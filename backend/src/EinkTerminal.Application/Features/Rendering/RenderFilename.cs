@@ -9,16 +9,16 @@ public static class RenderFilename
     public const int ScreenKeyLength = 13;
     public const int TimestampLength = 10;
 
-    private const int ContentHashLength = MaxLength - ScreenKeyLength - TimestampLength - 2;
+    public const int VersionLength = MaxLength - ScreenKeyLength - TimestampLength - 2;
     private const int MaxSlugRoom = 8;
     private const string FallbackSlug = "view";
 
-    public static string Build(string slug, string screenIdentity, string contentHash, long firstSeenUnixSeconds)
+    public static string Build(string slug, long screenNumber, long version, long firstSeenUnixSeconds)
     {
-        var screenKey = ScreenKey(slug, screenIdentity);
-        var hash = PadOrCut(contentHash, ContentHashLength);
+        var screenKey = ScreenKey(slug, screenNumber);
+        var versionCode = ScrambledCode.Encode(version, VersionLength);
         var timestamp = firstSeenUnixSeconds.ToString("D" + TimestampLength, CultureInfo.InvariantCulture);
-        return $"{screenKey}-{hash}-{timestamp}";
+        return $"{screenKey}-{versionCode}-{timestamp}";
     }
 
     public static string ScreenIdentityOf(RenderTarget target) =>
@@ -28,12 +28,11 @@ public static class RenderFilename
                 ? viewId.Value.ToString("N", CultureInfo.InvariantCulture)
                 : target.Slug;
 
-    public static string ScreenKey(string slug, string screenIdentity)
+    public static string ScreenKey(string slug, long screenNumber)
     {
         var slugPart = ShortSlug(slug);
-        var identityHashLength = ScreenKeyLength - slugPart.Length - 1;
-        var identityHash = ContentHash.Compute(screenIdentity)[..identityHashLength];
-        return $"{slugPart}-{identityHash}";
+        var screenCode = ScrambledCode.Encode(screenNumber, ScreenKeyLength - slugPart.Length - 1);
+        return $"{slugPart}-{screenCode}";
     }
 
     private static string ShortSlug(string slug)
@@ -41,9 +40,6 @@ public static class RenderFilename
         var safeSlug = Slugify(slug);
         return safeSlug.Length > MaxSlugRoom ? safeSlug[..MaxSlugRoom].TrimEnd('-') : safeSlug;
     }
-
-    private static string PadOrCut(string value, int length) =>
-        value.Length >= length ? value[..length] : value.PadRight(length, '0');
 
     private static string Slugify(string value)
     {

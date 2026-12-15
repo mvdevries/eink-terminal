@@ -10,12 +10,12 @@ public sealed class StateScreenSettingsTests
     private static readonly DateTimeOffset Now = new(2026, 12, 14, 12, 5, 42, TimeSpan.Zero);
 
     [Test]
-    [DisplayName("given no stored settings when creating then the default time zone and no views are used")]
-    public async Task GivenNoStoredSettingsWhenCreatingThenTheDefaultTimeZoneAndNoViewsAreUsed()
+    [DisplayName("given no stored settings when creating then the server time zone and no views are used")]
+    public async Task GivenNoStoredSettingsWhenCreatingThenTheServerTimeZoneAndNoViewsAreUsed()
     {
-        var settings = StateScreenSettings.From(null, 0);
+        var settings = StateScreenSettings.From(null, 0, "Europe/Amsterdam");
 
-        await Assert.That(settings.TimeZone).IsEqualTo(SystemSettings.DefaultTimeZone);
+        await Assert.That(settings.TimeZone).IsEqualTo("Europe/Amsterdam");
         await Assert.That(settings.HasChosenViews).IsFalse();
     }
 

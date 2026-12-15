@@ -15,6 +15,7 @@ export function toAppSummary(response: AppSummaryResponse): AppSummary {
     status: response.status,
     lastError: response.lastError,
     viewCount: response.viewCount,
+    templates: response.templates,
     usedInCount: response.usedInCount,
   };
 }

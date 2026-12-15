@@ -29,6 +29,17 @@ export interface Render {
   readonly expiresAt: Timestamp;
   readonly previousId: EntityId | null;
   readonly nextId: EntityId | null;
+  readonly previousCreatedAt: Timestamp | null;
+  readonly nextCreatedAt: Timestamp | null;
+  readonly appName: string | null;
+  readonly viewName: string | null;
+  readonly placement: RenderPlacement | null;
+}
+
+export interface RenderPlacement {
+  readonly dayPlanName: string;
+  readonly start: string;
+  readonly end: string;
 }
 
 export interface RenderPage {

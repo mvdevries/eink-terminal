@@ -22,7 +22,6 @@ describe('settings-mapper', () => {
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
       retentionHours: 24,
-      timeZone: 'UTC',
       sleepScreenViewId: null,
       nothingScheduledScreenViewId: 'view-2',
     });
@@ -31,7 +30,6 @@ describe('settings-mapper', () => {
       refreshMinSeconds: 60,
       refreshMaxSeconds: 900,
       retentionHours: 24,
-      timeZone: 'UTC',
       sleepScreenViewId: null,
       nothingScheduledScreenViewId: 'view-2',
     });

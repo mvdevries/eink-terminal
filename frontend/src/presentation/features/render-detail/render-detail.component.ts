@@ -11,16 +11,18 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RenderDetailFeature } from '../../../application/render-detail/render-detail.feature';
-import { formatRenderTime } from '../../../application/renders/render-time-format';
+import { formatDateTime, formatTime, sameDay } from '../../../application/common/date-time-format';
 import { EntityId } from '../../../domain/common/values';
 import { Render } from '../../../domain/rendering/render';
-import { Breadcrumb, PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { Breadcrumb, PageComponent } from '../../design-system/page/page.component';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { SectionComponent } from '../../design-system/section/section.component';
+import { renderTitle } from '../../../application/renders/render-names';
 
 interface DetailRow {
   readonly labelKey: string;
@@ -31,12 +33,13 @@ interface DetailRow {
   selector: 'eink-render-detail',
   imports: [
     TranslocoDirective,
-    PageHeaderComponent,
+    PageComponent,
     ButtonComponent,
     DevicePreviewComponent,
     EmptyStateComponent,
     PanelComponent,
     PillComponent,
+    SectionComponent,
   ],
   templateUrl: './render-detail.component.html',
   styleUrl: './render-detail.component.css',
@@ -66,10 +69,30 @@ export class RenderDetailComponent {
     return render === undefined ? [] : this.toRows(render);
   });
 
-  protected readonly breadcrumbs = computed<readonly Breadcrumb[]>(() => [
-    { label: this.text.translate('rendering.detail.historyCrumb'), route: '/history' },
-    { label: this.text.translate('rendering.detail.title') },
-  ]);
+  protected readonly title = computed(() => {
+    const render = this.loadedRender();
+    return render?.appName === null || render === undefined
+      ? this.text.translate('rendering.detail.title')
+      : renderTitle(render.appName, render.viewName);
+  });
+
+  protected readonly breadcrumbs = computed<readonly Breadcrumb[]>(() => {
+    const render = this.loadedRender();
+    return [
+      { label: this.text.translate('rendering.detail.historyCrumb'), route: '/history' },
+      {
+        label:
+          render === undefined
+            ? this.text.translate('rendering.detail.title')
+            : formatDateTime(render.createdAt, this.text.locale()),
+      },
+    ];
+  });
+
+  protected readonly previousLabel = computed(() =>
+    this.neighbourTime(this.loadedRender()?.previousCreatedAt),
+  );
+  protected readonly nextLabel = computed(() => this.neighbourTime(this.loadedRender()?.nextCreatedAt));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -145,7 +168,7 @@ export class RenderDetailComponent {
   private toRows(render: Render): readonly DetailRow[] {
     const locale = this.text.locale();
     const rows: DetailRow[] = [
-      { labelKey: 'rendering.detail.rendered', value: formatRenderTime(render.createdAt, locale) },
+      { labelKey: 'rendering.detail.rendered', value: formatDateTime(render.createdAt, locale) },
       {
         labelKey: 'rendering.detail.duration',
         value: this.text.translate('rendering.detail.durationValue', { milliseconds: render.durationMs }),
@@ -159,14 +182,26 @@ export class RenderDetailComponent {
       },
       { labelKey: 'rendering.detail.file', value: render.filename },
       { labelKey: 'rendering.detail.hash', value: render.contentHash },
-      { labelKey: 'rendering.detail.expires', value: formatRenderTime(render.expiresAt, locale) },
+      { labelKey: 'rendering.detail.expires', value: formatDateTime(render.expiresAt, locale) },
     ];
-    if (render.viewId !== null) {
-      rows.push({ labelKey: 'rendering.detail.view', value: render.viewId });
+    if (render.viewName !== null) {
+      rows.push({ labelKey: 'rendering.detail.view', value: render.viewName });
     }
-    if (render.slideViewId !== null) {
-      rows.push({ labelKey: 'rendering.detail.slide', value: render.slideViewId });
+    if (render.placement !== null) {
+      const { dayPlanName, start, end } = render.placement;
+      rows.push({ labelKey: 'rendering.detail.slide', value: `${dayPlanName} · ${start}–${end}` });
     }
     return rows;
+  }
+
+  private neighbourTime(timestamp: string | null | undefined): string | undefined {
+    const render = this.loadedRender();
+    if (timestamp === null || timestamp === undefined || render === undefined) {
+      return undefined;
+    }
+    const locale = this.text.locale();
+    return sameDay(timestamp, render.createdAt)
+      ? formatTime(timestamp, locale)
+      : formatDateTime(timestamp, locale);
   }
 }

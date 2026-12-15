@@ -1,15 +1,18 @@
 <ng-container *transloco="let t">
   @let plan = dayPlan();
-  <eink-page-header
+  <eink-page
     [title]="isNew() ? t('scheduling.block.newTitle') : start() + '–' + end()"
     [breadcrumbs]="[
-      { label: t('scheduling.block.eyebrow'), route: '/schedule' },
+      { label: t('scheduling.block.eyebrow'), route: scheduleLink() },
       { label: plan.status === 'loaded' ? plan.value.name : t('scheduling.block.title') },
     ]"
     [breadcrumbLabel]="t('scheduling.breadcrumbLabel')"
   >
-    <div einkPageHeaderActions class="actions">
+    <div einkPageActions>
       @if (!isNew()) {
+        <eink-button [route]="addSlideLink()" [queryParams]="{ dayPlanId: resolvedDayPlanId() }">{{
+          t('scheduling.block.addSlide')
+        }}</eink-button>
         <eink-button variant="danger" [disabled]="busy()" (activated)="deleteBlock()">{{
           t('scheduling.block.delete')
         }}</eink-button>
@@ -18,122 +21,125 @@
         t('scheduling.block.save')
       }}</eink-button>
     </div>
-  </eink-page-header>
 
-  @if (unresolved()) {
-    <eink-empty-state
-      [heading]="t('scheduling.block.notFoundTitle')"
-      [description]="t('scheduling.block.notFoundDescription')"
-    >
-      <a einkEmptyAction class="action" routerLink="/schedule">{{ t('scheduling.block.backToSchedule') }}</a>
-    </eink-empty-state>
-  } @else if (plan.status === 'failed') {
-    <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
-      <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
-    </eink-empty-state>
-  } @else if (plan.status === 'loaded') {
-    <eink-day-strip size="tall" [blocks]="strip()" />
+    @if (unresolved()) {
+      <eink-empty-state
+        [heading]="t('scheduling.block.notFoundTitle')"
+        [description]="t('scheduling.block.notFoundDescription')"
+      >
+        <eink-button einkEmptyAction [route]="scheduleLink()">{{
+          t('scheduling.block.backToSchedule')
+        }}</eink-button>
+      </eink-empty-state>
+    } @else if (plan.status === 'failed') {
+      <eink-empty-state [heading]="t('scheduling.schedule.errorTitle')">
+        <eink-button einkEmptyAction (activated)="retry()">{{ t('scheduling.retry') }}</eink-button>
+      </eink-empty-state>
+    } @else if (plan.status === 'loaded') {
+      <eink-day-strip size="tall" [blocks]="strip()" />
 
-    <div class="fields">
-      <eink-field
-        controlId="block-start"
-        [label]="t('scheduling.block.start')"
-        [errorText]="validation().start ? t('scheduling.block.validation.' + validation().start) : undefined"
-      >
-        <input id="block-start" class="control" type="time" [value]="start()" (input)="updateStart($event)" />
-      </eink-field>
-      <eink-field
-        controlId="block-end"
-        [label]="t('scheduling.block.end')"
-        [helpText]="t('scheduling.block.endHelp')"
-        [errorText]="validation().end ? t('scheduling.block.validation.' + validation().end) : undefined"
-      >
-        <input id="block-end" class="control" type="time" [value]="end()" (input)="updateEnd($event)" />
-      </eink-field>
-      <eink-field
-        controlId="block-interval"
-        [label]="t('scheduling.block.rotateEvery')"
-        [errorText]="
-          validation().interval ? t('scheduling.block.validation.' + validation().interval) : undefined
-        "
-      >
-        <select id="block-interval" class="control" (change)="updateInterval($event)">
-          @for (minutes of intervals(); track minutes) {
-            <option [value]="minutes" [selected]="minutes === intervalMinutes()">
-              {{ t('scheduling.block.intervalOption', { minutes }) }}
+      <div class="fields">
+        <eink-field
+          controlId="block-start"
+          [label]="t('scheduling.block.start')"
+          [errorText]="
+            validation().start ? t('scheduling.block.validation.' + validation().start) : undefined
+          "
+        >
+          <input
+            id="block-start"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="5"
+            pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+            [attr.placeholder]="t('scheduling.block.timePlaceholder')"
+            [value]="start()"
+            (input)="updateStart($event)"
+          />
+        </eink-field>
+        <eink-field
+          controlId="block-end"
+          [label]="t('scheduling.block.end')"
+          [helpText]="t('scheduling.block.endHelp')"
+          [errorText]="validation().end ? t('scheduling.block.validation.' + validation().end) : undefined"
+        >
+          <input
+            id="block-end"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="5"
+            pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+            [attr.placeholder]="t('scheduling.block.timePlaceholder')"
+            [value]="end()"
+            (input)="updateEnd($event)"
+          />
+        </eink-field>
+        <eink-field
+          controlId="block-interval"
+          [label]="t('scheduling.block.rotateEvery')"
+          [errorText]="
+            validation().interval ? t('scheduling.block.validation.' + validation().interval) : undefined
+          "
+        >
+          <select id="block-interval" (change)="updateInterval($event)">
+            @for (minutes of intervals(); track minutes) {
+              <option [value]="minutes" [selected]="minutes === intervalMinutes()">
+                {{ t('scheduling.block.intervalOption', { minutes }) }}
+              </option>
+            }
+          </select>
+        </eink-field>
+        <eink-field controlId="block-order" [label]="t('scheduling.block.order')">
+          <select id="block-order" (change)="updateRotation($event)">
+            <option value="sequence" [selected]="rotation() === 'sequence'">
+              {{ t('scheduling.block.inSequence') }}
             </option>
-          }
-        </select>
-      </eink-field>
-      <eink-field controlId="block-order" [label]="t('scheduling.block.order')">
-        <select id="block-order" class="control" (change)="updateRotation($event)">
-          <option value="sequence" [selected]="rotation() === 'sequence'">
-            {{ t('scheduling.block.inSequence') }}
-          </option>
-          <option value="shuffle" [selected]="rotation() === 'shuffle'">
-            {{ t('scheduling.block.shuffle') }}
-          </option>
-        </select>
-      </eink-field>
-    </div>
+            <option value="shuffle" [selected]="rotation() === 'shuffle'">
+              {{ t('scheduling.block.shuffle') }}
+            </option>
+          </select>
+        </eink-field>
+      </div>
 
-    <eink-section
-      [heading]="t('scheduling.block.slides')"
-      [meta]="t('scheduling.block.slidesMeta', { count: slideRows().length, minutes: cycleMinutes() })"
-    >
-      @if (isNew()) {
-        <p class="hint">{{ t('scheduling.block.saveFirst') }}</p>
-      } @else {
-        @if (slideRows().length === 0) {
-          <p class="warning" role="status">{{ t('scheduling.block.noSlidesWarning') }}</p>
-        }
-        <ol
-          class="slides"
-          cdkDropList
-          [cdkDropListData]="slideRows()"
-          (cdkDropListDropped)="dropSlide($event)"
-        >
-          @for (row of slideRows(); track row.id) {
-            <li class="slide" cdkDrag [cdkDragDisabled]="busy()">
-              <button
-                type="button"
-                class="handle"
-                cdkDragHandle
-                [attr.aria-label]="t('scheduling.block.dragSlide', { position: row.position })"
-                [attr.title]="t('scheduling.block.dragSlide', { position: row.position })"
-              >
-                <svg class="grip" viewBox="0 0 12 18" aria-hidden="true" focusable="false">
-                  <circle cx="3" cy="3" r="1.5" />
-                  <circle cx="9" cy="3" r="1.5" />
-                  <circle cx="3" cy="9" r="1.5" />
-                  <circle cx="9" cy="9" r="1.5" />
-                  <circle cx="3" cy="15" r="1.5" />
-                  <circle cx="9" cy="15" r="1.5" />
-                </svg>
-              </button>
-              <eink-slide-row
-                [position]="row.position"
-                [tone]="toneOfSlide(row.position)"
-                [title]="row.viewNames.join(' | ')"
-                [sources]="row.sources.join(' | ')"
-                [layoutLabel]="t('common.layout.' + row.layout)"
-                [imageUrl]="row.imageUrl"
-                [imageAlt]="t('scheduling.block.slideAlt', { position: row.position })"
-                [removeLabel]="t('scheduling.block.removeSlide')"
-                (removed)="removeSlide(row)"
-              />
-            </li>
+      <eink-section
+        [heading]="t('scheduling.block.slides')"
+        [meta]="t('scheduling.block.slidesMeta', { count: slideRows().length, minutes: cycleMinutes() })"
+      >
+        @if (isNew()) {
+          <p class="hint">{{ t('scheduling.block.saveFirst') }}</p>
+        } @else {
+          @if (slideRows().length === 0) {
+            <p class="warning" role="status">{{ t('scheduling.block.noSlidesWarning') }}</p>
           }
-        </ol>
-        <a
-          class="action add"
-          [routerLink]="['/schedule/blocks', blockId(), 'slides', 'new']"
-          [queryParams]="{ dayPlanId: resolvedDayPlanId() }"
-          >{{ t('scheduling.block.addSlide') }}</a
-        >
-      }
-    </eink-section>
-  } @else {
-    <p class="status" role="status">{{ t('scheduling.loading') }}</p>
-  }
+          <ol
+            class="slides"
+            cdkDropList
+            [cdkDropListData]="slideRows()"
+            (cdkDropListDropped)="dropSlide($event)"
+          >
+            @for (row of slideRows(); track row.id) {
+              <li class="slide" cdkDrag [cdkDragDisabled]="busy()">
+                <eink-drag-handle [label]="t('scheduling.block.dragSlide', { position: row.position })" />
+                <eink-slide-row
+                  [position]="row.position"
+                  [tone]="toneOfSlide(row.position)"
+                  [title]="row.viewNames.join(' | ')"
+                  [sources]="row.sources.join(' | ')"
+                  [layoutLabel]="t('common.layout.' + row.layout)"
+                  [imageUrl]="row.imageUrl"
+                  [imageAlt]="t('scheduling.block.slideAlt', { position: row.position })"
+                  [removeLabel]="t('scheduling.block.removeSlide')"
+                  (removed)="removeSlide(row)"
+                />
+              </li>
+            }
+          </ol>
+        }
+      </eink-section>
+    } @else {
+      <p class="status" role="status">{{ t('scheduling.loading') }}</p>
+    }
+  </eink-page>
 </ng-container>

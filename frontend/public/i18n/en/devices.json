@@ -1,6 +1,5 @@
 {
   "overview": {
-    "eyebrow": "Today",
     "title": "Overview",
     "loading": "Loading devices",
     "retry": "Try again",
@@ -12,7 +11,6 @@
     "battery": "Battery",
     "refresh": "Refresh",
     "lastSeen": "Last seen",
-    "editSchedule": "Edit schedule",
     "empty": {
       "heading": "No device paired yet",
       "description": "Pair your TRMNL to start showing screens.",
@@ -41,9 +39,6 @@
     "renameRequired": "Enter a name",
     "renameTooLong": "That name is too long",
     "schedule": "Schedule",
-    "scheduleLinked": "This device follows its own schedule",
-    "scheduleMissing": "No schedule is linked to this device",
-    "openSchedule": "Open schedule",
     "notFound": {
       "heading": "Device not found",
       "description": "It may have been deleted."
@@ -115,7 +110,7 @@
     "cancel": "Cancel",
     "finish": "Finish pairing",
     "step1": {
-      "heading": "Point the device here",
+      "heading": "Set the server",
       "instruction": "Hold the button on the back, join the TRMNL Wi-Fi and choose Custom server.",
       "serverUrl": "Server URL",
       "copyUrl": "Copy URL",
@@ -123,7 +118,7 @@
       "unavailable": "The server URL could not be loaded"
     },
     "step2": {
-      "heading": "Wait for it to call home",
+      "heading": "Wait for contact",
       "listening": "Listening on /api/setup. New devices appear here.",
       "none": "No new devices yet",
       "loading": "Looking for devices",
@@ -136,11 +131,9 @@
       "nameHelp": "Pick a name you recognise",
       "nameRequired": "Enter a name",
       "nameTooLong": "That name is too long",
-      "choose": "Select a device in the list first",
       "claim": "Claim",
       "claimed": "Claimed {{name}}",
-      "emptySchedule": "A new, empty schedule is linked to the device",
-      "localOnly": "Pairing is local only"
+      "emptySchedule": "A new, empty schedule is linked to the device"
     },
     "toasts": {
       "claimed": "Device claimed"

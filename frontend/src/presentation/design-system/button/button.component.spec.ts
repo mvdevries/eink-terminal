@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { elementOf, renderComponent, requireElement } from '../render-component';
 import { ButtonComponent } from './button.component';
 
@@ -63,5 +65,17 @@ describe('ButtonComponent', () => {
 
     expect(button.hasAttribute('aria-busy')).toBe(false);
     expect(button.hasAttribute('data-busy')).toBe(false);
+  });
+
+  it('given a route when rendered then it is a link styled as a button of the chosen variant', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = renderComponent(ButtonComponent, { route: '/target', variant: 'primary' });
+
+    const link = requireElement(elementOf(fixture), 'a');
+
+    expect(link.getAttribute('href')).toBe('/target');
+    expect(link.classList.contains('button')).toBe(true);
+    expect(link.dataset['variant']).toBe('primary');
+    expect(elementOf(fixture).querySelector('button')).toBeNull();
   });
 });

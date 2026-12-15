@@ -3,6 +3,7 @@
 
 import { RenderStatus } from '../models/render-status';
 export interface RenderResponse {
+  appName: (string | null);
   contentHash: string;
   createdAt: string;
   durationMs: number;
@@ -11,10 +12,16 @@ export interface RenderResponse {
   filename: string;
   height: number;
   id: string;
+  nextCreatedAt: (string | null);
   nextId: (string | null);
+  placementDayPlanName: (string | null);
+  placementEnd: (string | null);
+  placementStart: (string | null);
+  previousCreatedAt: (string | null);
   previousId: (string | null);
   slideViewId: (string | null);
   status: RenderStatus;
   viewId: (string | null);
+  viewName: (string | null);
   width: number;
 }

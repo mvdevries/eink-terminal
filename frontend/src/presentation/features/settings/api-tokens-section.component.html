@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <eink-section [heading]="t('auth.apiTokens.title')" [meta]="t('auth.apiTokens.description')">
+  <eink-section [heading]="t('auth.apiTokens.title')">
     <div class="body">
       @if (createdToken(); as created) {
         <eink-panel variant="sunken">
@@ -12,7 +12,7 @@
               <dt>{{ t('auth.apiTokens.secretLabel') }}</dt>
               <dd class="value">{{ created.secret }}</dd>
             </dl>
-            <div class="actions">
+            <div class="form-actions">
               <eink-button variant="primary" (activated)="acknowledgeSecret()">{{
                 t('auth.apiTokens.done')
               }}</eink-button>
@@ -23,7 +23,6 @@
       <eink-panel>
         <form class="create" novalidate (submit)="create($event)">
           <eink-field
-            class="create-field"
             controlId="token-name"
             [label]="t('auth.apiTokens.name')"
             [helpText]="t('auth.apiTokens.nameHelp')"
@@ -31,7 +30,6 @@
           >
             <input
               id="token-name"
-              class="input"
               type="text"
               name="tokenName"
               autocomplete="off"
@@ -41,9 +39,11 @@
               (input)="updateName($event)"
             />
           </eink-field>
-          <eink-button variant="add" type="submit" [busy]="busy()">{{
-            t('auth.apiTokens.create')
-          }}</eink-button>
+          <div class="form-actions">
+            <eink-button variant="primary" type="submit" [busy]="busy()">{{
+              t('auth.apiTokens.create')
+            }}</eink-button>
+          </div>
         </form>
       </eink-panel>
       @if (loading()) {

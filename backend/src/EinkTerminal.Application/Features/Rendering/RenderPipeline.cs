@@ -13,6 +13,7 @@ public sealed class RenderPipeline(
     IRenderRepository repository,
     IRenderClient renderClient,
     IImageStore imageStore,
+    IScreenNumbers screenNumbers,
     TimeProvider timeProvider,
     ILogger<RenderPipeline> logger) : IRenderPipeline
 {
@@ -35,7 +36,8 @@ public sealed class RenderPipeline(
         try
         {
             var rendered = await renderClient.RenderAsync(target.Url, target.Width, target.Height, cancellationToken);
-            var filename = RenderFilename.Build(target.Slug, RenderFilename.ScreenIdentityOf(target), contentHash, now.ToUnixTimeSeconds());
+            var numbers = await screenNumbers.ReserveVersionAsync(RenderFilename.ScreenIdentityOf(target), cancellationToken);
+            var filename = RenderFilename.Build(target.Slug, numbers.Screen, numbers.Version, now.ToUnixTimeSeconds());
             var imagePath = await imageStore.SaveAsync($"{filename}.png", rendered.Png, cancellationToken);
             var render = Render.Succeeded(
                 target.ViewId,

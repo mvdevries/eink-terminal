@@ -60,9 +60,9 @@ describe('errorMessageKey', () => {
   });
 
   it('given a settings code when mapped then the settings key is used', () => {
-    const key = errorMessageKey(errorOf('invalid', 'system_settings.time_zone_invalid'));
+    const key = errorMessageKey(errorOf('invalid', 'system_settings.retention_invalid'));
 
-    expect(key).toBe('settings.errors.timeZoneInvalid');
+    expect(key).toBe('settings.errors.retentionInvalid');
   });
 
   it('given a missing settings view when mapped then the view not found key is used', () => {

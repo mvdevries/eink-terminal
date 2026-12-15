@@ -1,6 +1,5 @@
 {
   "history": {
-    "eyebrow": "Renders",
     "title": "Renderhistorie",
     "app": "App",
     "allApps": "Alle apps",
@@ -18,7 +17,7 @@
     "retry": "Opnieuw proberen",
     "empty": {
       "heading": "Nog geen renders",
-      "description": "Renders verschijnen hier nadat de planner een slide heeft gerenderd."
+      "description": "Renders verschijnen hier nadat de planner een scherm heeft gerenderd."
     },
     "emptyFiltered": {
       "heading": "Geen renders gevonden",
@@ -30,13 +29,13 @@
     "historyCrumb": "Renderhistorie",
     "breadcrumbLabel": "Kruimelpad",
     "downloadPng": "PNG downloaden",
-    "previous": "Vorige",
-    "next": "Volgende",
+    "previous": "← {{time}}",
+    "next": "{{time}} →",
     "details": "Details",
     "rendered": "Gerenderd",
     "duration": "Duur",
     "file": "Bestand",
-    "slide": "Slide",
+    "slide": "Plek in planning",
     "view": "View",
     "size": "Afmeting",
     "hash": "Inhoudshash",
@@ -59,7 +58,7 @@
   "errors": {
     "notFound": "Deze render bestaat niet meer. Ververs de pagina.",
     "imageNotFound": "Het beeld van deze render is niet meer beschikbaar.",
-    "slideRequired": "Kies een slide om te renderen.",
+    "slideRequired": "Kies een app om te renderen.",
     "systemViewUnavailable": "Dit systeemscherm kan nu niet worden gerenderd.",
     "invalidStatus": "Deze render heeft een onbekende status."
   }

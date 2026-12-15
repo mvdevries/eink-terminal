@@ -1,39 +1,38 @@
 <ng-container *transloco="let t">
-  <div class="layout">
-    <aside class="brand">
-      <p class="brand-name">
-        {{ t('shell.brand.primary') }}<span class="brand-secondary"> {{ t('shell.brand.secondary') }}</span>
-      </p>
-    </aside>
-    <div class="content">
-      <eink-page-header [eyebrow]="t('auth.signIn.eyebrow')" [title]="t('auth.signIn.title')" />
-      <form class="form" novalidate (submit)="submit($event)">
-        <eink-field controlId="sign-in-username" [label]="t('auth.signIn.username')">
-          <input
-            id="sign-in-username"
-            class="input"
-            type="text"
-            name="username"
-            autocomplete="username"
-            [value]="username()"
-            (input)="updateUsername($event)"
-          />
-        </eink-field>
-        <eink-field controlId="sign-in-password" [label]="t('auth.signIn.password')">
-          <input
-            id="sign-in-password"
-            class="input"
-            type="password"
-            name="password"
-            autocomplete="current-password"
-            [value]="password()"
-            (input)="updatePassword($event)"
-          />
-        </eink-field>
+  <eink-auth-layout
+    [title]="t('auth.signIn.title')"
+    [brandPrimary]="t('shell.brand.primary')"
+    [brandSecondary]="t('shell.brand.secondary')"
+    [tagline]="t('auth.tagline')"
+    [previewAlt]="t('auth.previewAlt')"
+    [images]="showcase.images()"
+  >
+    <form class="form" novalidate (submit)="submit($event)">
+      <eink-field controlId="sign-in-username" [label]="t('auth.signIn.username')">
+        <input
+          id="sign-in-username"
+          type="text"
+          name="username"
+          autocomplete="username"
+          [value]="username()"
+          (input)="updateUsername($event)"
+        />
+      </eink-field>
+      <eink-field controlId="sign-in-password" [label]="t('auth.signIn.password')">
+        <input
+          id="sign-in-password"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          [value]="password()"
+          (input)="updatePassword($event)"
+        />
+      </eink-field>
+      <div class="form-actions">
         <eink-button variant="primary" type="submit" [busy]="busy()">{{
           t('auth.signIn.submit')
         }}</eink-button>
-      </form>
-    </div>
-  </div>
+      </div>
+    </form>
+  </eink-auth-layout>
 </ng-container>

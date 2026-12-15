@@ -17,8 +17,8 @@ public sealed class ScheduleResolverTests(QuickCycleApi api)
     public Task ResetAsync() => api.ResetAsync();
 
     [Test]
-    [DisplayName("given a block at seven in the stored time zone when it is half past five utc then the device sleeps until six utc with the next app name")]
-    public async Task GivenABlockAtSevenInTheStoredTimeZoneWhenItIsHalfPastFiveUtcThenTheDeviceSleepsUntilSixUtcWithTheNextAppName()
+    [DisplayName("given a block at seven in the server time zone when it is half past five utc then the device sleeps until six utc with the next app name")]
+    public async Task GivenABlockAtSevenInTheServerTimeZoneWhenItIsHalfPastFiveUtcThenTheDeviceSleepsUntilSixUtcWithTheNextAppName()
     {
         var deviceId = await SeedMorningBlockAsync();
 
@@ -40,16 +40,7 @@ public sealed class ScheduleResolverTests(QuickCycleApi api)
         plan.AddSlide(block.Id, Layout.Full, [new SlideViewDefinition(ViewPosition.Full, apps[0].Views[0].Id, null)]);
         schedule.SetDays([new ScheduleDayAssignment(DayOfWeek.Monday, plan.Id)]);
         await api.Database.PersistAsync(schedule, plan);
-        await UseTimeZoneAsync("Europe/Amsterdam");
         return device.Id;
-    }
-
-    private async Task UseTimeZoneAsync(string timeZone)
-    {
-        await using var scope = api.Services.CreateAsyncScope();
-        var settings = scope.ServiceProvider.GetRequiredService<ManageSystemSettings>();
-        var update = new SystemSettingsUpdate(60, 3600, 1, timeZone, null, null);
-        await settings.UpdateAsync(update, CancellationToken.None);
     }
 
     private async Task<ScheduleResolution> ResolveAsync(DeviceId deviceId, DateTimeOffset now)

@@ -1,10 +1,17 @@
 import {
+  aSlide,
   FakeScheduleRepository,
   aBlock,
   aDayPlan,
   aSchedule,
 } from '../../../application/schedule/scheduling-test-support';
-import { buildDayColumns, buildHourLabels, buildPlanChips, nowLinePercent } from './schedule.view-model';
+import {
+  buildDayColumns,
+  buildHourLabels,
+  buildPlanChips,
+  nowLinePercent,
+  nowTimeLabel,
+} from './schedule.view-model';
 
 describe('buildDayColumns', () => {
   const plans = [
@@ -21,6 +28,28 @@ describe('buildDayColumns', () => {
     expect(column?.blocks.map((block) => block.id)).toEqual(['early', 'late']);
     expect(column?.blocks[0]?.startPercent).toBeCloseTo(25);
     expect(column?.blocks[0]?.sizePercent).toBeCloseTo(25);
+  });
+
+  it('given a block with a full and a split slide when building a column then it counts three apps', () => {
+    const split = {
+      ...aSlide('split', 1),
+      layout: 'split' as const,
+      views: [
+        { id: 'left', position: 'left' as const, viewId: 'view-1', settings: null },
+        { id: 'right', position: 'right' as const, viewId: 'view-2', settings: null },
+      ],
+    };
+    const block = aBlock('apps', '07:00', '12:00', [aSlide('full', 0), split]);
+
+    const column = buildDayColumns([aDayPlan('plan-1', 'Workday', [block])], assignments, undefined)[0];
+
+    expect(column?.blocks[0]?.appCount).toBe(3);
+  });
+
+  it('given a block when building a column then it carries the name of its day plan', () => {
+    const column = buildDayColumns(plans, assignments, undefined)[0];
+
+    expect(column?.blocks.map((block) => block.planName)).toEqual(['Workday', 'Workday']);
   });
 
   it('given a different plan on every weekday when building then each block gets its own fill across the week', () => {
@@ -121,5 +150,19 @@ describe('buildHourLabels', () => {
     expect(labels[0]).toEqual({ text: '00:00', percent: 0 });
     expect(labels.at(-1)).toEqual({ text: '00:00', percent: 100 });
     expect(labels.length).toBe(13);
+  });
+});
+
+describe('nowTimeLabel', () => {
+  it('given a moment in the evening when labelling now then it shows the time in 24-hour format', () => {
+    const label = nowTimeLabel({ weekday: 'tuesday', minutes: 22 * 60 + 5 });
+
+    expect(label).toBe('22:05');
+  });
+
+  it('given no moment when labelling now then there is no label', () => {
+    const label = nowTimeLabel(undefined);
+
+    expect(label).toBeUndefined();
   });
 });

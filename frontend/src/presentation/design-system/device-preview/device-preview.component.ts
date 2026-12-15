@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type DevicePreviewLayout = 'full' | 'half';
+export type DevicePreviewLayout = 'full' | 'half' | 'split';
 
 @Component({
   selector: 'eink-device-preview',

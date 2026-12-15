@@ -1,71 +1,69 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('rendering.history.eyebrow')" [title]="t('rendering.history.title')" />
-
-  <div class="filters">
-    <div class="app-filter">
+  <eink-page [title]="t('rendering.history.title')">
+    <div class="filter-bar">
       <eink-field controlId="render-history-app" [label]="t('rendering.history.app')">
-        <select id="render-history-app" class="select" [value]="selectedAppId()" (change)="selectApp($event)">
+        <select id="render-history-app" [value]="selectedAppId()" (change)="selectApp($event)">
           <option value="">{{ t('rendering.history.allApps') }}</option>
           @for (app of appOptions(); track app.id) {
             <option [value]="app.id" [selected]="app.id === selectedAppId()">{{ app.name }}</option>
           }
         </select>
       </eink-field>
+      <eink-choice
+        [label]="t('rendering.history.onlyErrors')"
+        [checked]="onlyErrors()"
+        (checkedChange)="setOnlyErrors($event)"
+      />
     </div>
-    <eink-choice
-      [label]="t('rendering.history.onlyErrors')"
-      [checked]="onlyErrors()"
-      (checkedChange)="setOnlyErrors($event)"
-    />
-  </div>
 
-  @switch (renders().status) {
-    @case ('loading') {
-      <p class="status" role="status">{{ t('rendering.history.loading') }}</p>
-    }
-    @case ('failed') {
-      <eink-empty-state [heading]="t('rendering.history.loadFailed')">
-        <eink-button einkEmptyAction (activated)="retry()">{{ t('rendering.history.retry') }}</eink-button>
-      </eink-empty-state>
-    }
-    @case ('loaded') {
-      @if (cards().length === 0) {
-        @if (hasFilter()) {
-          <eink-empty-state
-            [heading]="t('rendering.history.emptyFiltered.heading')"
-            [description]="t('rendering.history.emptyFiltered.description')"
-          />
-        } @else {
-          <eink-empty-state
-            [heading]="t('rendering.history.empty.heading')"
-            [description]="t('rendering.history.empty.description')"
-          />
-        }
-      } @else {
-        <ul class="grid" [attr.aria-label]="t('rendering.history.listLabel')">
-          @for (card of cards(); track card.id) {
-            <li class="item">
-              <eink-render-card
-                [imageUrl]="card.imageUrl"
-                [imageAlt]="card.imageAlt"
-                [timeLabel]="card.timeLabel"
-                [statusLabel]="t(card.statusKey)"
-                [statusVariant]="card.statusVariant"
-                [title]="card.title"
-                [meta]="card.meta"
-                (opened)="open(card.id)"
-              />
-            </li>
+    @switch (renders().status) {
+      @case ('loading') {
+        <p class="status" role="status">{{ t('rendering.history.loading') }}</p>
+      }
+      @case ('failed') {
+        <eink-empty-state [heading]="t('rendering.history.loadFailed')">
+          <eink-button einkEmptyAction (activated)="retry()">{{ t('rendering.history.retry') }}</eink-button>
+        </eink-empty-state>
+      }
+      @case ('loaded') {
+        @if (cards().length === 0) {
+          @if (hasFilter()) {
+            <eink-empty-state
+              [heading]="t('rendering.history.emptyFiltered.heading')"
+              [description]="t('rendering.history.emptyFiltered.description')"
+            />
+          } @else {
+            <eink-empty-state
+              [heading]="t('rendering.history.empty.heading')"
+              [description]="t('rendering.history.empty.description')"
+            />
           }
-        </ul>
-        @if (hasMore()) {
-          <div class="more">
-            <eink-button [busy]="loadingMore()" (activated)="loadMore()">
-              {{ t('rendering.history.loadMore') }}
-            </eink-button>
-          </div>
+        } @else {
+          <ul class="card-grid" [attr.aria-label]="t('rendering.history.listLabel')">
+            @for (card of cards(); track card.id) {
+              <li class="item">
+                <eink-render-card
+                  [imageUrl]="card.imageUrl"
+                  [imageAlt]="card.imageAlt"
+                  [timeLabel]="card.timeLabel"
+                  [statusLabel]="t(card.statusKey)"
+                  [statusVariant]="card.statusVariant"
+                  [title]="card.title"
+                  [meta]="card.meta"
+                  (opened)="open(card.id)"
+                />
+              </li>
+            }
+          </ul>
+          @if (hasMore()) {
+            <div class="more">
+              <eink-button [busy]="loadingMore()" (activated)="loadMore()">
+                {{ t('rendering.history.loadMore') }}
+              </eink-button>
+            </div>
+          }
         }
       }
     }
-  }
+  </eink-page>
 </ng-container>

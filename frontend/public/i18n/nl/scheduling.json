@@ -1,19 +1,20 @@
 {
-  "loading": "Het rooster wordt geladen",
+  "loading": "De planning wordt geladen",
   "retry": "Opnieuw proberen",
   "breadcrumbLabel": "Kruimelpad",
   "schedule": {
-    "eyebrow": "Eén rooster per apparaat",
-    "title": "Rooster",
+    "title": "Planning",
     "dayPlans": "Dagplannen",
     "newDayPlan": "Nieuw dagplan",
-    "gaps": "gaten → klok als terugval",
-    "gridLabel": "Weekrooster van middernacht tot middernacht",
-    "blockSummary": "Slides {{count}} · {{minutes}} min",
-    "errorTitle": "Het rooster kon niet worden geladen"
+    "gridLabel": "Weekplanning van middernacht tot middernacht",
+    "blockSummary": {
+      "one": "{{count}} app · {{minutes}} min",
+      "other": "{{count}} apps · {{minutes}} min"
+    },
+    "errorTitle": "De planning kon niet worden geladen"
   },
   "dayPlans": {
-    "eyebrow": "Rooster",
+    "eyebrow": "Planning",
     "title": "Dagplannen",
     "new": "Nieuw dagplan",
     "saveAssignments": "Koppelingen opslaan",
@@ -21,33 +22,36 @@
     "create": "Dagplan aanmaken",
     "saveName": "Naam opslaan",
     "emptyTitle": "Nog geen dagplannen",
-    "emptyDescription": "Maak een dagplan aan om de weekdagen van dit rooster te vullen.",
+    "emptyDescription": "Maak een dagplan aan om de weekdagen van deze planning te vullen.",
     "plan": "Plan",
     "dayRange": "00 – 24",
     "actions": "Acties",
-    "summary": "Blokken {{blocks}} · Views {{views}}",
     "assign": "{{weekday}}: {{plan}}",
     "rename": "Hernoemen",
-    "onePerWeekday": "Meerdere plannen per weekdag",
-    "onePerWeekdayDescription": "Een weekdag kan meerdere plannen gebruiken, zolang hun blokken elkaar in tijd niet overlappen. Pas een plan één keer aan en het verandert op elke dag die het gebruikt.",
-    "gapsAndSleep": "Gaten en slapen",
-    "gapsAndSleepDescription": "Tussen blokken toont het apparaat de klok als terugval. In de slaaptijden ververst het niet.",
     "toasts": {
       "assignmentsSaved": "Koppelingen opgeslagen",
       "created": "Dagplan aangemaakt",
       "renamed": "Dagplan hernoemd",
       "removed": "Dagplan verwijderd"
+    },
+    "blockCount": {
+      "one": "{{count}} blok",
+      "other": "{{count}} blokken"
+    },
+    "viewCount": {
+      "one": "{{count}} view",
+      "other": "{{count}} views"
     }
   },
   "block": {
-    "eyebrow": "Rooster",
+    "eyebrow": "Planning",
     "title": "Blok",
     "newTitle": "Nieuw blok",
     "delete": "Blok verwijderen",
     "save": "Blok opslaan",
     "notFoundTitle": "Dit blok is niet gevonden",
     "notFoundDescription": "Het blok bestaat niet meer of hoort bij een ander dagplan.",
-    "backToSchedule": "Terug naar het rooster",
+    "backToSchedule": "Terug naar de planning",
     "start": "Start",
     "end": "Einde",
     "endHelp": "Kies 00:00 om het blok tot middernacht te laten lopen.",
@@ -63,27 +67,28 @@
     "order": "Volgorde",
     "inSequence": "Op volgorde",
     "shuffle": "Willekeurig",
-    "slides": "Slides",
+    "slides": "Apps",
     "slidesMeta": "{{count}} · cyclus {{minutes}} min",
-    "saveFirst": "Sla het blok eerst op en voeg daarna slides toe.",
-    "noSlidesWarning": "Dit blok heeft geen slides, dus het apparaat toont in dit tijdvenster niets zinnigs.",
-    "slideAlt": "Voorbeeld van slide {{position}}",
+    "saveFirst": "Sla het blok eerst op en voeg daarna apps toe.",
+    "noSlidesWarning": "Dit blok heeft geen apps, dus het apparaat toont in dit tijdvenster niets zinnigs.",
+    "slideAlt": "Voorbeeld van app {{position}}",
     "removeSlide": "Verwijderen",
-    "addSlide": "Slide toevoegen",
+    "addSlide": "App toevoegen",
     "toasts": {
       "saved": "Blok opgeslagen",
       "deleted": "Blok verwijderd"
     },
-    "dragSlide": "Sleep slide {{position}} naar een andere plek"
+    "dragSlide": "Sleep app {{position}} naar een andere plek",
+    "timePlaceholder": "uu:mm"
   },
   "addSlide": {
-    "title": "Slide toevoegen",
+    "title": "App toevoegen",
     "layout": "Indeling",
     "fullScreen": "Volledig scherm",
     "fullScreenDescription": "1 view · 800×480",
     "leftRight": "Links + rechts",
     "leftRightDescription": "2 views · elk 400×480",
-    "previewAlt": "Voorbeeld van de slide",
+    "previewAlt": "Voorbeeld van het scherm",
     "position": {
       "full": "View",
       "left": "Linker view",
@@ -95,9 +100,9 @@
     "settings": "Instellingen voor deze plaatsing",
     "settingHelp": "Laat leeg om de standaard van de app te gebruiken",
     "appDefault": "Standaard van de app",
-    "add": "Slide toevoegen",
+    "add": "App toevoegen",
     "toasts": {
-      "added": "Slide toegevoegd"
+      "added": "App toegevoegd"
     },
     "settingHelpWithValue": "Leeg laten = instelling van de app: {{value}}",
     "appDefaultWithValue": "Instelling van de app ({{value}})"
@@ -108,17 +113,17 @@
     "invalid_interval": "Het interval is niet geldig",
     "day_plan_in_use": "Dit dagplan wordt nog op een weekdag gebruikt. Koppel eerst een ander plan aan die dagen.",
     "name_required": "Vul een naam in",
-    "no_device": "Er is nog geen apparaat gekoppeld, dus er is geen rooster om te tonen",
+    "no_device": "Er is nog geen apparaat gekoppeld, dus er is geen planning om te tonen",
     "view_required": "Kies een view voor elke plek",
-    "unknown_day_plan": "Dat dagplan hoort niet bij dit rooster",
-    "invalid_full_layout": "Een volledige slide heeft precies één view nodig",
-    "invalid_split_layout": "Een gesplitste slide heeft een linker- en een rechterview nodig",
-    "incomplete_order": "De slidevolgorde moet elke slide precies één keer bevatten",
-    "schedule_not_found": "Dit apparaat heeft nog geen rooster. Koppel het apparaat opnieuw om een rooster te krijgen.",
-    "schedule_not_loaded": "Het rooster is nog niet geladen. Wacht even of ververs de pagina.",
+    "unknown_day_plan": "Dat dagplan hoort niet bij deze planning",
+    "invalid_full_layout": "Volledig scherm heeft precies één app nodig",
+    "invalid_split_layout": "Links + rechts heeft een linker- en een rechter-app nodig",
+    "incomplete_order": "De volgorde moet elke app precies één keer bevatten",
+    "schedule_not_found": "Dit apparaat heeft nog geen planning. Koppel het apparaat opnieuw om een planning te krijgen.",
+    "schedule_not_loaded": "De planning is nog niet geladen. Wacht even of ververs de pagina.",
     "day_plan_not_found": "Dit dagplan bestaat niet meer. Ververs de pagina.",
     "block_not_found": "Dit blok bestaat niet meer. Ververs de pagina.",
-    "slide_not_found": "Deze slide bestaat niet meer. Ververs de pagina.",
+    "slide_not_found": "Deze app staat niet meer in het blok. Ververs de pagina.",
     "duplicate_assignment": "Een plan staat al op die weekdag",
     "overlapping_day_plans": "Deze plannen overlappen elkaar in tijd op dezelfde weekdag. Pas de tijden aan of kies een ander plan.",
     "block_overlaps_other_day_plan": "Dit blok overlapt met een blok van een ander plan op dezelfde weekdag."

@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-brand);
+  line-height: var(--lh-brand);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+}
+
+:host([data-size='display']) .brand {
+  font-size: var(--fs-display);
+  line-height: normal;
+}
+
+.secondary {
+  font-style: italic;
+  font-weight: var(--fw-medium);
+}

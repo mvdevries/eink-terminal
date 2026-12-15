@@ -69,6 +69,7 @@ const APPS: readonly AppSummary[] = [
     lastError: null,
     viewCount: 1,
     usedInCount: 2,
+    templates: ['full'],
   },
 ];
 

@@ -21,19 +21,20 @@ describe('NavComponent', () => {
     expect(requireElement(elementOf(fixture), 'nav').getAttribute('aria-label')).toBe('Main');
   });
 
-  it('given a brand when rendered then primary and secondary parts are shown', () => {
+  it('given a brand when rendered then the shared brand shows primary and secondary parts', () => {
     const fixture = renderComponent(NavComponent, { ...required, brandSecondary: 'secondary' });
 
     const root = elementOf(fixture);
 
-    expect(requireElement(root, '.brand-primary').textContent).toBe('Brand');
-    expect(requireElement(root, '.brand-secondary').textContent).toBe('secondary');
+    expect(requireElement(root, 'eink-brand').textContent.replace(/\s+/g, ' ').trim()).toBe(
+      'Brand secondary',
+    );
   });
 
   it('given no secondary brand when rendered then it is absent', () => {
     const fixture = renderComponent(NavComponent, required);
 
-    expect(elementOf(fixture).querySelector('.brand-secondary')).toBeNull();
+    expect(requireElement(elementOf(fixture), 'eink-brand').textContent.trim()).toBe('Brand');
   });
 
   it('given items and footer items when rendered then each becomes a link', () => {

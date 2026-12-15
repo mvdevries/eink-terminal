@@ -1,154 +1,143 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('settings.page.eyebrow')" [title]="t('settings.page.title')" />
+  <eink-page [title]="t('settings.page.title')">
+    @if (loadedSettings()) {
+      <div einkPageActions>
+        <eink-button variant="primary" [busy]="saving()" [disabled]="!changed()" (activated)="saveChanges()">
+          {{ t('settings.page.save') }}
+        </eink-button>
+      </div>
+    }
+    @switch (settings().status) {
+      @case ('loading') {
+        <p class="status" role="status">{{ t('settings.page.loading') }}</p>
+      }
+      @case ('failed') {
+        <eink-empty-state [heading]="t('settings.page.loadFailed')">
+          <eink-button einkEmptyAction (activated)="retry()">{{ t('settings.page.retry') }}</eink-button>
+        </eink-empty-state>
+      }
+      @case ('loaded') {
+        @if (loadedSettings(); as current) {
+          <form class="form" novalidate (submit)="submit($event)">
+            <div class="two-columns">
+              <div class="column">
+                <eink-section [heading]="t('settings.page.refreshSection')">
+                  <div class="group">
+                    <eink-field
+                      controlId="settings-refresh-min"
+                      [label]="t('settings.page.refreshMin')"
+                      [helpText]="t('settings.page.refreshMinHelp')"
+                      [errorText]="errorText('refreshMinSeconds')"
+                    >
+                      <input
+                        id="settings-refresh-min"
+                        type="number"
+                        inputmode="numeric"
+                        [attr.min]="limits.refreshMinSeconds"
+                        [attr.max]="limits.refreshMaxSeconds"
+                        [attr.aria-invalid]="errorText('refreshMinSeconds') ? true : null"
+                        [value]="draft().refreshMinSeconds"
+                        (input)="update('refreshMinSeconds', $event)"
+                      />
+                    </eink-field>
+                    <eink-field
+                      controlId="settings-refresh-max"
+                      [label]="t('settings.page.refreshMax')"
+                      [helpText]="t('settings.page.refreshMaxHelp')"
+                      [errorText]="errorText('refreshMaxSeconds')"
+                    >
+                      <input
+                        id="settings-refresh-max"
+                        type="number"
+                        inputmode="numeric"
+                        [attr.min]="limits.refreshMinSeconds"
+                        [attr.max]="limits.refreshMaxSeconds"
+                        [attr.aria-invalid]="errorText('refreshMaxSeconds') ? true : null"
+                        [value]="draft().refreshMaxSeconds"
+                        (input)="update('refreshMaxSeconds', $event)"
+                      />
+                    </eink-field>
+                  </div>
+                </eink-section>
 
-  @switch (settings().status) {
-    @case ('loading') {
-      <p class="status" role="status">{{ t('settings.page.loading') }}</p>
-    }
-    @case ('failed') {
-      <eink-empty-state [heading]="t('settings.page.loadFailed')">
-        <eink-button einkEmptyAction (activated)="retry()">{{ t('settings.page.retry') }}</eink-button>
-      </eink-empty-state>
-    }
-    @case ('loaded') {
-      @if (loadedSettings(); as current) {
-        <form class="form" novalidate (submit)="submit($event)">
-          <div class="columns">
-            <div class="column">
-              <eink-section [heading]="t('settings.page.refreshSection')">
-                <div class="group">
+                <eink-section [heading]="t('settings.page.storageSection')">
                   <eink-field
-                    controlId="settings-refresh-min"
-                    [label]="t('settings.page.refreshMin')"
-                    [helpText]="t('settings.page.refreshMinHelp')"
-                    [errorText]="errorText('refreshMinSeconds')"
+                    controlId="settings-retention"
+                    [label]="t('settings.page.retention')"
+                    [helpText]="t('settings.page.retentionHelp')"
+                    [errorText]="errorText('retentionHours')"
                   >
                     <input
-                      id="settings-refresh-min"
-                      class="control"
+                      id="settings-retention"
                       type="number"
                       inputmode="numeric"
-                      [attr.min]="limits.refreshMinSeconds"
-                      [attr.max]="limits.refreshMaxSeconds"
-                      [attr.aria-invalid]="errorText('refreshMinSeconds') ? true : null"
-                      [value]="draft().refreshMinSeconds"
-                      (input)="update('refreshMinSeconds', $event)"
+                      [attr.min]="limits.retentionMinHours"
+                      [attr.max]="limits.retentionMaxHours"
+                      [attr.aria-invalid]="errorText('retentionHours') ? true : null"
+                      [value]="draft().retentionHours"
+                      (input)="update('retentionHours', $event)"
                     />
                   </eink-field>
+                </eink-section>
+
+                <eink-section [heading]="t('settings.page.serverSection')">
                   <eink-field
-                    controlId="settings-refresh-max"
-                    [label]="t('settings.page.refreshMax')"
-                    [helpText]="t('settings.page.refreshMaxHelp')"
-                    [errorText]="errorText('refreshMaxSeconds')"
+                    controlId="settings-base-url"
+                    [label]="t('settings.page.baseUrl')"
+                    [helpText]="t('settings.page.baseUrlHelp')"
+                    [readonly]="true"
                   >
-                    <input
-                      id="settings-refresh-max"
-                      class="control"
-                      type="number"
-                      inputmode="numeric"
-                      [attr.min]="limits.refreshMinSeconds"
-                      [attr.max]="limits.refreshMaxSeconds"
-                      [attr.aria-invalid]="errorText('refreshMaxSeconds') ? true : null"
-                      [value]="draft().refreshMaxSeconds"
-                      (input)="update('refreshMaxSeconds', $event)"
-                    />
+                    <input id="settings-base-url" type="text" readonly [value]="current.baseUrl" />
                   </eink-field>
-                </div>
-              </eink-section>
-
-              <eink-section [heading]="t('settings.page.storageSection')">
-                <eink-field
-                  controlId="settings-retention"
-                  [label]="t('settings.page.retention')"
-                  [helpText]="t('settings.page.retentionHelp')"
-                  [errorText]="errorText('retentionHours')"
-                >
-                  <input
-                    id="settings-retention"
-                    class="control"
-                    type="number"
-                    inputmode="numeric"
-                    [attr.min]="limits.retentionMinHours"
-                    [attr.max]="limits.retentionMaxHours"
-                    [attr.aria-invalid]="errorText('retentionHours') ? true : null"
-                    [value]="draft().retentionHours"
-                    (input)="update('retentionHours', $event)"
-                  />
-                </eink-field>
-              </eink-section>
-
-              <eink-section [heading]="t('settings.page.serverSection')">
-                <eink-field
-                  controlId="settings-base-url"
-                  [label]="t('settings.page.baseUrl')"
-                  [helpText]="t('settings.page.baseUrlHelp')"
-                  [readonly]="true"
-                >
-                  <input
-                    id="settings-base-url"
-                    class="control"
-                    type="text"
-                    readonly
-                    [value]="current.baseUrl"
-                  />
-                </eink-field>
-              </eink-section>
-            </div>
-
-            <div class="column">
-              <eink-section [heading]="t('settings.page.displaySection')">
-                <div class="group">
                   <eink-field
                     controlId="settings-time-zone"
                     [label]="t('settings.page.timeZone')"
                     [helpText]="t('settings.page.timeZoneHelp')"
-                    [errorText]="errorText('timeZone')"
+                    [readonly]="true"
                   >
-                    <select
-                      id="settings-time-zone"
-                      class="control"
-                      [attr.aria-invalid]="errorText('timeZone') ? true : null"
-                      (change)="update('timeZone', $event)"
-                    >
-                      @for (zone of timeZones(); track zone) {
-                        <option [value]="zone" [selected]="zone === draft().timeZone">{{ zone }}</option>
-                      }
-                    </select>
+                    <input id="settings-time-zone" type="text" readonly [value]="current.timeZone" />
                   </eink-field>
-                  <eink-screen-choice
-                    controlId="settings-sleep-screen"
-                    [label]="t('settings.page.sleepScreen')"
-                    [helpText]="t('settings.page.sleepScreenHelp')"
-                    [options]="viewOptions()"
-                    [value]="draft().sleepScreen"
-                    [errorText]="errorText('sleepScreen')"
-                    (changed)="chooseScreen('sleepScreen', $event)"
-                  />
-                  <eink-screen-choice
-                    controlId="settings-nothing-scheduled-screen"
-                    [label]="t('settings.page.nothingScheduledScreen')"
-                    [helpText]="t('settings.page.nothingScheduledScreenHelp')"
-                    [options]="viewOptions()"
-                    [value]="draft().nothingScheduledScreen"
-                    [errorText]="errorText('nothingScheduledScreen')"
-                    (changed)="chooseScreen('nothingScheduledScreen', $event)"
-                  />
-                </div>
-              </eink-section>
+                </eink-section>
+              </div>
+
+              <div class="column">
+                <eink-section [heading]="t('settings.page.displaySection')">
+                  <div class="group">
+                    <eink-screen-choice
+                      controlId="settings-sleep-screen"
+                      [label]="t('settings.page.sleepScreen')"
+                      [helpText]="t('settings.page.sleepScreenHelp')"
+                      [options]="viewOptions()"
+                      [value]="draft().sleepScreen"
+                      [errorText]="errorText('sleepScreen')"
+                      (changed)="chooseScreen('sleepScreen', $event)"
+                    />
+                    <eink-screen-choice
+                      controlId="settings-nothing-scheduled-screen"
+                      [label]="t('settings.page.nothingScheduledScreen')"
+                      [helpText]="t('settings.page.nothingScheduledScreenHelp')"
+                      [options]="viewOptions()"
+                      [value]="draft().nothingScheduledScreen"
+                      [errorText]="errorText('nothingScheduledScreen')"
+                      (changed)="chooseScreen('nothingScheduledScreen', $event)"
+                    />
+                  </div>
+                </eink-section>
+              </div>
+            </div>
+          </form>
+
+          <div class="two-columns">
+            <div class="column">
+              <eink-profile-section />
+              <eink-password-section />
+            </div>
+            <div class="column">
+              <eink-api-tokens-section />
             </div>
           </div>
-
-          <div class="actions">
-            <eink-button type="submit" variant="primary" [busy]="saving()" [disabled]="!changed()">
-              {{ t('settings.page.save') }}
-            </eink-button>
-          </div>
-        </form>
-
-        <eink-profile-section />
-        <eink-password-section />
-        <eink-api-tokens-section />
+        }
       }
     }
-  }
+  </eink-page>
 </ng-container>

@@ -138,7 +138,7 @@ describe('OverviewComponent', () => {
 
     const element = await render();
 
-    expect(element.querySelector('.cards article')).not.toBeNull();
+    expect(element.querySelector('.card-grid article')).not.toBeNull();
     expect(element.querySelector('eink-table')).toBeNull();
     expect(element.querySelector('input[type="radio"]')).toBeNull();
   });

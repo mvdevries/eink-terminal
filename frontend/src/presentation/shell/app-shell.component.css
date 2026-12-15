@@ -44,6 +44,10 @@
   padding: var(--space-5) var(--space-4);
 }
 
+.shell[data-bare] .main {
+  padding: 0;
+}
+
 .main:focus {
   outline: none;
 }

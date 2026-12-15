@@ -12,5 +12,5 @@
   @if (layoutLabel(); as label) {
     <eink-pill>{{ label }}</eink-pill>
   }
-  <button type="button" class="remove" (click)="removed.emit()">{{ removeLabel() }}</button>
+  <eink-button class="remove" variant="danger" (activated)="removed.emit()">{{ removeLabel() }}</eink-button>
 </div>

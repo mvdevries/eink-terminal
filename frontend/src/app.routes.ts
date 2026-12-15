@@ -29,36 +29,36 @@ export const routes: Routes = [
           import('./presentation/features/pair-device/pair-device.routes').then((m) => m.pairDeviceRoutes),
       },
       {
+        path: 'device/:deviceId/schedule/blocks/:blockId/slides/new',
+        title: 'shell.titles.addSlide',
+        loadChildren: () =>
+          import('./presentation/features/add-slide/add-slide.routes').then((m) => m.addSlideRoutes),
+      },
+      {
+        path: 'device/:deviceId/schedule/blocks/:blockId',
+        title: 'shell.titles.block',
+        loadChildren: () =>
+          import('./presentation/features/block-editor/block-editor.routes').then((m) => m.blockEditorRoutes),
+      },
+      {
+        path: 'device/:deviceId/schedule/day-plans',
+        title: 'shell.titles.dayPlans',
+        loadChildren: () =>
+          import('./presentation/features/day-plans/day-plans.routes').then((m) => m.dayPlansRoutes),
+      },
+      {
+        path: 'device/:deviceId/schedule',
+        title: 'shell.titles.schedule',
+        loadChildren: () =>
+          import('./presentation/features/schedule/schedule.routes').then((m) => m.scheduleRoutes),
+      },
+      {
         path: 'device',
         title: 'shell.titles.device',
         loadChildren: () =>
           import('./presentation/features/device-detail/device-detail.routes').then(
             (m) => m.deviceDetailRoutes,
           ),
-      },
-      {
-        path: 'schedule/blocks/:blockId/slides/new',
-        title: 'shell.titles.addSlide',
-        loadChildren: () =>
-          import('./presentation/features/add-slide/add-slide.routes').then((m) => m.addSlideRoutes),
-      },
-      {
-        path: 'schedule/blocks/:blockId',
-        title: 'shell.titles.block',
-        loadChildren: () =>
-          import('./presentation/features/block-editor/block-editor.routes').then((m) => m.blockEditorRoutes),
-      },
-      {
-        path: 'schedule/day-plans',
-        title: 'shell.titles.dayPlans',
-        loadChildren: () =>
-          import('./presentation/features/day-plans/day-plans.routes').then((m) => m.dayPlansRoutes),
-      },
-      {
-        path: 'schedule',
-        title: 'shell.titles.schedule',
-        loadChildren: () =>
-          import('./presentation/features/schedule/schedule.routes').then((m) => m.scheduleRoutes),
       },
       {
         path: 'apps/:appId',

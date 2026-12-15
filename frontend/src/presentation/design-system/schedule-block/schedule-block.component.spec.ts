@@ -20,6 +20,18 @@ describe('ScheduleBlockComponent', () => {
     },
   );
 
+  it('given a name when rendered then it is shown inside the block', () => {
+    const fixture = renderComponent(ScheduleBlockComponent, { label: '07:00–12:00', name: 'Workday' });
+
+    expect(requireElement(elementOf(fixture), '.block .name').textContent).toBe('Workday');
+  });
+
+  it('given no name when rendered then no name exists', () => {
+    const fixture = renderComponent(ScheduleBlockComponent, { label: '07:00–12:00' });
+
+    expect(elementOf(fixture).querySelector('.name')).toBeNull();
+  });
+
   it('given a summary when rendered then it is shown', () => {
     const fixture = renderComponent(ScheduleBlockComponent, { label: 'Block', summary: '3 apps' });
 

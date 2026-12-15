@@ -14,7 +14,6 @@ export interface SettingsChange {
   readonly refreshMinSeconds: number;
   readonly refreshMaxSeconds: number;
   readonly retentionHours: number;
-  readonly timeZone: string;
   readonly sleepScreenViewId: EntityId | null;
   readonly nothingScheduledScreenViewId: EntityId | null;
 }

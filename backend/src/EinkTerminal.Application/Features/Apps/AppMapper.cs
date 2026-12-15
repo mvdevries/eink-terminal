@@ -5,7 +5,16 @@ namespace EinkTerminal.Application.Features.Apps;
 public static class AppMapper
 {
     public static AppSummary ToSummary(App app, int usedInCount) =>
-        new(app.Id.Value, app.Slug, app.Name, app.Version, app.Status, app.LastError, app.Views.Count, usedInCount);
+        new(
+            app.Id.Value,
+            app.Slug,
+            app.Name,
+            app.Version,
+            app.Status,
+            app.LastError,
+            app.Views.Count,
+            usedInCount,
+            app.Views.Select(view => view.Template).Distinct().Order().ToList());
 
     public static AppDetail ToDetail(App app, IReadOnlyList<UsedInEntry> usedIn)
     {

@@ -104,7 +104,7 @@ describe('SettingsComponent', () => {
   }
 
   function saveButton(): HTMLButtonElement {
-    return elementAt('form eink-button[type="submit"] button') as HTMLButtonElement;
+    return elementAt('[einkPageActions] eink-button button') as HTMLButtonElement;
   }
 
   beforeEach(() => {
@@ -159,6 +159,19 @@ describe('SettingsComponent', () => {
     expect(root().querySelector('eink-api-tokens-section')).not.toBeNull();
   });
 
+  it('given the settings page when shown then profile and password stack on the left and API tokens sit on the right', async () => {
+    await render();
+
+    const profileColumn = root().querySelector('eink-profile-section')?.closest('.column');
+    const passwordColumn = root().querySelector('eink-password-section')?.closest('.column');
+    const tokensColumn = root().querySelector('eink-api-tokens-section')?.closest('.column');
+    expect(profileColumn).toBeTruthy();
+    expect(passwordColumn).toBe(profileColumn);
+    expect(tokensColumn).toBeTruthy();
+    expect(tokensColumn).not.toBe(profileColumn);
+    expect(tokensColumn?.parentElement).toBe(profileColumn?.parentElement);
+  });
+
   it('given a failing load when shown then an error with a retry is shown', async () => {
     repository.getResult = failure({ kind: 'unavailable', code: 'unavailable' });
 
@@ -180,6 +193,19 @@ describe('SettingsComponent', () => {
     await type('#settings-retention', '24');
 
     expect(saveButton().disabled).toBe(false);
+  });
+
+  it('given a changed value when the save button in the action bar is pressed then the change is saved', async () => {
+    await render();
+    const input = elementAt('#settings-refresh-min') as HTMLInputElement;
+    input.value = '120';
+    input.dispatchEvent(new Event('input'));
+    await settle();
+
+    saveButton().click();
+    await settle();
+
+    expect(repository.updates).toHaveLength(1);
   });
 
   it('given a minimum above the maximum when saving then the order error shows and nothing is saved', async () => {
@@ -224,7 +250,6 @@ describe('SettingsComponent', () => {
         refreshMinSeconds: 120,
         refreshMaxSeconds: 3600,
         retentionHours: 24,
-        timeZone: 'Europe/Amsterdam',
         sleepScreenViewId: null,
         nothingScheduledScreenViewId: null,
       },

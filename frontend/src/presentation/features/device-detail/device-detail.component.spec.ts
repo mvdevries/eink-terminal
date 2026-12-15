@@ -110,6 +110,14 @@ describe('DeviceDetailComponent', () => {
     expect(element.querySelector('#quick-cycle-timeout')).not.toBeNull();
   });
 
+  it('given a known device when rendered then the logs sit in the left column below the preview', async () => {
+    await render('d1');
+
+    const [left, right] = Array.from(element.querySelectorAll('.two-columns > .column'));
+    expect(left?.querySelector('#log-level')).toBeTruthy();
+    expect(right?.querySelector('#log-level')).toBeNull();
+  });
+
   it('given a known device when rendered then the logs show newest first', async () => {
     await render('d1');
 

@@ -1,91 +1,90 @@
 <ng-container *transloco="let t">
-  <eink-page-header [eyebrow]="t('devices.overview.eyebrow')" [title]="t('devices.overview.title')">
-    <div einkPageHeaderActions>
-      <a class="action" routerLink="/device/pair">{{ t('devices.overview.pairNew') }}</a>
+  <eink-page [title]="t('devices.overview.title')">
+    <div einkPageActions>
+      <eink-button variant="primary" route="/device/pair">{{ t('devices.overview.pairNew') }}</eink-button>
     </div>
-  </eink-page-header>
 
-  @switch (devices().status) {
-    @case ('loading') {
-      <p class="status" role="status">{{ t('devices.overview.loading') }}</p>
-    }
-    @case ('failed') {
-      <eink-panel>
-        <div class="failure">
-          <p class="status">{{ t('errors.loadFailed') }}</p>
-          <eink-button (activated)="retry()">{{ t('devices.overview.retry') }}</eink-button>
-        </div>
-      </eink-panel>
-    }
-    @case ('loaded') {
-      @if (pendingCount() > 0) {
-        <eink-panel variant="sunken">
-          <div class="notice">
-            <span>{{ t('devices.overview.pendingNotice', { count: pendingCount() }) }}</span>
-            <a class="link" routerLink="/device/pair">{{ t('devices.overview.reviewPending') }}</a>
+    @switch (devices().status) {
+      @case ('loading') {
+        <p class="status" role="status">{{ t('devices.overview.loading') }}</p>
+      }
+      @case ('failed') {
+        <eink-panel>
+          <div class="failure">
+            <p class="status">{{ t('errors.loadFailed') }}</p>
+            <eink-button (activated)="retry()">{{ t('devices.overview.retry') }}</eink-button>
           </div>
         </eink-panel>
       }
-      @if (cards().length === 0) {
-        <eink-empty-state
-          [heading]="t('devices.overview.empty.heading')"
-          [description]="t('devices.overview.empty.description')"
-        >
-          <a einkEmptyAction class="action" routerLink="/device/pair">{{
-            t('devices.overview.empty.action')
-          }}</a>
-        </eink-empty-state>
-      } @else {
-        <div class="cards">
-          @for (card of cards(); track card.id) {
-            <article class="card clickable" [attr.aria-label]="card.name">
-              <eink-section
-                [heading]="card.name"
-                [meta]="card.model + ' · ' + t('devices.overview.screenSpec')"
-              >
-                <a einkSectionLink class="clickable-target" [routerLink]="['/device', card.id]">
-                  <span class="visually-hidden">{{ card.name }}</span>
-                </a>
-                <eink-device-preview
-                  [hero]="true"
-                  [imageUrl]="card.previewUrl"
-                  [alt]="t('devices.overview.previewAlt', { name: card.name })"
-                />
-                @if (card.state; as state) {
-                  <p class="state">
-                    <eink-pill [variant]="state.tone">{{
-                      t(state.text.key, state.text.parameters)
-                    }}</eink-pill>
-                  </p>
-                }
-                <dl class="stats">
-                  <div class="stat">
-                    <dt class="label">{{ t('devices.detail.status') }}</dt>
-                    <dd class="value">
-                      <eink-pill [variant]="card.healthVariant">{{
-                        t('devices.health.' + card.health)
+      @case ('loaded') {
+        @if (pendingCount() > 0) {
+          <eink-panel variant="sunken">
+            <div class="notice">
+              <span>{{ t('devices.overview.pendingNotice', { count: pendingCount() }) }}</span>
+              <a class="link" routerLink="/device/pair">{{ t('devices.overview.reviewPending') }}</a>
+            </div>
+          </eink-panel>
+        }
+        @if (cards().length === 0) {
+          <eink-empty-state
+            [heading]="t('devices.overview.empty.heading')"
+            [description]="t('devices.overview.empty.description')"
+          >
+            <eink-button einkEmptyAction variant="primary" route="/device/pair">{{
+              t('devices.overview.empty.action')
+            }}</eink-button>
+          </eink-empty-state>
+        } @else {
+          <div class="card-grid">
+            @for (card of cards(); track card.id) {
+              <article class="card clickable" [attr.aria-label]="card.name">
+                <eink-section
+                  [heading]="card.name"
+                  [meta]="card.model + ' · ' + t('devices.overview.screenSpec')"
+                >
+                  <a einkSectionLink class="clickable-target" [routerLink]="['/device', card.id]">
+                    <span class="visually-hidden">{{ card.name }}</span>
+                  </a>
+                  <eink-device-preview
+                    [hero]="true"
+                    [imageUrl]="card.previewUrl"
+                    [alt]="t('devices.overview.previewAlt', { name: card.name })"
+                  />
+                  @if (card.state; as state) {
+                    <p class="state">
+                      <eink-pill [variant]="state.tone">{{
+                        t(state.text.key, state.text.parameters)
                       }}</eink-pill>
-                    </dd>
-                  </div>
-                  <div class="stat">
-                    <dt class="label">{{ t('devices.overview.battery') }}</dt>
-                    <dd class="value">{{ t(card.battery.key, card.battery.parameters) }}</dd>
-                  </div>
-                  <div class="stat">
-                    <dt class="label">{{ t('devices.overview.refresh') }}</dt>
-                    <dd class="value">{{ t(card.nextRefresh.key, card.nextRefresh.parameters) }}</dd>
-                  </div>
-                  <div class="stat">
-                    <dt class="label">{{ t('devices.overview.lastSeen') }}</dt>
-                    <dd class="value">{{ t(card.lastSeen.key, card.lastSeen.parameters) }}</dd>
-                  </div>
-                </dl>
-              </eink-section>
-            </article>
-          }
-        </div>
-        <a class="link" routerLink="/schedule">{{ t('devices.overview.editSchedule') }}</a>
+                    </p>
+                  }
+                  <dl class="stats">
+                    <div class="stat">
+                      <dt class="label">{{ t('devices.detail.status') }}</dt>
+                      <dd class="value">
+                        <eink-pill [variant]="card.healthVariant">{{
+                          t('devices.health.' + card.health)
+                        }}</eink-pill>
+                      </dd>
+                    </div>
+                    <div class="stat">
+                      <dt class="label">{{ t('devices.overview.battery') }}</dt>
+                      <dd class="value">{{ t(card.battery.key, card.battery.parameters) }}</dd>
+                    </div>
+                    <div class="stat">
+                      <dt class="label">{{ t('devices.overview.refresh') }}</dt>
+                      <dd class="value">{{ t(card.nextRefresh.key, card.nextRefresh.parameters) }}</dd>
+                    </div>
+                    <div class="stat">
+                      <dt class="label">{{ t('devices.overview.lastSeen') }}</dt>
+                      <dd class="value">{{ t(card.lastSeen.key, card.lastSeen.parameters) }}</dd>
+                    </div>
+                  </dl>
+                </eink-section>
+              </article>
+            }
+          </div>
+        }
       }
     }
-  }
+  </eink-page>
 </ng-container>

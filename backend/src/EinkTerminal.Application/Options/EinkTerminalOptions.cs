@@ -10,5 +10,7 @@ public sealed class EinkTerminalOptions
 
     public string DataRoot { get; set; } = "/data";
 
+    public string TimeZone { get; set; } = string.Empty;
+
     public string EffectivePublicBaseUrl => string.IsNullOrWhiteSpace(PublicBaseUrl) ? BaseUrl : PublicBaseUrl;
 }

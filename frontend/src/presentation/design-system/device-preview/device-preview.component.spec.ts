@@ -39,4 +39,13 @@ describe('DevicePreviewComponent', () => {
 
     expect(requireElement(elementOf(fixture), '.preview').hasAttribute('data-hero')).toBe(true);
   });
+
+  it('given the split layout when rendered then it keeps the full screen shape with a divider', () => {
+    const fixture = renderComponent(DevicePreviewComponent, { alt: 'Preview', layout: 'split', hero: true });
+
+    const preview = requireElement(elementOf(fixture), '.preview');
+
+    expect(preview.dataset['layout']).toBe('split');
+    expect(preview.dataset['hero']).toBe('true');
+  });
 });

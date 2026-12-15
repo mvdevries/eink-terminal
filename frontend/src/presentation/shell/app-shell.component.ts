@@ -42,7 +42,6 @@ export class AppShellComponent {
 
   protected readonly items = computed<readonly NavItem[]>(() => [
     { id: 'overview', label: this.localized.translate('shell.navigation.overview'), route: '/overview' },
-    { id: 'schedule', label: this.localized.translate('shell.navigation.schedule'), route: '/schedule' },
     { id: 'apps', label: this.localized.translate('shell.navigation.apps'), route: '/apps' },
     { id: 'history', label: this.localized.translate('shell.navigation.history'), route: '/history' },
   ]);

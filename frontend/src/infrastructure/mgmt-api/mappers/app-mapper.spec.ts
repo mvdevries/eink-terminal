@@ -70,6 +70,7 @@ describe('app-mapper', () => {
       lastError: 'failure',
       viewCount: 2,
       usedInCount: 3,
+      templates: ['full', 'half'],
     });
 
     expect(summary).toEqual({
@@ -81,6 +82,7 @@ describe('app-mapper', () => {
       lastError: 'failure',
       viewCount: 2,
       usedInCount: 3,
+      templates: ['full', 'half'],
     });
   });
 });

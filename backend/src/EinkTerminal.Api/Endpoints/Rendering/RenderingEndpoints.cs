@@ -1,3 +1,4 @@
+using System.Globalization;
 using EinkTerminal.Api.Contracts.Rendering;
 using EinkTerminal.Api.Extensions;
 using EinkTerminal.Application.Features.Rendering;
@@ -33,7 +34,7 @@ public sealed class RenderingEndpoints : IEndpoint
         }
 
         var page = await catalog.ListAsync(new RenderQuery(parsedStatus, cursor, take ?? 0, appId is { } id ? new AppId(id) : null), cancellationToken);
-        var items = page.Items.Select(ToSummary).ToList();
+        var items = page.Items.Select(render => ToSummary(render, page.Labels)).ToList();
         return Results.Ok(new RenderPageResponse(items, page.NextCursor));
     }
 
@@ -71,7 +72,7 @@ public sealed class RenderingEndpoints : IEndpoint
             SlideCompositionHtml.FullHeight);
 
         var render = await pipeline.RenderAsync(target, cancellationToken);
-        return Results.Ok(ToResponse(new RenderDetail(render, null, null)));
+        return Results.Ok(ToResponse(new RenderDetail(render, null, null, null, null)));
     }
 
     private static RenderStatus? ParseStatus(string? status) =>
@@ -79,17 +80,20 @@ public sealed class RenderingEndpoints : IEndpoint
             ? null
             : Enum.TryParse<RenderStatus>(status, ignoreCase: true, out var parsed) ? parsed : null;
 
-    private static RenderSummaryResponse ToSummary(Render render) =>
-        new(
+    private static RenderSummaryResponse ToSummary(Render render, IReadOnlyDictionary<ViewId, RenderViewLabel> labels)
+    {
+        var label = render.ViewId is { } viewId && labels.TryGetValue(viewId, out var found) ? found : null;
+        return new(
             render.Id.Value,
             render.ViewId?.Value,
-            null,
-            null,
+            label?.AppName,
+            label?.ViewName,
             render.Status,
             render.DurationMs,
             render.CreatedAt,
             render.ContentHash,
             render.ModifiedAt > render.CreatedAt ? render.ModifiedAt : render.CreatedAt);
+    }
 
     private static RenderResponse ToResponse(RenderDetail detail)
     {
@@ -107,7 +111,14 @@ public sealed class RenderingEndpoints : IEndpoint
             render.Error,
             render.CreatedAt,
             render.ExpiresAt,
-            detail.PreviousId?.Value,
-            detail.NextId?.Value);
+            detail.Previous?.Id.Value,
+            detail.Next?.Id.Value,
+            detail.Previous?.CreatedAt,
+            detail.Next?.CreatedAt,
+            detail.View?.AppName,
+            detail.View?.ViewName,
+            detail.Placement?.DayPlanName,
+            detail.Placement?.Start.ToString("HH:mm", CultureInfo.InvariantCulture),
+            detail.Placement?.End.ToString("HH:mm", CultureInfo.InvariantCulture));
     }
 }

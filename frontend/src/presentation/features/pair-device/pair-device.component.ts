@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { elapsedDescriptor, TextDescriptor } from '../../../application/devices/device-status';
 import { Clock } from '../../../application/interfaces/clock';
 import { PairingFeature } from '../../../application/pairing/pairing.feature';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
+import { SectionComponent } from '../../design-system/section/section.component';
 
 export interface PendingRow {
   readonly id: string;
@@ -21,11 +22,11 @@ export interface PendingRow {
 @Component({
   selector: 'eink-pair-device',
   imports: [
+    SectionComponent,
     TranslocoDirective,
-    RouterLink,
     ButtonComponent,
     FieldComponent,
-    PageHeaderComponent,
+    PageComponent,
     PanelComponent,
   ],
   templateUrl: './pair-device.component.html',

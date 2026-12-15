@@ -1,6 +1,5 @@
 {
   "page": {
-    "eyebrow": "Server",
     "title": "Instellingen",
     "save": "Wijzigingen opslaan",
     "refreshSection": "Verversing",
@@ -20,11 +19,11 @@
     "screenChoose": "Kies…",
     "baseUrl": "Publieke basis-URL",
     "refreshMinHelp": "Het apparaat vraagt nooit sneller dan dit.",
-    "refreshMaxHelp": "Het apparaat vraagt minstens zo vaak, ook bij gaten in het schema.",
+    "refreshMaxHelp": "Het apparaat vraagt minstens zo vaak, ook bij gaten in de planning.",
     "retentionHelp": "Renders die ouder zijn dan dit aantal uren worden automatisch verwijderd.",
     "sleepScreenHelp": "Getoond zolang er geen blok actief is en er nog een later blok gepland staat.",
     "nothingScheduledScreenHelp": "Getoond als er helemaal geen blok gepland staat.",
-    "timeZoneHelp": "Bloktijden volgen deze tijdzone.",
+    "timeZoneHelp": "Bloktijden volgen deze tijdzone. Ingesteld via de serverconfiguratie.",
     "baseUrlHelp": "Ingesteld via de serverconfiguratie.",
     "loading": "Instellingen laden",
     "loadFailed": "De instellingen konden niet worden geladen",
@@ -35,7 +34,6 @@
     "refreshMaxRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
     "refreshOrder": "Het maximum moet minstens gelijk zijn aan het minimum.",
     "retentionRange": "Vul een heel aantal uren in tussen {{retentionMin}} en {{retentionMax}}.",
-    "timeZoneRequired": "Kies een tijdzone.",
     "screenViewRequired": "Kies een view."
   },
   "toasts": {
@@ -44,13 +42,14 @@
   "errors": {
     "refreshInvalid": "De verversingstijden zijn niet geldig.",
     "retentionInvalid": "De bewaartermijn is niet geldig.",
-    "timeZoneInvalid": "Die tijdzone is onbekend.",
     "viewNotFound": "De gekozen view bestaat niet meer."
   },
   "profile": {
     "title": "Profiel",
     "name": "Je naam",
     "save": "Naam opslaan",
-    "saved": "Naam opgeslagen"
+    "saved": "Naam opgeslagen",
+    "language": "Taal",
+    "languageHelp": "Wordt meteen toegepast en in deze browser onthouden"
   }
 }

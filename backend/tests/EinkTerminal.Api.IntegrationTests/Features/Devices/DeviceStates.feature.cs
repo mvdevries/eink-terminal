@@ -165,7 +165,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 13
-    await testRunner.GivenAsync("the settings use time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the server uses time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 14
     await testRunner.AndAsync("an app with one view", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -219,7 +219,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 25
-    await testRunner.GivenAsync("the settings use time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the server uses time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 26
     await testRunner.AndAsync("an app with one view", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -273,7 +273,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 37
-    await testRunner.GivenAsync("the settings use time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the server uses time zone \"Europe/Amsterdam\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 38
     await testRunner.AndAsync("an app with one view", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");

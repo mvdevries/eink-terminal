@@ -1,4 +1,4 @@
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,14 +27,15 @@ import {
   parseTimeoutSeconds,
   quickCycleRows,
 } from './quick-cycle.view-model';
+import { DragHandleComponent } from '../../../design-system/drag-handle/drag-handle.component';
 
 @Component({
   selector: 'eink-quick-cycle-section',
   imports: [
+    DragHandleComponent,
     TranslocoDirective,
     CdkDropList,
     CdkDrag,
-    CdkDragHandle,
     ButtonComponent,
     ChoiceComponent,
     FieldComponent,

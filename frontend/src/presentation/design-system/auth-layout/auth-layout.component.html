@@ -1,0 +1,25 @@
+<div class="layout">
+  <aside class="aside">
+    <div class="intro">
+      <eink-brand size="display" [primary]="brandPrimary()" [secondary]="brandSecondary()" />
+      <p class="tagline">{{ tagline() }}</p>
+    </div>
+    <figure class="showcase">
+      @if (images().length === 0) {
+        <eink-device-preview [hero]="true" [alt]="previewAlt()" />
+      } @else {
+        <div class="stage">
+          <div class="collage" [attr.data-count]="images().length">
+            @for (image of images(); track image) {
+              <eink-device-preview class="shot" [hero]="true" [imageUrl]="image" [alt]="previewAlt()" />
+            }
+          </div>
+        </div>
+      }
+    </figure>
+  </aside>
+  <div class="content">
+    <h1 class="type-display title" tabindex="-1">{{ title() }}</h1>
+    <ng-content />
+  </div>
+</div>

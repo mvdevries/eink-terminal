@@ -1,45 +1,11 @@
-:host {
-  display: block;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--space-7);
-}
-
-.main,
-.side,
 .form {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
 }
 
-.main {
-  gap: var(--section-gap);
-}
-
-.side {
-  gap: var(--space-4);
-  align-self: start;
-}
-
 .form {
   gap: var(--space-3);
-}
-
-.form-heading {
-  font-family: var(--font-serif);
-  font-size: var(--fs-heading);
-  line-height: var(--lh-heading);
-  font-weight: var(--fw-medium);
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
 }
 
 .plain-list {
@@ -85,7 +51,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-block-end: var(--space-5);
   padding: var(--space-4);
   border: var(--border);
   background: var(--c-surface);
@@ -93,20 +58,6 @@
 
 .broken-message {
   color: var(--c-signal);
-}
-
-.control {
-  inline-size: 100%;
-  min-block-size: var(--control-height);
-  padding: var(--control-padding-input);
-  border: var(--border);
-  background: var(--c-surface);
-  color: var(--c-text);
-}
-
-.area {
-  padding-block: var(--space-2);
-  resize: vertical;
 }
 
 .confirm {
@@ -118,27 +69,6 @@
 .row-actions {
   display: flex;
   gap: var(--space-3);
-}
-
-@media (max-width: 768px) {
-  .layout,
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.update {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.update .muted {
-  margin: 0;
-}
-
-.update-actions {
-  display: flex;
 }
 
 .update-error {

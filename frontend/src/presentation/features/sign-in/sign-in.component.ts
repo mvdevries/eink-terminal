@@ -1,19 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthFeature } from '../../../application/auth/auth.feature';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { AuthLayoutComponent } from '../../design-system/auth-layout/auth-layout.component';
+import { ShowcaseFeature } from '../../../application/showcase/showcase.feature';
 
 @Component({
   selector: 'eink-sign-in',
-  imports: [TranslocoDirective, PageHeaderComponent, FieldComponent, ButtonComponent],
+  imports: [TranslocoDirective, AuthLayoutComponent, FieldComponent, ButtonComponent],
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SignInComponent {
+export class SignInComponent implements OnInit {
+  protected readonly showcase = inject(ShowcaseFeature);
+
+  ngOnInit(): void {
+    void this.showcase.load();
+  }
+
   private readonly auth = inject(AuthFeature);
   private readonly router = inject(Router);
 

@@ -28,7 +28,7 @@ public sealed class AppUsageCountTests
     public async Task GivenViewsChosenForBothStateScreensWhenListingThemThenBothAreReturned()
     {
         var weather = NewApp("weather", "full", "half");
-        var settings = SystemSettings.Create(60, 3600, 1, "UTC", weather.Views[0].Id, weather.Views[1].Id).Value;
+        var settings = SystemSettings.Create(60, 3600, 1, weather.Views[0].Id, weather.Views[1].Id).Value;
 
         var chosen = AppUsageQuery.ChosenScreenViewIds(settings);
 
@@ -51,7 +51,7 @@ public sealed class AppUsageCountTests
     public async Task GivenAViewChosenAsStateScreenWhenCountedThenItAddsToTheUsedInCount()
     {
         var weather = NewApp("weather", "full");
-        var settings = SystemSettings.Create(60, 3600, 1, "UTC", weather.Views[0].Id, null).Value;
+        var settings = SystemSettings.Create(60, 3600, 1, weather.Views[0].Id, null).Value;
 
         var counts = AppUsageQuery.CountPlacements([weather], [weather.Views[0].Id, .. AppUsageQuery.ChosenScreenViewIds(settings)]);
 
@@ -79,6 +79,23 @@ public sealed class AppUsageCountTests
 
         await Assert.That(summary.UsedInCount).IsEqualTo(4);
         await Assert.That(summary.ViewCount).IsEqualTo(1);
+    }
+
+    [Test]
+    [DisplayName("given an app with full and half views when summarized then each layout is listed once")]
+    public async Task GivenAnAppWithFullAndHalfViewsWhenSummarizedThenEachLayoutIsListedOnce()
+    {
+        var weather = App.CreateOk("weather", "weather", "1.0.0", "/apps/weather", JsonDocument.Parse("{}"), Source);
+        weather.ReplaceViews(
+        [
+            View.Create("today", "today", Template.Half, "today.html"),
+            View.Create("week", "week", Template.Full, "week.html"),
+            View.Create("rain", "rain", Template.Half, "rain.html"),
+        ]);
+
+        var summary = AppMapper.ToSummary(weather, 0);
+
+        await Assert.That(summary.Templates).IsEquivalentTo(new[] { Template.Full, Template.Half });
     }
 
     private static App NewApp(string slug, params string[] viewKeys)

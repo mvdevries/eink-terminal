@@ -29,6 +29,11 @@ const RENDER: Render = {
   expiresAt: '2026-01-08T10:00:00Z',
   previousId: 'render-1',
   nextId: null,
+  previousCreatedAt: null,
+  nextCreatedAt: null,
+  appName: null,
+  viewName: null,
+  placement: null,
 };
 
 class FakeRenderRepository extends RenderRepository {
@@ -105,11 +110,28 @@ describe('RenderDetailComponent', () => {
     expect(buttonWith('rendering.detail.downloadPng')).toBeDefined();
   });
 
-  it('given a render without a next one when shown then next is disabled and previous is enabled', async () => {
+  it('given a render without a next one when shown then only previous is offered in the action bar', async () => {
     await render();
 
-    expect(buttonWith('rendering.detail.next')?.disabled).toBe(true);
-    expect(buttonWith('rendering.detail.previous')?.disabled).toBe(false);
+    const actions = (fixture.nativeElement as HTMLElement).querySelector('[einkPageActions]');
+    expect(actions?.textContent).toContain('rendering.detail.previous');
+    expect(buttonWith('rendering.detail.next')).toBeUndefined();
+  });
+
+  it('given a render of a planned app when shown then the title, view and place in the planning use names', async () => {
+    repository.getResult = success({
+      ...RENDER,
+      appName: 'Weather',
+      viewName: 'Today',
+      placement: { dayPlanName: 'Workday', start: '07:00', end: '12:00' },
+    });
+
+    await render();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe('Weather · Today');
+    expect(text()).toContain('Workday · 07:00–12:00');
+    expect(text()).not.toContain('view-1');
+    expect(text()).not.toContain('slide-view-1');
   });
 
   it('given a previous render when previous is chosen then that render is opened', async () => {

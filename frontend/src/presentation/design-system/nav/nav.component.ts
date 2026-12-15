@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { BrandComponent } from '../brand/brand.component';
 
 export interface NavItem {
   readonly id: string;
@@ -9,7 +10,7 @@ export interface NavItem {
 
 @Component({
   selector: 'eink-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, BrandComponent],
   templateUrl: './nav.component.html',
   styleUrl: './nav.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

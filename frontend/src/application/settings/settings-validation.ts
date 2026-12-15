@@ -14,7 +14,6 @@ export interface SettingsDraft {
   readonly refreshMinSeconds: string;
   readonly refreshMaxSeconds: string;
   readonly retentionHours: string;
-  readonly timeZone: string;
   readonly sleepScreen: ScreenDraft;
   readonly nothingScheduledScreen: ScreenDraft;
 }
@@ -26,12 +25,7 @@ export type SettingsTextField = Exclude<SettingsField, 'sleepScreen' | 'nothingS
 export type ScreenField = Extract<SettingsField, 'sleepScreen' | 'nothingScheduledScreen'>;
 
 export type SettingsErrorCode =
-  | 'refreshMinRange'
-  | 'refreshMaxRange'
-  | 'refreshOrder'
-  | 'retentionRange'
-  | 'timeZoneRequired'
-  | 'screenViewRequired';
+  'refreshMinRange' | 'refreshMaxRange' | 'refreshOrder' | 'retentionRange' | 'screenViewRequired';
 
 export type SettingsErrors = Readonly<Partial<Record<SettingsField, SettingsErrorCode>>>;
 
@@ -77,9 +71,6 @@ export function validateSettingsDraft(draft: SettingsDraft): SettingsErrors {
   if (!isWithin(parseWholeNumber(draft.retentionHours), retentionMinHours, retentionMaxHours)) {
     errors.retentionHours = 'retentionRange';
   }
-  if (draft.timeZone.trim().length === 0) {
-    errors.timeZone = 'timeZoneRequired';
-  }
   if (isIncompleteScreen(draft.sleepScreen)) {
     errors.sleepScreen = 'screenViewRequired';
   }
@@ -106,7 +97,6 @@ export function toDraft(settings: Omit<Settings, 'baseUrl'>): SettingsDraft {
     refreshMinSeconds: String(settings.refreshMinSeconds),
     refreshMaxSeconds: String(settings.refreshMaxSeconds),
     retentionHours: String(settings.retentionHours),
-    timeZone: settings.timeZone,
     sleepScreen: toScreenDraft(settings.sleepScreenViewId),
     nothingScheduledScreen: toScreenDraft(settings.nothingScheduledScreenViewId),
   };
@@ -117,7 +107,6 @@ export function toChange(draft: SettingsDraft): SettingsChange {
     refreshMinSeconds: parseWholeNumber(draft.refreshMinSeconds) ?? 0,
     refreshMaxSeconds: parseWholeNumber(draft.refreshMaxSeconds) ?? 0,
     retentionHours: parseWholeNumber(draft.retentionHours) ?? 0,
-    timeZone: draft.timeZone,
     sleepScreenViewId: toViewId(draft.sleepScreen),
     nothingScheduledScreenViewId: toViewId(draft.nothingScheduledScreen),
   };
@@ -131,7 +120,6 @@ export function hasChanges(draft: SettingsDraft, settings: Omit<Settings, 'baseU
     current.refreshMinSeconds !== proposed.refreshMinSeconds ||
     current.refreshMaxSeconds !== proposed.refreshMaxSeconds ||
     current.retentionHours !== proposed.retentionHours ||
-    current.timeZone !== proposed.timeZone ||
     current.sleepScreenViewId !== proposed.sleepScreenViewId ||
     current.nothingScheduledScreenViewId !== proposed.nothingScheduledScreenViewId ||
     stored.sleepScreen.mode !== draft.sleepScreen.mode ||

@@ -4,8 +4,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AppsFeature } from '../../../application/apps/apps.feature';
 import { AppSummary } from '../../../domain/apps/app';
 import { ButtonComponent } from '../../design-system/button/button.component';
+import { FileButtonComponent } from '../../design-system/file-button/file-button.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { TableColumn, TableComponent } from '../../design-system/table/table.component';
@@ -15,14 +16,17 @@ import { DevicePreviewComponent } from '../../design-system/device-preview/devic
 import { ViewCatalog } from '../../../application/block-editor/view-catalog';
 import { ViewPreviews, previewsByApp } from '../../../application/block-editor/view-previews';
 import { EntityId } from '../../../domain/common/values';
+import { PluralKeyPipe } from '../../i18n/plural-key.pipe';
 
 @Component({
   selector: 'eink-apps',
   imports: [
+    PluralKeyPipe,
+    FileButtonComponent,
     DevicePreviewComponent,
     TranslocoDirective,
     RouterLink,
-    PageHeaderComponent,
+    PageComponent,
     ButtonComponent,
     EmptyStateComponent,
     PanelComponent,
@@ -71,16 +75,7 @@ export class AppsComponent implements OnInit {
     void this.feature.load();
   }
 
-  protected async chooseFile(event: Event): Promise<void> {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement)) {
-      return;
-    }
-    const file = input.files?.item(0);
-    input.value = '';
-    if (file === null || file === undefined) {
-      return;
-    }
+  protected async upload(file: File): Promise<void> {
     const id = await this.feature.upload({ fileName: file.name, content: file });
     if (id !== undefined) {
       await this.router.navigate(['/apps', id]);

@@ -5,7 +5,6 @@
         <eink-field controlId="profile-name" [label]="t('settings.profile.name')" [errorText]="nameError()">
           <input
             id="profile-name"
-            class="input"
             type="text"
             name="name"
             autocomplete="name"
@@ -15,7 +14,20 @@
             (input)="updateName($event)"
           />
         </eink-field>
-        <div class="actions">
+        <eink-field
+          controlId="profile-language"
+          [label]="t('settings.profile.language')"
+          [helpText]="t('settings.profile.languageHelp')"
+        >
+          <select id="profile-language" (change)="chooseLanguage($event)">
+            @for (language of languages(); track language.code) {
+              <option [value]="language.code" [selected]="language.code === activeLanguage()">
+                {{ language.name }}
+              </option>
+            }
+          </select>
+        </eink-field>
+        <div class="form-actions">
           <eink-button type="submit" variant="primary" [busy]="busy()" [disabled]="!changed()">
             {{ t('settings.profile.save') }}
           </eink-button>

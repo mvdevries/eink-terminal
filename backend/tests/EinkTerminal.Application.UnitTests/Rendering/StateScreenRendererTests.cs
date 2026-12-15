@@ -194,7 +194,7 @@ public sealed class StateScreenRendererTests
             Client = client as FakeRenderClient ?? new FakeRenderClient();
             Registry = registry;
             Source = source;
-            var pipeline = new RenderPipeline(Repository, client, Images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
+            var pipeline = new RenderPipeline(Repository, client, Images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
             Renderer = new StateScreenRenderer(Source, new FakeInternalViewUrlBuilder(), pipeline, Registry);
         }
 

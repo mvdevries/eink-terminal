@@ -23,7 +23,8 @@ export interface PositionedBlock {
   readonly id: EntityId;
   readonly dayPlanId: EntityId;
   readonly label: string;
-  readonly slideCount: number;
+  readonly planName: string;
+  readonly appCount: number;
   readonly intervalMinutes: number;
   readonly fill: BlockFillKind;
   readonly startPercent: number;
@@ -66,7 +67,8 @@ function positionBlocks(plan: DayPlan): readonly PositionedBlock[] {
         id: block.id,
         dayPlanId: plan.id,
         label: formatBlockRange(block.start, block.end),
-        slideCount: block.slides.length,
+        planName: plan.name,
+        appCount: block.slides.reduce((total, slide) => total + slide.views.length, 0),
         intervalMinutes: intervalMinutesOfBlock(block),
         fill: fillOfBlockAt(index),
         startPercent,
@@ -81,6 +83,15 @@ export function nowLinePercent(now: NowMarker | undefined): number | undefined {
     return undefined;
   }
   return percentOfGrid(now.minutes);
+}
+
+export function nowTimeLabel(now: NowMarker | undefined): string | undefined {
+  if (now === undefined || nowLinePercent(now) === undefined) {
+    return undefined;
+  }
+  const hours = Math.floor(now.minutes / 60) % 24;
+  const minutes = now.minutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
 function firstStartMinutes(plan: DayPlan): number {

@@ -6,11 +6,11 @@ namespace EinkTerminal.Api.Contracts.Platform;
 
 public static class SettingsMappings
 {
-    public static SettingsResponse ToResponse(this SystemSettings settings, string baseUrl) => new(
+    public static SettingsResponse ToResponse(this SystemSettings settings, string baseUrl, string timeZone) => new(
         settings.RefreshMinSeconds,
         settings.RefreshMaxSeconds,
         settings.RetentionHours,
-        settings.TimeZone,
+        timeZone,
         settings.SleepScreenViewId?.Value,
         settings.NothingScheduledScreenViewId?.Value,
         baseUrl);
@@ -19,7 +19,6 @@ public static class SettingsMappings
         request.RefreshMinSeconds,
         request.RefreshMaxSeconds,
         request.RetentionHours,
-        request.TimeZone,
         ToViewId(request.SleepScreenViewId),
         ToViewId(request.NothingScheduledScreenViewId));
 

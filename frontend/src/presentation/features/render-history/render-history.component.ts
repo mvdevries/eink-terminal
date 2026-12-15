@@ -10,7 +10,7 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppsFeature } from '../../../application/apps/apps.feature';
-import { formatRenderPeriod } from '../../../application/renders/render-time-format';
+import { formatPeriod } from '../../../application/common/date-time-format';
 import { RendersFeature } from '../../../application/renders/renders.feature';
 import { EntityId } from '../../../domain/common/values';
 import { RenderQuery, RenderStatus } from '../../../domain/rendering/render';
@@ -18,7 +18,7 @@ import { ButtonComponent } from '../../design-system/button/button.component';
 import { ChoiceComponent } from '../../design-system/choice/choice.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PillVariant } from '../../design-system/pill/pill.component';
 import { RenderCardComponent } from '../../design-system/render-card/render-card.component';
 import { LocalizedText } from '../../i18n/localized-text.service';
@@ -37,11 +37,12 @@ interface RenderCardModel {
 }
 
 import { RenderRun, collapseRepeatedRenders } from '../../../application/renders/render-runs';
+import { distinctViewName } from '../../../application/renders/render-names';
 @Component({
   selector: 'eink-render-history',
   imports: [
     TranslocoDirective,
-    PageHeaderComponent,
+    PageComponent,
     RenderCardComponent,
     FieldComponent,
     ChoiceComponent,
@@ -166,15 +167,18 @@ export class RenderHistoryComponent {
     const summary = run.summary;
     const failed = summary.status === 'failed';
     const title = summary.appName ?? this.text.translate('rendering.history.unknownApp');
-    const viewName = summary.viewName ?? this.text.translate('rendering.history.unknownView');
+    const viewName = distinctViewName(
+      title,
+      summary.viewName ?? this.text.translate('rendering.history.unknownView'),
+    );
     const duration = this.text.translate('rendering.history.duration', { milliseconds: summary.durationMs });
     return {
       id: summary.id,
-      timeLabel: formatRenderPeriod(run.from, run.until, this.text.locale()),
+      timeLabel: formatPeriod(run.from, run.until, this.text.locale()),
       statusKey: failed ? 'rendering.history.statusFailed' : 'rendering.history.statusOk',
       statusVariant: failed ? 'error' : 'ok',
       title,
-      meta: `${viewName} · ${duration}`,
+      meta: viewName === null ? duration : `${viewName} · ${duration}`,
       imageAlt: this.text.translate('rendering.history.thumbnailAlt', { name: title }),
       imageUrl,
     };

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EinkTerminal.Application.Features.Scheduling;
 
-public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver skipResolver)
+public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver skipResolver, ServerTimeZone serverTimeZone)
 {
     public async Task<ScheduleResolution> ResolveForDeviceAsync(
         DeviceId deviceId,
@@ -18,7 +18,7 @@ public sealed class ScheduleResolver(DatabaseContext context, SlideSkipResolver 
     {
         var systemSettings = await context.SystemSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
         var settings = SchedulerSettingsFrom(systemSettings);
-        var localNow = SettingsTimeZone.ToLocal(now, systemSettings?.TimeZone);
+        var localNow = serverTimeZone.ToLocal(now);
 
         var schedule = await context.Schedules
             .SingleOrDefaultAsync(value => value.DeviceId == deviceId, cancellationToken);

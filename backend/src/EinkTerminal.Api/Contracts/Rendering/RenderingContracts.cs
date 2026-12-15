@@ -30,6 +30,13 @@ public sealed record RenderResponse(
     DateTimeOffset CreatedAt,
     DateTimeOffset ExpiresAt,
     Guid? PreviousId,
-    Guid? NextId);
+    Guid? NextId,
+    DateTimeOffset? PreviousCreatedAt,
+    DateTimeOffset? NextCreatedAt,
+    string? AppName,
+    string? ViewName,
+    string? PlacementDayPlanName,
+    string? PlacementStart,
+    string? PlacementEnd);
 
 public sealed record OnDemandRenderRequest(Guid? SlideId, Guid? SlideViewId, Guid? ViewId, JsonElement? Settings);

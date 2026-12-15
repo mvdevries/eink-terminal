@@ -49,20 +49,6 @@
   font-weight: var(--fw-semibold);
 }
 
-.remove {
-  min-block-size: var(--control-height);
-  padding: var(--control-padding-button);
-  border: var(--border-signal);
-  background: transparent;
-  color: var(--c-signal);
-  font-weight: var(--fw-medium);
-}
-
-.remove:hover {
-  background: var(--c-signal);
-  color: var(--c-on-signal);
-}
-
 .position[data-tone] {
   display: inline-flex;
   align-items: center;

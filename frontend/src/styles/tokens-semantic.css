@@ -16,7 +16,6 @@
   --c-hover-surface: var(--primitive-sunken);
   --c-pressed-surface: var(--primitive-line);
   --c-field-readonly: var(--primitive-sunken);
-  --c-overlay: var(--primitive-overlay-ink);
 
   --c-device-black: var(--primitive-device-0);
   --c-device-dark: var(--primitive-device-1);

@@ -93,3 +93,7 @@ export type { GetAppSecrets$Params as GetAppSecrets$Params } from './fn/apps/get
 export { getAppSecrets as getAppSecrets } from './fn/apps/get-app-secrets';
 export type { UpdateAppSecrets$Params as UpdateAppSecrets$Params } from './fn/apps/update-app-secrets';
 export { updateAppSecrets as updateAppSecrets } from './fn/apps/update-app-secrets';
+export type { GetShowcase$Params as GetShowcase$Params } from './fn/showcase/get-showcase';
+export { getShowcase as getShowcase } from './fn/showcase/get-showcase';
+export type { GetShowcaseImage$Params as GetShowcaseImage$Params } from './fn/showcase/get-showcase-image';
+export { getShowcaseImage as getShowcaseImage } from './fn/showcase/get-showcase-image';

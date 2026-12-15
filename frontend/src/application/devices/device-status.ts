@@ -1,5 +1,6 @@
 import { Timestamp } from '../../domain/common/values';
 import { CurrentDisplay, Device, DeviceLog } from '../../domain/devices/device';
+import { formatTime } from '../common/date-time-format';
 
 export type TextParameters = Readonly<Record<string, string | number>>;
 
@@ -117,7 +118,7 @@ export function displayState(display: CurrentDisplay | undefined, locale: string
 }
 
 function sleepingDescriptor(sleepUntil: Timestamp | null, locale: string): TextDescriptor {
-  const time = formatClock(sleepUntil, locale);
+  const time = formatTime(sleepUntil, locale);
   return time === undefined
     ? { key: 'devices.state.sleeping' }
     : { key: 'devices.state.sleepingUntil', parameters: { time } };
@@ -146,22 +147,6 @@ export function wifiDescriptor(rssi: number | null): TextDescriptor {
   return rssi === null
     ? { key: 'devices.value.unknown' }
     : { key: 'devices.value.dbm', parameters: { value: Math.round(rssi) } };
-}
-
-export function formatTimestamp(timestamp: Timestamp | null, locale: string): string | undefined {
-  const moment = parseTimestamp(timestamp);
-  if (moment === undefined) {
-    return undefined;
-  }
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(moment);
-}
-
-export function formatClock(timestamp: Timestamp | null, locale: string): string | undefined {
-  const moment = parseTimestamp(timestamp);
-  if (moment === undefined) {
-    return undefined;
-  }
-  return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(moment);
 }
 
 export function sortDevices(devices: readonly Device[]): readonly Device[] {

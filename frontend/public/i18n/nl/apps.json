@@ -1,6 +1,5 @@
 {
   "list": {
-    "eyebrow": "Geïnstalleerde apps",
     "title": "Apps",
     "upload": "App uploaden",
     "uploading": "Uploaden...",
@@ -13,8 +12,10 @@
     "version": "Versie",
     "usedIn": "Gebruikt in",
     "status": "Status",
-    "viewCount": "{{count}} views",
-    "usedInCount": "{{count}} slides",
+    "usedInCount": {
+      "one": "{{count}} keer",
+      "other": "{{count}} keer"
+    },
     "statusOk": "ok",
     "invalid": "app.json ongeldig",
     "empty": {
@@ -34,10 +35,8 @@
     "noViews": "Deze app heeft geen views.",
     "files": "Bestanden",
     "usedIn": "Gebruikt in",
-    "notUsed": "Niet gebruikt in een slide.",
-    "update": "App bijwerken",
+    "notUsed": "Niet gebruikt in de planning.",
     "updateLabel": "Nieuwe versie uploaden (zip)",
-    "updateHelp": "Upload een zip met dezelfde slug om ter plekke bij te werken. Instellingen en secrets blijven behouden.",
     "updating": "App bijwerken...",
     "settings": "Instellingen",
     "noSettings": "Deze app heeft geen instellingen.",
@@ -49,7 +48,7 @@
     "secretSet": "Ingesteld",
     "secretNotSet": "Niet ingesteld",
     "delete": "App verwijderen",
-    "deleteBlocked": "Deze app wordt in slides gebruikt. Pas die slides eerst aan.",
+    "deleteBlocked": "Deze app staat in de planning. Haal hem daar eerst uit.",
     "deleteConfirm": "{{name}} en de bijbehorende bestanden verwijderen? Dit kan niet ongedaan worden gemaakt.",
     "deleteConfirmAction": "Ja, app verwijderen",
     "secretShow": "Toon waarde",
@@ -64,7 +63,7 @@
     "previewAlt": "Voorbeeld van view {{name}}"
   },
   "errors": {
-    "appInUse": "Deze app wordt in slides gebruikt en kan niet worden verwijderd",
+    "appInUse": "Deze app staat in de planning en kan niet worden verwijderd",
     "invalidPackage": "Kies een .zip-bestand dat niet leeg is",
     "packageTooLarge": "Dit pakket is te groot",
     "tooManyEntries": "Het pakket bevat te veel bestanden",

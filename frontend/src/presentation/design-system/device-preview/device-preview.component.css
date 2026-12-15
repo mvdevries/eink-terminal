@@ -19,6 +19,18 @@
   aspect-ratio: var(--device-ratio-half);
 }
 
+.preview[data-layout='split'] {
+  position: relative;
+}
+
+.preview[data-layout='split']::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  border-inline-start: var(--border);
+}
+
 .preview[data-empty] {
   background-color: var(--c-sunken);
   background-image: var(--hatch);

@@ -5,7 +5,16 @@ namespace EinkTerminal.Api.Contracts.Apps;
 public static class AppContractMapper
 {
     public static AppSummaryResponse ToResponse(AppSummary summary) =>
-        new(summary.Id, summary.Slug, summary.Name, summary.Version, summary.Status, summary.LastError, summary.ViewCount, summary.UsedInCount);
+        new(
+            summary.Id,
+            summary.Slug,
+            summary.Name,
+            summary.Version,
+            summary.Status,
+            summary.LastError,
+            summary.ViewCount,
+            summary.UsedInCount,
+            summary.Templates);
 
     public static AppResponse ToResponse(AppDetail detail) =>
         new(

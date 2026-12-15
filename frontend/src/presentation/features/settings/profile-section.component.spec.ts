@@ -2,9 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { AuthFeature } from '../../../application/auth/auth.feature';
 import { FakeAuthRepository } from '../../../application/auth/fake-auth-repository';
 import { AuthRepository } from '../../../domain/repositories/auth-repository';
-import { createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
+import { TestDoubles, createTestDoubles, provideTestDoubles } from '../../../testing/testing.providers';
 import { LocalizedText } from '../../i18n/localized-text.service';
 import { ProfileSectionComponent } from './profile-section.component';
+
+function selectEvent(value: string): Event {
+  const select = document.createElement('select');
+  const option = document.createElement('option');
+  option.value = value;
+  select.append(option);
+  select.value = value;
+  const event = new Event('change');
+  Object.defineProperty(event, 'target', { value: select });
+  return event;
+}
 
 function inputEvent(value: string): Event {
   const input = document.createElement('input');
@@ -16,14 +27,16 @@ function inputEvent(value: string): Event {
 
 describe('ProfileSectionComponent', () => {
   let repository: FakeAuthRepository;
+  let doubles: TestDoubles;
   let component: ProfileSectionComponent;
 
   beforeEach(async () => {
     repository = new FakeAuthRepository();
+    doubles = createTestDoubles();
     repository.status = { setupRequired: false, authenticated: true, username: 'owner', name: 'owner' };
     TestBed.configureTestingModule({
       providers: [
-        ...provideTestDoubles(createTestDoubles()),
+        ...provideTestDoubles(doubles),
         { provide: AuthRepository, useValue: repository },
         { provide: LocalizedText, useValue: { translate: (key: string) => key, locale: () => 'en' } },
       ],
@@ -53,5 +66,18 @@ describe('ProfileSectionComponent', () => {
 
     expect(repository.renames).toEqual([]);
     expect(component['nameError']()).toBe('auth.errors.nameRequired');
+  });
+
+  it('given the available languages when shown then English and Dutch can be chosen', async () => {
+    await Promise.resolve();
+
+    expect(component['languages']().map((language) => language.code)).toEqual(['en', 'nl']);
+  });
+
+  it('given Dutch when chosen then the interface switches to Dutch', async () => {
+    component['chooseLanguage'](selectEvent('nl'));
+    await Promise.resolve();
+
+    expect(doubles.languageProvider.activeLanguage()).toBe('nl');
   });
 });

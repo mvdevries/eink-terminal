@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayPlansFeature } from '../../../application/day-plans/day-plans.feature';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
@@ -9,19 +9,21 @@ import { ButtonComponent } from '../../design-system/button/button.component';
 import { DayStripComponent } from '../../design-system/day-strip/day-strip.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
 import { FieldComponent } from '../../design-system/field/field.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { TableColumn, TableComponent } from '../../design-system/table/table.component';
+import { blockLink, scheduleLink } from '../schedule/schedule-links';
 import { DayPlanRow, buildDayPlanRows, isAssigned } from './day-plans.view-model';
+import { PluralKeyPipe } from '../../i18n/plural-key.pipe';
 
 export type NameEditing = { readonly kind: 'create' } | { readonly kind: 'rename'; readonly id: EntityId };
 
 @Component({
   selector: 'eink-day-plans',
   imports: [
+    PluralKeyPipe,
     TranslocoDirective,
-    RouterLink,
-    PageHeaderComponent,
+    PageComponent,
     TableComponent,
     DayStripComponent,
     ButtonComponent,
@@ -36,6 +38,11 @@ export type NameEditing = { readonly kind: 'create' } | { readonly kind: 'rename
 export class DayPlansComponent implements OnInit {
   private readonly schedule = inject(ScheduleFeature);
   private readonly feature = inject(DayPlansFeature);
+  private readonly router = inject(Router);
+
+  readonly deviceId = input.required<string>();
+
+  protected readonly scheduleLink = computed(() => scheduleLink(this.deviceId()));
 
   protected readonly overview = this.schedule.overview;
   protected readonly saving = this.schedule.saving;
@@ -66,11 +73,11 @@ export class DayPlansComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    void this.schedule.open();
+    void this.schedule.open(this.deviceId());
   }
 
   protected retry(): void {
-    void this.schedule.open();
+    void this.schedule.open(this.deviceId());
   }
 
   protected isAssigned(weekday: Weekday, dayPlanId: EntityId): boolean {
@@ -93,6 +100,12 @@ export class DayPlansComponent implements OnInit {
     this.feature.clearNameError();
     this.nameDraft.set('');
     this.editing.set({ kind: 'create' });
+  }
+
+  protected openEditor(row: DayPlanRow): Promise<boolean> {
+    return this.router.navigate([blockLink(this.deviceId(), row.editBlockId)], {
+      queryParams: { dayPlanId: row.id },
+    });
   }
 
   protected startRename(row: DayPlanRow): void {

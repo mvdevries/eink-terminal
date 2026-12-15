@@ -1,4 +1,10 @@
-import { OnDemandRender, Render, RenderPage, RenderSummary } from '../../../domain/rendering/render';
+import {
+  OnDemandRender,
+  Render,
+  RenderPage,
+  RenderPlacement,
+  RenderSummary,
+} from '../../../domain/rendering/render';
 import { OnDemandRenderRequest } from '../generated/models/on-demand-render-request';
 import { RenderPageResponse } from '../generated/models/render-page-response';
 import { RenderResponse } from '../generated/models/render-response';
@@ -38,7 +44,19 @@ export function toRender(response: RenderResponse): Render {
     expiresAt: response.expiresAt,
     previousId: response.previousId,
     nextId: response.nextId,
+    previousCreatedAt: response.previousCreatedAt,
+    nextCreatedAt: response.nextCreatedAt,
+    appName: response.appName,
+    viewName: response.viewName,
+    placement: toPlacement(response),
   };
+}
+
+function toPlacement(response: RenderResponse): RenderPlacement | null {
+  const { placementDayPlanName, placementStart, placementEnd } = response;
+  return placementDayPlanName === null || placementStart === null || placementEnd === null
+    ? null
+    : { dayPlanName: placementDayPlanName, start: placementStart, end: placementEnd };
 }
 
 export function toOnDemandRenderRequest(request: OnDemandRender): OnDemandRenderRequest {

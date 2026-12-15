@@ -20,7 +20,7 @@ import { Device } from '../../../domain/devices/device';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { DevicePreviewComponent } from '../../design-system/device-preview/device-preview.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
-import { PageHeaderComponent } from '../../design-system/page-header/page-header.component';
+import { PageComponent } from '../../design-system/page/page.component';
 import { PanelComponent } from '../../design-system/panel/panel.component';
 import { PillComponent } from '../../design-system/pill/pill.component';
 import { SectionComponent } from '../../design-system/section/section.component';
@@ -46,7 +46,7 @@ export interface OverviewCard {
     ButtonComponent,
     DevicePreviewComponent,
     EmptyStateComponent,
-    PageHeaderComponent,
+    PageComponent,
     PanelComponent,
     PillComponent,
     SectionComponent,

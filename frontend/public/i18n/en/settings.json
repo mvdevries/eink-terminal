@@ -1,6 +1,5 @@
 {
   "page": {
-    "eyebrow": "Server",
     "title": "Settings",
     "save": "Save changes",
     "refreshSection": "Refresh",
@@ -24,7 +23,7 @@
     "retentionHelp": "Renders older than this many hours are removed automatically.",
     "sleepScreenHelp": "Shown while no block is active and a later block is still planned.",
     "nothingScheduledScreenHelp": "Shown when no block is planned at all.",
-    "timeZoneHelp": "Block times follow this time zone.",
+    "timeZoneHelp": "Block times follow this time zone. Set through the server configuration.",
     "baseUrlHelp": "Set through the server configuration.",
     "loading": "Loading settings",
     "loadFailed": "The settings could not be loaded",
@@ -35,7 +34,6 @@
     "refreshMaxRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
     "refreshOrder": "The maximum must be at least the minimum.",
     "retentionRange": "Enter a whole number of hours between {{retentionMin}} and {{retentionMax}}.",
-    "timeZoneRequired": "Choose a time zone.",
     "screenViewRequired": "Choose a view."
   },
   "toasts": {
@@ -44,13 +42,14 @@
   "errors": {
     "refreshInvalid": "The refresh times are not valid.",
     "retentionInvalid": "The retention period is not valid.",
-    "timeZoneInvalid": "That time zone is unknown.",
     "viewNotFound": "The chosen view no longer exists."
   },
   "profile": {
     "title": "Profile",
     "name": "Your name",
     "save": "Save name",
-    "saved": "Name saved"
+    "saved": "Name saved",
+    "language": "Language",
+    "languageHelp": "Applied straight away and remembered in this browser"
   }
 }

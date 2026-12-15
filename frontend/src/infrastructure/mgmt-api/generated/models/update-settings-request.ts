@@ -7,5 +7,4 @@ export interface UpdateSettingsRequest {
   refreshMinSeconds: number;
   retentionHours: number;
   sleepScreenViewId: (string | null);
-  timeZone: string;
 }

@@ -37,7 +37,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a device when opening then the schedule and all day plans are loaded', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     const overview = feature.overview();
     expect(overview.status).toBe('loaded');
@@ -47,35 +47,25 @@ describe('ScheduleFeature', () => {
     ]);
   });
 
-  it('given no device when opening then the overview fails with the no device code', async () => {
-    devices = new FakeDevicesFeature([]);
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        ...provideTestDoubles(doubles),
-        { provide: ScheduleRepository, useValue: repository },
-        { provide: DevicesFeature, useValue: devices },
-      ],
-    });
-    feature = TestBed.inject(ScheduleFeature);
+  it('given a loaded schedule when opening another device then that schedule is loaded again', async () => {
+    await feature.open('device-1');
 
-    await feature.open();
+    await feature.open('device-2');
 
-    const overview = feature.overview();
-    expect(overview.status === 'failed' && overview.error.code).toBe('no_device');
+    expect(repository.calls.filter((call) => call === 'getForDevice')).toHaveLength(2);
   });
 
   it('given a failing repository when opening then the overview fails with that error', async () => {
     repository.failure = { kind: 'unavailable', code: 'http_503' };
 
-    await feature.open();
+    await feature.open('device-1');
 
     const overview = feature.overview();
     expect(overview.status === 'failed' && overview.error.kind).toBe('unavailable');
   });
 
   it('given a loaded schedule when adding a second plan to a day then both plans are on that day and it is dirty', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     const accepted = feature.toggleDayPlan('saturday', 'plan-2');
 
@@ -90,7 +80,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a plan on a day when toggling it then it is removed from that day', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     feature.toggleDayPlan('monday', 'plan-1');
 
@@ -103,7 +93,7 @@ describe('ScheduleFeature', () => {
       ...repository.dayPlans,
       aDayPlan('plan-3', 'Overlap', [aBlock('block-3', '08:30', '10:00')]),
     ];
-    await feature.open();
+    await feature.open('device-1');
 
     const accepted = feature.toggleDayPlan('monday', 'plan-3');
 
@@ -121,7 +111,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given staged assignments when saving then every assignment is sent and the draft is cleared', async () => {
-    await feature.open();
+    await feature.open('device-1');
     feature.toggleDayPlan('sunday', 'plan-2');
 
     const saved = await feature.saveAssignments();
@@ -136,7 +126,7 @@ describe('ScheduleFeature', () => {
 
   it('given a schedule without any days when staging a plan for a day then it is assigned and dirty', async () => {
     repository.schedule = { ...repository.schedule, days: [] };
-    await feature.open();
+    await feature.open('device-1');
 
     feature.toggleDayPlan('saturday', 'plan-2');
 
@@ -146,7 +136,7 @@ describe('ScheduleFeature', () => {
 
   it('given a schedule without any days when saving staged days then exactly those days are sent', async () => {
     repository.schedule = { ...repository.schedule, days: [] };
-    await feature.open();
+    await feature.open('device-1');
     feature.toggleDayPlan('saturday', 'plan-2');
     feature.toggleDayPlan('monday', 'plan-1');
 
@@ -161,7 +151,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a plan removed and added again when checking then it is not dirty', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     feature.toggleDayPlan('monday', 'plan-1');
     feature.toggleDayPlan('monday', 'plan-1');
@@ -170,7 +160,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a failing save when saving assignments then an error toast is shown and nothing is saved', async () => {
-    await feature.open();
+    await feature.open('device-1');
     feature.toggleDayPlan('sunday', 'plan-2');
     repository.failure = { kind: 'conflict', code: 'http_409' };
 
@@ -185,7 +175,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a block in a plan when looking up its plan then the plan is returned', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     const plan = feature.dayPlanOfBlock('block-1');
 
@@ -193,7 +183,7 @@ describe('ScheduleFeature', () => {
   });
 
   it('given a clock when loading then the now marker follows the clock', async () => {
-    await feature.open();
+    await feature.open('device-1');
 
     const now = feature.now();
 

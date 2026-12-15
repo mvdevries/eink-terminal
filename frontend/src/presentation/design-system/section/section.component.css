@@ -2,11 +2,17 @@
   display: block;
 }
 
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  block-size: 100%;
+}
+
 .header {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  margin-block-end: var(--space-3);
   padding-block-end: var(--space-2);
   border-block-end: var(--border-line);
 }

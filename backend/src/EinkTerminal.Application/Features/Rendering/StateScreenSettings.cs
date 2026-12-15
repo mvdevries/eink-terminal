@@ -11,10 +11,10 @@ public sealed record StateScreenSettings(
     string TimeZone,
     int AppCount)
 {
-    public static StateScreenSettings From(SystemSettings? settings, int appCount) => new(
+    public static StateScreenSettings From(SystemSettings? settings, int appCount, string timeZone) => new(
         settings?.SleepScreenViewId,
         settings?.NothingScheduledScreenViewId,
-        settings is null || string.IsNullOrWhiteSpace(settings.TimeZone) ? SystemSettings.DefaultTimeZone : settings.TimeZone,
+        timeZone,
         appCount);
 
     public bool HasChosenViews => SleepScreenViewId is not null || NothingScheduledScreenViewId is not null;

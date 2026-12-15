@@ -6,8 +6,7 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 
 public sealed class RenderFilenameTests
 {
-    private const string FirstContentHash = "abcdef1234567890";
-    private const string SecondContentHash = "0123456789fedcba";
+
     private const long Timestamp = 1_700_000_000;
     private const int DevicePrefixLength = 13;
 
@@ -15,7 +14,7 @@ public sealed class RenderFilenameTests
     [DisplayName("given a short slug when building then the screen key is exactly thirteen characters starting with the slug")]
     public async Task GivenAShortSlugWhenBuildingThenTheScreenKeyIsExactlyThirteenCharactersStartingWithTheSlug()
     {
-        var filename = RenderFilename.Build("weer", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
 
         await Assert.That(filename[..DevicePrefixLength]).StartsWith("weer-");
         await Assert.That(filename[DevicePrefixLength]).IsEqualTo('-');
@@ -25,18 +24,18 @@ public sealed class RenderFilenameTests
     [DisplayName("given a long slug when building then the slug is shortened and the screen key is still thirteen characters")]
     public async Task GivenALongSlugWhenBuildingThenTheSlugIsShortenedAndTheScreenKeyIsStillThirteenCharacters()
     {
-        var filename = RenderFilename.Build("binnentemperatuur", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("binnentemperatuur", 1, 1, Timestamp);
 
         await Assert.That(filename[..DevicePrefixLength]).StartsWith("binnente-");
         await Assert.That(filename[DevicePrefixLength]).IsEqualTo('-');
     }
 
     [Test]
-    [DisplayName("given two content hashes of the same screen when building then the first thirteen characters are equal")]
-    public async Task GivenTwoContentHashesOfTheSameScreenWhenBuildingThenTheFirstThirteenCharactersAreEqual()
+    [DisplayName("given two versions of the same screen when building then the first thirteen characters are equal")]
+    public async Task GivenTwoVersionsOfTheSameScreenWhenBuildingThenTheFirstThirteenCharactersAreEqual()
     {
-        var first = RenderFilename.Build("weer", "screen-a", FirstContentHash, Timestamp);
-        var second = RenderFilename.Build("weer", "screen-a", SecondContentHash, Timestamp + 600);
+        var first = RenderFilename.Build("weer", 1, 1, Timestamp);
+        var second = RenderFilename.Build("weer", 1, 2, Timestamp + 600);
 
         await Assert.That(second[..DevicePrefixLength]).IsEqualTo(first[..DevicePrefixLength]);
         await Assert.That(second).IsNotEqualTo(first);
@@ -46,8 +45,8 @@ public sealed class RenderFilenameTests
     [DisplayName("given two screens with the same slug when building then the first thirteen characters differ")]
     public async Task GivenTwoScreensWithTheSameSlugWhenBuildingThenTheFirstThirteenCharactersDiffer()
     {
-        var first = RenderFilename.Build("weer", "screen-a", FirstContentHash, Timestamp);
-        var second = RenderFilename.Build("weer", "screen-b", FirstContentHash, Timestamp);
+        var first = RenderFilename.Build("weer", 1, 1, Timestamp);
+        var second = RenderFilename.Build("weer", 2, 1, Timestamp);
 
         await Assert.That(second[..DevicePrefixLength]).IsNotEqualTo(first[..DevicePrefixLength]);
     }
@@ -61,7 +60,7 @@ public sealed class RenderFilenameTests
     [Arguments("   ")]
     public async Task GivenAnySlugWhenBuildingThenTheFilenameStaysWithinTheDeviceLimit(string slug)
     {
-        var filename = RenderFilename.Build(slug, "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build(slug, 1, 1, Timestamp);
 
         await Assert.That(filename.Length <= RenderFilename.MaxLength).IsTrue();
     }
@@ -70,7 +69,7 @@ public sealed class RenderFilenameTests
     [DisplayName("given a timestamp when building then it forms the last ten characters")]
     public async Task GivenATimestampWhenBuildingThenItFormsTheLastTenCharacters()
     {
-        var filename = RenderFilename.Build("weer", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
 
         await Assert.That(filename[^RenderFilename.TimestampLength..]).IsEqualTo("1700000000");
     }
@@ -79,25 +78,34 @@ public sealed class RenderFilenameTests
     [DisplayName("given a small timestamp when building then it is padded to ten digits")]
     public async Task GivenASmallTimestampWhenBuildingThenItIsPaddedToTenDigits()
     {
-        var filename = RenderFilename.Build("weer", "screen-a", FirstContentHash, 42);
+        var filename = RenderFilename.Build("weer", 1, 1, 42);
 
         await Assert.That(filename[^RenderFilename.TimestampLength..]).IsEqualTo("0000000042");
     }
 
     [Test]
-    [DisplayName("given a content hash when building then a short part of it sits between screen key and timestamp")]
-    public async Task GivenAContentHashWhenBuildingThenAShortPartOfItSitsBetweenScreenKeyAndTimestamp()
+    [DisplayName("given a version when building then its code sits between screen key and timestamp")]
+    public async Task GivenAVersionWhenBuildingThenItsCodeSitsBetweenScreenKeyAndTimestamp()
     {
-        var filename = RenderFilename.Build("weer", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
 
-        await Assert.That(filename).IsEqualTo($"{RenderFilename.ScreenKey("weer", "screen-a")}-abcde-1700000000");
+        await Assert.That(filename).IsEqualTo($"{RenderFilename.ScreenKey("weer", 1)}-{ScrambledCode.Encode(1, RenderFilename.VersionLength)}-1700000000");
+    }
+
+    [Test]
+    [DisplayName("given many versions of one screen when building then every filename is different")]
+    public async Task GivenManyVersionsOfOneScreenWhenBuildingThenEveryFilenameIsDifferent()
+    {
+        var filenames = Enumerable.Range(1, 5000).Select(version => RenderFilename.Build("weer", 1, version, Timestamp)).ToHashSet();
+
+        await Assert.That(filenames.Count).IsEqualTo(5000);
     }
 
     [Test]
     [DisplayName("given an empty slug when building then the screen key falls back to view")]
     public async Task GivenAnEmptySlugWhenBuildingThenTheScreenKeyFallsBackToView()
     {
-        var filename = RenderFilename.Build("   ", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("   ", 1, 1, Timestamp);
 
         await Assert.That(filename).StartsWith("view-");
     }
@@ -106,24 +114,21 @@ public sealed class RenderFilenameTests
     [DisplayName("given a slug with unsafe characters when building then only lowercase letters digits and dashes remain")]
     public async Task GivenASlugWithUnsafeCharactersWhenBuildingThenOnlyLowercaseLettersDigitsAndDashesRemain()
     {
-        var filename = RenderFilename.Build("Weer & Wind!", "screen-a", FirstContentHash, Timestamp);
+        var filename = RenderFilename.Build("Weer & Wind!", 1, 1, Timestamp);
 
         await Assert.That(filename.All(character => char.IsAsciiLetterLower(character) || char.IsAsciiDigit(character) || character == '-')).IsTrue();
     }
 
     [Test]
-    [DisplayName("given a system screen when building twice with other content then the screen key stays the same")]
+    [DisplayName("given a system screen when building two versions then the screen key stays the same")]
     [Arguments("pending")]
     [Arguments("sleeping")]
     [Arguments("empty")]
     [Arguments("error")]
-    public async Task GivenASystemScreenWhenBuildingTwiceWithOtherContentThenTheScreenKeyStaysTheSame(string slug)
+    public async Task GivenASystemScreenWhenBuildingTwoVersionsThenTheScreenKeyStaysTheSame(string slug)
     {
-        var target = new RenderTarget(new Uri("http://localhost/internal/system"), "key", slug, null, null, 800, 480);
-        var identity = RenderFilename.ScreenIdentityOf(target);
-
-        var first = RenderFilename.Build(slug, identity, FirstContentHash, Timestamp);
-        var second = RenderFilename.Build(slug, identity, SecondContentHash, Timestamp + 60);
+        var first = RenderFilename.Build(slug, 3, 1, Timestamp);
+        var second = RenderFilename.Build(slug, 3, 2, Timestamp + 60);
 
         await Assert.That(first[..DevicePrefixLength]).IsEqualTo(second[..DevicePrefixLength]);
         await Assert.That(first).StartsWith($"{slug}-");

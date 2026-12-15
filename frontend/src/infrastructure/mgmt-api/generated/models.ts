@@ -42,6 +42,7 @@ export type { SetScheduleDaysRequest } from './models/set-schedule-days-request'
 export type { SettingFieldResponse } from './models/setting-field-response';
 export type { SettingsResponse } from './models/settings-response';
 export type { SetupRequest } from './models/setup-request';
+export type { ShowcaseItemResponse } from './models/showcase-item-response';
 export type { SlideRequest } from './models/slide-request';
 export type { SlideResponse } from './models/slide-response';
 export type { SlideViewRequest } from './models/slide-view-request';

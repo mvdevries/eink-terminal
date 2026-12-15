@@ -33,7 +33,7 @@ describe('DayPlansFeature', () => {
     });
     schedule = TestBed.inject(ScheduleFeature);
     feature = TestBed.inject(DayPlansFeature);
-    await schedule.open();
+    await schedule.open('device-1');
   });
 
   it('given a blank name when creating then nothing is sent and the name is required', async () => {
@@ -57,7 +57,7 @@ describe('DayPlansFeature', () => {
 
   it('given a device without a schedule when creating then a toast names the missing schedule', async () => {
     repository.failure = { kind: 'notFound', code: 'schedule.not_found' };
-    await schedule.open();
+    await schedule.open('device-1');
     repository.failure = undefined;
 
     const created = await feature.create('Weekend');

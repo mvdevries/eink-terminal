@@ -20,22 +20,24 @@ public sealed class SettingsEndpoints : IEndpoint
     private static async Task<IResult> GetAsync(
         ManageSystemSettings settings,
         IOptions<EinkTerminalOptions> options,
+        ServerTimeZone serverTimeZone,
         CancellationToken cancellationToken)
     {
         var current = await settings.GetAsync(cancellationToken);
-        return Results.Ok(current.ToResponse(options.Value.EffectivePublicBaseUrl));
+        return Results.Ok(current.ToResponse(options.Value.EffectivePublicBaseUrl, serverTimeZone.Id));
     }
 
     private static async Task<IResult> UpdateAsync(
         UpdateSettingsRequest request,
         ManageSystemSettings settings,
         IOptions<EinkTerminalOptions> options,
+        ServerTimeZone serverTimeZone,
         CancellationToken cancellationToken)
     {
         var result = await settings.UpdateAsync(request.ToUpdate(), cancellationToken);
 
         return result.IsSuccess
-            ? Results.Ok(result.Value.ToResponse(options.Value.EffectivePublicBaseUrl))
+            ? Results.Ok(result.Value.ToResponse(options.Value.EffectivePublicBaseUrl, serverTimeZone.Id))
             : result.Error.ToProblem();
     }
 }

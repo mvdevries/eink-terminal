@@ -48,6 +48,7 @@ export interface AppSummary {
   readonly lastError: string | null;
   readonly viewCount: number;
   readonly usedInCount: number;
+  readonly templates: readonly Template[];
 }
 
 export interface App {

@@ -1,0 +1,26 @@
+<header class="header">
+  <div class="heading">
+    <h1 class="title" tabindex="-1">{{ title() }}</h1>
+    <div class="subtitle">
+      @if (breadcrumbs().length > 0) {
+        <nav class="breadcrumbs" [attr.aria-label]="breadcrumbLabel() ?? null">
+          <ol class="crumbs">
+            @for (crumb of breadcrumbs(); track $index) {
+              <li class="crumb">
+                @if (crumb.route; as route) {
+                  <a [routerLink]="route">{{ crumb.label }}</a>
+                } @else {
+                  <span aria-current="page">{{ crumb.label }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+      } @else if (subtitle(); as text) {
+        <p class="eyebrow">{{ text }}</p>
+      }
+    </div>
+  </div>
+  <div class="actions"><ng-content select="[einkPageActions]" /></div>
+</header>
+<ng-content />

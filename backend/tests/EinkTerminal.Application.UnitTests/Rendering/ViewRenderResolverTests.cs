@@ -88,7 +88,7 @@ public sealed class ViewRenderResolverTests
         source.Add(standalone);
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();
-        var pipeline = new RenderPipeline(repository, new ThrowingRenderClient(), images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
+        var pipeline = new RenderPipeline(repository, new ThrowingRenderClient(), images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
         var resolver = new ViewRenderResolver(source, repository, pipeline, images, new FakeInternalViewUrlBuilder());
 
         var result = await resolver.ResolveAsync(standalone.View.ViewId, CancellationToken.None);
@@ -111,7 +111,7 @@ public sealed class ViewRenderResolverTests
 
         public Context()
         {
-            var pipeline = new RenderPipeline(Repository, Client, Images, new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
+            var pipeline = new RenderPipeline(Repository, Client, Images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
             Resolver = new ViewRenderResolver(Source, Repository, pipeline, Images, new FakeInternalViewUrlBuilder());
         }
 

@@ -21,6 +21,11 @@ const RENDER: Render = {
   expiresAt: '2026-01-08T10:00:00Z',
   previousId: 'render-1',
   nextId: 'render-3',
+  previousCreatedAt: null,
+  nextCreatedAt: null,
+  appName: null,
+  viewName: null,
+  placement: null,
 };
 
 class FakeRenderRepository extends RenderRepository {

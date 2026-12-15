@@ -37,32 +37,16 @@
               >
                 @for (row of rows(); track row.viewId) {
                   <li class="view" cdkDrag [cdkDragDisabled]="saving()">
-                    <button
-                      type="button"
-                      class="handle"
-                      cdkDragHandle
-                      [attr.aria-label]="t('devices.quickCycle.drag', { position: row.position })"
-                      [attr.title]="t('devices.quickCycle.drag', { position: row.position })"
-                    >
-                      <svg class="grip" viewBox="0 0 12 18" aria-hidden="true" focusable="false">
-                        <circle cx="3" cy="3" r="1.5" />
-                        <circle cx="9" cy="3" r="1.5" />
-                        <circle cx="3" cy="9" r="1.5" />
-                        <circle cx="9" cy="9" r="1.5" />
-                        <circle cx="3" cy="15" r="1.5" />
-                        <circle cx="9" cy="15" r="1.5" />
-                      </svg>
-                    </button>
+                    <eink-drag-handle [label]="t('devices.quickCycle.drag', { position: row.position })" />
                     <span class="position">{{ row.positionLabel }}</span>
                     <span class="name">{{ row.label ?? t('devices.quickCycle.unknownView') }}</span>
-                    <button
-                      type="button"
+                    <eink-button
                       class="remove"
-                      [attr.aria-label]="t('devices.quickCycle.removeLabel', { position: row.position })"
-                      (click)="removeView(row)"
+                      variant="danger"
+                      [label]="t('devices.quickCycle.removeLabel', { position: row.position })"
+                      (activated)="removeView(row)"
+                      >{{ t('devices.quickCycle.remove') }}</eink-button
                     >
-                      {{ t('devices.quickCycle.remove') }}
-                    </button>
                   </li>
                 }
               </ol>
@@ -73,12 +57,7 @@
               [label]="t('devices.quickCycle.add')"
               [helpText]="addHintKey() ? t(addHintKey() ?? '', { max: maxViews }) : undefined"
             >
-              <select
-                id="quick-cycle-add"
-                class="control"
-                [disabled]="addDisabled()"
-                (change)="addView($event)"
-              >
+              <select id="quick-cycle-add" [disabled]="addDisabled()" (change)="addView($event)">
                 <option value="" selected>{{ t('devices.quickCycle.choose') }}</option>
                 @for (choice of choices(); track choice.viewId) {
                   <option [value]="choice.viewId">{{ choice.label }}</option>
@@ -94,7 +73,6 @@
             >
               <input
                 id="quick-cycle-timeout"
-                class="control timeout"
                 type="number"
                 inputmode="numeric"
                 step="1"
@@ -106,9 +84,11 @@
               />
             </eink-field>
 
-            <eink-button type="submit" variant="primary" [disabled]="!canSave()" [busy]="saving()">
-              {{ t('devices.quickCycle.save') }}
-            </eink-button>
+            <div class="form-actions">
+              <eink-button type="submit" variant="primary" [disabled]="!canSave()" [busy]="saving()">
+                {{ t('devices.quickCycle.save') }}
+              </eink-button>
+            </div>
           </form>
         </eink-panel>
       }

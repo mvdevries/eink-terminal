@@ -73,11 +73,12 @@ public sealed class InMemoryRenderRepository : IRenderRepository
         return Task.FromResult<IReadOnlyList<Render>>(query.Take(take).ToList());
     }
 
-    public Task<RenderId?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken)
+    public Task<RenderNeighbour?> FindNeighbourAsync(DateTimeOffset createdAt, bool newer, CancellationToken cancellationToken)
     {
-        var result = newer
-            ? _renders.Where(render => render.CreatedAt > createdAt).OrderBy(render => render.CreatedAt).Select(render => (RenderId?)render.Id).FirstOrDefault()
-            : _renders.Where(render => render.CreatedAt < createdAt).OrderByDescending(render => render.CreatedAt).Select(render => (RenderId?)render.Id).FirstOrDefault();
+        var candidates = newer
+            ? _renders.Where(render => render.CreatedAt > createdAt).OrderBy(render => render.CreatedAt)
+            : _renders.Where(render => render.CreatedAt < createdAt).OrderByDescending(render => render.CreatedAt);
+        var result = candidates.Select(render => new RenderNeighbour(render.Id, render.CreatedAt)).FirstOrDefault();
         return Task.FromResult(result);
     }
 

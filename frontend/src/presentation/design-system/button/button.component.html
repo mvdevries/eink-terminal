@@ -1,12 +1,26 @@
-<button
-  class="button"
-  [attr.type]="type()"
-  [attr.data-variant]="variant()"
-  [attr.data-busy]="busy() || null"
-  [attr.aria-busy]="busy() || null"
-  [attr.aria-disabled]="busy() ? 'true' : null"
-  [disabled]="disabled()"
-  (click)="handleClick($event)"
->
-  <ng-content />
-</button>
+<ng-template #content><ng-content /></ng-template>
+@if (route(); as target) {
+  <a
+    class="button"
+    [routerLink]="target"
+    [queryParams]="queryParams()"
+    [attr.data-variant]="variant()"
+    [attr.aria-label]="label() ?? null"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button
+    class="button"
+    [attr.type]="type()"
+    [attr.data-variant]="variant()"
+    [attr.aria-label]="label() ?? null"
+    [attr.data-busy]="busy() || null"
+    [attr.aria-busy]="busy() || null"
+    [attr.aria-disabled]="busy() ? 'true' : null"
+    [disabled]="disabled()"
+    (click)="handleClick($event)"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}

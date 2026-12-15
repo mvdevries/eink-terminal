@@ -1,0 +1,162 @@
+:host {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-inline-end: var(--border);
+}
+
+.showcase {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  min-block-size: 0;
+  margin: 0;
+}
+
+.stage {
+  container-type: size;
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: 75%;
+}
+
+.collage {
+  position: relative;
+  inline-size: min(100cqi - 2 * var(--space-7), (100cqb - 2 * var(--space-5)) * 4 / 3);
+  aspect-ratio: 4 / 3;
+  margin: var(--space-5) auto;
+}
+
+.collage[data-count='1'] {
+  inline-size: min(100cqi - 2 * var(--space-7), (100cqb - 2 * var(--space-5)) * 5 / 3);
+  aspect-ratio: auto;
+}
+
+.collage[data-count='3'] {
+  inline-size: min(100cqi - 2 * var(--space-7), (100cqb - 2 * var(--space-5)) * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+.shot {
+  position: absolute;
+  inline-size: 62%;
+  transform: rotate(var(--shot-rotation, 0deg));
+}
+
+.collage[data-count='1'] .shot {
+  position: static;
+  inline-size: 100%;
+}
+
+.collage[data-count='3'] .shot:nth-child(1) {
+  inset-block-start: 4%;
+  inset-inline-start: 0;
+  --shot-rotation: -4deg;
+}
+
+.collage[data-count='3'] .shot:nth-child(2) {
+  inset-block-start: 22%;
+  inset-inline-start: 19%;
+  z-index: 2;
+  --shot-rotation: 1deg;
+}
+
+.collage[data-count='3'] .shot:nth-child(3) {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  --shot-rotation: 3deg;
+}
+
+.collage[data-count='5'] .shot {
+  inline-size: 52%;
+}
+
+.collage[data-count='5'] .shot:nth-child(1) {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  --shot-rotation: -5deg;
+}
+
+.collage[data-count='5'] .shot:nth-child(2) {
+  inset-block-start: 6%;
+  inset-inline-end: 0;
+  --shot-rotation: 4deg;
+}
+
+.collage[data-count='5'] .shot:nth-child(3) {
+  inset-block-start: 30%;
+  inset-inline-start: 24%;
+  z-index: 3;
+  --shot-rotation: -1deg;
+}
+
+.collage[data-count='5'] .shot:nth-child(4) {
+  inset-block-end: 2%;
+  inset-inline-start: 2%;
+  z-index: 2;
+  --shot-rotation: 3deg;
+}
+
+.collage[data-count='5'] .shot:nth-child(5) {
+  inset-block-end: 0;
+  inset-inline-end: 3%;
+  z-index: 2;
+  --shot-rotation: -3deg;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tagline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  line-height: var(--lh-small);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+}
+
+.title:focus {
+  outline: none;
+}
+
+@media (max-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    display: none;
+  }
+
+  .content {
+    padding: var(--space-5);
+  }
+}
