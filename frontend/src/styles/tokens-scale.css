@@ -13,10 +13,13 @@
   --shell-padding-inline: var(--space-7);
   --section-gap: var(--space-5);
   --nav-width: var(--primitive-space-260);
+  --tab-bar-height: var(--control-height-card);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --control-height: var(--primitive-size-44);
   --control-height-card: var(--primitive-size-56);
   --control-box: var(--primitive-size-18);
   --card-min-inline-size: var(--primitive-size-400);
+  --render-card-min-inline-size: var(--primitive-size-160);
   --stat-min-inline-size: var(--primitive-size-240);
   --filter-inline-size: var(--primitive-size-240);
   --hatch-step: var(--primitive-size-7);
@@ -28,7 +31,8 @@
   --control-padding-button: 0 18px;
   --control-padding-input: 0 12px;
 
-  --breakpoint-narrow: 768px;
+  --breakpoint-medium: 600px;
+  --breakpoint-expanded: 840px;
   --device-ratio-full: 5 / 3;
   --device-ratio-half: 5 / 6;
 

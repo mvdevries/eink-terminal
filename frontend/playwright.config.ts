@@ -11,6 +11,7 @@ const baseUrl = process.env['EINK_BASE_URL'] ?? 'http://localhost:4200/';
 
 const widths = [
   { name: 'wide', viewport: { width: 1440, height: 900 }, touch: false },
+  { name: 'medium', viewport: { width: 700, height: 900 }, touch: true },
   { name: 'narrow', viewport: { width: 390, height: 844 }, touch: true },
 ] as const;
 
@@ -50,7 +51,7 @@ export default defineConfig({
     : widths.map((width) => ({
         name: `${width.name}-chromium`,
         testDir: bddTestDir,
-        grep: width.name === 'narrow' ? /@narrow(?![\w-])/ : /.*/,
+        grep: width.name === 'wide' ? /.*/ : /@narrow(?![\w-])/,
         grepInvert: /@real-stack(?![\w-])/,
         use: {
           ...devices['Desktop Chrome'],

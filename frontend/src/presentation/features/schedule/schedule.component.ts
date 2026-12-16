@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ScheduleFeature } from '../../../application/schedule/schedule.feature';
@@ -10,12 +10,17 @@ import { ScheduleBlockComponent } from '../../design-system/schedule-block/sched
 import { blockLink, dayPlansLink, deviceLink } from './schedule-links';
 import {
   buildDayColumns,
+  buildDayTabs,
+  firstVisibleDayIndex,
+  todayColumnIndex,
+  visibleDayCount,
   buildHourLabels,
   buildPlanChips,
   nowLinePercent,
   nowTimeLabel,
 } from './schedule.view-model';
 import { PluralKeyPipe } from '../../i18n/plural-key.pipe';
+import { BreakpointService } from '../../layout/breakpoint.service';
 
 @Component({
   selector: 'eink-schedule',
@@ -35,6 +40,7 @@ import { PluralKeyPipe } from '../../i18n/plural-key.pipe';
 export class ScheduleComponent implements OnInit {
   private readonly feature = inject(ScheduleFeature);
   private readonly router = inject(Router);
+  private readonly windowClass = inject(BreakpointService).windowClass;
 
   readonly deviceId = input.required<string>();
 
@@ -51,6 +57,18 @@ export class ScheduleComponent implements OnInit {
       ? buildDayColumns(overview.value.dayPlans, this.feature.assignments(), this.feature.now())
       : [];
   });
+  private readonly selectedDayIndex = signal<number | undefined>(undefined);
+  protected readonly visibleDays = computed(() => visibleDayCount(this.windowClass()));
+  private readonly firstVisibleDay = computed(() =>
+    firstVisibleDayIndex(this.selectedDayIndex() ?? todayColumnIndex(this.columns()), this.visibleDays()),
+  );
+  protected readonly visibleColumns = computed(() =>
+    this.columns().slice(this.firstVisibleDay(), this.firstVisibleDay() + this.visibleDays()),
+  );
+  protected readonly dayTabs = computed(() =>
+    buildDayTabs(this.columns(), this.firstVisibleDay(), this.visibleDays()),
+  );
+  protected readonly showsDayTabs = computed(() => this.visibleDays() < this.columns().length);
   protected readonly planChips = computed(() => {
     const overview = this.overview();
     return overview.status === 'loaded'
@@ -64,6 +82,10 @@ export class ScheduleComponent implements OnInit {
 
   protected retry(): void {
     void this.feature.open(this.deviceId());
+  }
+
+  protected selectDay(index: number): void {
+    this.selectedDayIndex.set(index);
   }
 
   protected openBlock(dayPlanId: EntityId, blockId: EntityId): void {

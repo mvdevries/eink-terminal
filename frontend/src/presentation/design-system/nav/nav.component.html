@@ -1,29 +1,52 @@
-<nav class="nav" [attr.aria-label]="label()">
-  <eink-brand class="brand" [primary]="brandPrimary()" [secondary]="brandSecondary()" />
-  <ul class="items">
-    @for (item of items(); track item.id) {
-      <li>
-        <a class="item" [routerLink]="item.route" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-          item.label
-        }}</a>
-      </li>
+<ng-template #link let-item>
+  <a
+    class="item"
+    [routerLink]="item.route"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [attr.aria-label]="compact() && item.shortLabel ? item.label : null"
+    >{{ compact() ? (item.shortLabel ?? item.label) : item.label }}</a
+  >
+</ng-template>
+
+<ng-template #account>
+  <div class="account">
+    @if (username(); as name) {
+      <span class="username">{{ name }}</span>
     }
-  </ul>
-  <div class="footer">
-    <ul class="items">
-      @for (item of footerItems(); track item.id) {
-        <li>
-          <a class="item" [routerLink]="item.route" routerLinkActive="active" ariaCurrentWhenActive="page">{{
-            item.label
-          }}</a>
+    <button type="button" class="sign-out" (click)="signOutRequested.emit()">{{ signOutLabel() }}</button>
+  </div>
+</ng-template>
+
+@if (compact()) {
+  <nav class="nav compact" [attr.aria-label]="label()">
+    <div class="top-bar">
+      <eink-brand class="brand" [primary]="brandPrimary()" [secondary]="brandSecondary()" />
+      <ng-container [ngTemplateOutlet]="account" />
+    </div>
+    <ul class="tab-bar">
+      @for (item of allItems(); track item.id) {
+        <li class="tab">
+          <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" />
         </li>
       }
     </ul>
-    <div class="account">
-      @if (username(); as name) {
-        <span class="username">{{ name }}</span>
+  </nav>
+} @else {
+  <nav class="nav" [attr.aria-label]="label()">
+    <eink-brand class="brand" [primary]="brandPrimary()" [secondary]="brandSecondary()" />
+    <ul class="items">
+      @for (item of items(); track item.id) {
+        <li><ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
       }
-      <button type="button" class="sign-out" (click)="signOutRequested.emit()">{{ signOutLabel() }}</button>
+    </ul>
+    <div class="footer">
+      <ul class="items">
+        @for (item of footerItems(); track item.id) {
+          <li><ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+        }
+      </ul>
+      <ng-container [ngTemplateOutlet]="account" />
     </div>
-  </div>
-</nav>
+  </nav>
+}

@@ -74,4 +74,43 @@ describe('NavComponent', () => {
     expect(button.textContent).toBe('Sign out');
     expect(requests).toHaveLength(1);
   });
+
+  it('given compact when rendered then all items become tabs with their short labels', () => {
+    const fixture = renderComponent(NavComponent, {
+      ...required,
+      compact: true,
+      items: [...items, { id: 'three', label: 'Three long', shortLabel: 'Three', route: '/three' }],
+      footerItems: [{ id: 'settings', label: 'Settings', route: '/settings' }],
+    });
+
+    const labels = Array.from(elementOf(fixture).querySelectorAll('.tab-bar a.item')).map((link) =>
+      link.textContent.trim(),
+    );
+
+    expect(labels).toEqual(['One', 'Two', 'Three', 'Settings']);
+    expect(elementOf(fixture).querySelectorAll('.tab-bar a.item')[2]?.getAttribute('aria-label')).toBe(
+      'Three long',
+    );
+  });
+
+  it('given not compact when rendered then the full label is shown and there is no tab bar', () => {
+    const fixture = renderComponent(NavComponent, {
+      ...required,
+      items: [{ id: 'three', label: 'Three long', shortLabel: 'Three', route: '/three' }],
+    });
+
+    const root = elementOf(fixture);
+
+    expect(requireElement(root, 'a.item').textContent.trim()).toBe('Three long');
+    expect(root.querySelector('.tab-bar')).toBeNull();
+  });
+
+  it('given compact when rendered then the brand and sign out sit in the top bar', () => {
+    const fixture = renderComponent(NavComponent, { ...required, compact: true, username: 'someone' });
+
+    const topBar = requireElement(elementOf(fixture), '.top-bar');
+
+    expect(topBar.querySelector('eink-brand')).not.toBeNull();
+    expect(topBar.querySelector('.sign-out')?.textContent).toBe('Sign out');
+  });
 });

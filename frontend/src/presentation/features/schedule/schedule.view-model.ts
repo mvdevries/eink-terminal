@@ -11,6 +11,7 @@ import {
   spanOfBlock,
 } from '../../../application/schedule/schedule-calculations';
 import { NowMarker } from '../../../application/schedule/schedule.feature';
+import { WindowClass } from '../../layout/breakpoint.service';
 
 export const GRID_START_MINUTES = 0;
 export const GRID_END_MINUTES = 24 * 60;
@@ -160,4 +161,45 @@ export function buildHourLabels(): readonly HourLabel[] {
     labels.push({ text: formatTimeOfDay(minutes), percent: percentOfGrid(minutes) });
   }
   return labels;
+}
+
+export interface DayTab {
+  readonly index: number;
+  readonly weekday: Weekday;
+  readonly visible: boolean;
+  readonly today: boolean;
+}
+
+const VISIBLE_DAYS: Readonly<Record<WindowClass, number>> = {
+  compact: 1,
+  medium: 3,
+  expanded: WEEKDAYS.length,
+};
+
+export function visibleDayCount(windowClass: WindowClass): number {
+  return VISIBLE_DAYS[windowClass];
+}
+
+export function todayColumnIndex(columns: readonly DayColumn[]): number {
+  return Math.max(
+    columns.findIndex((column) => column.today),
+    0,
+  );
+}
+
+export function firstVisibleDayIndex(selectedIndex: number, count: number): number {
+  return Math.min(Math.max(selectedIndex, 0), Math.max(WEEKDAYS.length - count, 0));
+}
+
+export function buildDayTabs(
+  columns: readonly DayColumn[],
+  firstVisible: number,
+  count: number,
+): readonly DayTab[] {
+  return columns.map((column, index) => ({
+    index,
+    weekday: column.weekday,
+    visible: index >= firstVisible && index < firstVisible + count,
+    today: column.today,
+  }));
 }

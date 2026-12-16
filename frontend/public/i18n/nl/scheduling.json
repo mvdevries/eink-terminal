@@ -11,7 +11,8 @@
       "one": "{{count}} app · {{minutes}} min",
       "other": "{{count}} apps · {{minutes}} min"
     },
-    "errorTitle": "De planning kon niet worden geladen"
+    "errorTitle": "De planning kon niet worden geladen",
+    "dayTabsLabel": "Kies een dag"
   },
   "dayPlans": {
     "eyebrow": "Planning",

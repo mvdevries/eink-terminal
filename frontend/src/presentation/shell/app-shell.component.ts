@@ -15,7 +15,7 @@ import { isBareUrl } from './shell-routes';
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.data-layout]': 'layout()' },
+  host: { '[attr.data-layout]': 'layout()', '[attr.data-window-class]': 'windowClass()' },
 })
 export class AppShellComponent {
   private readonly router = inject(Router);
@@ -23,7 +23,11 @@ export class AppShellComponent {
   private readonly localized = inject(LocalizedText);
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
-  protected readonly layout = inject(BreakpointService).layout;
+  private readonly breakpoints = inject(BreakpointService);
+
+  protected readonly layout = this.breakpoints.layout;
+
+  protected readonly windowClass = this.breakpoints.windowClass;
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -43,7 +47,12 @@ export class AppShellComponent {
   protected readonly items = computed<readonly NavItem[]>(() => [
     { id: 'overview', label: this.localized.translate('shell.navigation.overview'), route: '/overview' },
     { id: 'apps', label: this.localized.translate('shell.navigation.apps'), route: '/apps' },
-    { id: 'history', label: this.localized.translate('shell.navigation.history'), route: '/history' },
+    {
+      id: 'history',
+      label: this.localized.translate('shell.navigation.history'),
+      shortLabel: this.localized.translate('shell.navigation.historyShort'),
+      route: '/history',
+    },
   ]);
 
   protected readonly footerItems = computed<readonly NavItem[]>(() => [

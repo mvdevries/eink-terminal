@@ -1,3 +1,16 @@
+.filter-bar {
+  flex-wrap: nowrap;
+}
+
+.filter-bar > eink-field {
+  flex: 0 1 var(--filter-inline-size);
+  min-inline-size: 0;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--render-card-min-inline-size), 100%), 1fr));
+}
+
 .item {
   min-inline-size: 0;
 }

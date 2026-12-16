@@ -12,5 +12,10 @@
   @if (layoutLabel(); as label) {
     <eink-pill>{{ label }}</eink-pill>
   }
-  <eink-button class="remove" variant="danger" (activated)="removed.emit()">{{ removeLabel() }}</eink-button>
+  <eink-button class="remove" variant="danger" [label]="removeLabel()" (activated)="removed.emit()">
+    <span class="remove-text">{{ removeLabel() }}</span>
+    <svg class="remove-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  </eink-button>
 </div>

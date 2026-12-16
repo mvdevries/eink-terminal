@@ -41,6 +41,7 @@
   --ls-pill: 0.04em;
   --ls-table: 0.06em;
   --ls-display: -0.02em;
+  --z-tab-bar: 100;
   --z-toast: 1000;
   --duration-busy: 1s;
   --shadow-device: 6px 6px 0 var(--c-border);

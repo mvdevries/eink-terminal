@@ -30,3 +30,60 @@ eink-table .cell-sub {
   line-height: var(--lh-micro);
   color: var(--c-text-muted);
 }
+
+@container table (max-width: 839.98px) {
+  eink-table .table,
+  eink-table .table tbody,
+  eink-table .table tr {
+    display: block;
+  }
+
+  eink-table .table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-4);
+  }
+
+  eink-table .table td[data-card] {
+    display: block;
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    padding: 0;
+    text-align: start;
+  }
+
+  eink-table .table td[data-card='field'][data-label] {
+    display: grid;
+    justify-items: start;
+    text-align: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  eink-table .table td[data-card='field']::before,
+  eink-table .table td[data-card='inline']::before {
+    content: attr(data-label);
+    color: var(--c-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    line-height: var(--lh-micro);
+    letter-spacing: var(--ls-table);
+    text-transform: uppercase;
+  }
+
+  eink-table .table td[data-card='inline'] {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  eink-table .table td[data-card='actions'] {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

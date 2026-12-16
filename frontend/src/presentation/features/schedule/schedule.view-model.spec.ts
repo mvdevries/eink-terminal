@@ -6,8 +6,13 @@ import {
   aSchedule,
 } from '../../../application/schedule/scheduling-test-support';
 import {
+  DayColumn,
   buildDayColumns,
+  buildDayTabs,
   buildHourLabels,
+  firstVisibleDayIndex,
+  todayColumnIndex,
+  visibleDayCount,
   buildPlanChips,
   nowLinePercent,
   nowTimeLabel,
@@ -164,5 +169,59 @@ describe('nowTimeLabel', () => {
     const label = nowTimeLabel(undefined);
 
     expect(label).toBeUndefined();
+  });
+});
+
+describe('visibleDayCount', () => {
+  it.each([
+    ['compact', 1],
+    ['medium', 3],
+    ['expanded', 7],
+  ] as const)('given the %s window class when counting then %i days are visible', (windowClass, count) => {
+    expect(visibleDayCount(windowClass)).toBe(count);
+  });
+});
+
+describe('todayColumnIndex', () => {
+  const plans = [aDayPlan('plan-1', 'Workday', [aBlock('early', '06:00', '12:00')])];
+  const assignments = aSchedule('plan-1').days;
+
+  it('given a column for today when searching then its index is returned', () => {
+    const columns = buildDayColumns(plans, assignments, { weekday: 'wednesday', minutes: 600 });
+
+    const index = todayColumnIndex(columns);
+
+    expect(columns[index]?.weekday).toBe('wednesday');
+  });
+
+  it('given no column for today when searching then the first day is used', () => {
+    const columns = buildDayColumns(plans, assignments, undefined);
+
+    expect(todayColumnIndex(columns)).toBe(0);
+  });
+});
+
+describe('firstVisibleDayIndex', () => {
+  it('given room after the selected day when resolving then the window starts at that day', () => {
+    expect(firstVisibleDayIndex(2, 3)).toBe(2);
+  });
+
+  it('given the selected day near the end of the week when resolving then the window stays inside the week', () => {
+    expect(firstVisibleDayIndex(6, 3)).toBe(4);
+  });
+
+  it('given the whole week visible when resolving then the window starts on the first day', () => {
+    expect(firstVisibleDayIndex(5, 7)).toBe(0);
+  });
+});
+
+describe('buildDayTabs', () => {
+  it('given a window of three days when building tabs then exactly those days are marked visible', () => {
+    const columns: readonly DayColumn[] = buildDayColumns([], aSchedule('plan-1').days, undefined);
+
+    const tabs = buildDayTabs(columns, 4, 3);
+
+    expect(tabs.filter((tab) => tab.visible).map((tab) => tab.index)).toEqual([4, 5, 6]);
+    expect(tabs).toHaveLength(7);
   });
 });

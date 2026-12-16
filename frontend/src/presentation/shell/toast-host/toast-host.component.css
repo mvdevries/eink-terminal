@@ -6,6 +6,12 @@
   max-inline-size: calc(100vw - 2 * var(--space-4));
 }
 
+@media (max-width: 839.98px) {
+  :host {
+    inset-block-end: calc(var(--tab-bar-height) + var(--safe-area-bottom) + var(--space-4));
+  }
+}
+
 .host {
   display: flex;
   flex-direction: column;

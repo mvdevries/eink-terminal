@@ -11,3 +11,8 @@ Feature: Application shell
     When I open the address "/overview"
     Then the navigation has the link "Apps"
     And the navigation has the link "Render history"
+
+  Scenario: The app can be added to the home screen
+    When I open the address "/overview"
+    Then the app offers a web app manifest named "EInk terminal"
+    And the app offers a home screen icon

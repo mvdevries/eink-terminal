@@ -1,5 +1,7 @@
 import { elementOf, renderComponent } from '../render-component';
-import { TableColumn, TableComponent } from './table.component';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TableColumn, TableComponent, cardRoleOf } from './table.component';
 
 const columns: readonly TableColumn[] = [
   { id: 'name', label: 'Name' },
@@ -29,4 +31,48 @@ describe('TableComponent', () => {
 
     expect(elementOf(fixture).querySelector('caption')).toBeNull();
   });
+
+  it('given rendered rows when the view settles then each cell carries its column label and card role', async () => {
+    const fixture = TestBed.createComponent(TableHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const cells = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('td'));
+
+    expect(cells.map((cell) => cell.dataset['label'])).toEqual(['Name', 'Status', 'Name', 'Status']);
+    expect(cells.map((cell) => cell.dataset['card'])).toEqual(['title', 'actions', 'title', 'actions']);
+  });
 });
+
+describe('cardRoleOf', () => {
+  it('given the first column without a role when resolved then it is the title', () => {
+    expect(cardRoleOf({ id: 'name', label: 'Name' }, 0)).toBe('title');
+  });
+
+  it('given a later column without a role when resolved then it is a field', () => {
+    expect(cardRoleOf({ id: 'status', label: 'Status' }, 1)).toBe('field');
+  });
+
+  it('given a column with a role when resolved then that role wins', () => {
+    expect(cardRoleOf({ id: 'monday', label: 'Mo', card: 'inline' }, 0)).toBe('inline');
+  });
+});
+
+@Component({
+  imports: [TableComponent],
+  template: `<eink-table [columns]="columns">
+    @for (row of rows; track row) {
+      <tr>
+        <td>{{ row }}</td>
+        <td>ok</td>
+      </tr>
+    }
+  </eink-table>`,
+})
+class TableHost {
+  protected readonly columns: readonly TableColumn[] = [
+    { id: 'name', label: 'Name' },
+    { id: 'status', label: 'Status', card: 'actions' },
+  ];
+  protected readonly rows = ['one', 'two'];
+}

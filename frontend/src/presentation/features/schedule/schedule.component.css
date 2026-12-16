@@ -22,14 +22,45 @@
 
 .grid {
   display: grid;
-  grid-template-columns: var(--space-7) repeat(7, minmax(0, 1fr));
+  grid-template-columns: var(--space-7) repeat(var(--visible-days, 7), minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 839.98px) {
   .grid {
     gap: var(--space-1);
   }
+}
+
+.day-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: var(--border);
+}
+
+.day-tab {
+  min-block-size: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-inline-start: var(--border-line);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+}
+
+.day-tab:first-child {
+  border-inline-start: 0;
+}
+
+.day-tab[data-today] {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.day-tab[aria-pressed='true'] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 
 .day.hours {

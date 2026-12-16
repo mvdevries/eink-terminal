@@ -29,7 +29,27 @@
         }}</eink-button>
       </div>
 
-      <div class="grid" [attr.aria-label]="t('scheduling.schedule.gridLabel')">
+      @if (showsDayTabs()) {
+        <div class="day-tabs" role="group" [attr.aria-label]="t('scheduling.schedule.dayTabsLabel')">
+          @for (tab of dayTabs(); track tab.weekday) {
+            <button
+              type="button"
+              class="day-tab"
+              [attr.data-today]="tab.today || null"
+              [attr.aria-pressed]="tab.visible"
+              (click)="selectDay(tab.index)"
+            >
+              {{ t('common.weekdays.' + tab.weekday) }}
+            </button>
+          }
+        </div>
+      }
+
+      <div
+        class="grid"
+        [style.--visible-days]="visibleDays()"
+        [attr.aria-label]="t('scheduling.schedule.gridLabel')"
+      >
         <div class="day hours" aria-hidden="true">
           <div class="day-header hours-header">
             <span class="day-name">&#160;</span>
@@ -45,7 +65,7 @@
             }
           </div>
         </div>
-        @for (column of columns(); track column.weekday) {
+        @for (column of visibleColumns(); track column.weekday) {
           <section
             class="day"
             [attr.data-today]="column.today || null"

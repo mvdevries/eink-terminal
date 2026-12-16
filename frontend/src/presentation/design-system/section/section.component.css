@@ -1,4 +1,5 @@
 :host {
+  container: section / inline-size;
   display: block;
 }
 
@@ -25,6 +26,7 @@
 }
 
 .meta {
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
@@ -33,4 +35,15 @@
 
 .link {
   margin-inline-start: auto;
+}
+
+@container section (max-width: 479.98px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .heading {
+    flex: 1 0 100%;
+  }
 }

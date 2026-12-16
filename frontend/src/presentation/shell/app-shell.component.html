@@ -10,6 +10,7 @@
       [brandSecondary]="t('shell.brand.secondary')"
       [items]="items()"
       [footerItems]="footerItems()"
+      [compact]="layout() === 'narrow'"
       [username]="username()"
       [signOutLabel]="t('shell.navigation.signOut')"
       (signOutRequested)="signOut()"

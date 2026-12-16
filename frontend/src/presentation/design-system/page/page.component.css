@@ -1,4 +1,5 @@
 :host {
+  container: page / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
@@ -86,4 +87,15 @@
 
 .actions:empty {
   display: none;
+}
+
+@container page (max-width: 599.98px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
 }

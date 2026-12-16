@@ -62,13 +62,14 @@ export class DayPlansComponent implements OnInit {
   protected columns(translate: (key: string) => string): readonly TableColumn[] {
     return [
       { id: 'plan', label: translate('scheduling.dayPlans.plan') },
-      { id: 'strip', label: translate('scheduling.dayPlans.dayRange') },
+      { id: 'strip', label: translate('scheduling.dayPlans.dayRange'), card: 'wide' },
       ...WEEKDAYS.map((weekday) => ({
         id: weekday,
         label: translate(`common.weekdays.${weekday}`),
         align: 'center' as const,
+        card: 'inline' as const,
       })),
-      { id: 'actions', label: translate('scheduling.dayPlans.actions'), align: 'end' },
+      { id: 'actions', label: translate('scheduling.dayPlans.actions'), align: 'end', card: 'actions' },
     ];
   }
 

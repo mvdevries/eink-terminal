@@ -71,6 +71,7 @@ describe('SlideRowComponent', () => {
     remove.click();
 
     expect(remove.textContent.trim()).toBe('Remove');
+    expect(remove.getAttribute('aria-label')).toBe('Remove');
     expect(removals).toHaveLength(1);
   });
 });

@@ -11,7 +11,8 @@
       "one": "{{count}} app · {{minutes}} min",
       "other": "{{count}} apps · {{minutes}} min"
     },
-    "errorTitle": "The schedule could not be loaded"
+    "errorTitle": "The schedule could not be loaded",
+    "dayTabsLabel": "Choose a day"
   },
   "dayPlans": {
     "eyebrow": "Schedule",

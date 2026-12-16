@@ -44,7 +44,7 @@ describe('AppShellComponent sign out', () => {
           },
         },
         { provide: LocalizedText, useValue: { translate: (key: string) => key } },
-        { provide: BreakpointService, useValue: { layout: signal('desktop') } },
+        { provide: BreakpointService, useValue: { layout: signal('wide'), windowClass: signal('expanded') } },
       ],
     });
     const shell = TestBed.runInInjectionContext(() => new AppShellComponent());

@@ -41,7 +41,8 @@
 }
 
 :host([data-layout='narrow']) .main {
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-5) var(--space-4)
+    calc(var(--tab-bar-height) + var(--safe-area-bottom) + var(--space-5));
 }
 
 .shell[data-bare] .main {

@@ -42,7 +42,12 @@ export class ApiTokensSectionComponent {
     { id: 'name', label: this.localized.translate('auth.apiTokens.name') },
     { id: 'keyId', label: this.localized.translate('auth.apiTokens.keyId') },
     { id: 'lastUsed', label: this.localized.translate('auth.apiTokens.lastUsed') },
-    { id: 'actions', label: this.localized.translate('auth.apiTokens.revoke'), align: 'end' },
+    {
+      id: 'actions',
+      label: this.localized.translate('auth.apiTokens.revoke'),
+      align: 'end',
+      card: 'actions',
+    },
   ]);
 
   protected readonly nameError = computed(() =>

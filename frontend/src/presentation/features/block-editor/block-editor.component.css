@@ -20,6 +20,7 @@
 
 .slide eink-slide-row {
   flex-grow: 1;
+  min-inline-size: 0;
 }
 
 .slide.cdk-drag-preview {

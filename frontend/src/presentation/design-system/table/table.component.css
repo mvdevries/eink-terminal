@@ -1,4 +1,5 @@
 :host {
+  container: table / inline-size;
   display: block;
   overflow-x: auto;
 }
@@ -35,4 +36,10 @@
 
 .head[data-align='center'] {
   text-align: center;
+}
+
+@container table (max-width: 839.98px) {
+  .table thead {
+    display: none;
+  }
 }
