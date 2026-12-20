@@ -24,6 +24,7 @@ describe('ViewPreviews', () => {
   beforeEach(() => {
     repository = new FakeCatalogAppRepository();
     repository.preview = new Blob(['png'], { type: 'image/png' });
+    Object.assign(URL, { createObjectURL: () => 'blob:preview', revokeObjectURL: () => undefined });
     TestBed.configureTestingModule({ providers: [{ provide: AppRepository, useValue: repository }] });
     previews = TestBed.inject(ViewPreviews);
   });
