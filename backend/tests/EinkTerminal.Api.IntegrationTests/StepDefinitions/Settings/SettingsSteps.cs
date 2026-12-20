@@ -30,8 +30,8 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
     public async Task WhenIRequestTheSettings() =>
         state.Response = await client.Client.GetAsync("/mgmt/settings");
 
-    [When("I update the settings to refresh {int} to {int} and retention {int} hour(s)")]
-    public async Task WhenIUpdateTheSettings(int refreshMin, int refreshMax, int retentionHours) =>
+    [When("I update the settings to refresh {int} to {int}, retention {int} hour(s) and display language {string}")]
+    public async Task WhenIUpdateTheSettings(int refreshMin, int refreshMax, int retentionHours, string displayLanguage) =>
         state.Response = await client.Client.PutAsJsonAsync("/mgmt/settings", new
         {
             refreshMinSeconds = refreshMin,
@@ -39,6 +39,7 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
             retentionHours,
             sleepScreenViewId = (Guid?)null,
             nothingScheduledScreenViewId = (Guid?)null,
+            displayLanguage,
         });
 
     [Then("the response shows the default settings")]
@@ -47,13 +48,14 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
             SystemSettings.DefaultRefreshMinSeconds,
             SystemSettings.DefaultRefreshMaxSeconds,
             SystemSettings.DefaultRetentionHours,
-            EinkTerminalApi.ServerTimeZoneId);
+            EinkTerminalApi.ServerTimeZoneId,
+            DisplayLanguages.Default);
 
-    [Then("the response shows refresh {int} to {int}, retention {int} hour(s) and the time zone of the server")]
-    public async Task ThenTheResponseShowsTheSettings(int refreshMin, int refreshMax, int retentionHours) =>
-        await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, EinkTerminalApi.ServerTimeZoneId);
+    [Then("the response shows refresh {int} to {int}, retention {int} hour(s), display language {string} and the time zone of the server")]
+    public async Task ThenTheResponseShowsTheSettings(int refreshMin, int refreshMax, int retentionHours, string displayLanguage) =>
+        await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, EinkTerminalApi.ServerTimeZoneId, displayLanguage);
 
-    private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionHours, string timeZone)
+    private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionHours, string timeZone, string displayLanguage)
     {
         var body = await state.Response!.Content.ReadFromJsonAsync<JsonElement>();
 
@@ -61,6 +63,7 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
         await Assert.That(body.GetProperty("refreshMaxSeconds").GetInt32()).IsEqualTo(refreshMax);
         await Assert.That(body.GetProperty("retentionHours").GetInt32()).IsEqualTo(retentionHours);
         await Assert.That(body.GetProperty("timeZone").GetString()).IsEqualTo(timeZone);
+        await Assert.That(body.GetProperty("displayLanguage").GetString()).IsEqualTo(displayLanguage);
         await Assert.That(body.GetProperty("sleepScreenViewId").ValueKind).IsEqualTo(JsonValueKind.Null);
         await Assert.That(body.GetProperty("nothingScheduledScreenViewId").ValueKind).IsEqualTo(JsonValueKind.Null);
     }

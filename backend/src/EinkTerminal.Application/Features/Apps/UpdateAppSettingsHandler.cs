@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Ports;
 using System.Text.Json;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Common;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EinkTerminal.Application.Features.Apps;
 
-public sealed class UpdateAppSettingsHandler(DatabaseContext context)
+public sealed class UpdateAppSettingsHandler(DatabaseContext context, IDisplayLanguageSource displayLanguage)
 {
     public async Task<Result<AppDetail>> HandleAsync(Guid id, JsonElement settings, CancellationToken cancellationToken)
     {
@@ -33,6 +34,6 @@ public sealed class UpdateAppSettingsHandler(DatabaseContext context)
         app.SetSettings(JsonDocument.Parse(settings.GetRawText()));
         await context.SaveChangesAsync(cancellationToken);
 
-        return await AppDetailBuilder.BuildAsync(app, context, cancellationToken);
+        return await AppDetailBuilder.BuildAsync(app, context, await displayLanguage.GetAsync(cancellationToken), cancellationToken);
     }
 }

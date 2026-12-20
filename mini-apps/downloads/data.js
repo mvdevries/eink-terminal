@@ -11,6 +11,62 @@ var SESSION_HEADER = 'X-Transmission-Session-Id';
 var TORRENT_FIELDS = ['id', 'name', 'status', 'error', 'percentDone', 'rateDownload', 'rateUpload', 'eta', 'sizeWhenDone', 'leftUntilDone', 'doneDate'];
 var BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+var TEXTS = {
+  en: {
+    decimalSeparator: '.',
+    unknown: 'unknown',
+    lessThanMinute: '< 1 min left',
+    minutesLeft: function (minutes) { return minutes + ' min left'; },
+    daysLeft: function (days) { return days + ' days left'; },
+    hoursLeft: function (hours, minutes) { return hours + ' h ' + minutes + ' min left'; },
+    error: 'error',
+    waiting: 'waiting',
+    paused: 'paused',
+    checking: 'checking',
+    sizeOf: function (done, total) { return done + ' of ' + total; },
+    active: function (count) { return count + ' active'; },
+    waitingCount: function (count) { return count + ' waiting'; },
+    pausedCount: function (count) { return count + ' paused'; },
+    more: function (count) { return '+ ' + count + ' more'; },
+    noActive: 'no active torrents',
+    errors: function (count) { return count + (count === 1 ? ' error' : ' errors'); },
+    finished: function (count) { return count + ' done'; },
+    lastAt: function (time) { return ' · last ' + time; },
+    updated: function (time) { return 'updated ' + time; },
+    allSeeding: 'All downloads are done and seeding',
+    noTorrents: 'There are no torrents in Transmission'
+  },
+  nl: {
+    decimalSeparator: ',',
+    unknown: 'onbekend',
+    lessThanMinute: 'nog < 1 min',
+    minutesLeft: function (minutes) { return 'nog ' + minutes + ' min'; },
+    daysLeft: function (days) { return 'nog ' + days + ' dagen'; },
+    hoursLeft: function (hours, minutes) { return 'nog ' + hours + ' u ' + minutes + ' min'; },
+    error: 'fout',
+    waiting: 'wacht',
+    paused: 'gepauzeerd',
+    checking: 'controleren',
+    sizeOf: function (done, total) { return done + ' van ' + total; },
+    active: function (count) { return count + ' actief'; },
+    waitingCount: function (count) { return count + ' wachten'; },
+    pausedCount: function (count) { return count + ' gepauzeerd'; },
+    more: function (count) { return '+ ' + count + ' meer'; },
+    noActive: 'geen actieve torrents',
+    errors: function (count) { return count + (count === 1 ? ' fout' : ' fouten'); },
+    finished: function (count) { return count + ' klaar'; },
+    lastAt: function (time) { return ' · laatst ' + time; },
+    updated: function (time) { return 'bijgewerkt ' + time; },
+    allSeeding: 'Alle downloads zijn klaar en worden geseed',
+    noTorrents: 'Er staan geen torrents in Transmission'
+  }
+};
+var T = TEXTS.en;
+
+function useLanguage(settings) {
+  T = settings && settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
+}
+
 function pad(number) {
   return (number < 10 ? '0' : '') + number;
 }
@@ -117,7 +173,7 @@ function createRpc(ctx) {
 }
 
 function decimal(value, digits) {
-  return value.toFixed(digits).replace('.', ',');
+  return value.toFixed(digits).replace('.', T.decimalSeparator);
 }
 
 function bytesLabel(bytes) {
@@ -148,20 +204,20 @@ function speedLabel(bytesPerSecond) {
 
 function etaLabel(seconds) {
   if (seconds < 0) {
-    return 'onbekend';
+    return T.unknown;
   }
   var minutes = Math.round(seconds / 60);
   if (minutes < 1) {
-    return 'nog < 1 min';
+    return T.lessThanMinute;
   }
   if (minutes < 60) {
-    return 'nog ' + minutes + ' min';
+    return T.minutesLeft(minutes);
   }
   var hours = Math.floor(minutes / 60);
   if (hours >= 100) {
-    return 'nog ' + Math.round(hours / 24) + ' dagen';
+    return T.daysLeft(Math.round(hours / 24));
   }
-  return 'nog ' + hours + ' u ' + (minutes % 60) + ' min';
+  return T.hoursLeft(hours, minutes % 60);
 }
 
 function isIncomplete(torrent) {
@@ -192,15 +248,15 @@ function compareTorrents(a, b) {
 function stateLabel(torrent) {
   var phase = phaseOf(torrent);
   if (torrent.error) {
-    return 'fout';
+    return T.error;
   }
   if (phase === 'waiting') {
-    return 'wacht';
+    return T.waiting;
   }
   if (phase === 'paused') {
-    return 'gepauzeerd';
+    return T.paused;
   }
-  return torrent.status === STATUS_CHECKING ? 'controleren' : etaLabel(torrent.eta);
+  return torrent.status === STATUS_CHECKING ? T.checking : etaLabel(torrent.eta);
 }
 
 function toRow(torrent) {
@@ -209,7 +265,7 @@ function toRow(torrent) {
   return {
     name: String(torrent.name || ''),
     percent: Math.floor((torrent.percentDone || 0) * 100),
-    size: bytesLabel(done) + ' van ' + bytesLabel(total),
+    size: T.sizeOf(bytesLabel(done), bytesLabel(total)),
     down: speedLabel(torrent.rateDownload || 0),
     up: speedLabel(torrent.rateUpload || 0),
     eta: stateLabel(torrent)
@@ -221,24 +277,24 @@ function count(list, phase) {
 }
 
 function summaryLabel(queue, hidden) {
-  var parts = [count(queue, 'active') + ' actief'];
+  var parts = [T.active(count(queue, 'active'))];
   var waiting = count(queue, 'waiting');
   var paused = count(queue, 'paused');
   if (waiting > 0) {
-    parts.push(waiting + ' wachten');
+    parts.push(T.waitingCount(waiting));
   }
   if (paused > 0) {
-    parts.push(paused + ' gepauzeerd');
+    parts.push(T.pausedCount(paused));
   }
   if (hidden > 0) {
-    parts.push('+ ' + hidden + ' meer');
+    parts.push(T.more(hidden));
   }
-  return queue.length === 0 ? 'geen actieve torrents' : parts.join(' · ');
+  return queue.length === 0 ? T.noActive : parts.join(' · ');
 }
 
 function errorBadge(torrents) {
   var failing = torrents.filter(function (torrent) { return torrent.error; }).length;
-  return failing === 0 ? '' : failing + (failing === 1 ? ' fout' : ' fouten');
+  return failing === 0 ? '' : T.errors(failing);
 }
 
 function todayStats(torrents, stats, now, offsetAt) {
@@ -254,12 +310,13 @@ function todayStats(torrents, stats, now, offsetAt) {
   var ratio = cumulative.downloadedBytes > 0 ? cumulative.uploadedBytes / cumulative.downloadedBytes : 0;
   return {
     received: bytesLabel(received),
-    finished: finished.length + ' klaar' + (last > 0 ? ' · laatst ' + wallClock(last * 1000, offsetAt) : ''),
+    finished: T.finished(finished.length) + (last > 0 ? T.lastAt(wallClock(last * 1000, offsetAt)) : ''),
     ratio: decimal(ratio, 2)
   };
 }
 
 function data(ctx) {
+  useLanguage(ctx.settings);
   var call = createRpc(ctx);
   var offsetAt = createClock(ctx.settings || {});
   var now = Date.now();
@@ -271,14 +328,14 @@ function data(ctx) {
   var seeding = torrents.length - queue.length;
   return {
     skip: queue.length === 0,
-    meta: 'bijgewerkt ' + wallClock(now, offsetAt),
+    meta: T.updated(wallClock(now, offsetAt)),
     badge: errorBadge(torrents),
     down: speedLabel(stats.downloadSpeed || 0),
     up: speedLabel(stats.uploadSpeed || 0),
     summary: summaryLabel(queue, queue.length - shown.length),
     layout: queue.length > SINGLE_COLUMN_LIMIT ? 'double' : 'single',
     rows: shown.map(toRow),
-    emptyNote: seeding > 0 ? 'Alle downloads zijn klaar en worden geseed' : 'Er staan geen torrents in Transmission',
+    emptyNote: seeding > 0 ? T.allSeeding : T.noTorrents,
     today: todayStats(torrents, stats, now, offsetAt)
   };
 }

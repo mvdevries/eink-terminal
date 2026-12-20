@@ -14,7 +14,7 @@ public sealed class AppMapperTests
         var app = App.CreateOk("clock", "Clock", "1.0.0", "/apps/clock", manifest, new AppSource(SourceType.Zip, "clock.zip", DateTimeOffset.UnixEpoch));
         app.ReplaceViews([View.Create("full", "Full", Template.Full, "views/full.html")]);
 
-        var detail = AppMapper.ToDetail(app, []);
+        var detail = AppMapper.ToDetail(app, [], "en");
 
         await Assert.That(detail.Views[0].Preview).IsEqualTo("previews/full.png");
     }

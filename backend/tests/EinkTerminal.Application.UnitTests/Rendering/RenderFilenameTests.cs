@@ -14,9 +14,9 @@ public sealed class RenderFilenameTests
     [DisplayName("given a short slug when building then the screen key is exactly thirteen characters starting with the slug")]
     public async Task GivenAShortSlugWhenBuildingThenTheScreenKeyIsExactlyThirteenCharactersStartingWithTheSlug()
     {
-        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
+        var filename = RenderFilename.Build("weather", 1, 1, Timestamp);
 
-        await Assert.That(filename[..DevicePrefixLength]).StartsWith("weer-");
+        await Assert.That(filename[..DevicePrefixLength]).StartsWith("weather-");
         await Assert.That(filename[DevicePrefixLength]).IsEqualTo('-');
     }
 
@@ -24,9 +24,9 @@ public sealed class RenderFilenameTests
     [DisplayName("given a long slug when building then the slug is shortened and the screen key is still thirteen characters")]
     public async Task GivenALongSlugWhenBuildingThenTheSlugIsShortenedAndTheScreenKeyIsStillThirteenCharacters()
     {
-        var filename = RenderFilename.Build("binnentemperatuur", 1, 1, Timestamp);
+        var filename = RenderFilename.Build("indoor-temperature", 1, 1, Timestamp);
 
-        await Assert.That(filename[..DevicePrefixLength]).StartsWith("binnente-");
+        await Assert.That(filename[..DevicePrefixLength]).StartsWith("indoor-t-");
         await Assert.That(filename[DevicePrefixLength]).IsEqualTo('-');
     }
 
@@ -34,8 +34,8 @@ public sealed class RenderFilenameTests
     [DisplayName("given two versions of the same screen when building then the first thirteen characters are equal")]
     public async Task GivenTwoVersionsOfTheSameScreenWhenBuildingThenTheFirstThirteenCharactersAreEqual()
     {
-        var first = RenderFilename.Build("weer", 1, 1, Timestamp);
-        var second = RenderFilename.Build("weer", 1, 2, Timestamp + 600);
+        var first = RenderFilename.Build("weather", 1, 1, Timestamp);
+        var second = RenderFilename.Build("weather", 1, 2, Timestamp + 600);
 
         await Assert.That(second[..DevicePrefixLength]).IsEqualTo(first[..DevicePrefixLength]);
         await Assert.That(second).IsNotEqualTo(first);
@@ -45,16 +45,16 @@ public sealed class RenderFilenameTests
     [DisplayName("given two screens with the same slug when building then the first thirteen characters differ")]
     public async Task GivenTwoScreensWithTheSameSlugWhenBuildingThenTheFirstThirteenCharactersDiffer()
     {
-        var first = RenderFilename.Build("weer", 1, 1, Timestamp);
-        var second = RenderFilename.Build("weer", 2, 1, Timestamp);
+        var first = RenderFilename.Build("weather", 1, 1, Timestamp);
+        var second = RenderFilename.Build("weather", 2, 1, Timestamp);
 
         await Assert.That(second[..DevicePrefixLength]).IsNotEqualTo(first[..DevicePrefixLength]);
     }
 
     [Test]
     [DisplayName("given any slug when building then the filename stays within the device limit")]
-    [Arguments("weer")]
-    [Arguments("binnentemperatuur")]
+    [Arguments("weather")]
+    [Arguments("indoor-temperature")]
     [Arguments("a-very-long-application-slug")]
     [Arguments("pending")]
     [Arguments("   ")]
@@ -69,7 +69,7 @@ public sealed class RenderFilenameTests
     [DisplayName("given a timestamp when building then it forms the last ten characters")]
     public async Task GivenATimestampWhenBuildingThenItFormsTheLastTenCharacters()
     {
-        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
+        var filename = RenderFilename.Build("weather", 1, 1, Timestamp);
 
         await Assert.That(filename[^RenderFilename.TimestampLength..]).IsEqualTo("1700000000");
     }
@@ -78,7 +78,7 @@ public sealed class RenderFilenameTests
     [DisplayName("given a small timestamp when building then it is padded to ten digits")]
     public async Task GivenASmallTimestampWhenBuildingThenItIsPaddedToTenDigits()
     {
-        var filename = RenderFilename.Build("weer", 1, 1, 42);
+        var filename = RenderFilename.Build("weather", 1, 1, 42);
 
         await Assert.That(filename[^RenderFilename.TimestampLength..]).IsEqualTo("0000000042");
     }
@@ -87,16 +87,16 @@ public sealed class RenderFilenameTests
     [DisplayName("given a version when building then its code sits between screen key and timestamp")]
     public async Task GivenAVersionWhenBuildingThenItsCodeSitsBetweenScreenKeyAndTimestamp()
     {
-        var filename = RenderFilename.Build("weer", 1, 1, Timestamp);
+        var filename = RenderFilename.Build("weather", 1, 1, Timestamp);
 
-        await Assert.That(filename).IsEqualTo($"{RenderFilename.ScreenKey("weer", 1)}-{ScrambledCode.Encode(1, RenderFilename.VersionLength)}-1700000000");
+        await Assert.That(filename).IsEqualTo($"{RenderFilename.ScreenKey("weather", 1)}-{ScrambledCode.Encode(1, RenderFilename.VersionLength)}-1700000000");
     }
 
     [Test]
     [DisplayName("given many versions of one screen when building then every filename is different")]
     public async Task GivenManyVersionsOfOneScreenWhenBuildingThenEveryFilenameIsDifferent()
     {
-        var filenames = Enumerable.Range(1, 5000).Select(version => RenderFilename.Build("weer", 1, version, Timestamp)).ToHashSet();
+        var filenames = Enumerable.Range(1, 5000).Select(version => RenderFilename.Build("weather", 1, version, Timestamp)).ToHashSet();
 
         await Assert.That(filenames.Count).IsEqualTo(5000);
     }
@@ -139,7 +139,7 @@ public sealed class RenderFilenameTests
     public async Task GivenAPlacementTargetWhenTakingItsScreenIdentityThenThePlacementWinsOverTheView()
     {
         var slideViewId = new SlideViewId(Guid.NewGuid());
-        var target = new RenderTarget(new Uri("http://localhost/internal/slide"), "key", "weer", new ViewId(Guid.NewGuid()), slideViewId, 800, 480);
+        var target = new RenderTarget(new Uri("http://localhost/internal/slide"), "key", "weather", new ViewId(Guid.NewGuid()), slideViewId, 800, 480);
 
         var identity = RenderFilename.ScreenIdentityOf(target);
 
@@ -151,7 +151,7 @@ public sealed class RenderFilenameTests
     public async Task GivenAViewTargetWithoutPlacementWhenTakingItsScreenIdentityThenTheViewIsUsed()
     {
         var viewId = new ViewId(Guid.NewGuid());
-        var target = new RenderTarget(new Uri("http://localhost/internal/view"), "key", "weer", viewId, null, 800, 480);
+        var target = new RenderTarget(new Uri("http://localhost/internal/view"), "key", "weather", viewId, null, 800, 480);
 
         var identity = RenderFilename.ScreenIdentityOf(target);
 

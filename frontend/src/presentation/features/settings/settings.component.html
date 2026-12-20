@@ -103,6 +103,23 @@
               <div class="column">
                 <eink-section [heading]="t('settings.page.displaySection')">
                   <div class="group">
+                    <eink-field
+                      controlId="settings-display-language"
+                      [label]="t('settings.page.displayLanguage')"
+                      [helpText]="t('settings.page.displayLanguageHelp')"
+                    >
+                      <select
+                        id="settings-display-language"
+                        [value]="draft().displayLanguage"
+                        (change)="update('displayLanguage', $event)"
+                      >
+                        @for (language of displayLanguages; track language) {
+                          <option [value]="language" [selected]="language === draft().displayLanguage">
+                            {{ t('settings.page.displayLanguages.' + language) }}
+                          </option>
+                        }
+                      </select>
+                    </eink-field>
                     <eink-screen-choice
                       controlId="settings-sleep-screen"
                       [label]="t('settings.page.sleepScreen')"

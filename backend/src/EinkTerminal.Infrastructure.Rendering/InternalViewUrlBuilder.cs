@@ -16,17 +16,17 @@ public sealed class InternalViewUrlBuilder(IOptions<EinkTerminalOptions> options
     public Uri ForSlide(SlideId slideId) =>
         new(_baseUri, $"/internal/render/slides/{slideId.Value}");
 
-    public Uri ForSystemPending() =>
-        new(_baseUri, "/internal/render/system/pending");
+    public Uri ForSystemPending(string language) =>
+        new(_baseUri, $"/internal/render/system/pending?{LanguageQuery(language)}");
 
-    public Uri ForSystemError(string reason) =>
-        new(_baseUri, $"/internal/render/system/error?reason={Uri.EscapeDataString(reason)}");
+    public Uri ForSystemError(string reason, string language) =>
+        new(_baseUri, $"/internal/render/system/error?reason={Uri.EscapeDataString(reason)}&{LanguageQuery(language)}");
 
-    public Uri ForSystemSleeping(SleepingScreen screen) =>
-        new(_baseUri, $"/internal/render/system/sleeping?{SleepingQuery(screen)}");
+    public Uri ForSystemSleeping(SleepingScreen screen, string language) =>
+        new(_baseUri, $"/internal/render/system/sleeping?{SleepingQuery(screen)}&{LanguageQuery(language)}");
 
-    public Uri ForSystemNothingScheduled(int appCount) =>
-        new(_baseUri, $"/internal/render/system/nothing-scheduled?apps={appCount.ToString(CultureInfo.InvariantCulture)}");
+    public Uri ForSystemNothingScheduled(int appCount, string language) =>
+        new(_baseUri, $"/internal/render/system/nothing-scheduled?apps={appCount.ToString(CultureInfo.InvariantCulture)}&{LanguageQuery(language)}");
 
     public Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position) =>
         new(_baseUri, $"/internal/apps/{Uri.EscapeDataString(slug)}/{EscapePath(entry)}?slide={slideId.Value}&position={position}");
@@ -45,6 +45,9 @@ public sealed class InternalViewUrlBuilder(IOptions<EinkTerminalOptions> options
         var query = $"from={FormatTime(screen.From)}&until={FormatTime(screen.Until)}&now={FormatTime(screen.Now)}&night={(screen.Night ? "true" : "false")}";
         return screen.NextSlideName is { } next ? $"{query}&next={Uri.EscapeDataString(next)}" : query;
     }
+
+    private static string LanguageQuery(string language) =>
+        $"lang={Uri.EscapeDataString(language)}";
 
     private static string StateQuery(DeviceScreenState? state) =>
         state is null ? string.Empty : $"&state={Uri.EscapeDataString(state.ToJson())}";

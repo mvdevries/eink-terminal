@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EinkTerminal.Application.Features.Apps;
+using EinkTerminal.Application.Ports;
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Infrastructure.Database;
@@ -10,7 +11,8 @@ namespace EinkTerminal.Infrastructure.Rendering;
 public sealed class StandaloneViewSource(
     DatabaseContext context,
     ISlideDataSource dataSource,
-    AppDataService appData) : IStandaloneViewSource
+    AppDataService appData,
+    IDisplayLanguageSource displayLanguage) : IStandaloneViewSource
 {
     public async Task<StandaloneView?> ResolveAsync(ViewId viewId, bool refreshData, CancellationToken cancellationToken)
     {
@@ -21,15 +23,16 @@ public sealed class StandaloneViewSource(
             return null;
         }
 
-        var resolved = new ResolvedView(view.Id, app.Id, app.Slug, view.Entry, view.Template, EffectiveSettingsOf(app));
+        var locale = await displayLanguage.GetAsync(cancellationToken);
+        var resolved = new ResolvedView(view.Id, app.Id, app.Slug, view.Entry, view.Template, EffectiveSettingsOf(app, locale));
         var data = await LoadDataAsync(app.Id, refreshData, cancellationToken);
         return new StandaloneView(resolved, data);
     }
 
-    private static JsonDocument EffectiveSettingsOf(App app)
+    private static JsonDocument EffectiveSettingsOf(App app, string locale)
     {
         var schema = AppManifestSchema.ReadSettings(app.Manifest.RootElement);
-        return SlideSettings.Effective(app.Settings?.RootElement, null, schema);
+        return SlideSettings.Effective(app.Settings?.RootElement, null, schema, locale);
     }
 
     private async Task<JsonDocument> LoadDataAsync(AppId appId, bool refreshData, CancellationToken cancellationToken)

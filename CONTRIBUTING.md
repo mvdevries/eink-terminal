@@ -96,8 +96,28 @@ dotnet test EinkTerminal.DeviceSimulator.slnx
 ## Mini-apps
 
 A mini-app is a folder in `mini-apps/` with an `app.json` manifest, one or more views and a data script that
-runs in the Jint sandbox. Raise the `version` in `app.json` when you change an app. `scripts/build-mini-app-zips.sh`
-builds the zips; the release does the same.
+runs in the Jint sandbox. The folder name is the slug of the app. Raise the `version` in `app.json` when you
+change an app. `scripts/build-mini-app-zips.sh` builds the zips; the release does the same.
+
+Every mini-app speaks English and Dutch:
+
+- `app.json` holds the English texts and a `translations` block with the Dutch name, view names and labels:
+
+  ```json
+  "translations": {
+    "nl": {
+      "name": "Weer",
+      "views": { "full": "Volledig" },
+      "settings": { "latitude": "Breedtegraad" },
+      "secrets": { "apiKey": "API-sleutel" }
+    }
+  }
+  ```
+
+- The display language reaches the app as the reserved setting `locale` (`en` or `nl`): as `ctx.settings.locale`
+  in the data script and as `window.settings.locale` in the view. Keep the texts of both languages next to each
+  other in the app. `locale` cannot be used as the key of an own setting.
+- Preview images use invented data and the English texts.
 
 ## Pipelines and releases
 

@@ -90,10 +90,40 @@ public sealed class ManageSystemSettingsTests(SharedDatabase shared)
         await Assert.That(stored.SleepScreenViewId).IsNull();
     }
 
-    private async Task<Result<SystemSettings>> UpdateAsync(ViewId? sleepScreenViewId, ViewId? nothingScheduledScreenViewId)
+    [Test]
+    [DisplayName("given an app with a dutch translation when switching the display language then app and view names follow")]
+    public async Task GivenAnAppWithADutchTranslationWhenSwitchingTheDisplayLanguageThenAppAndViewNamesFollow()
+    {
+        var translated = App.CreateOk("weather", "Weather", "1.0.0", "/apps/weather", JsonDocument.Parse(TranslatedManifest), Source);
+        translated.ReplaceViews([View.Create("full", "Full screen", Template.Full, "index.html")]);
+        await Database.PersistAsync(translated);
+
+        await UpdateAsync(null, null, DisplayLanguages.Dutch);
+        var dutch = await Database.QueryAsync(context => context.Apps.AsNoTracking().Include(app => app.Views).SingleAsync(app => app.Slug == "weather"));
+        await UpdateAsync(null, null, DisplayLanguages.English);
+        var english = await Database.QueryAsync(context => context.Apps.AsNoTracking().Include(app => app.Views).SingleAsync(app => app.Slug == "weather"));
+
+        await Assert.That(dutch.Name).IsEqualTo("Weer");
+        await Assert.That(dutch.Views[0].Name).IsEqualTo("Volledig scherm");
+        await Assert.That(english.Name).IsEqualTo("Weather");
+        await Assert.That(english.Views[0].Name).IsEqualTo("Full screen");
+    }
+
+    private const string TranslatedManifest = """
+        {
+          "name": "Weather",
+          "views": [{ "key": "full", "name": "Full screen" }],
+          "translations": { "nl": { "name": "Weer", "views": { "full": "Volledig scherm" } } }
+        }
+        """;
+
+    private async Task<Result<SystemSettings>> UpdateAsync(
+        ViewId? sleepScreenViewId,
+        ViewId? nothingScheduledScreenViewId,
+        string displayLanguage = DisplayLanguages.English)
     {
         await using var context = Database.CreateContext();
-        var update = new SystemSettingsUpdate(60, 3600, 2, sleepScreenViewId, nothingScheduledScreenViewId);
+        var update = new SystemSettingsUpdate(60, 3600, 2, sleepScreenViewId, nothingScheduledScreenViewId, displayLanguage);
         return await new ManageSystemSettings(context).UpdateAsync(update, CancellationToken.None);
     }
 

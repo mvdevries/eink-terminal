@@ -1,14 +1,15 @@
 using System.Text.Json;
+using EinkTerminal.Domain.Platform;
 
 namespace EinkTerminal.Application.Features.Apps;
 
 public static class AppManifestSchema
 {
-    public static IReadOnlyList<AppFieldModel> ReadSettings(JsonElement manifest) =>
-        ReadFields(manifest, "settings");
+    public static IReadOnlyList<AppFieldModel> ReadSettings(JsonElement manifest, string language = DisplayLanguages.Default) =>
+        ReadFields(manifest, AppManifestTranslations.SettingsSection, language);
 
-    public static IReadOnlyList<AppFieldModel> ReadSecrets(JsonElement manifest) =>
-        ReadFields(manifest, "secrets");
+    public static IReadOnlyList<AppFieldModel> ReadSecrets(JsonElement manifest, string language = DisplayLanguages.Default) =>
+        ReadFields(manifest, AppManifestTranslations.SecretsSection, language);
 
     public static IReadOnlyList<string> ReadFiles(JsonElement manifest)
     {
@@ -118,7 +119,7 @@ public static class AppManifestSchema
         return null;
     }
 
-    private static IReadOnlyList<AppFieldModel> ReadFields(JsonElement manifest, string property)
+    private static IReadOnlyList<AppFieldModel> ReadFields(JsonElement manifest, string property, string language)
     {
         if (!manifest.TryGetProperty(property, out var fields) || fields.ValueKind != JsonValueKind.Array)
         {
@@ -129,11 +130,14 @@ public static class AppManifestSchema
 
         foreach (var field in fields.EnumerateArray())
         {
-            result.Add(ReadField(field));
+            result.Add(Translate(ReadField(field), manifest, property, language));
         }
 
         return result;
     }
+
+    private static AppFieldModel Translate(AppFieldModel field, JsonElement manifest, string section, string language) =>
+        field with { Label = AppManifestTranslations.FieldLabel(manifest, language, section, field.Key, field.Label) };
 
     private static AppFieldModel ReadField(JsonElement field)
     {

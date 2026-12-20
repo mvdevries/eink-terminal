@@ -7,13 +7,13 @@ public interface IInternalViewUrlBuilder
 {
     Uri ForSlide(SlideId slideId);
 
-    Uri ForSystemPending();
+    Uri ForSystemPending(string language);
 
-    Uri ForSystemError(string reason);
+    Uri ForSystemError(string reason, string language);
 
-    Uri ForSystemSleeping(SleepingScreen screen);
+    Uri ForSystemSleeping(SleepingScreen screen, string language);
 
-    Uri ForSystemNothingScheduled(int appCount);
+    Uri ForSystemNothingScheduled(int appCount, string language);
 
     Uri ForAppView(string slug, string entry, SlideId slideId, ViewPosition position);
 

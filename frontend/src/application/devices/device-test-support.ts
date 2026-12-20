@@ -134,6 +134,7 @@ export class FakeSettingsRepository extends SettingsRepository {
         timeZone: 'UTC',
         sleepScreenViewId: null,
         nothingScheduledScreenViewId: null,
+        displayLanguage: 'en',
         baseUrl: this.baseUrl,
       }),
     );

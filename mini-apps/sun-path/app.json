@@ -1,0 +1,102 @@
+{
+  "slug": "sun-path",
+  "name": "Sun path",
+  "version": "2.0.0",
+  "views": [
+    {
+      "key": "full",
+      "name": "Sun path",
+      "template": "full",
+      "entry": "views/full.html",
+      "preview": "preview.png"
+    }
+  ],
+  "settings": [
+    {
+      "key": "placeName",
+      "label": "Name of the place",
+      "type": "string",
+      "default": "Amsterdam Centraal"
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "required": true,
+      "min": -90,
+      "max": 90,
+      "default": 52.3789
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "required": true,
+      "min": -180,
+      "max": 180,
+      "default": 4.9003
+    },
+    {
+      "key": "viewAzimuth",
+      "label": "View direction (degrees: 0 = N, 90 = E, 180 = S, 270 = W, 315 = NW)",
+      "type": "number",
+      "min": 0,
+      "max": 359,
+      "default": 315
+    },
+    {
+      "key": "viewElevation",
+      "label": "View height above the horizon (degrees)",
+      "type": "number",
+      "min": 10,
+      "max": 80,
+      "default": 38
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Time zone (hours from UTC, without summer time)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    },
+    {
+      "key": "summerTime",
+      "label": "Apply European summer time",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300
+  },
+  "files": [
+    "preview.png",
+    "views/full.html",
+    "assets/style.css",
+    "assets/dom.js",
+    "assets/header.js",
+    "assets/view.js",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "data.js"
+  ],
+  "translations": {
+    "nl": {
+      "name": "Zonbaan",
+      "views": {
+        "full": "Zonbaan"
+      },
+      "settings": {
+        "placeName": "Naam van de plek",
+        "latitude": "Breedtegraad",
+        "longitude": "Lengtegraad",
+        "viewAzimuth": "Kijkrichting (graden: 0 = N, 90 = O, 180 = Z, 270 = W, 315 = NW)",
+        "viewElevation": "Kijkhoogte boven de horizon (graden)",
+        "utcOffsetHours": "Tijdzone (uren t.o.v. UTC, zonder zomertijd)",
+        "summerTime": "Europese zomertijd toepassen"
+      }
+    }
+  }
+}

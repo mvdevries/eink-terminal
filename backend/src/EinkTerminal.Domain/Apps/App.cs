@@ -93,6 +93,23 @@ public sealed class App : AggregateRoot<AppId>
         }
     }
 
+    public void ApplyDisplayNames(string name, IReadOnlyDictionary<string, string> viewNames)
+    {
+        if (Status != AppStatus.Ok)
+        {
+            return;
+        }
+
+        Name = name;
+        foreach (var view in _views)
+        {
+            if (viewNames.TryGetValue(view.Key, out var viewName))
+            {
+                view.Rename(viewName);
+            }
+        }
+    }
+
     public void SetSettings(JsonDocument? settings) => Settings = settings;
 
     public void SetSecret(string key, string protectedValue)

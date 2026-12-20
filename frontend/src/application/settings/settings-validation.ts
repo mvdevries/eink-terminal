@@ -1,4 +1,5 @@
 import { EntityId } from '../../domain/common/values';
+import { DisplayLanguage, toDisplayLanguage } from '../../domain/settings/display-language';
 import { Settings, SettingsChange } from '../../domain/settings/settings';
 import { RETENTION_MAX_HOURS, RETENTION_MIN_HOURS } from '../../domain/settings/settings-rules';
 
@@ -16,6 +17,7 @@ export interface SettingsDraft {
   readonly retentionHours: string;
   readonly sleepScreen: ScreenDraft;
   readonly nothingScheduledScreen: ScreenDraft;
+  readonly displayLanguage: DisplayLanguage;
 }
 
 export type SettingsField = keyof SettingsDraft;
@@ -99,6 +101,7 @@ export function toDraft(settings: Omit<Settings, 'baseUrl'>): SettingsDraft {
     retentionHours: String(settings.retentionHours),
     sleepScreen: toScreenDraft(settings.sleepScreenViewId),
     nothingScheduledScreen: toScreenDraft(settings.nothingScheduledScreenViewId),
+    displayLanguage: settings.displayLanguage,
   };
 }
 
@@ -109,6 +112,7 @@ export function toChange(draft: SettingsDraft): SettingsChange {
     retentionHours: parseWholeNumber(draft.retentionHours) ?? 0,
     sleepScreenViewId: toViewId(draft.sleepScreen),
     nothingScheduledScreenViewId: toViewId(draft.nothingScheduledScreen),
+    displayLanguage: toDisplayLanguage(draft.displayLanguage),
   };
 }
 
@@ -122,6 +126,7 @@ export function hasChanges(draft: SettingsDraft, settings: Omit<Settings, 'baseU
     current.retentionHours !== proposed.retentionHours ||
     current.sleepScreenViewId !== proposed.sleepScreenViewId ||
     current.nothingScheduledScreenViewId !== proposed.nothingScheduledScreenViewId ||
+    current.displayLanguage !== proposed.displayLanguage ||
     stored.sleepScreen.mode !== draft.sleepScreen.mode ||
     stored.nothingScheduledScreen.mode !== draft.nothingScheduledScreen.mode
   );

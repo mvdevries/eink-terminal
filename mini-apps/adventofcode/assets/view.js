@@ -4,6 +4,31 @@
   var STAR_TILE = 'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z';
   var LOCK_BODY = { x: 5, y: 11, width: 14, height: 10, rx: 2 };
   var LOCK_SHACKLE = 'M8 11V8a4 4 0 0 1 8 0v3';
+  var TEXTS = {
+    en: {
+      yourStars: 'Your stars',
+      rank: 'Rank',
+      points: 'Points',
+      starsTotal: function (mine, total) { return mine + ' of ' + total + ' stars in total'; },
+      stillOpen: function (count) { return 'still open: ' + count; },
+      notStarted: 'not started yet',
+      nothingOpen: 'nothing open',
+      stars: 'stars',
+      pointsShort: 'pts'
+    },
+    nl: {
+      yourStars: 'Jouw sterren',
+      rank: 'Plek',
+      points: 'Punten',
+      starsTotal: function (mine, total) { return mine + ' van ' + total + ' sterren totaal'; },
+      stillOpen: function (count) { return 'nog open: ' + count; },
+      notStarted: 'nog niet begonnen',
+      nothingOpen: 'niets open',
+      stars: 'sterren',
+      pointsShort: 'pnt'
+    }
+  };
+  var TEXT = window.settings && window.settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -54,14 +79,14 @@
   function mineTop(data) {
     var top = el('div', 'mine-top');
     var stars = el('div');
-    stars.appendChild(el('div', 'label', 'Jouw sterren'));
+    stars.appendChild(el('div', 'label', TEXT.yourStars));
     var line = el('div', 'stars-line');
     line.appendChild(el('span', 'stars-count', String(data.mine)));
     line.appendChild(el('span', 'stars-of', '/ ' + data.available));
     stars.appendChild(line);
     var numbers = el('div', 'numbers');
-    numbers.appendChild(labelled('Plek', data.rank === null ? '–' : String(data.rank), '/' + data.playerCount));
-    numbers.appendChild(labelled('Punten', String(data.points)));
+    numbers.appendChild(labelled(TEXT.rank, data.rank === null ? '–' : String(data.rank), '/' + data.playerCount));
+    numbers.appendChild(labelled(TEXT.points, String(data.points)));
     top.appendChild(stars);
     top.appendChild(numbers);
     return top;
@@ -77,8 +102,8 @@
     bar.appendChild(open);
     var openCount = data.available - data.mine;
     var text = el('div', 'progress-text');
-    text.appendChild(el('span', null, data.mine + ' van ' + data.total + ' sterren totaal'));
-    text.appendChild(el('span', null, openCount > 0 ? 'nog open: ' + openCount : data.available === 0 ? 'nog niet begonnen' : 'niets open'));
+    text.appendChild(el('span', null, TEXT.starsTotal(data.mine, data.total)));
+    text.appendChild(el('span', null, openCount > 0 ? TEXT.stillOpen(openCount) : data.available === 0 ? TEXT.notStarted : TEXT.nothingOpen));
     var wrapper = el('div');
     wrapper.appendChild(bar);
     wrapper.appendChild(text);
@@ -142,9 +167,9 @@
     var head = el('div', 'board-head');
     head.appendChild(el('span', 'col-rank', '#'));
     head.appendChild(el('span', 'col-name', title));
-    head.appendChild(el('span', 'col-track', 'sterren'));
+    head.appendChild(el('span', 'col-track', TEXT.stars));
     head.appendChild(el('span', 'col-stars', '★'));
-    head.appendChild(el('span', 'col-points', 'pnt'));
+    head.appendChild(el('span', 'col-points', TEXT.pointsShort));
     return head;
   }
 

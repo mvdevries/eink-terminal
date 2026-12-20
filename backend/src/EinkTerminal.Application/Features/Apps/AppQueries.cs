@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Common;
 using EinkTerminal.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,7 @@ public sealed class GetAppsHandler(DatabaseContext context)
     }
 }
 
-public sealed class GetAppHandler(DatabaseContext context)
+public sealed class GetAppHandler(DatabaseContext context, IDisplayLanguageSource displayLanguage)
 {
     public async Task<Result<AppDetail>> HandleAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -37,6 +38,6 @@ public sealed class GetAppHandler(DatabaseContext context)
             return AppErrors.NotFound(id);
         }
 
-        return await AppDetailBuilder.BuildAsync(app, context, cancellationToken);
+        return await AppDetailBuilder.BuildAsync(app, context, await displayLanguage.GetAsync(cancellationToken), cancellationToken);
     }
 }

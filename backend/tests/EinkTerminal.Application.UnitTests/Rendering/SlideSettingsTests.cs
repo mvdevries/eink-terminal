@@ -6,6 +6,17 @@ namespace EinkTerminal.Application.UnitTests.Rendering;
 
 public sealed class SlideSettingsTests
 {
+    [Test]
+    [DisplayName("given a placement locale when computing then the display language wins")]
+    public async Task GivenAPlacementLocaleWhenComputingThenTheDisplayLanguageWins()
+    {
+        var placement = Parse("{\"locale\":\"de\"}");
+
+        var effective = SlideSettings.Effective(null, placement, Schema, "nl");
+
+        await Assert.That(effective.RootElement.GetProperty("locale").GetString()).IsEqualTo("nl");
+    }
+
     private static readonly IReadOnlyList<AppFieldModel> Schema =
     [
         Field("color", "\"blue\""),
@@ -16,7 +27,7 @@ public sealed class SlideSettingsTests
     [DisplayName("given only a schema default when computing then the default is used")]
     public async Task GivenOnlyASchemaDefaultWhenComputingThenTheDefaultIsUsed()
     {
-        var effective = SlideSettings.Effective(null, null, Schema);
+        var effective = SlideSettings.Effective(null, null, Schema, "en");
 
         await Assert.That(effective.RootElement.GetProperty("color").GetString()).IsEqualTo("blue");
     }
@@ -27,7 +38,7 @@ public sealed class SlideSettingsTests
     {
         var app = Parse("{\"color\":\"green\"}");
 
-        var effective = SlideSettings.Effective(app, null, Schema);
+        var effective = SlideSettings.Effective(app, null, Schema, "en");
 
         await Assert.That(effective.RootElement.GetProperty("color").GetString()).IsEqualTo("green");
     }
@@ -39,7 +50,7 @@ public sealed class SlideSettingsTests
         var app = Parse("{\"color\":\"green\",\"units\":\"imperial\"}");
         var placement = Parse("{\"color\":\"red\"}");
 
-        var effective = SlideSettings.Effective(app, placement, Schema);
+        var effective = SlideSettings.Effective(app, placement, Schema, "en");
 
         await Assert.That(effective.RootElement.GetProperty("color").GetString()).IsEqualTo("red");
         await Assert.That(effective.RootElement.GetProperty("units").GetString()).IsEqualTo("imperial");
@@ -51,8 +62,8 @@ public sealed class SlideSettingsTests
     {
         var app = Parse("{\"color\":\"green\"}");
 
-        var first = SlideSettings.Hash(SlideSettings.Effective(app, null, Schema));
-        var second = SlideSettings.Hash(SlideSettings.Effective(app, null, Schema));
+        var first = SlideSettings.Hash(SlideSettings.Effective(app, null, Schema, "en"));
+        var second = SlideSettings.Hash(SlideSettings.Effective(app, null, Schema, "en"));
 
         await Assert.That(first).IsEqualTo(second);
     }
@@ -61,8 +72,8 @@ public sealed class SlideSettingsTests
     [DisplayName("given different settings when hashing then the hash differs")]
     public async Task GivenDifferentSettingsWhenHashingThenTheHashDiffers()
     {
-        var first = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"green\"}"), null, Schema));
-        var second = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"red\"}"), null, Schema));
+        var first = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"green\"}"), null, Schema, "en"));
+        var second = SlideSettings.Hash(SlideSettings.Effective(Parse("{\"color\":\"red\"}"), null, Schema, "en"));
 
         await Assert.That(first).IsNotEqualTo(second);
     }

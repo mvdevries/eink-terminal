@@ -11,16 +11,16 @@ public sealed class FakeInternalViewUrlBuilder : IInternalViewUrlBuilder
     public Uri ForSlide(SlideId slideId) =>
         new(BaseUri, $"internal/render/slides/{slideId.Value}");
 
-    public Uri ForSystemPending() =>
+    public Uri ForSystemPending(string language) =>
         new(BaseUri, "internal/render/system/pending");
 
-    public Uri ForSystemError(string reason) =>
+    public Uri ForSystemError(string reason, string language) =>
         new(BaseUri, $"internal/render/system/error?reason={Uri.EscapeDataString(reason)}");
 
-    public Uri ForSystemSleeping(SleepingScreen screen) =>
+    public Uri ForSystemSleeping(SleepingScreen screen, string language) =>
         new(BaseUri, $"internal/render/system/sleeping?from={screen.From:HH\\:mm}&until={screen.Until:HH\\:mm}&now={screen.Now:HH\\:mm}&night={screen.Night}&next={Uri.EscapeDataString(screen.NextSlideName ?? string.Empty)}");
 
-    public Uri ForSystemNothingScheduled(int appCount) =>
+    public Uri ForSystemNothingScheduled(int appCount, string language) =>
         new(BaseUri, $"internal/render/system/nothing-scheduled?apps={appCount}");
 
     public Uri ForStateView(ViewId viewId, DeviceScreenState state) =>

@@ -28,6 +28,8 @@ public sealed class View : Entity<ViewId>
         };
     }
 
+    internal void Rename(string name) => Name = name;
+
     internal void UpdateFrom(View definition)
     {
         Name = definition.Name;

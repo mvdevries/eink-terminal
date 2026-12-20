@@ -10,6 +10,7 @@ const settingsBody = {
   retentionHours: 1,
   sleepScreenViewId: null,
   nothingScheduledScreenViewId: null,
+  displayLanguage: 'en',
   baseUrl: 'http://localhost',
 };
 
@@ -50,6 +51,7 @@ describe('MgmtSettingsRepository', () => {
       retentionHours: 1,
       sleepScreenViewId: 'view-1',
       nothingScheduledScreenViewId: null,
+      displayLanguage: 'en',
     });
     const request = http.expectOne('/mgmt/settings');
     request.flush(settingsBody);

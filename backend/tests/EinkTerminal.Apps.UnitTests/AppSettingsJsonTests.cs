@@ -29,7 +29,7 @@ public sealed class AppSettingsJsonTests
     {
         using var stored = JsonDocument.Parse("{\"location\":\"Amsterdam\"}");
 
-        using var effective = AppSettingsJson.Effective(stored.RootElement, Schema);
+        using var effective = AppSettingsJson.Effective(stored.RootElement, Schema, "en");
 
         await Assert.That(effective.RootElement.GetProperty("location").GetString()).IsEqualTo("Amsterdam");
         await Assert.That(effective.RootElement.GetProperty("hours").GetInt32()).IsEqualTo(6);
@@ -46,6 +46,36 @@ public sealed class AppSettingsJsonTests
         var hashTwo = AppSettingsJson.Hash(second);
 
         await Assert.That(hashOne).IsEqualTo(hashTwo);
+    }
+
+    [Test]
+    [DisplayName("given a display language when effective is built then it carries the locale")]
+    public async Task GivenADisplayLanguageWhenEffectiveIsBuiltThenItCarriesTheLocale()
+    {
+        using var effective = AppSettingsJson.Effective(null, Schema, "nl");
+
+        await Assert.That(effective.RootElement.GetProperty("locale").GetString()).IsEqualTo("nl");
+    }
+
+    [Test]
+    [DisplayName("given a stored locale when effective is built then the display language wins")]
+    public async Task GivenAStoredLocaleWhenEffectiveIsBuiltThenTheDisplayLanguageWins()
+    {
+        using var stored = JsonDocument.Parse("{\"locale\":\"de\"}");
+
+        using var effective = AppSettingsJson.Effective(stored.RootElement, Schema, "en");
+
+        await Assert.That(effective.RootElement.GetProperty("locale").GetString()).IsEqualTo("en");
+    }
+
+    [Test]
+    [DisplayName("given two display languages when hashed then the hashes differ")]
+    public async Task GivenTwoDisplayLanguagesWhenHashedThenTheHashesDiffer()
+    {
+        using var english = AppSettingsJson.Effective(null, Schema, "en");
+        using var dutch = AppSettingsJson.Effective(null, Schema, "nl");
+
+        await Assert.That(AppSettingsJson.Hash(english)).IsNotEqualTo(AppSettingsJson.Hash(dutch));
     }
 
     private static JsonElement Parse(string json) => JsonDocument.Parse(json).RootElement;

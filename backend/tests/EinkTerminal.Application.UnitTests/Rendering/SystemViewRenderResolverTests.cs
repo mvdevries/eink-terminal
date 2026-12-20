@@ -100,7 +100,7 @@ public sealed class SystemViewRenderResolverTests
         var repository = new InMemoryRenderRepository();
         var images = new InMemoryImageStore();
         var pipeline = new RenderPipeline(repository, new ThrowingRenderClient(), images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
-        var resolver = new SystemViewRenderResolver(repository, pipeline, images, new FakeInternalViewUrlBuilder());
+        var resolver = new SystemViewRenderResolver(repository, pipeline, images, new FakeInternalViewUrlBuilder(), new FixedDisplayLanguage());
 
         var result = await resolver.ResolveAsync(SystemView.NothingScheduled(0), CancellationToken.None);
 
@@ -121,7 +121,7 @@ public sealed class SystemViewRenderResolverTests
         public Context()
         {
             var pipeline = new RenderPipeline(Repository, Client, Images, new InMemoryScreenNumbers(), new FixedTimeProvider(Now), NullLogger<RenderPipeline>.Instance);
-            Resolver = new SystemViewRenderResolver(Repository, pipeline, Images, new FakeInternalViewUrlBuilder());
+            Resolver = new SystemViewRenderResolver(Repository, pipeline, Images, new FakeInternalViewUrlBuilder(), new FixedDisplayLanguage());
         }
     }
 }

@@ -25,7 +25,7 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Settings
         private static string[] featureTags = ((string[])(null));
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Settings", "Managing the system settings", "    As the owner I want to view and change the system settings,\n    so I can tune" +
-                " the refresh, the retention and the screens.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+                " the refresh, the retention, the screens and the display language.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "Settings.feature"
 #line hidden
@@ -142,7 +142,8 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("the response shows the default settings", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 11
-    await testRunner.WhenAsync("I update the settings to refresh 120 to 1800 and retention 14 hours", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I update the settings to refresh 120 to 1800, retention 14 hours and display lang" +
+                        "uage \"nl\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 12
     await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
@@ -154,8 +155,8 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 15
-    await testRunner.AndAsync("the response shows refresh 120 to 1800, retention 14 hours and the time zone of t" +
-                        "he server", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("the response shows refresh 120 to 1800, retention 14 hours, display language \"nl\"" +
+                        " and the time zone of the server", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

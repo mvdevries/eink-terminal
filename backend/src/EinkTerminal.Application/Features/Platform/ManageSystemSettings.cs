@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Features.Apps;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Common;
 using EinkTerminal.Domain.Platform;
@@ -11,7 +12,8 @@ public sealed record SystemSettingsUpdate(
     int RefreshMaxSeconds,
     int RetentionHours,
     ViewId? SleepScreenViewId,
-    ViewId? NothingScheduledScreenViewId);
+    ViewId? NothingScheduledScreenViewId,
+    string DisplayLanguage);
 
 public sealed class ManageSystemSettings(DatabaseContext database)
 {
@@ -38,19 +40,35 @@ public sealed class ManageSystemSettings(DatabaseContext database)
             database.SystemSettings.Add(settings);
         }
 
+        var previousLanguage = settings.DisplayLanguage;
         var result = settings.Update(
             update.RefreshMinSeconds,
             update.RefreshMaxSeconds,
             update.RetentionHours,
             update.SleepScreenViewId,
-            update.NothingScheduledScreenViewId);
+            update.NothingScheduledScreenViewId,
+            update.DisplayLanguage);
         if (result.IsFailure)
         {
             return result.Error;
         }
 
+        if (previousLanguage != settings.DisplayLanguage)
+        {
+            await ApplyAppDisplayNamesAsync(settings.DisplayLanguage, cancellationToken);
+        }
+
         await database.SaveChangesAsync(cancellationToken);
         return settings;
+    }
+
+    private async Task ApplyAppDisplayNamesAsync(string language, CancellationToken cancellationToken)
+    {
+        var apps = await database.Apps.Include(app => app.Views).ToListAsync(cancellationToken);
+        foreach (var app in apps)
+        {
+            AppDisplayNames.Apply(app, language);
+        }
     }
 
     private async Task<bool> ChosenViewsExistAsync(SystemSettingsUpdate update, CancellationToken cancellationToken)

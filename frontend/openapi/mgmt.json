@@ -2709,7 +2709,8 @@
           "timeZone",
           "sleepScreenViewId",
           "nothingScheduledScreenViewId",
-          "baseUrl"
+          "baseUrl",
+          "displayLanguage"
         ],
         "type": "object",
         "properties": {
@@ -2743,6 +2744,9 @@
             "format": "uuid"
           },
           "baseUrl": {
+            "type": "string"
+          },
+          "displayLanguage": {
             "type": "string"
           }
         }
@@ -2982,7 +2986,8 @@
           "refreshMaxSeconds",
           "retentionHours",
           "sleepScreenViewId",
-          "nothingScheduledScreenViewId"
+          "nothingScheduledScreenViewId",
+          "displayLanguage"
         ],
         "type": "object",
         "properties": {
@@ -3011,6 +3016,9 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "displayLanguage": {
+            "type": "string"
           }
         }
       },

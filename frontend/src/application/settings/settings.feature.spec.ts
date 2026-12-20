@@ -13,6 +13,7 @@ const SETTINGS: Settings = {
   timeZone: 'Europe/Amsterdam',
   sleepScreenViewId: null,
   nothingScheduledScreenViewId: null,
+  displayLanguage: 'en',
   baseUrl: 'https://eink.example.test',
 };
 
@@ -22,6 +23,7 @@ const CHANGE: SettingsChange = {
   retentionHours: 24,
   sleepScreenViewId: 'view-1',
   nothingScheduledScreenViewId: null,
+  displayLanguage: 'en',
 };
 
 class FakeSettingsRepository extends SettingsRepository {

@@ -57,12 +57,12 @@ public sealed record SystemView(SystemViewKind Kind, string Text, SleepingScreen
         _ => "system",
     };
 
-    public Uri Url(IInternalViewUrlBuilder urlBuilder) => Kind switch
+    public Uri Url(IInternalViewUrlBuilder urlBuilder, string language) => Kind switch
     {
-        SystemViewKind.Pending => urlBuilder.ForSystemPending(),
-        SystemViewKind.Sleeping when Sleeping is not null => urlBuilder.ForSystemSleeping(Sleeping),
-        SystemViewKind.NothingScheduled => urlBuilder.ForSystemNothingScheduled(AppCount),
-        SystemViewKind.Error => urlBuilder.ForSystemError(Text),
-        _ => urlBuilder.ForSystemNothingScheduled(AppCount),
+        SystemViewKind.Pending => urlBuilder.ForSystemPending(language),
+        SystemViewKind.Sleeping when Sleeping is not null => urlBuilder.ForSystemSleeping(Sleeping, language),
+        SystemViewKind.NothingScheduled => urlBuilder.ForSystemNothingScheduled(AppCount, language),
+        SystemViewKind.Error => urlBuilder.ForSystemError(Text, language),
+        _ => urlBuilder.ForSystemNothingScheduled(AppCount, language),
     };
 }

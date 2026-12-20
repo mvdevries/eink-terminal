@@ -1,4 +1,5 @@
 import { EntityId } from '../common/values';
+import { DisplayLanguage } from './display-language';
 
 export interface Settings {
   readonly refreshMinSeconds: number;
@@ -8,6 +9,7 @@ export interface Settings {
   readonly sleepScreenViewId: EntityId | null;
   readonly nothingScheduledScreenViewId: EntityId | null;
   readonly baseUrl: string;
+  readonly displayLanguage: DisplayLanguage;
 }
 
 export interface SettingsChange {
@@ -16,4 +18,5 @@ export interface SettingsChange {
   readonly retentionHours: number;
   readonly sleepScreenViewId: EntityId | null;
   readonly nothingScheduledScreenViewId: EntityId | null;
+  readonly displayLanguage: DisplayLanguage;
 }

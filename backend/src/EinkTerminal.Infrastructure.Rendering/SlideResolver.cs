@@ -1,4 +1,5 @@
 using EinkTerminal.Application.Features.Apps;
+using EinkTerminal.Application.Ports;
 using EinkTerminal.Application.Features.Rendering;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Scheduling;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EinkTerminal.Infrastructure.Rendering;
 
-public sealed class SlideResolver(DatabaseContext context)
+public sealed class SlideResolver(DatabaseContext context, IDisplayLanguageSource displayLanguage)
 {
     public async Task<ResolvedSlide?> ResolveAsync(SlideId slideId, CancellationToken cancellationToken)
     {
@@ -19,11 +20,12 @@ public sealed class SlideResolver(DatabaseContext context)
     {
         var viewIds = slide.Views.Select(view => view.ViewId).ToList();
         var apps = await LoadAppsAsync(viewIds, cancellationToken);
+        var locale = await displayLanguage.GetAsync(cancellationToken);
 
         var placements = new List<SlidePlacement>();
         foreach (var view in slide.Views)
         {
-            var placement = BuildPlacement(view, apps);
+            var placement = BuildPlacement(view, apps, locale);
             if (placement is not null)
             {
                 placements.Add(placement);
@@ -33,7 +35,7 @@ public sealed class SlideResolver(DatabaseContext context)
         return new ResolvedSlide(slide.Id, slide.Layout, placements);
     }
 
-    private static SlidePlacement? BuildPlacement(SlideView view, IReadOnlyList<App> apps)
+    private static SlidePlacement? BuildPlacement(SlideView view, IReadOnlyList<App> apps, string locale)
     {
         var app = apps.FirstOrDefault(candidate => candidate.Views.Any(appView => appView.Id == view.ViewId));
         var appView = app?.Views.FirstOrDefault(appView => appView.Id == view.ViewId);
@@ -43,7 +45,7 @@ public sealed class SlideResolver(DatabaseContext context)
         }
 
         var schema = AppManifestSchema.ReadSettings(app.Manifest.RootElement);
-        var effective = SlideSettings.Effective(app.Settings?.RootElement, view.Settings?.RootElement, schema);
+        var effective = SlideSettings.Effective(app.Settings?.RootElement, view.Settings?.RootElement, schema, locale);
         var (width, height) = SizeFor(appView.Template);
 
         return new SlidePlacement(
