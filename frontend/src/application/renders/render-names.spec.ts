@@ -2,9 +2,9 @@ import { distinctViewName, renderTitle } from './render-names';
 
 describe('render names', () => {
   it('given a view named like its app when building the title then the name shows once', () => {
-    const title = renderTitle('Zonbaan', 'Zonbaan');
+    const title = renderTitle('Sun path', 'Sun path');
 
-    expect(title).toBe('Zonbaan');
+    expect(title).toBe('Sun path');
   });
 
   it('given a view with its own name when building the title then app and view are joined', () => {
@@ -14,7 +14,7 @@ describe('render names', () => {
   });
 
   it('given a view named like its app when asking for a distinct view name then there is none', () => {
-    const view = distinctViewName('Zonbaan', 'Zonbaan');
+    const view = distinctViewName('Sun path', 'Sun path');
 
     expect(view).toBeNull();
   });

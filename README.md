@@ -13,9 +13,9 @@ A few of the mini-apps that come with every release:
 
 | | |
 |---|---|
-| ![Today: clock, weather and appointments](mini-apps/vandaag/preview.png) | ![Agenda: the week ahead](mini-apps/agenda/preview.png) |
-| ![Weather: today and the coming week](mini-apps/weer/preview.png) | ![Travel time: route with alternatives](mini-apps/woonwerk/preview.png) |
-| ![Indoor temperature per room](mini-apps/binnentemperatuur/preview.png) | ![Advent of Code leaderboard](mini-apps/adventofcode/preview.png) |
+| ![Today: clock, weather and appointments](mini-apps/today/preview.png) | ![Agenda: the week ahead](mini-apps/agenda/preview.png) |
+| ![Weather: today and the coming week](mini-apps/weather/preview.png) | ![Travel time: route with alternatives](mini-apps/commute/preview.png) |
+| ![Indoor temperature per room](mini-apps/indoor-temperature/preview.png) | ![Advent of Code leaderboard](mini-apps/adventofcode/preview.png) |
 
 ## What you get
 
@@ -31,8 +31,9 @@ A few of the mini-apps that come with every release:
   encrypted.
 - **Made for e-ink.** A headless browser renders each screen, dithers it and stores a 2-bit grayscale PNG of
   at most 90 KB, exactly what the TRMNL OG needs. The device only downloads an image again when it changed.
-- **Management UI** in English and Dutch that works on phone, tablet and desktop, and can be installed as a
-  web app.
+- **English and Dutch.** The management UI follows your browser or profile; the screens on the device,
+  including the mini-apps, follow the display language you choose in the settings.
+- **Management UI** that works on phone, tablet and desktop, and can be installed as a web app.
 
 ## Requirements
 
@@ -127,17 +128,18 @@ the management UI under **Apps**. Then fill in their settings and secrets.
 
 | App | Shows | Needs |
 |---|---|---|
-| Vandaag (today) | Clock, weather, appointments and travel time | Location; optional iCal URLs and a TomTom API key |
+| Today | Clock, weather, appointments and travel time | Location; optional iCal URLs and a TomTom API key |
 | Agenda | Your week, with work, private and birthdays | One or more iCal URLs |
-| Weer (weather) | Weather now and the coming week | Location (uses Open-Meteo, no key needed) |
-| WoonWerk (commute) | Travel time with alternatives and traffic messages | Start and end address and a TomTom API key |
-| Binnentemperatuur (indoor) | Temperature and humidity per room | A Homey Pro on your network and its API key |
+| Weather | Weather now and the coming week | Location (uses Open-Meteo, no key needed) |
+| Commute | Travel time with alternatives and traffic messages | Start and end address and a TomTom API key |
+| Indoor temperature | Temperature and humidity per room | A Homey Pro on your network and its API key |
 | Downloads | Transmission downloads | The Transmission RPC address |
-| Zonbaan (sun path) | The path of the sun today | Location (computed offline) |
-| AdventOfCode | Your private Advent of Code leaderboard | Leaderboard id, member id and session cookie |
+| Sun path | The path of the sun today | Location (computed offline) |
+| Advent of Code | Your private Advent of Code leaderboard | Leaderboard id, member id and session cookie |
 
-The texts in the mini-apps are in Dutch. A mini-app is a zip with an `app.json` manifest, a view and a data
-script; the apps in [`mini-apps/`](mini-apps) are a good starting point for your own.
+Every mini-app speaks English and Dutch and follows the display language from the settings. A mini-app is a
+zip with an `app.json` manifest, a view and a data script; the apps in [`mini-apps/`](mini-apps) are a good
+starting point for your own.
 
 ## Configuration
 
