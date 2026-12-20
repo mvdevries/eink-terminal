@@ -1,25 +1,82 @@
-name: release
+name: Release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      version:
-        description: Optionele semver-tag, bijvoorbeeld 1.0.0
-        required: false
-        type: string
+      bump:
+        description: Welk deel van de versie omhoog gaat
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
 
 jobs:
-  images:
+  version:
+    name: Versie bepalen
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Soort wijziging bepalen
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          INPUT_BUMP: ${{ inputs.bump }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            bump="$INPUT_BUMP"
+            branch="handmatig"
+          else
+            branch="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].head.ref // ""')"
+            bump="$(scripts/next-version --bump-for-branch "$branch")"
+          fi
+          echo "bump=$bump" >> "$GITHUB_OUTPUT"
+          echo "branch=${branch:-onbekend}" >> "$GITHUB_OUTPUT"
+
+      - name: Volgende versie
+        id: next
+        env:
+          BUMP: ${{ steps.bump.outputs.bump }}
+          BRANCH: ${{ steps.bump.outputs.branch }}
+        run: |
+          version="$(scripts/next-version "$BUMP")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release v${version}"
+            echo "- Branch: \`${BRANCH}\`"
+            echo "- Ophoging: \`${BUMP}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  images:
+    name: Image ${{ matrix.name }}
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - name: api
@@ -27,27 +84,78 @@ jobs:
           - name: render-worker
             dockerfile: infrastructure/RenderWorker.Dockerfile
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Sign in to GHCR
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: meta
-        uses: docker/metadata-action@v5
+
+      - name: Metadata
+        id: meta
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/eink-terminal-${{ matrix.name }}
           tags: |
+            type=semver,pattern={{version}},value=v${{ needs.version.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.version.outputs.version }}
             type=raw,value=latest
-            type=sha,format=long
-            type=raw,value=${{ inputs.version }},enable=${{ inputs.version != '' }}
-      - uses: docker/build-push-action@v6
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ needs.version.outputs.version }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  release:
+    name: GitHub-release
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build mini-app zips
+        run: scripts/build-mini-app-zips.sh
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          {
+            echo "## Docker-images"
+            echo
+            echo '```'
+            echo "ghcr.io/${OWNER}/eink-terminal-api:${VERSION}"
+            echo "ghcr.io/${OWNER}/eink-terminal-render-worker:${VERSION}"
+            echo '```'
+            echo
+            echo "## Mini-apps"
+            echo
+            echo "De zips hieronder installeer je in de beheer-UI onder Apps."
+          } > release-notes.md
+          gh release create "v${VERSION}" mini-apps/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "v${VERSION}" \
+            --notes-file release-notes.md \
+            --generate-notes

@@ -1,0 +1,50 @@
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/backend"
+    schedule:
+      interval: "monthly"
+    groups:
+      major:
+        update-types: ["major"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "nuget"
+    directory: "/device-simulator"
+    schedule:
+      interval: "monthly"
+    groups:
+      major:
+        update-types: ["major"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "monthly"
+    groups:
+      major:
+        update-types: ["major"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+  - package-ecosystem: "docker"
+    directory: "/infrastructure"
+    schedule:
+      interval: "monthly"
+    groups:
+      major:
+        update-types: ["major"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      major:
+        update-types: ["major"]
+      minor-patch:
+        update-types: ["minor", "patch"]

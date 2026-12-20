@@ -5,8 +5,8 @@ server plant en rendert schermen tot 2-bit PNG's (800×480) en serveert die aan 
 een beheer-UI laat je apparaten koppelen, schermen plannen en mini-apps beheren. Alles
 draait op je eigen netwerk — er gaat niets naar buiten.
 
-> **Status:** in ontwikkeling, nog geen release. Deze pagina beschrijft wat de tool doet en
-> hoe je 'm draait.
+> **Status:** in ontwikkeling. Elke merge naar `main` levert een release op met Docker-images
+> en de mini-app-zips; zie [Releases](../../releases).
 
 Zie [`CLAUDE.md`](CLAUDE.md) voor de architectuur en de werkafspraken, en [`docs/`](docs/)
 voor het technisch ontwerp (`docs/technical/`), het design (`docs/design/`) en de user
@@ -39,9 +39,11 @@ stories (`docs/stories/`).
 
 ## Installatie
 
-Bouw de images met `scripts/build-images` (de versie staat in `VERSION`); met `--push` gaan ze
-naar de registry uit `EINK_IMAGE_REGISTRY`, met `--save <bestand.tar>` naar een tar voor
-`docker load`. Draai de server (met de beheer-UI), de render-worker en een Postgres-database met
+De images staan op GitHub Container Registry: `ghcr.io/mvdevries/eink-terminal-api` en
+`ghcr.io/mvdevries/eink-terminal-render-worker` (tags: versie, `<major>.<minor>` en `latest`, voor
+`linux/amd64` en `linux/arm64`). Zelf bouwen kan met `scripts/build-images` (de versie komt uit de
+laatste git-tag, of uit `EINK_VERSION`); met `--push` gaan ze naar de registry uit
+`EINK_IMAGE_REGISTRY`, met `--save <bestand.tar>` naar een tar voor `docker load`. Draai de server (met de beheer-UI), de render-worker en een Postgres-database met
 Docker Compose, met de server achter een reverse proxy. Je wijst je TRMNL OG naar de URL van je
 server (de BYOS-instelling van het device); het device meldt zich dan vanzelf aan als *pending*, waarna je het in de UI claimt.
 

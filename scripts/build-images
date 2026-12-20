@@ -2,7 +2,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-version="$(tr -d '[:space:]' < "$repo_root/VERSION")"
+latest_tag="$(git -C "$repo_root" tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)"
+version="${EINK_VERSION:-${latest_tag#v}}"
 platform="${EINK_IMAGE_PLATFORM:-linux/amd64}"
 registry="${EINK_IMAGE_REGISTRY:-}"
 push=false
@@ -12,6 +13,7 @@ usage() {
   echo "gebruik: scripts/build-images [--push] [--save <bestand.tar>]" >&2
   echo "  EINK_IMAGE_REGISTRY  registry-prefix, bv. ghcr.io/<eigenaar> (leeg = lokale namen)" >&2
   echo "  EINK_IMAGE_PLATFORM  doelplatform (standaard linux/amd64)" >&2
+  echo "  EINK_VERSION         versie van de images (standaard de laatste git-tag)" >&2
 }
 
 while [[ $# -gt 0 ]]; do
@@ -24,7 +26,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "build-images: VERSION bevat geen geldige semver: '$version'" >&2
+  echo "build-images: geen geldige semver gevonden: '$version' (zet EINK_VERSION of maak een tag)" >&2
   exit 1
 fi
 
@@ -52,6 +54,7 @@ build_image() {
   docker buildx build \
     --platform "$platform" \
     --file "$repo_root/$dockerfile" \
+    --build-arg "VERSION=$version" \
     --tag "$image:$version" \
     --tag "$image:latest" \
     --label "org.opencontainers.image.version=$version" \
