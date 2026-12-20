@@ -1,88 +1,91 @@
 # EInk Terminal
 
-Een self-hosted BYOS-server (Bring Your Own Server) voor een TRMNL OG e-ink-device: een
-**.NET 11-backend** die schermen plant en rendert tot 2-bit PNG's, en een **Angular 22**
-management-UI. De volledige spec staat in `docs/technical/` (01–11), het UX-design in
-`docs/design/` (Paper & Ink) en de user stories in `docs/stories/`. De werkwijze staat in
-`docs/technical/bouwplan.md`, de overdracht voor de lead in `docs/lead/overdracht.md`.
+A self-hosted BYOS (bring your own server) server for a TRMNL OG e-ink device: a **.NET 11 backend**
+that plans screens and renders them to 2-bit PNGs, and an **Angular 22** management UI. The full spec
+lives in `docs/technical/` (01–11), the UX design in `docs/design/` (Paper & Ink) and the user stories in
+`docs/stories/`. The way of working is in `docs/technical/bouwplan.md`, the handover for the lead in
+`docs/lead/overdracht.md`. `docs/` is local, outside git, and written in Dutch.
 
-## Regels
+## Rules
 
-Elke regel is een kort bestand in `.claude/rules/`. Volg ze in elke taak:
+Every rule is a short file in `.claude/rules/`. Follow them in every task:
 
-- `orchestratie.md`: de lead bouwt en draait niets; bouwagents schrijven alleen; checker-subagents
-  draaien de verify en controleren; iedere agent in een eigen worktree; nooit Fable.
-- `taal.md`: code in het Engels, docs/commits/PR's in het Nederlands.
-- `comments.md`: nooit comments of docstrings in code.
-- `code-style.md`: kleine functies, moderne Angular + C#, respecteer de lagen, geen hardcoded
-  teksten of kleuren.
-- `testen.md`: elke wijziging heeft tests; scenario's voor gedrag; generieke testdata; geen TDD.
-- `security.md`: alles van device/app/API is onvertrouwd; HMAC; Jint-sandbox; secrets versleuteld;
-  geen `innerHTML`; CSP, offline render-worker.
-- `git-en-pull-requests.md`: branch + PR, gestapeld, geen attributie, worktrees.
-- `draaien-en-publiceren.md`: draai lokaal via Aspire; alleen checkers draaien; publiceer alleen op
-  verzoek (GHCR).
-- `geen-secrets-of-persoonsgegevens.md`: geen secrets, persoonsgegevens, servernamen of e-mailadres
-  in de repo.
-- `planningsdocumenten.md`: `docs/` staat in git; voorrang design/techniek; scope bevroren; golf
-  voor golf.
+- `language.md`: talk to the owner in Dutch; everything in the repository is in English, except `docs/`
+  and the Dutch translations; everything a user sees exists in English and Dutch.
+- `orchestration.md`: the lead builds and runs nothing; build agents only write; checker subagents run
+  the verify and review; every agent in its own worktree; never Fable.
+- `comments.md`: never comments or docstrings in code.
+- `code-style.md`: small functions, modern Angular and C#, respect the layers, no hardcoded texts or
+  colours.
+- `testing.md`: every change has tests; scenarios for behaviour; generic test data; no TDD.
+- `security.md`: everything from the device, apps and API is untrusted; HMAC; Jint sandbox; secrets
+  encrypted; no `innerHTML`; CSP, offline render worker.
+- `git-and-pull-requests.md`: branch and pull request, branch name sets the version, stacked, no
+  attribution, worktrees.
+- `running-and-publishing.md`: run locally through Aspire; only checkers run things; every merge to
+  `main` is a release (GHCR).
+- `no-secrets-or-personal-data.md`: no secrets, personal data, server names or e-mail address in the
+  repository.
+- `planning-documents.md`: `docs/` is local; precedence of design and technology; scope is frozen; wave
+  by wave.
 
-## Projectstructuur
+## Project structure
 
 ```
-backend/                      .NET 11-solution (EinkTerminal.slnx)
-  src/EinkTerminal.Domain/            Aggregates, value objects, strongly-typed ids, Result/Error (geen Angular/EF)
-  src/EinkTerminal.Application/        Features per context + ports (C#-interfaces) + DI-haken
-  src/EinkTerminal.Infrastructure.*/   Database (EF Core/Postgres), Identity, Rendering (render-client), Apps (Jint)
+backend/                      .NET 11 solution (EinkTerminal.slnx)
+  src/EinkTerminal.Domain/            Aggregates, value objects, strongly-typed ids, Result/Error (no Angular/EF)
+  src/EinkTerminal.Application/        Features per context + ports (C# interfaces) + DI hooks
+  src/EinkTerminal.Infrastructure.*/   Database (EF Core/Postgres), Identity, Rendering (render client), Apps (Jint)
   src/EinkTerminal.Api/                /api (device), /mgmt (per context), /internal, health, OpenAPI, OTel
-  src/EinkTerminal.RenderWorker/       Domme render-service: POST /render (Playwright → dither → 2-bit PNG)
-  src/EinkTerminal.RenderWorker.Contracts/  Gedeeld /render-contract
-  src/AppHost/                         Aspire: Postgres + Api + RenderWorker + frontend
+  src/EinkTerminal.RenderWorker/       Plain render service: POST /render (Playwright → dither → 2-bit PNG)
+  src/EinkTerminal.RenderWorker.Contracts/  Shared /render contract
+  src/AppHost/                         Aspire: Postgres + Api + RenderWorker + frontend + device simulator
   tests/                               TUnit (unit) + Reqnroll (Gherkin) + Testcontainers
-frontend/                     Angular 22, standalone, signals, hexagonaal
+frontend/                     Angular 22, standalone, signals, hexagonal
   src/domain | application | infrastructure | presentation, app.config.ts, styles/
-  public/                     i18n (en/ en nl/, één bestand per namespace), fonts, images
-  e2e/                        playwright-bdd-scenario's
-mini-apps/                    De installeerbare app-zips (app.json + view + Jint data.js)
-docs/                         technical/ (01–11, bouwplan, besluitenlog, open-vragen), design/, stories/, lead/
-scripts/                      verify-backend, verify-frontend (checkers draaien deze per worktree)
-.github/                      Workflows (→ GHCR)
+  public/                     i18n (en/ and nl/, one file per namespace), fonts, images
+  e2e/                        playwright-bdd scenarios
+device-simulator/             A simulated TRMNL OG for local testing
+mini-apps/                    The installable app zips (app.json + view + Jint data.js)
+docs/                         Local, outside git: technical/ (01–11, bouwplan, besluitenlog, open-vragen), design/, stories/, lead/
+scripts/                      verify-backend, verify-frontend, build-images, build-mini-app-zips.sh, next-version
+.github/                      CI, release (→ GHCR), Dependabot, templates
 ```
 
-## Commando's (alleen checker-subagents draaien deze)
+## Commands (only checker subagents run these)
 
-| Taak | Commando |
+| Task | Command |
 |---|---|
-| Backend bouwen | `cd backend && dotnet build EinkTerminal.slnx -c Release` |
-| Backend testen | `cd backend && dotnet test EinkTerminal.slnx -c Release` |
-| Stack lokaal | `cd backend && dotnet run --project src/AppHost` (Aspire) |
+| Build the backend | `cd backend && dotnet build EinkTerminal.slnx -c Release` |
+| Test the backend | `cd backend && dotnet test EinkTerminal.slnx -c Release` |
+| Local stack | `cd backend && dotnet run --project src/AppHost` (Aspire) |
 | Frontend | `cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build` |
 | Verify per worktree | `scripts/verify-backend <worktree>` · `scripts/verify-frontend <worktree>` |
 
-## Architectuur
+## Architecture
 
-Backend en frontend volgen beide een hexagonale/clean indeling; afhankelijkheden wijzen naar binnen.
+Backend and frontend both follow a hexagonal/clean layout; dependencies point inwards.
 
-- **Backend:** `Domain` kent niets van de andere lagen (geen EF, geen Angular). `Application` kent
-  alleen `Domain` + DI; de ports zijn C#-interfaces in `Application/Ports`. `Infrastructure.*`
-  implementeert die ports. `Api` wiret alles via `Program.cs`, dat per context één
-  `Add<Context>()` aanroept. Alleen B-Platform schrijft de `DbContext` en migraties.
-- **Frontend:** `domain → application → infrastructure`/`presentation`, dependencies naar binnen;
-  `eslint-plugin-boundaries` bewaakt dit. Elke feature is één `<Name>Feature`-class met signals.
-  Interfaces zijn abstracte classes als DI-token. `ng-openapi-gen` genereert de `/mgmt`-client
-  achter de domein-interfaces.
+- **Backend:** `Domain` knows nothing of the other layers (no EF, no Angular). `Application` only knows
+  `Domain` and DI; the ports are C# interfaces in `Application/Ports`. `Infrastructure.*` implements
+  those ports. `Api` wires everything up in `Program.cs`, which calls one `Add<Context>()` per context.
+  Only B-Platform writes the `DbContext` and migrations.
+- **Frontend:** `domain → application → infrastructure`/`presentation`, dependencies point inwards;
+  `eslint-plugin-boundaries` guards this. Every feature is one `<Name>Feature` class with signals.
+  Interfaces are abstract classes used as DI token. `ng-openapi-gen` generates the `/mgmt` client behind
+  the domain interfaces.
 
-## Device en rendering
+## Device and rendering
 
-- **Device-protocol (`/api/*`):** setup/display/display/current/log, HMAC met timestamp en nonce
-  (beide header-casings), auto-provision → pending, statustelemetrie. Zie `docs/technical/03`.
-- **Rendering:** de Api plant current + next en stuurt een interne view-URL naar de RenderWorker;
-  die rendert headless (Playwright, lokale fonts, offline), dithert (Floyd-Steinberg) en encodeert
-  zelf een **2-bit PNG** (≤ 90.000 bytes, 1-bit fallback). Dedup op `content_hash`/`filename`.
-  ImageSharp is geschrapt (besluit G0-1). Zie `docs/technical/05`.
+- **Device protocol (`/api/*`):** setup/display/display/current/log, HMAC with timestamp and nonce (both
+  header casings), auto-provisioning → pending, status telemetry. See `docs/technical/03`.
+- **Rendering:** the Api plans current and next and sends an internal view URL to the RenderWorker,
+  which renders headless (Playwright, local fonts, offline), dithers (Floyd-Steinberg) and encodes a
+  **2-bit PNG** itself (≤ 90,000 bytes, 1-bit fallback). Deduplication on `content_hash`/`filename`.
+  ImageSharp was dropped (decision G0-1). See `docs/technical/05`.
 
-## Besluiten
+## Decisions
 
-Ontwerpbesluiten staan per onderwerp in `docs/technical/01`–`11`; besluiten tijdens de bouw in
-`docs/technical/besluitenlog.md` (`G0-1`…). Wijzig een besluit niet op eigen houtje (zie
-`planningsdocumenten.md`).
+Design decisions are recorded per topic in `docs/technical/01`–`11`; decisions made during the build in
+`docs/technical/besluitenlog.md` (`G0-1`…). Do not change a decision on your own (see
+`planning-documents.md`).

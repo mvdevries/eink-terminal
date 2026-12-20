@@ -17,15 +17,15 @@ namespace EinkTerminal.Api.IntegrationTests.Features.SystemViews
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class System_InstellingenFeature
+    public partial class SystemSettingsFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/SystemViews", "System-instellingen", "    Als eigenaar wil ik dat de server bij first-run bruikbare standaardinstelling" +
-                "en heeft.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/SystemViews", "System settings", "    As the owner I want the server to have usable default settings on the first r" +
+                "un.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "SystemViews.feature"
 #line hidden
@@ -107,13 +107,13 @@ namespace EinkTerminal.Api.IntegrationTests.Features.SystemViews
         }
         
         [global::TUnit.Core.TestAttribute(line: 4)]
-        [global::TUnit.Core.DisplayNameAttribute("Seeding maakt eenmalig de standaardinstellingen aan")]
-        public async global::System.Threading.Tasks.Task SeedingMaaktEenmaligDeStandaardinstellingenAan()
+        [global::TUnit.Core.DisplayNameAttribute("Seeding creates the default settings once")]
+        public async global::System.Threading.Tasks.Task SeedingCreatesTheDefaultSettingsOnce()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Seeding maakt eenmalig de standaardinstellingen aan", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Seeding creates the default settings once", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 4
@@ -127,13 +127,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 5
-    await testRunner.GivenAsync("de standaardinstellingen worden tweemaal geseed", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the default settings are seeded twice", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 6
-    await testRunner.ThenAsync("is er precies 1 instellingen-rij", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("there is exactly 1 settings row", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 7
-    await testRunner.AndAsync("heeft de instelling de standaard bewaartermijn van 1 uur", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("the settings have the default retention of 1 hour", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

@@ -24,7 +24,8 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Health
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Health", "Health-check", "    Als beheerder wil ik kunnen zien of de API gezond is, zonder in te loggen.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Health", "Health-check", "    As an administrator I want to see whether the API is healthy, without signing" +
+                " in.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "Health.feature"
 #line hidden
@@ -106,16 +107,16 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Health
         }
         
         [global::TUnit.Core.TestAttribute(line: 4)]
-        [global::TUnit.Core.DisplayNameAttribute("De health-endpoint meldt gezond ($pad)")]
+        [global::TUnit.Core.DisplayNameAttribute("The health endpoint reports healthy ($path)")]
         [global::TUnit.Core.ArgumentsAttribute("/health/live", "0", new string[0])]
         [global::TUnit.Core.ArgumentsAttribute("/health/ready", "1", new string[0])]
-        public async global::System.Threading.Tasks.Task DeHealth_EndpointMeldtGezond(string pad, string @__pickleIndex, string[] exampleTags)
+        public async global::System.Threading.Tasks.Task TheHealthEndpointReportsHealthy(string path, string @__pickleIndex, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            argumentsOfScenario.Add("pad", pad);
+            argumentsOfScenario.Add("path", path);
             string pickleIndex = @__pickleIndex;
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("De health-endpoint meldt gezond", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("The health endpoint reports healthy", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 4
@@ -129,13 +130,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 5
-    await testRunner.WhenAsync(string.Format("ik \"GET\" \"{0}\" aanroep", pad), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync(string.Format("I call \"GET\" \"{0}\"", path), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 6
-    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 7
-    await testRunner.AndAsync("antwoordt de API met \"Healthy\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("the API answers with \"Healthy\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

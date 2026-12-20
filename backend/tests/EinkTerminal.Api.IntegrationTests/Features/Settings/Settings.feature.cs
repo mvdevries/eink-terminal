@@ -17,17 +17,17 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Settings
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class SysteeminstellingenBeherenFeature
+    public partial class ManagingTheSystemSettingsFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Settings", "Systeeminstellingen beheren", "    Als eigenaar wil ik de systeeminstellingen inzien en aanpassen,\n    zodat ik " +
-                "de verversing, bewaartermijn en teksten kan afstemmen.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Settings", "Managing the system settings", "    As the owner I want to view and change the system settings,\n    so I can tune" +
+                " the refresh, the retention and the screens.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-#line 1 "Instellingen.feature"
+#line 1 "Settings.feature"
 #line hidden
         
         [global::TUnit.Core.BeforeAttribute(TUnit.Core.HookType.Class)]
@@ -103,17 +103,17 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Settings
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Settings/Instellingen.feature.ndjson", 3);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Settings/Settings.feature.ndjson", 3);
         }
         
         [global::TUnit.Core.TestAttribute(line: 5)]
-        [global::TUnit.Core.DisplayNameAttribute("De instellingen opvragen, bijwerken en teruglezen")]
-        public async global::System.Threading.Tasks.Task DeInstellingenOpvragenBijwerkenEnTeruglezen()
+        [global::TUnit.Core.DisplayNameAttribute("Requesting, updating and reading back the settings")]
+        public async global::System.Threading.Tasks.Task RequestingUpdatingAndReadingBackTheSettings()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("De instellingen opvragen, bijwerken en teruglezen", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Requesting, updating and reading back the settings", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 5
@@ -127,35 +127,35 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 6
-    await testRunner.GivenAsync("de standaardinstellingen zijn geseed", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the default settings are seeded", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 7
-    await testRunner.AndAsync("ik ben ingelogd als eigenaar \"beheerder\" met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("I am signed in as owner \"admin\" with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 8
-    await testRunner.WhenAsync("ik de instellingen opvraag", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I request the settings", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 9
-    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 10
-    await testRunner.AndAsync("toont het antwoord de standaardinstellingen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("the response shows the default settings", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 11
-    await testRunner.WhenAsync("ik de instellingen bijwerk naar verversing 120 tot 1800 en bewaartermijn 14 uur", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I update the settings to refresh 120 to 1800 and retention 14 hours", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 12
-    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 13
-    await testRunner.WhenAsync("ik de instellingen opvraag", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I request the settings", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 14
-    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 15
-    await testRunner.AndAsync("toont het antwoord verversing 120 tot 1800, bewaartermijn 14 uur en de tijdzone v" +
-                        "an de server", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("the response shows refresh 120 to 1800, retention 14 hours and the time zone of t" +
+                        "he server", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

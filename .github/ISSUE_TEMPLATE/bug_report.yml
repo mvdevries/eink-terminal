@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please leave out personal data such as addresses, device ids, API keys and calendar URLs.
+        Security problems go through the Security tab, not through an issue.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of EInk Terminal, for example 1.0.2
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Choose …
+        3. See …
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Device and pairing
+        - Planning and screens
+        - Mini-apps
+        - Rendering
+        - Management UI
+        - Installation and Docker
+        - Something else
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines from `docker compose logs api` or `docker compose logs render-worker`, without secrets
+      render: text

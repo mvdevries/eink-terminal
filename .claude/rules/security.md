@@ -1,22 +1,21 @@
-# Regel: security
+# Rule: security
 
-- **Alles wat van buiten komt is niet te vertrouwen**: wat het device stuurt (`/api/*`: setup,
-  status, logs, headers), de data die app-datascripts ophalen, geüploade app-zips en hun
-  `app.json`, en in de UI alle data uit de `/mgmt`-API. Behandel het als tekst/onvertrouwde invoer;
-  valideer op de grens.
-- **Device-protocol:** verifieer de HMAC (timestamp en nonce, beide header-casings) voordat je een
-  verzoek vertrouwt; wijs replays en scheve klokken af. Auto-provision maakt een *pending* device,
-  nooit direct een vertrouwd device.
-- **App-sandbox:** datascripts draaien in de Jint-sandbox, zonder toegang tot het bestandssysteem,
-  processen of willekeurige netwerkbestemmingen; alleen de databronnen die het manifest toestaat.
-  Valideer `app.json` en de bestandslijst bij import; weiger paden buiten de app.
-- **Secrets:** `ApiToken`, `AppSecret` en de DataProtection-sleutelring staan versleuteld in de DB.
-  De UI leest, bewaart, logt of verstuurt nooit een wachtwoord of API-token. App-secrets mag de
-  beheer-UI wel ophalen en achter een oogje tonen (besluit G2-19); ze worden nooit gelogd of in
-  `localStorage` bewaard. Log in een productie-build geen gegevens uit verzoeken, de sessie of de RPC.
-- **Frontend:** nooit `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`,
-  `new Function` of `DomSanitizer.bypassSecurityTrust*`, en nooit `[innerHTML]` binden. Maak van
-  data nooit een link of een image-bron. Externe links krijgen `rel="noopener noreferrer"`. De
-  Content-Security-Policy in `index.html` dwingt af: geen externe scripts, stijlen, fonts of
-  telemetrie — fonts en assets zijn lokaal. `localStorage` houdt alleen voorkeuren, nooit secrets.
-- **De render-worker draait offline:** headless Playwright met lokale fonts, geen externe requests.
+- **Everything that comes from outside is untrusted**: what the device sends (`/api/*`: setup, status,
+  logs, headers), the data that app data scripts fetch, uploaded app zips and their `app.json`, and in
+  the UI all data from the `/mgmt` API. Treat it as text/untrusted input; validate at the boundary.
+- **Device protocol:** verify the HMAC (timestamp and nonce, both header casings) before you trust a
+  request; reject replays and skewed clocks. Auto-provisioning creates a *pending* device, never a
+  trusted device right away.
+- **App sandbox:** data scripts run in the Jint sandbox, without access to the file system, processes or
+  arbitrary network destinations; only the data sources the manifest allows. Validate `app.json` and
+  the file list on import; reject paths outside the app.
+- **Secrets:** `ApiToken`, `AppSecret` and the DataProtection key ring are stored encrypted in the
+  database. The UI never reads, stores, logs or sends a password or API token. The management UI may
+  fetch app secrets and show them behind an eye toggle (decision G2-19); they are never logged or stored
+  in `localStorage`. A production build logs no data from requests, the session or the RPC.
+- **Frontend:** never `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`,
+  `new Function` or `DomSanitizer.bypassSecurityTrust*`, and never bind `[innerHTML]`. Never turn data
+  into a link or an image source. External links get `rel="noopener noreferrer"`. The
+  Content-Security-Policy in `index.html` enforces: no external scripts, styles, fonts or telemetry —
+  fonts and assets are local. `localStorage` only holds preferences, never secrets.
+- **The render worker runs offline:** headless Playwright with local fonts, no external requests.
