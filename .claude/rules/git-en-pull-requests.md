@@ -1,5 +1,7 @@
 # Regel: git en pull requests
 
+- **Branchnamen bepalen de versie:** `feature/<naam>` voor nieuwe functies, `fix/<naam>` voor
+  reparaties, `breaking/<naam>` voor wijzigingen die niet achterwaarts compatibel zijn.
 - **Wijzigingen gaan via een branch en een pull request, nooit direct naar `main`.** Alleen de
   eigenaar merget, en alleen op zijn woord. Documentatie (`docs/`, `README.md`, `CLAUDE.md`) mag
   door de lead direct op `main`; code gaat altijd via een PR.

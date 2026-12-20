@@ -1,10 +1,10 @@
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
 ARG TARGETARCH
+ARG VERSION=0.0.0
 WORKDIR /src
-COPY VERSION ./
 COPY backend/global.json backend/Directory.Build.props backend/Directory.Packages.props backend/EinkTerminal.slnx ./
 COPY backend/src/ src/
-RUN dotnet publish src/EinkTerminal.RenderWorker/EinkTerminal.RenderWorker.csproj -c Release -a "$TARGETARCH" --self-contained false -o /app/publish /p:UseAppHost=false /p:Version="$(cat VERSION)"
+RUN dotnet publish src/EinkTerminal.RenderWorker/EinkTerminal.RenderWorker.csproj -c Release -a "$TARGETARCH" --self-contained false -o /app/publish /p:UseAppHost=false /p:Version="$VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
