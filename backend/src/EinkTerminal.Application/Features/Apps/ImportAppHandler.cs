@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Common;
 using EinkTerminal.Infrastructure.Database;
@@ -8,6 +9,7 @@ namespace EinkTerminal.Application.Features.Apps;
 public sealed class ImportAppHandler(
     DatabaseContext context,
     IAppPackageService packageService,
+    IDisplayLanguageSource displayLanguage,
     TimeProvider timeProvider)
 {
     public async Task<Result<AppDetail>> HandleAsync(Stream package, string fileName, CancellationToken cancellationToken)
@@ -26,11 +28,12 @@ public sealed class ImportAppHandler(
         app = stage.ValidationError is not null
             ? ApplyBroken(app, stage, source)
             : ApplyOk(app, stage, source);
+        AppDisplayNames.Apply(app, await displayLanguage.GetAsync(cancellationToken));
 
         await ClearRemovedScreenViewsAsync(viewIdsBefore.Except(ViewIdsOf(app)).ToList(), cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        return await AppDetailBuilder.BuildAsync(app, context, cancellationToken);
+        return await AppDetailBuilder.BuildAsync(app, context, await displayLanguage.GetAsync(cancellationToken), cancellationToken);
     }
 
     private App ApplyBroken(App? existing, AppStageResult stage, AppSource source)

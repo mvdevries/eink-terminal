@@ -8,12 +8,15 @@ public sealed class SystemViewEndpointTests(EinkTerminalApi api)
 {
     [Test]
     [DisplayName("given a system view route when requesting then html built from the parameters is returned")]
-    [Arguments("/internal/render/system/pending", ">Nog niet gekoppeld<")]
+    [Arguments("/internal/render/system/pending?lang=nl", ">Nog niet gekoppeld<")]
+    [Arguments("/internal/render/system/pending", ">Not paired yet<")]
+    [Arguments("/internal/render/system/pending?lang=xx", ">Not paired yet<")]
     [Arguments("/internal/render/system/error?reason=timeout", ">timeout<")]
-    [Arguments("/internal/render/system/sleeping?from=23:02&until=07:00&now=23:02&night=true&next=Agenda", ">daarna: Agenda · laatst bijgewerkt 23:02<")]
-    [Arguments("/internal/render/system/sleeping?from=99&until=x&now=&night=maybe&next=", ">slaapt<")]
-    [Arguments("/internal/render/system/nothing-scheduled?apps=1", ">Er staat 1 app klaar,<")]
-    [Arguments("/internal/render/system/nothing-scheduled?apps=99999999999999999999", ">Er is nog geen app geïnstalleerd.<")]
+    [Arguments("/internal/render/system/sleeping?from=23:02&until=07:00&now=23:02&night=true&next=Agenda&lang=nl", ">daarna: Agenda · laatst bijgewerkt 23:02<")]
+    [Arguments("/internal/render/system/sleeping?from=99&until=x&now=&night=maybe&next=&lang=nl", ">slaapt<")]
+    [Arguments("/internal/render/system/nothing-scheduled?apps=1&lang=nl", ">Er staat 1 app klaar,<")]
+    [Arguments("/internal/render/system/nothing-scheduled?apps=1&lang=en", ">1 app is ready,<")]
+    [Arguments("/internal/render/system/nothing-scheduled?apps=99999999999999999999&lang=nl", ">Er is nog geen app geïnstalleerd.<")]
     public async Task GivenASystemViewRouteWhenRequestingThenHtmlBuiltFromTheParametersIsReturned(string url, string expectedText)
     {
         using var client = api.CreateClient();

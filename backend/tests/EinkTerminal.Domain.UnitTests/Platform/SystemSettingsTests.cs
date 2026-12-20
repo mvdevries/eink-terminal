@@ -73,7 +73,7 @@ public sealed class SystemSettingsTests
         var sleepView = ViewId.New();
         var nothingView = ViewId.New();
 
-        var result = settings.Update(120, 1800, 14, sleepView, nothingView);
+        var result = settings.Update(120, 1800, 14, sleepView, nothingView, DisplayLanguages.Dutch);
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(settings.RefreshMinSeconds).IsEqualTo(120);
@@ -89,7 +89,7 @@ public sealed class SystemSettingsTests
     {
         var settings = SystemSettings.Create(60, 3600, 1, ViewId.New(), ViewId.New()).Value;
 
-        settings.Update(60, 3600, 1, null, null);
+        settings.Update(60, 3600, 1, null, null, DisplayLanguages.English);
 
         await Assert.That(settings.SleepScreenViewId).IsNull();
         await Assert.That(settings.NothingScheduledScreenViewId).IsNull();
@@ -101,7 +101,7 @@ public sealed class SystemSettingsTests
     {
         var settings = SystemSettings.CreateDefault();
 
-        var result = settings.Update(0, 3600, 7, ViewId.New(), null);
+        var result = settings.Update(0, 3600, 7, ViewId.New(), null, DisplayLanguages.English);
 
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(settings.RefreshMinSeconds).IsEqualTo(60);
@@ -148,5 +148,39 @@ public sealed class SystemSettingsTests
 
         await Assert.That(changed).IsFalse();
         await Assert.That(settings.SleepScreenViewId).IsEqualTo(chosen);
+    }
+
+    [Test]
+    [DisplayName("given the defaults when creating then the display language is english")]
+    public async Task GivenTheDefaultsWhenCreatingThenTheDisplayLanguageIsEnglish()
+    {
+        var settings = SystemSettings.CreateDefault();
+
+        await Assert.That(settings.DisplayLanguage).IsEqualTo(DisplayLanguages.English);
+    }
+
+    [Test]
+    [DisplayName("given dutch when updating then the display language is dutch")]
+    public async Task GivenDutchWhenUpdatingThenTheDisplayLanguageIsDutch()
+    {
+        var settings = SystemSettings.CreateDefault();
+
+        var result = settings.Update(60, 3600, 1, null, null, DisplayLanguages.Dutch);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(settings.DisplayLanguage).IsEqualTo(DisplayLanguages.Dutch);
+    }
+
+    [Test]
+    [DisplayName("given an unsupported language when updating then it fails and keeps the language")]
+    public async Task GivenAnUnsupportedLanguageWhenUpdatingThenItFailsAndKeepsTheLanguage()
+    {
+        var settings = SystemSettings.CreateDefault();
+
+        var result = settings.Update(60, 3600, 1, null, null, "de");
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("system_settings.display_language_invalid");
+        await Assert.That(settings.DisplayLanguage).IsEqualTo(DisplayLanguages.English);
     }
 }

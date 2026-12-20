@@ -7,11 +7,13 @@ public sealed record SettingsResponse(
     string TimeZone,
     Guid? SleepScreenViewId,
     Guid? NothingScheduledScreenViewId,
-    string BaseUrl);
+    string BaseUrl,
+    string DisplayLanguage);
 
 public sealed record UpdateSettingsRequest(
     int RefreshMinSeconds,
     int RefreshMaxSeconds,
     int RetentionHours,
     Guid? SleepScreenViewId,
-    Guid? NothingScheduledScreenViewId);
+    Guid? NothingScheduledScreenViewId,
+    string DisplayLanguage);

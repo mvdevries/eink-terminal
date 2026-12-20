@@ -79,7 +79,7 @@ public sealed class SystemViewTests
     [DisplayName("given a nothing scheduled view when building its url then the app count is used")]
     public async Task GivenANothingScheduledViewWhenBuildingItsUrlThenTheAppCountIsUsed()
     {
-        var url = SystemView.NothingScheduled(3).Url(new FakeInternalViewUrlBuilder());
+        var url = SystemView.NothingScheduled(3).Url(new FakeInternalViewUrlBuilder(), "en");
 
         await Assert.That(url.Query).IsEqualTo("?apps=3");
     }

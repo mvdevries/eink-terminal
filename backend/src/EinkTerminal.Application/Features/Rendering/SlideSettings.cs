@@ -9,7 +9,8 @@ public static class SlideSettings
     public static JsonDocument Effective(
         JsonElement? appSettings,
         JsonElement? placementSettings,
-        IReadOnlyList<AppFieldModel> schema)
+        IReadOnlyList<AppFieldModel> schema,
+        string locale)
     {
         var values = new SortedDictionary<string, JsonElement>(StringComparer.Ordinal);
 
@@ -23,6 +24,7 @@ public static class SlideSettings
 
         Overlay(values, appSettings);
         Overlay(values, placementSettings);
+        values[AppSettingsJson.LocaleKey] = AppSettingsJson.LocaleElement(locale);
 
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))

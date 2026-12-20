@@ -19,6 +19,19 @@ public sealed record AppManifest
     public ManifestData? Data { get; init; }
 
     public IReadOnlyList<string>? Files { get; init; }
+
+    public IReadOnlyDictionary<string, ManifestTranslation>? Translations { get; init; }
+}
+
+public sealed record ManifestTranslation
+{
+    public string? Name { get; init; }
+
+    public IReadOnlyDictionary<string, string>? Views { get; init; }
+
+    public IReadOnlyDictionary<string, string>? Settings { get; init; }
+
+    public IReadOnlyDictionary<string, string>? Secrets { get; init; }
 }
 
 public sealed record ManifestView

@@ -27,6 +27,8 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
 
     public ViewId? NothingScheduledScreenViewId { get; private set; }
 
+    public string DisplayLanguage { get; private set; } = DisplayLanguages.Default;
+
     public static SystemSettings CreateDefault() =>
         Create(DefaultRefreshMinSeconds, DefaultRefreshMaxSeconds, DefaultRetentionHours).Value;
 
@@ -35,9 +37,10 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         int refreshMaxSeconds,
         int retentionHours,
         ViewId? sleepScreenViewId = null,
-        ViewId? nothingScheduledScreenViewId = null)
+        ViewId? nothingScheduledScreenViewId = null,
+        string displayLanguage = DisplayLanguages.Default)
     {
-        var validation = Validate(refreshMinSeconds, refreshMaxSeconds, retentionHours);
+        var validation = Validate(refreshMinSeconds, refreshMaxSeconds, retentionHours, displayLanguage);
         if (validation.IsFailure)
         {
             return validation.Error;
@@ -51,6 +54,7 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
             RetentionHours = retentionHours,
             SleepScreenViewId = sleepScreenViewId,
             NothingScheduledScreenViewId = nothingScheduledScreenViewId,
+            DisplayLanguage = displayLanguage,
         };
     }
 
@@ -59,9 +63,10 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         int refreshMaxSeconds,
         int retentionHours,
         ViewId? sleepScreenViewId,
-        ViewId? nothingScheduledScreenViewId)
+        ViewId? nothingScheduledScreenViewId,
+        string displayLanguage)
     {
-        var validation = Validate(refreshMinSeconds, refreshMaxSeconds, retentionHours);
+        var validation = Validate(refreshMinSeconds, refreshMaxSeconds, retentionHours, displayLanguage);
         if (validation.IsFailure)
         {
             return validation;
@@ -72,6 +77,7 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         RetentionHours = retentionHours;
         SleepScreenViewId = sleepScreenViewId;
         NothingScheduledScreenViewId = nothingScheduledScreenViewId;
+        DisplayLanguage = displayLanguage;
         return Result.Success();
     }
 
@@ -99,7 +105,7 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         return changed;
     }
 
-    private static Result Validate(int refreshMinSeconds, int refreshMaxSeconds, int retentionHours)
+    private static Result Validate(int refreshMinSeconds, int refreshMaxSeconds, int retentionHours, string displayLanguage)
     {
         if (refreshMinSeconds <= 0)
         {
@@ -114,6 +120,11 @@ public sealed class SystemSettings : AggregateRoot<SystemSettingsId>
         if (retentionHours < MinRetentionHours || retentionHours > MaxRetentionHours)
         {
             return Error.Invalid("system_settings.retention_invalid", "The retention period must be between 1 and 720 hours.");
+        }
+
+        if (!DisplayLanguages.IsSupported(displayLanguage))
+        {
+            return Error.Invalid("system_settings.display_language_invalid", "The display language must be English or Dutch.");
         }
 
         return Result.Success();

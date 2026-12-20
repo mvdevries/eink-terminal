@@ -92,7 +92,7 @@ public sealed class SleepingViewTests
     [DisplayName("given a next slide without night when building the subtext then next precedes the update time")]
     public async Task GivenANextSlideWithoutNightWhenBuildingTheSubtextThenNextPrecedesTheUpdateTime()
     {
-        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", "Agenda");
+        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", "Agenda", SystemViewTexts.Dutch);
 
         await Assert.That(view.SubText).IsEqualTo("daarna: Agenda · laatst bijgewerkt 10:30");
     }
@@ -101,7 +101,7 @@ public sealed class SleepingViewTests
     [DisplayName("given night without next when building the subtext then only the update time is shown")]
     public async Task GivenNightWithoutNextWhenBuildingTheSubtextThenOnlyTheUpdateTimeIsShown()
     {
-        var view = SleepingView.Parse("23:00", "07:00", "23:00", "TRUE", null);
+        var view = SleepingView.Parse("23:00", "07:00", "23:00", "TRUE", null, SystemViewTexts.Dutch);
 
         await Assert.That(view.Night).IsTrue();
         await Assert.That(view.SubText).IsEqualTo("laatst bijgewerkt 23:00");
@@ -111,7 +111,7 @@ public sealed class SleepingViewTests
     [DisplayName("given a very long next slide name when parsing then it is shortened with an ellipsis")]
     public async Task GivenAVeryLongNextSlideNameWhenParsingThenItIsShortenedWithAnEllipsis()
     {
-        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", new string('a', 80));
+        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", new string('a', 80), SystemViewTexts.Dutch);
 
         await Assert.That(view.Next!.Length).IsEqualTo(30);
         await Assert.That(view.Next.EndsWith('…')).IsTrue();
@@ -121,7 +121,7 @@ public sealed class SleepingViewTests
     [DisplayName("given a blank next slide when parsing then it is ignored")]
     public async Task GivenABlankNextSlideWhenParsingThenItIsIgnored()
     {
-        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", "   ");
+        var view = SleepingView.Parse("10:00", "12:00", "10:30", "false", "   ", SystemViewTexts.Dutch);
 
         await Assert.That(view.Next).IsNull();
     }

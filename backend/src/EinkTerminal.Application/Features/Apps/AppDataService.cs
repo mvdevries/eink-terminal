@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EinkTerminal.Application.Features.Platform;
 using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Common;
@@ -12,6 +13,7 @@ public sealed class AppDataService(
     IAppPackageStore packageStore,
     IDataScriptRunner scriptRunner,
     ISecretProtector protector,
+    IDisplayLanguageSource displayLanguage,
     TimeProvider timeProvider)
 {
     public async Task<Result<JsonDocument>> GetDataAsync(Guid appId, CancellationToken cancellationToken)
@@ -36,7 +38,7 @@ public sealed class AppDataService(
         }
 
         var schema = AppManifestSchema.ReadSettings(manifest);
-        var effectiveSettings = AppSettingsJson.Effective(app.Settings?.RootElement, schema);
+        var effectiveSettings = AppSettingsJson.Effective(app.Settings?.RootElement, schema, await displayLanguage.GetAsync(cancellationToken));
         var settingsHash = AppSettingsJson.Hash(effectiveSettings);
         var ttlSeconds = AppManifestSchema.ReadDataTtl(manifest) ?? 0;
         var now = timeProvider.GetUtcNow();

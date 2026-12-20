@@ -82,6 +82,7 @@ public sealed class DeviceStateSteps(
             retentionHours = settings.GetProperty("retentionHours").GetInt32(),
             timeZone = settings.GetProperty("timeZone").GetString(),
             sleepScreenViewId = states.ViewId!.Value.Value,
+            displayLanguage = "en",
             nothingScheduledScreenViewId = (Guid?)null,
         });
     }

@@ -1,3 +1,4 @@
+using EinkTerminal.Application.Features.Platform;
 using EinkTerminal.Application.Ports;
 using EinkTerminal.Domain.Common;
 using EinkTerminal.Domain.Rendering;
@@ -8,7 +9,8 @@ public sealed class SystemViewRenderResolver(
     IRenderRepository repository,
     IRenderPipeline pipeline,
     IImageStore imageStore,
-    IInternalViewUrlBuilder urlBuilder)
+    IInternalViewUrlBuilder urlBuilder,
+    IDisplayLanguageSource displayLanguage)
 {
     private const int Width = SlideCompositionHtml.FullWidth;
     private const int Height = SlideCompositionHtml.FullHeight;
@@ -16,7 +18,7 @@ public sealed class SystemViewRenderResolver(
 
     public async Task<Result<Render>> ResolveAsync(SystemView view, CancellationToken cancellationToken)
     {
-        var url = view.Url(urlBuilder);
+        var url = view.Url(urlBuilder, await displayLanguage.GetAsync(cancellationToken));
         var contentKey = SystemViewContentKey(url);
         var contentHash = ContentHash.Compute(contentKey);
 

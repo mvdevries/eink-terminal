@@ -13,14 +13,16 @@ public static class SettingsMappings
         timeZone,
         settings.SleepScreenViewId?.Value,
         settings.NothingScheduledScreenViewId?.Value,
-        baseUrl);
+        baseUrl,
+        settings.DisplayLanguage);
 
     public static SystemSettingsUpdate ToUpdate(this UpdateSettingsRequest request) => new(
         request.RefreshMinSeconds,
         request.RefreshMaxSeconds,
         request.RetentionHours,
         ToViewId(request.SleepScreenViewId),
-        ToViewId(request.NothingScheduledScreenViewId));
+        ToViewId(request.NothingScheduledScreenViewId),
+        request.DisplayLanguage);
 
     private static ViewId? ToViewId(Guid? value) => value is { } id ? new ViewId(id) : null;
 }

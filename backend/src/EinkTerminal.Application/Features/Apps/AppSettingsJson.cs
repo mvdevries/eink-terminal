@@ -35,7 +35,9 @@ public static class AppSettingsJson
         return JsonDocument.Parse(buffer.WrittenMemory);
     }
 
-    public static JsonDocument Effective(JsonElement? stored, IReadOnlyList<AppFieldModel> schema)
+    public const string LocaleKey = "locale";
+
+    public static JsonDocument Effective(JsonElement? stored, IReadOnlyList<AppFieldModel> schema, string locale)
     {
         var values = new Dictionary<string, JsonElement>();
 
@@ -55,6 +57,8 @@ public static class AppSettingsJson
             }
         }
 
+        values[LocaleKey] = LocaleElement(locale);
+
         var buffer = new ArrayBufferWriter<byte>();
 
         using (var writer = new Utf8JsonWriter(buffer))
@@ -72,6 +76,9 @@ public static class AppSettingsJson
 
         return JsonDocument.Parse(buffer.WrittenMemory);
     }
+
+    public static JsonElement LocaleElement(string locale) =>
+        JsonSerializer.SerializeToElement(locale);
 
     public static string Hash(JsonDocument settings)
     {

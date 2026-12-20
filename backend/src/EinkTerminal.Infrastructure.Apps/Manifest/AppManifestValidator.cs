@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using EinkTerminal.Application.Features.Apps;
 using EinkTerminal.Domain.Apps;
 using EinkTerminal.Domain.Common;
+using EinkTerminal.Domain.Platform;
 using EinkTerminal.Infrastructure.Apps.Options;
 using EinkTerminal.Infrastructure.Apps.Packaging;
 using Microsoft.Extensions.Options;
@@ -87,6 +88,12 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
         if (schemaResult.IsFailure)
         {
             return schemaResult.Error;
+        }
+
+        var translationsResult = ValidateTranslations(manifest);
+        if (translationsResult.IsFailure)
+        {
+            return translationsResult.Error;
         }
 
         return new AppManifestModel(
@@ -216,6 +223,11 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
                 return AppErrors.ManifestFieldMissing("settings[].key");
             }
 
+            if (field.Key == AppSettingsJson.LocaleKey)
+            {
+                return AppErrors.ManifestFieldInvalid("settings[].key");
+            }
+
             if (field.Type is not null && Array.IndexOf(AllowedSettingTypes, field.Type) < 0)
             {
                 return AppErrors.ManifestFieldInvalid("settings[].type");
@@ -262,6 +274,38 @@ public sealed partial class AppManifestValidator(IOptions<AppsOptions> options)
 
         return Result.Success();
     }
+
+    private static Result ValidateTranslations(AppManifest manifest)
+    {
+        if (manifest.Translations is null)
+        {
+            return Result.Success();
+        }
+
+        foreach (var (language, translation) in manifest.Translations)
+        {
+            if (language == DisplayLanguages.Default || !DisplayLanguages.IsSupported(language) || translation is null)
+            {
+                return AppErrors.ManifestFieldInvalid("translations");
+            }
+
+            var entries = TranslationEntriesAreValid(translation.Views, KeysOf(manifest.Views?.Select(view => view.Key)))
+                && TranslationEntriesAreValid(translation.Settings, KeysOf(manifest.Settings?.Select(field => field.Key)))
+                && TranslationEntriesAreValid(translation.Secrets, KeysOf(manifest.Secrets?.Select(field => field.Key)));
+            if (!entries || (translation.Name is not null && string.IsNullOrWhiteSpace(translation.Name)))
+            {
+                return AppErrors.ManifestFieldInvalid($"translations.{language}");
+            }
+        }
+
+        return Result.Success();
+    }
+
+    private static HashSet<string> KeysOf(IEnumerable<string?>? keys) =>
+        (keys ?? []).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
+    private static bool TranslationEntriesAreValid(IReadOnlyDictionary<string, string>? entries, HashSet<string> knownKeys) =>
+        entries is null || entries.All(entry => knownKeys.Contains(entry.Key) && !string.IsNullOrWhiteSpace(entry.Value));
 
     private static IReadOnlyList<AppFieldModel> MapFields(IReadOnlyList<ManifestField>? fields)
     {

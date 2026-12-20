@@ -23,14 +23,16 @@ public sealed class InternalSystemViewEndpoints : IEndpoint
         string? night,
         string? next,
         string? apps,
+        string? lang,
         IOptions<EinkTerminalOptions> options)
     {
+        var texts = SystemViewTexts.For(lang);
         return name switch
         {
-            "pending" => Html(SystemViewRenderer.Pending(options.Value.EffectivePublicBaseUrl)),
-            "error" => Html(SystemViewRenderer.Error(reason)),
-            "sleeping" => Html(SystemViewRenderer.Sleeping(fromTime, until, now, night, next)),
-            "nothing-scheduled" => Html(SystemViewRenderer.NothingScheduled(ParseAppCount(apps))),
+            "pending" => Html(SystemViewRenderer.Pending(options.Value.EffectivePublicBaseUrl, texts)),
+            "error" => Html(SystemViewRenderer.Error(reason, texts)),
+            "sleeping" => Html(SystemViewRenderer.Sleeping(fromTime, until, now, night, next, texts)),
+            "nothing-scheduled" => Html(SystemViewRenderer.NothingScheduled(ParseAppCount(apps), texts)),
             _ => Results.NotFound()
         };
     }

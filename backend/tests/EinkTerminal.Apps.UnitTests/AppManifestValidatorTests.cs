@@ -207,4 +207,77 @@ public sealed class AppManifestValidatorTests
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
     }
+
+    [Test]
+    [DisplayName("given a dutch translation of known keys when validated then it is valid")]
+    public async Task GivenADutchTranslationOfKnownKeysWhenValidatedThenItIsValid()
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Translations = new Dictionary<string, ManifestTranslation>
+            {
+                ["nl"] = new()
+                {
+                    Name = "Weer",
+                    Views = new Dictionary<string, string> { ["full"] = "Volledig" },
+                    Settings = new Dictionary<string, string> { ["location"] = "Locatie" },
+                    Secrets = new Dictionary<string, string> { ["apiKey"] = "API-sleutel" },
+                },
+            },
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    [DisplayName("given a translation for an unsupported language when validated then it is rejected")]
+    [Arguments("en")]
+    [Arguments("de")]
+    public async Task GivenATranslationForAnUnsupportedLanguageWhenValidatedThenItIsRejected(string language)
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Translations = new Dictionary<string, ManifestTranslation> { [language] = new() { Name = "Weather" } },
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
+    }
+
+    [Test]
+    [DisplayName("given a translation of an unknown setting when validated then it is rejected")]
+    public async Task GivenATranslationOfAnUnknownSettingWhenValidatedThenItIsRejected()
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Translations = new Dictionary<string, ManifestTranslation>
+            {
+                ["nl"] = new() { Settings = new Dictionary<string, string> { ["unknown"] = "Onbekend" } },
+            },
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
+    }
+
+    [Test]
+    [DisplayName("given a setting with the reserved locale key when validated then it is rejected")]
+    public async Task GivenASettingWithTheReservedLocaleKeyWhenValidatedThenItIsRejected()
+    {
+        var manifest = TestData.ValidManifest() with
+        {
+            Settings = [new ManifestField { Key = "locale", Label = "Locale", Type = "string" }],
+        };
+
+        var result = Validator().Validate(manifest);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("app.manifest.field_invalid");
+    }
 }

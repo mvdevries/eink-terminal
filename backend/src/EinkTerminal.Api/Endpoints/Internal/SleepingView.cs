@@ -3,17 +3,18 @@ using System.Text.RegularExpressions;
 
 namespace EinkTerminal.Api.Endpoints.Internal;
 
-public sealed partial record SleepingView(TimeOnly? From, TimeOnly? Until, TimeOnly? Now, bool Night, string? Next)
+public sealed partial record SleepingView(TimeOnly? From, TimeOnly? Until, TimeOnly? Now, bool Night, string? Next, SystemViewTexts Texts)
 {
     private const int MaxNextLength = 30;
 
-    public static SleepingView Parse(string? from, string? until, string? now, string? night, string? next) =>
+    public static SleepingView Parse(string? from, string? until, string? now, string? night, string? next, SystemViewTexts texts) =>
         new(
             ParseTime(from),
             ParseTime(until),
             ParseTime(now),
             string.Equals(night?.Trim(), "true", StringComparison.OrdinalIgnoreCase),
-            NormalizeNext(next));
+            NormalizeNext(next),
+            texts);
 
     public static TimeOnly? ParseTime(string? value)
     {
@@ -44,19 +45,19 @@ public sealed partial record SleepingView(TimeOnly? From, TimeOnly? Until, TimeO
 
     public double Progress() => Progress(From, Until, Now);
 
-    public string MainText => Until is null ? "slaapt" : $"slaapt tot {Format(Until)}";
+    public string MainText => Until is null ? Texts.Sleeping : SystemViewTexts.Format(Texts.SleepingUntil, Format(Until));
 
     public string SubText
     {
         get
         {
-            var updated = Now is null ? string.Empty : $"laatst bijgewerkt {Format(Now)}";
+            var updated = Now is null ? string.Empty : SystemViewTexts.Format(Texts.LastUpdated, Format(Now));
             if (!Night && Next is null)
             {
                 return updated;
             }
 
-            var following = Next is null ? string.Empty : $"daarna: {Next}";
+            var following = Next is null ? string.Empty : SystemViewTexts.Format(Texts.Next, Next);
             return string.Join(" · ", new[] { following, updated }.Where(part => part.Length > 0));
         }
     }

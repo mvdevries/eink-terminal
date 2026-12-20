@@ -36,9 +36,9 @@ public sealed class InternalViewUrlBuilderTests
     {
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
 
-        var url = builder.ForSystemPending();
+        var url = builder.ForSystemPending("en");
 
-        await Assert.That(url.ToString()).IsEqualTo("http://api.internal:5080/internal/render/system/pending");
+        await Assert.That(url.ToString()).IsEqualTo("http://api.internal:5080/internal/render/system/pending?lang=en");
     }
 
     [Test]
@@ -77,16 +77,27 @@ public sealed class InternalViewUrlBuilderTests
     }
 
     [Test]
+    [DisplayName("given the dutch display language when building a pending url then it carries the language")]
+    public async Task GivenTheDutchDisplayLanguageWhenBuildingAPendingUrlThenItCarriesTheLanguage()
+    {
+        var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
+
+        var url = builder.ForSystemPending("nl");
+
+        await Assert.That(url.Query).IsEqualTo("?lang=nl");
+    }
+
+    [Test]
     [DisplayName("given a sleeping screen with a next slide when building its url then it carries the times night and next")]
     public async Task GivenASleepingScreenWithANextSlideWhenBuildingItsUrlThenItCarriesTheTimesNightAndNext()
     {
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
         var screen = new SleepingScreen(new TimeOnly(12, 0), new TimeOnly(14, 17), new TimeOnly(13, 5), false, "Agenda");
 
-        var url = builder.ForSystemSleeping(screen);
+        var url = builder.ForSystemSleeping(screen, "en");
 
         await Assert.That(url.AbsoluteUri).IsEqualTo(
-            "http://api.internal:5080/internal/render/system/sleeping?from=12:00&until=14:17&now=13:05&night=false&next=Agenda");
+            "http://api.internal:5080/internal/render/system/sleeping?from=12:00&until=14:17&now=13:05&night=false&next=Agenda&lang=en");
     }
 
     [Test]
@@ -96,10 +107,10 @@ public sealed class InternalViewUrlBuilderTests
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
         var screen = new SleepingScreen(new TimeOnly(22, 0), new TimeOnly(7, 0), new TimeOnly(23, 30), true, null);
 
-        var url = builder.ForSystemSleeping(screen);
+        var url = builder.ForSystemSleeping(screen, "en");
 
         await Assert.That(url.AbsoluteUri).IsEqualTo(
-            "http://api.internal:5080/internal/render/system/sleeping?from=22:00&until=07:00&now=23:30&night=true");
+            "http://api.internal:5080/internal/render/system/sleeping?from=22:00&until=07:00&now=23:30&night=true&lang=en");
     }
 
     [Test]
@@ -109,9 +120,9 @@ public sealed class InternalViewUrlBuilderTests
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
         var screen = new SleepingScreen(new TimeOnly(9, 0), new TimeOnly(10, 0), new TimeOnly(9, 30), false, "Weer & wind");
 
-        var url = builder.ForSystemSleeping(screen);
+        var url = builder.ForSystemSleeping(screen, "en");
 
-        await Assert.That(url.AbsoluteUri).EndsWith("&next=Weer%20%26%20wind");
+        await Assert.That(url.AbsoluteUri).EndsWith("&next=Weer%20%26%20wind&lang=en");
     }
 
     [Test]
@@ -120,9 +131,9 @@ public sealed class InternalViewUrlBuilderTests
     {
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
 
-        var url = builder.ForSystemNothingScheduled(3);
+        var url = builder.ForSystemNothingScheduled(3, "en");
 
-        await Assert.That(url.AbsoluteUri).IsEqualTo("http://api.internal:5080/internal/render/system/nothing-scheduled?apps=3");
+        await Assert.That(url.AbsoluteUri).IsEqualTo("http://api.internal:5080/internal/render/system/nothing-scheduled?apps=3&lang=en");
     }
 
     [Test]
@@ -131,9 +142,9 @@ public sealed class InternalViewUrlBuilderTests
     {
         var builder = BuilderWith("http://api.internal:5080", "https://eink.example.com");
 
-        var url = builder.ForSystemError("time out");
+        var url = builder.ForSystemError("time out", "en");
 
-        await Assert.That(url.AbsoluteUri).IsEqualTo("http://api.internal:5080/internal/render/system/error?reason=time%20out");
+        await Assert.That(url.AbsoluteUri).IsEqualTo("http://api.internal:5080/internal/render/system/error?reason=time%20out&lang=en");
     }
 
     [Test]
