@@ -38,7 +38,7 @@ A few of the mini-apps that come with every release:
 ## Requirements
 
 - A **TRMNL OG** (800×480, 2-bit grayscale) with firmware that supports a custom server.
-- **Docker** with Docker Compose, on `linux/amd64` or `linux/arm64`.
+- **Docker** with Docker Compose, on `linux/amd64` (x86-64).
 - An address on which the TRMNL can reach the server. HTTPS through a reverse proxy is recommended.
 
 ## Getting started

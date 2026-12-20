@@ -126,7 +126,7 @@ Every mini-app speaks English and Dutch:
   mini-app zips. All jobs must pass before a pull request can be merged.
 - **Release** (`.github/workflows/release.yml`): on every merge to `main` it determines the version, pushes
   the images `eink-terminal-api` and `eink-terminal-render-worker` to GitHub Container Registry (for
-  `linux/amd64` and `linux/arm64`) and creates a tag and a GitHub release with the mini-app zips.
+  `linux/amd64`) and creates a tag and a GitHub release with the mini-app zips.
 - **CodeQL** scans the C#, TypeScript and workflow code for security problems.
 - **Dependabot** updates NuGet, npm, Docker and GitHub Actions monthly. Minor and patch updates arrive in one
   pull request per ecosystem, and major updates in a separate one so they can be reviewed on their own.
