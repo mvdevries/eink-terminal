@@ -128,7 +128,7 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   margin: 0;
-  padding: 0 0 var(--safe-area-bottom);
+  padding: 0;
   border-block-start: var(--border);
   background: var(--c-page);
   list-style: none;
@@ -136,8 +136,9 @@
 
 .tab .item {
   justify-content: center;
-  min-block-size: var(--tab-bar-height);
-  padding: var(--space-1);
+  block-size: 100%;
+  min-block-size: calc(var(--tab-bar-height) + var(--safe-area-bottom));
+  padding: var(--space-1) var(--space-1) calc(var(--space-1) + var(--safe-area-bottom));
   font-size: var(--fs-subhead);
   line-height: var(--lh-subhead);
   text-align: center;
