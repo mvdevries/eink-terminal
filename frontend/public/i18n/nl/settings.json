@@ -27,7 +27,13 @@
     "baseUrlHelp": "Ingesteld via de serverconfiguratie.",
     "loading": "Instellingen laden",
     "loadFailed": "De instellingen konden niet worden geladen",
-    "retry": "Opnieuw proberen"
+    "retry": "Opnieuw proberen",
+    "displayLanguage": "Displaytaal",
+    "displayLanguageHelp": "De taal van de schermen op het apparaat, ook die van de mini-apps.",
+    "displayLanguages": {
+      "en": "English",
+      "nl": "Nederlands"
+    }
   },
   "validation": {
     "refreshMinRange": "Vul een heel aantal seconden in tussen {{min}} en {{max}}.",
@@ -42,7 +48,8 @@
   "errors": {
     "refreshInvalid": "De verversingstijden zijn niet geldig.",
     "retentionInvalid": "De bewaartermijn is niet geldig.",
-    "viewNotFound": "De gekozen view bestaat niet meer."
+    "viewNotFound": "De gekozen view bestaat niet meer.",
+    "displayLanguageInvalid": "Kies Engels of Nederlands als displaytaal."
   },
   "profile": {
     "title": "Profiel",

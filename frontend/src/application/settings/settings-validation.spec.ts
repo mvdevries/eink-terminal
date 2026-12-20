@@ -16,6 +16,7 @@ const VALID_DRAFT: SettingsDraft = {
   retentionHours: '1',
   sleepScreen: DEFAULT_SCREEN,
   nothingScheduledScreen: DEFAULT_SCREEN,
+  displayLanguage: 'en',
 };
 
 const STORED = {
@@ -25,6 +26,7 @@ const STORED = {
   timeZone: 'Europe/Amsterdam',
   sleepScreenViewId: null,
   nothingScheduledScreenViewId: null,
+  displayLanguage: 'en' as const,
 };
 
 describe('validateSettingsDraft', () => {
@@ -160,6 +162,7 @@ describe('toChange', () => {
       retentionHours: 24,
       sleepScreenViewId: 'view-1',
       nothingScheduledScreenViewId: 'view-2',
+      displayLanguage: 'en',
     });
   });
 
@@ -198,6 +201,10 @@ describe('hasChanges', () => {
     const stored = { ...STORED, sleepScreenViewId: 'view-1' };
 
     expect(hasChanges({ ...toDraft(stored), sleepScreen: DEFAULT_SCREEN }, stored)).toBe(true);
+  });
+
+  it('given another display language when comparing then there are changes', () => {
+    expect(hasChanges({ ...toDraft(STORED), displayLanguage: 'nl' }, STORED)).toBe(true);
   });
 
   it('given unreadable numbers when comparing then there are changes', () => {

@@ -3,6 +3,7 @@
 
 export interface SettingsResponse {
   baseUrl: string;
+  displayLanguage: string;
   nothingScheduledScreenViewId: (string | null);
   refreshMaxSeconds: number;
   refreshMinSeconds: number;

@@ -80,6 +80,7 @@ const SETTINGS_CODE_KEYS: Readonly<Record<string, string>> = {
   'system_settings.refresh_min_invalid': 'settings.errors.refreshInvalid',
   'system_settings.refresh_range_invalid': 'settings.errors.refreshInvalid',
   'system_settings.retention_invalid': 'settings.errors.retentionInvalid',
+  'system_settings.display_language_invalid': 'settings.errors.displayLanguageInvalid',
   'system_settings.view_not_found': 'settings.errors.viewNotFound',
 };
 

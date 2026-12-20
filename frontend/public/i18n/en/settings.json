@@ -27,7 +27,13 @@
     "baseUrlHelp": "Set through the server configuration.",
     "loading": "Loading settings",
     "loadFailed": "The settings could not be loaded",
-    "retry": "Try again"
+    "retry": "Try again",
+    "displayLanguage": "Display language",
+    "displayLanguageHelp": "The language of the screens on the device, including the mini-apps.",
+    "displayLanguages": {
+      "en": "English",
+      "nl": "Nederlands"
+    }
   },
   "validation": {
     "refreshMinRange": "Enter a whole number of seconds between {{min}} and {{max}}.",
@@ -42,7 +48,8 @@
   "errors": {
     "refreshInvalid": "The refresh times are not valid.",
     "retentionInvalid": "The retention period is not valid.",
-    "viewNotFound": "The chosen view no longer exists."
+    "viewNotFound": "The chosen view no longer exists.",
+    "displayLanguageInvalid": "Choose English or Dutch as the display language."
   },
   "profile": {
     "title": "Profile",

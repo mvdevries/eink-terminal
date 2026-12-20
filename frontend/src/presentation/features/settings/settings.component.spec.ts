@@ -24,6 +24,7 @@ const SETTINGS: Settings = {
   timeZone: 'Europe/Amsterdam',
   sleepScreenViewId: null,
   nothingScheduledScreenViewId: null,
+  displayLanguage: 'en',
   baseUrl: 'https://eink.example.test',
 };
 
@@ -252,6 +253,7 @@ describe('SettingsComponent', () => {
         retentionHours: 24,
         sleepScreenViewId: null,
         nothingScheduledScreenViewId: null,
+        displayLanguage: 'en',
       },
     ]);
   });
@@ -267,6 +269,7 @@ describe('SettingsComponent', () => {
     expect(repository.updates.at(-1)).toMatchObject({
       sleepScreenViewId: 'view-2',
       nothingScheduledScreenViewId: null,
+      displayLanguage: 'en',
     });
   });
 
@@ -280,6 +283,7 @@ describe('SettingsComponent', () => {
     expect(repository.updates.at(-1)).toMatchObject({
       sleepScreenViewId: null,
       nothingScheduledScreenViewId: 'view-3',
+      displayLanguage: 'en',
     });
   });
 
@@ -302,5 +306,14 @@ describe('SettingsComponent', () => {
     expect(root().textContent).toContain('settings.validation.screenViewRequired');
     expect(selectAt('#settings-sleep-screen-view').getAttribute('aria-invalid')).toBe('true');
     expect(repository.updates).toEqual([]);
+  });
+
+  it('given dutch chosen as display language when saving then the language is sent', async () => {
+    await render();
+    await choose('#settings-display-language', 'nl');
+
+    await submit();
+
+    expect(repository.updates.at(-1)).toMatchObject({ displayLanguage: 'nl' });
   });
 });

@@ -18,6 +18,7 @@ import {
   validateSettingsDraft,
 } from '../../../application/settings/settings-validation';
 import { SettingsFeature } from '../../../application/settings/settings.feature';
+import { DEFAULT_DISPLAY_LANGUAGE, DISPLAY_LANGUAGES } from '../../../domain/settings/display-language';
 import { Settings } from '../../../domain/settings/settings';
 import { ButtonComponent } from '../../design-system/button/button.component';
 import { EmptyStateComponent } from '../../design-system/empty-state/empty-state.component';
@@ -36,6 +37,7 @@ const EMPTY_DRAFT: SettingsDraft = {
   retentionHours: '',
   sleepScreen: DEFAULT_SCREEN,
   nothingScheduledScreen: DEFAULT_SCREEN,
+  displayLanguage: DEFAULT_DISPLAY_LANGUAGE,
 };
 
 const NO_ERRORS: SettingsErrors = {};
@@ -71,6 +73,7 @@ export class SettingsComponent {
   protected readonly saving = this.feature.saving;
   protected readonly draft = this.draftState.asReadonly();
   protected readonly limits = SETTINGS_LIMITS;
+  protected readonly displayLanguages = DISPLAY_LANGUAGES;
   protected readonly validationParameters = {
     min: SETTINGS_LIMITS.refreshMinSeconds,
     max: SETTINGS_LIMITS.refreshMaxSeconds,
