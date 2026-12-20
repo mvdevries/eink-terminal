@@ -1,0 +1,94 @@
+{
+  "slug": "commute",
+  "name": "Commute",
+  "version": "2.0.0",
+  "views": [
+    {
+      "key": "full",
+      "name": "Travel time",
+      "template": "full",
+      "entry": "views/full.html",
+      "preview": "preview.png"
+    }
+  ],
+  "settings": [
+    {
+      "key": "origin",
+      "label": "Start (address or latitude,longitude)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "destination",
+      "label": "Destination (address or latitude,longitude)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "originLabel",
+      "label": "Name of the start",
+      "type": "string",
+      "default": "Home"
+    },
+    {
+      "key": "destinationLabel",
+      "label": "Name of the destination",
+      "type": "string",
+      "default": "Work"
+    },
+    {
+      "key": "roads",
+      "label": "Fixed roads of the main route (for example A10,A4,A13)",
+      "type": "string"
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Time zone (hours from UTC)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    }
+  ],
+  "secrets": [
+    {
+      "key": "apiKey",
+      "label": "TomTom API key"
+    }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHosts": [
+      "api.tomtom.com"
+    ]
+  },
+  "files": [
+    "preview.png",
+    "views/full.html",
+    "assets/style.css",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "assets/view.js",
+    "data.js"
+  ],
+  "translations": {
+    "nl": {
+      "name": "WoonWerk",
+      "views": {
+        "full": "Reistijd"
+      },
+      "settings": {
+        "origin": "Vertrekpunt (adres of breedte,lengte)",
+        "destination": "Aankomstpunt (adres of breedte,lengte)",
+        "originLabel": "Naam vertrekpunt",
+        "destinationLabel": "Naam aankomstpunt",
+        "roads": "Vaste wegen van de hoofdroute (bv. A10,A4,A13)",
+        "utcOffsetHours": "Tijdzone (uren t.o.v. UTC)"
+      },
+      "secrets": {
+        "apiKey": "TomTom-API-sleutel"
+      }
+    }
+  }
+}

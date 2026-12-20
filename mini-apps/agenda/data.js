@@ -1,8 +1,28 @@
 var DAY = 86400000;
 var HOUR = 3600000;
 var WINDOW_HOURS = 8;
-var DAY_NAMES = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-var MONTH_NAMES = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+var TEXTS = {
+  en: {
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    untitled: '(untitled)'
+  },
+  nl: {
+    days: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    untitled: '(zonder titel)'
+  }
+};
+var DAY_NAMES = TEXTS.en.days;
+var MONTH_NAMES = TEXTS.en.months;
+var UNTITLED = TEXTS.en.untitled;
+
+function useLanguage(settings) {
+  var texts = settings && settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
+  DAY_NAMES = texts.days;
+  MONTH_NAMES = texts.months;
+  UNTITLED = texts.untitled;
+}
 var RULE_DAYS = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
 var KINDS = ['x', 'p', 'v'];
 
@@ -74,7 +94,7 @@ function finishEvent(raw, calendar) {
     end = { ms: raw.start.allDay ? raw.start.ms + DAY : raw.start.ms, allDay: raw.start.allDay };
   }
   return {
-    title: raw.title || '(zonder titel)',
+    title: raw.title || UNTITLED,
     uid: raw.uid,
     kind: calendar.kind,
     allDay: raw.start.allDay,
@@ -372,6 +392,7 @@ function fetchCalendars(calendars, ctx) {
 }
 
 function data(ctx) {
+  useLanguage(ctx.settings);
   var calendars = configuredCalendars(ctx);
   var events = fetchCalendars(calendars, ctx);
   var now = toWall(Date.now());

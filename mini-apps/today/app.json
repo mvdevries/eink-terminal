@@ -1,0 +1,122 @@
+{
+  "slug": "today",
+  "name": "Today",
+  "version": "2.0.0",
+  "views": [
+    {
+      "key": "full",
+      "name": "Full screen",
+      "template": "full",
+      "entry": "views/full.html",
+      "preview": "preview.png"
+    }
+  ],
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "required": true,
+      "min": -90,
+      "max": 90,
+      "default": 52.3789
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "required": true,
+      "min": -180,
+      "max": 180,
+      "default": 4.9003
+    },
+    {
+      "key": "homeLocation",
+      "label": "Home (latitude,longitude)",
+      "type": "string"
+    },
+    {
+      "key": "workLocation",
+      "label": "Work (latitude,longitude)",
+      "type": "string"
+    },
+    {
+      "key": "workLabel",
+      "label": "Name of the trip",
+      "type": "string",
+      "default": "To work"
+    },
+    {
+      "key": "arriveBeforeMinutes",
+      "label": "Minutes to spare before the first appointment",
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 12
+    }
+  ],
+  "secrets": [
+    {
+      "key": "icsWork",
+      "label": "iCal URL work calendar"
+    },
+    {
+      "key": "icsPrivate",
+      "label": "iCal URL private calendar"
+    },
+    {
+      "key": "icsBirthdays",
+      "label": "iCal URL birthdays"
+    },
+    {
+      "key": "tomtomKey",
+      "label": "TomTom API key (travel time)"
+    }
+  ],
+  "data": {
+    "entry": "data.js",
+    "ttl": 300,
+    "allowedHosts": [
+      "api.open-meteo.com",
+      "api.tomtom.com",
+      "calendar.google.com",
+      "outlook.office365.com",
+      "outlook.live.com",
+      "icloud.com"
+    ]
+  },
+  "files": [
+    "preview.png",
+    "views/full.html",
+    "assets/style.css",
+    "assets/dom.js",
+    "assets/icons.js",
+    "assets/header.js",
+    "assets/app.js",
+    "assets/fonts/InterVariable.woff2",
+    "assets/fonts/OFL.txt",
+    "data.js"
+  ],
+  "translations": {
+    "nl": {
+      "name": "Vandaag",
+      "views": {
+        "full": "Volledig"
+      },
+      "settings": {
+        "latitude": "Breedtegraad",
+        "longitude": "Lengtegraad",
+        "homeLocation": "Thuis (breedte,lengte)",
+        "workLocation": "Werk (breedte,lengte)",
+        "workLabel": "Naam van de reis",
+        "arriveBeforeMinutes": "Minuten speling voor de eerste afspraak"
+      },
+      "secrets": {
+        "icsWork": "iCal-URL werkagenda",
+        "icsPrivate": "iCal-URL privéagenda",
+        "icsBirthdays": "iCal-URL verjaardagen",
+        "tomtomKey": "TomTom-API-sleutel (reistijd)"
+      }
+    }
+  }
+}

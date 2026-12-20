@@ -1,7 +1,48 @@
 var HOUR = 3600000;
 var MINUTE = 60000;
 var UNLOCK_UTC_HOUR = 5;
-var WEEKDAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+var TEXTS = {
+  en: {
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    december: 'Dec',
+    dayUnit: 'd',
+    hourUnit: 'h',
+    anonymous: 'anonymous ',
+    allSolved: 'All puzzles solved',
+    rankOf: function (rank, count) { return 'rank ' + rank + ' of ' + count; },
+    dayOpens: function (day) { return 'Day ' + day + ' opens'; },
+    lastOpen: 'Last puzzle is open',
+    dayNotDone: function (day) { return 'day ' + day + ' not done yet'; },
+    othersZero: function (count) { return '+ ' + count + ' others with 0 stars'; },
+    others: function (count) { return '+ ' + count + ' others'; },
+    privateBoard: function (count) { return 'private leaderboard · ' + count + ' players'; },
+    finalStanding: function (year) { return 'final standing ' + year; },
+    player: 'player',
+    maxToday: function (stars) { return 'max today ' + stars + ' ★'; }
+  },
+  nl: {
+    weekdays: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    december: 'dec',
+    dayUnit: 'd',
+    hourUnit: 'u',
+    anonymous: 'anoniem ',
+    allSolved: 'Alle puzzels opgelost',
+    rankOf: function (rank, count) { return 'plek ' + rank + ' van ' + count; },
+    dayOpens: function (day) { return 'Dag ' + day + ' opent'; },
+    lastOpen: 'Laatste puzzel is open',
+    dayNotDone: function (day) { return 'dag ' + day + ' nog niet klaar'; },
+    othersZero: function (count) { return '+ ' + count + ' anderen met 0 sterren'; },
+    others: function (count) { return '+ ' + count + ' anderen'; },
+    privateBoard: function (count) { return 'privé leaderboard · ' + count + ' spelers'; },
+    finalStanding: function (year) { return 'eindstand ' + year; },
+    player: 'speler',
+    maxToday: function (stars) { return 'max vandaag ' + stars + ' ★'; }
+  }
+};
+
+function textsFor(settings) {
+  return settings && settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
+}
 var BOARD_ROWS = 10;
 
 function pad(n) {
@@ -18,17 +59,17 @@ function clock(date, offsetHours) {
   return pad(shifted.getUTCHours()) + ':' + pad(shifted.getUTCMinutes());
 }
 
-function opensLabel(unlock, offsetHours) {
+function opensLabel(unlock, offsetHours, texts) {
   var shifted = new Date(unlock.getTime() + offsetHours * HOUR);
-  return WEEKDAYS[shifted.getUTCDay()] + ' ' + shifted.getUTCDate() + ' dec · ' + clock(unlock, offsetHours);
+  return texts.weekdays[shifted.getUTCDay()] + ' ' + shifted.getUTCDate() + ' ' + texts.december + ' · ' + clock(unlock, offsetHours);
 }
 
-function countdown(milliseconds) {
+function countdown(milliseconds, texts) {
   var minutes = Math.max(0, Math.floor(milliseconds / MINUTE));
   var days = Math.floor(minutes / 1440);
   var hours = Math.floor((minutes % 1440) / 60);
   if (days > 0) {
-    return days + 'd ' + hours + 'u';
+    return days + texts.dayUnit + ' ' + hours + texts.hourUnit;
   }
   return hours + ':' + pad(minutes % 60);
 }
@@ -56,12 +97,12 @@ function starsOfDay(member, day) {
   return (level['1'] ? 1 : 0) + (level['2'] ? 1 : 0);
 }
 
-function sortedMembers(leaderboard) {
+function sortedMembers(leaderboard, texts) {
   var members = Object.keys(leaderboard.members).map(function (id) {
     var member = leaderboard.members[id];
     return {
       id: String(member.id),
-      name: member.name || 'anoniem ' + member.id,
+      name: member.name || texts.anonymous + member.id,
       stars: member.stars || 0,
       points: member.local_score || 0,
       raw: member
@@ -107,26 +148,27 @@ function nextUnlock(phase, today) {
   return new Date(Date.UTC(phase.nextYear, 11, day, UNLOCK_UTC_HOUR, 0, 0));
 }
 
-function buildBox(ctx, phase, now, stats, rank, count, days, offsetHours) {
+function buildBox(texts, phase, now, stats, rank, count, days, offsetHours) {
   var allDone = !phase.pre && stats.stars === days * 2;
   if (allDone) {
-    return { label: 'Alle puzzels opgelost', text: 'plek ' + rank + ' van ' + count, big: stats.stars + '/' + days * 2, inverted: true };
+    return { label: texts.allSolved, text: texts.rankOf(rank, count), big: stats.stars + '/' + days * 2, inverted: true };
   }
   if (phase.pre || phase.today < days) {
     var unlock = nextUnlock(phase, phase.today);
     var next = phase.pre ? 1 : phase.today + 1;
-    return { label: 'Dag ' + next + ' opent', text: opensLabel(unlock, offsetHours), big: countdown(unlock.getTime() - now.getTime()), inverted: false };
+    return { label: texts.dayOpens(next), text: opensLabel(unlock, offsetHours, texts), big: countdown(unlock.getTime() - now.getTime(), texts), inverted: false };
   }
-  return { label: 'Laatste puzzel is open', text: 'dag ' + days + ' nog niet klaar', big: stats.stars + '/' + days * 2, inverted: false };
+  return { label: texts.lastOpen, text: texts.dayNotDone(days), big: stats.stars + '/' + days * 2, inverted: false };
 }
 
 function data(ctx) {
+  var texts = textsFor(ctx.settings);
   var days = toInt(ctx.settings.days, 12);
   var offsetHours = toInt(ctx.settings.utcOffsetHours, 0);
   var now = new Date();
   var phase = eventPhase(now, days);
   var leaderboard = fetchLeaderboard(ctx, phase.year);
-  var members = sortedMembers(leaderboard);
+  var members = sortedMembers(leaderboard, texts);
   var meId = String(ctx.settings.memberId);
   var meIndex = members.findIndex(function (member) { return member.id === meId; });
   var me = meIndex >= 0 ? members[meIndex] : null;
@@ -137,14 +179,14 @@ function data(ctx) {
   var total = days * 2;
   var available = phase.pre ? total : Math.min(total, phase.today * 2);
   var stats = { stars: tileResult.stars };
-  var box = buildBox(ctx, phase, now, stats, meIndex + 1, members.length, days, offsetHours);
+  var box = buildBox(texts, phase, now, stats, meIndex + 1, members.length, days, offsetHours);
   var finalBoard = phase.pre || allDone;
   var hiddenText = board.hidden > 0
-    ? '+ ' + board.hidden + (board.hiddenAllZero ? ' anderen met 0 sterren' : ' anderen')
+    ? (board.hiddenAllZero ? texts.othersZero(board.hidden) : texts.others(board.hidden))
     : '';
   return {
     year: phase.year,
-    updatedLabel: 'privé leaderboard · ' + members.length + ' spelers',
+    updatedLabel: texts.privateBoard(members.length),
     mode: phase.pre ? 'pre' : allDone ? 'done' : 'running',
     tiles: tileResult.tiles,
     mine: tileResult.stars,
@@ -153,11 +195,11 @@ function data(ctx) {
     rank: me ? meIndex + 1 : null,
     playerCount: members.length,
     points: me ? me.points : 0,
-    boardTitle: finalBoard ? 'eindstand ' + phase.year : 'speler',
+    boardTitle: finalBoard ? texts.finalStanding(phase.year) : texts.player,
     maxStars: phase.pre || allDone ? total : Math.max(1, phase.today * 2),
     box: box,
     footLeft: hiddenText,
-    footRight: finalBoard ? '' : 'max vandaag ' + available + ' ★',
+    footRight: finalBoard ? '' : texts.maxToday(available),
     board: board.shown
   };
 }

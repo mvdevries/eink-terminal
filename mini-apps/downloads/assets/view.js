@@ -2,6 +2,26 @@
   var h = window.dom.h;
   var s = window.dom.s;
 
+  var TEXTS = {
+    en: {
+      emptyTitle: 'Nothing in the queue',
+      receivedToday: 'received today ',
+      ratio: 'ratio ',
+      noConnection: 'no connection',
+      unreachable: 'Transmission not reachable',
+      checkSettings: 'Check the address and the login in the app settings'
+    },
+    nl: {
+      emptyTitle: 'Niets in de wachtrij',
+      receivedToday: 'vandaag binnen ',
+      ratio: 'ratio ',
+      noConnection: 'geen verbinding',
+      unreachable: 'Transmission niet bereikbaar',
+      checkSettings: 'Controleer het adres en de inlog in de app-instellingen'
+    }
+  };
+  var TEXT = window.settings && window.settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
+
   function header(data) {
     window.renderHeader(window.dom.byId('header'), {
       icon: 'download',
@@ -58,21 +78,21 @@
   function empty(data) {
     return h('div', { class: 'empty' }, [
       checkIcon(),
-      h('div', { class: 'empty-title', text: 'Niets in de wachtrij' }),
+      h('div', { class: 'empty-title', text: TEXT.emptyTitle }),
       h('div', { class: 'empty-note', text: data.emptyNote }),
       h('div', { class: 'empty-stats' }, [
-        stat([{ text: 'vandaag binnen ' }, { text: data.today.received, bold: true }]),
+        stat([{ text: TEXT.receivedToday }, { text: data.today.received, bold: true }]),
         stat([{ text: data.today.finished }]),
-        stat([{ text: 'ratio ' }, { text: data.today.ratio, bold: true }])
+        stat([{ text: TEXT.ratio }, { text: data.today.ratio, bold: true }])
       ])
     ]);
   }
 
   function offline() {
-    window.renderHeader(window.dom.byId('header'), { icon: 'download', heading: 'Downloads', sub: 'Transmission', meta: '', badge: 'geen verbinding' });
+    window.renderHeader(window.dom.byId('header'), { icon: 'download', heading: 'Downloads', sub: 'Transmission', meta: '', badge: TEXT.noConnection });
     return h('div', { class: 'offline' }, [
-      h('div', { class: 'offline-title', text: 'Transmission niet bereikbaar' }),
-      h('div', { class: 'offline-note', text: 'Controleer het adres en de inlog in de app-instellingen' })
+      h('div', { class: 'offline-title', text: TEXT.unreachable }),
+      h('div', { class: 'offline-note', text: TEXT.checkSettings })
     ]);
   }
 

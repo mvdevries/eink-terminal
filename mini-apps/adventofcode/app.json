@@ -1,20 +1,59 @@
 {
   "slug": "adventofcode",
-  "name": "AdventOfCode",
-  "version": "1.0.2",
+  "name": "Advent of Code",
+  "version": "1.1.0",
   "views": [
-    { "key": "full", "name": "Advent of Code", "template": "full", "entry": "views/full.html", "preview": "preview.png" }
+    {
+      "key": "full",
+      "name": "Advent of Code",
+      "template": "full",
+      "entry": "views/full.html",
+      "preview": "preview.png"
+    }
   ],
   "settings": [
-    { "key": "leaderboardId", "label": "Leaderboard-id", "type": "string", "required": true },
-    { "key": "memberId", "label": "Jouw lid-id", "type": "string", "required": true },
-    { "key": "days", "label": "Aantal puzzeldagen", "type": "number", "min": 1, "max": 25, "default": 12 },
-    { "key": "utcOffsetHours", "label": "Tijdzone (uren t.o.v. UTC)", "type": "number", "min": -12, "max": 14, "default": 1 }
+    {
+      "key": "leaderboardId",
+      "label": "Leaderboard id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "memberId",
+      "label": "Your member id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "days",
+      "label": "Number of puzzle days",
+      "type": "number",
+      "min": 1,
+      "max": 25,
+      "default": 12
+    },
+    {
+      "key": "utcOffsetHours",
+      "label": "Time zone (hours from UTC)",
+      "type": "number",
+      "min": -12,
+      "max": 14,
+      "default": 1
+    }
   ],
   "secrets": [
-    { "key": "session", "label": "Advent of Code-sessiecookie" }
+    {
+      "key": "session",
+      "label": "Advent of Code session cookie"
+    }
   ],
-  "data": { "entry": "data.js", "ttl": 900, "allowedHosts": ["adventofcode.com"] },
+  "data": {
+    "entry": "data.js",
+    "ttl": 900,
+    "allowedHosts": [
+      "adventofcode.com"
+    ]
+  },
   "files": [
     "preview.png",
     "views/full.html",
@@ -23,5 +62,22 @@
     "assets/fonts/OFL.txt",
     "assets/view.js",
     "data.js"
-  ]
+  ],
+  "translations": {
+    "nl": {
+      "name": "Advent of Code",
+      "views": {
+        "full": "Advent of Code"
+      },
+      "settings": {
+        "leaderboardId": "Leaderboard-id",
+        "memberId": "Jouw lid-id",
+        "days": "Aantal puzzeldagen",
+        "utcOffsetHours": "Tijdzone (uren t.o.v. UTC)"
+      },
+      "secrets": {
+        "session": "Advent of Code-sessiecookie"
+      }
+    }
+  }
 }

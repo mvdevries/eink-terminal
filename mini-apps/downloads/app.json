@@ -1,25 +1,26 @@
 {
   "slug": "downloads",
   "name": "Downloads",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "views": [
     {
       "key": "full",
       "name": "Downloads",
       "template": "full",
-      "entry": "views/full.html", "preview": "preview.png"
+      "entry": "views/full.html",
+      "preview": "preview.png"
     }
   ],
   "settings": [
     {
       "key": "rpcUrl",
-      "label": "Transmission-adres (host:poort of volledige RPC-URL)",
+      "label": "Transmission address (host:port or full RPC URL)",
       "type": "string",
       "required": true
     },
     {
       "key": "utcOffsetHours",
-      "label": "Tijdzone (uren t.o.v. UTC, zonder zomertijd)",
+      "label": "Time zone (hours from UTC, without summer time)",
       "type": "number",
       "min": -12,
       "max": 14,
@@ -27,7 +28,7 @@
     },
     {
       "key": "summerTime",
-      "label": "Europese zomertijd toepassen",
+      "label": "Apply European summer time",
       "type": "boolean",
       "default": true
     }
@@ -35,11 +36,11 @@
   "secrets": [
     {
       "key": "username",
-      "label": "Transmission-gebruikersnaam (leeg = geen inlog)"
+      "label": "Transmission user name (empty = no login)"
     },
     {
       "key": "password",
-      "label": "Transmission-wachtwoord"
+      "label": "Transmission password"
     }
   ],
   "data": {
@@ -59,5 +60,22 @@
     "assets/fonts/InterVariable.woff2",
     "assets/fonts/OFL.txt",
     "data.js"
-  ]
+  ],
+  "translations": {
+    "nl": {
+      "name": "Downloads",
+      "views": {
+        "full": "Downloads"
+      },
+      "settings": {
+        "rpcUrl": "Transmission-adres (host:poort of volledige RPC-URL)",
+        "utcOffsetHours": "Tijdzone (uren t.o.v. UTC, zonder zomertijd)",
+        "summerTime": "Europese zomertijd toepassen"
+      },
+      "secrets": {
+        "username": "Transmission-gebruikersnaam (leeg = geen inlog)",
+        "password": "Transmission-wachtwoord"
+      }
+    }
+  }
 }

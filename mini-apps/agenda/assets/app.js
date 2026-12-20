@@ -17,6 +17,26 @@
     v: 'background:repeating-linear-gradient(135deg,#aaa 0 1.5px,#fff 1.5px 9px);color:#000;border:1.5px solid #000;'
   };
 
+  var TEXTS = {
+    en: {
+      allDay: 'all day',
+      nightNote: 'after 00:00 = night after that day',
+      edgesNote: '↑ started earlier · ↓ continues',
+      now: 'now',
+      noData: 'no data',
+      unavailable: 'Agenda not available'
+    },
+    nl: {
+      allDay: 'hele dag',
+      nightNote: 'na 00:00 = nacht na die dag',
+      edgesNote: '↑ eerder begonnen · ↓ loopt door',
+      now: 'nu',
+      noData: 'geen gegevens',
+      unavailable: 'Agenda niet beschikbaar'
+    }
+  };
+  var TEXT = window.settings && window.settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
+
   function abs(css) {
     return 'position:absolute;' + css;
   }
@@ -51,7 +71,7 @@
 
   function allDayRow(allDay) {
     var nodes = [
-      h('div', { text: 'hele dag', style: abs('left:0;top:68px;width:58px;height:22px;box-sizing:border-box;padding-right:6px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;font-size:11px;font-weight:700;color:#555') }),
+      h('div', { text: TEXT.allDay, style: abs('left:0;top:68px;width:58px;height:22px;box-sizing:border-box;padding-right:6px;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;font-size:11px;font-weight:700;color:#555') }),
       h('div', { style: abs('left:58px;top:90px;width:728px;height:1px;background:#000') })
     ];
     allDay.forEach(function (item) {
@@ -138,7 +158,7 @@
       style: abs('left:0;top:450px;width:796px;height:26px;box-sizing:border-box;border-top:2px solid #000;padding:0 12px;display:flex;align-items:center;gap:18px;font-size:12px;font-weight:600')
     }, legend(data).concat([
       h('span', {
-        text: data.nextDayNote ? 'na 00:00 = nacht na die dag' : '↑ eerder begonnen · ↓ loopt door',
+        text: data.nextDayNote ? TEXT.nightNote : TEXT.edgesNote,
         style: 'margin-left:auto;color:#555'
       })
     ]));
@@ -151,7 +171,7 @@
       heading: 'Agenda',
       sub: data.sub,
       meta: data.meta,
-      badge: 'nu ' + data.nowLabel
+      badge: TEXT.now + ' ' + data.nowLabel
     });
     var content = window.dom.byId('content');
     window.dom.clear(content);
@@ -169,10 +189,10 @@
   }
 
   function renderOffline() {
-    window.renderHeader(window.dom.byId('header'), { icon: 'agenda', heading: 'Agenda', sub: '', meta: '', badge: 'geen gegevens' });
+    window.renderHeader(window.dom.byId('header'), { icon: 'agenda', heading: 'Agenda', sub: '', meta: '', badge: TEXT.noData });
     var content = window.dom.byId('content');
     window.dom.clear(content);
-    content.appendChild(h('div', { class: 'offline', text: 'Agenda niet beschikbaar' }));
+    content.appendChild(h('div', { class: 'offline', text: TEXT.unavailable }));
   }
 
   var data = window.data;
