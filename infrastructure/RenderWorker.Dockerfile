@@ -15,7 +15,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
     && PLAYWRIGHT_NODE="$(find .playwright/node -type f -name node | head -n 1)" \
     && test -n "$PLAYWRIGHT_NODE" \
-    && "$PLAYWRIGHT_NODE" .playwright/package/cli.js install --with-deps chromium \
+    && "$PLAYWRIGHT_NODE" .playwright/package/cli.js install --with-deps chromium-headless-shell \
     && chmod -R a+rX /ms-playwright /app/.playwright \
     && rm -rf /var/lib/apt/lists/*
 EXPOSE 8080
