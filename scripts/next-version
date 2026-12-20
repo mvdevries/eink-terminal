@@ -2,8 +2,8 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: scripts/next-version <major|minor|patch>" >&2
-  echo "         scripts/next-version --bump-for-branch <branch-name>" >&2
+  echo "gebruik: scripts/next-version <major|minor|patch>" >&2
+  echo "         scripts/next-version --bump-for-branch <branchnaam>" >&2
 }
 
 bump_for_branch() {

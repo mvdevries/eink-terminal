@@ -1,7 +1,7 @@
-Feature: System settings
-    As the owner I want the server to have usable default settings on the first run.
+Feature: System-instellingen
+    Als eigenaar wil ik dat de server bij first-run bruikbare standaardinstellingen heeft.
 
-Scenario: Seeding creates the default settings once
-    Given the default settings are seeded twice
-    Then there is exactly 1 settings row
-    And the settings have the default retention of 1 hour
+Scenario: Seeding maakt eenmalig de standaardinstellingen aan
+    Given de standaardinstellingen worden tweemaal geseed
+    Then is er precies 1 instellingen-rij
+    And heeft de instelling de standaard bewaartermijn van 1 uur

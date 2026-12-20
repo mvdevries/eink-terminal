@@ -17,15 +17,15 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Devices
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class ADeviceFetchesAnImageFeature
+    public partial class DeviceHaaltEenBeeldOpFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Devices", "A device fetches an image", "    As a device I want to fetch the image my screen points to,\n    so I can show " +
-                "it.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Devices", "Device haalt een beeld op", "    Als device wil ik het beeld ophalen waar mijn scherm naar verwijst,\n    zodat" +
+                " ik het kan tonen.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "DeviceImage.feature"
 #line hidden
@@ -107,13 +107,13 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Devices
         }
         
         [global::TUnit.Core.TestAttribute(line: 5)]
-        [global::TUnit.Core.DisplayNameAttribute("An existing image is served as a PNG")]
-        public async global::System.Threading.Tasks.Task AnExistingImageIsServedAsAPNG()
+        [global::TUnit.Core.DisplayNameAttribute("Een bestaand beeld wordt als PNG geleverd")]
+        public async global::System.Threading.Tasks.Task EenBestaandBeeldWordtAlsPNGGeleverd()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("An existing image is served as a PNG", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Een bestaand beeld wordt als PNG geleverd", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 5
@@ -127,29 +127,29 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 6
-    await testRunner.GivenAsync("there is a rendered image with file name \"slide-hash-0001\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("er is een gerenderd beeld met bestandsnaam \"slide-hash-0001\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 7
-    await testRunner.WhenAsync("the device fetches the image through \"/api/images/slide-hash-0001\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het beeld ophaalt via \"/api/images/slide-hash-0001\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 8
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 9
-    await testRunner.AndAsync("the response is a PNG with the bytes of the image", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("is het antwoord een PNG met de bytes van het beeld", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::TUnit.Core.TestAttribute(line: 11)]
-        [global::TUnit.Core.DisplayNameAttribute("An unknown image gives not found")]
-        public async global::System.Threading.Tasks.Task AnUnknownImageGivesNotFound()
+        [global::TUnit.Core.DisplayNameAttribute("Een onbekend beeld geeft niet gevonden")]
+        public async global::System.Threading.Tasks.Task EenOnbekendBeeldGeeftNietGevonden()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("An unknown image gives not found", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Een onbekend beeld geeft niet gevonden", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 11
@@ -163,23 +163,23 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 12
-    await testRunner.WhenAsync("the device fetches the image through \"/api/images/does-not-exist\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het beeld ophaalt via \"/api/images/bestaat-niet\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 13
-    await testRunner.ThenAsync("the HTTP status code is 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::TUnit.Core.TestAttribute(line: 15)]
-        [global::TUnit.Core.DisplayNameAttribute("A file name with a path is refused")]
-        public async global::System.Threading.Tasks.Task AFileNameWithAPathIsRefused()
+        [global::TUnit.Core.DisplayNameAttribute("Een bestandsnaam met een pad wordt geweigerd")]
+        public async global::System.Threading.Tasks.Task EenBestandsnaamMetEenPadWordtGeweigerd()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "2";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("A file name with a path is refused", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Een bestandsnaam met een pad wordt geweigerd", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 15
@@ -193,10 +193,10 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 16
-    await testRunner.WhenAsync("the device fetches the image through \"/api/images/..%2Fsecret\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het beeld ophaalt via \"/api/images/..%2Fsecret\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 17
-    await testRunner.ThenAsync("the HTTP status code is 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

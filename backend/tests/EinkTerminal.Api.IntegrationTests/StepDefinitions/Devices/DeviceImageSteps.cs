@@ -8,19 +8,19 @@ public sealed class DeviceImageSteps(ApiClient api, ScenarioState state, EinkTer
 {
     private byte[] _expectedBytes = [];
 
-    [Given("there is a rendered image with file name {string}")]
-    public async Task GivenThereIsARenderedImageWithFileName(string fileName)
+    [Given("er is een gerenderd beeld met bestandsnaam {string}")]
+    public async Task GivenErIsEenGerenderdBeeldMetBestandsnaam(string bestandsnaam)
     {
         _expectedBytes = state.Faker.Random.Bytes(64);
-        await app.Images.SaveAsync($"{fileName}.png", _expectedBytes, CancellationToken.None);
+        await app.Images.SaveAsync($"{bestandsnaam}.png", _expectedBytes, CancellationToken.None);
     }
 
-    [When("the device fetches the image through {string}")]
-    public async Task WhenTheDeviceFetchesTheImageThrough(string path) =>
-        state.Response = await api.Client.GetAsync(path);
+    [When("het device het beeld ophaalt via {string}")]
+    public async Task WhenHetDeviceHetBeeldOphaaltVia(string pad) =>
+        state.Response = await api.Client.GetAsync(pad);
 
-    [Then("the response is a PNG with the bytes of the image")]
-    public async Task ThenTheResponseIsAPngWithTheBytesOfTheImage()
+    [Then("is het antwoord een PNG met de bytes van het beeld")]
+    public async Task ThenIsHetAntwoordEenPngMetDeBytesVanHetBeeld()
     {
         var bytes = await state.Response!.Content.ReadAsByteArrayAsync();
 

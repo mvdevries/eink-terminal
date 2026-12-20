@@ -1,12 +1,12 @@
 Feature: Health-check
-    As an administrator I want to see whether the API is healthy, without signing in.
+    Als beheerder wil ik kunnen zien of de API gezond is, zonder in te loggen.
 
-Scenario Outline: The health endpoint reports healthy
-    When I call "GET" "<path>"
-    Then the HTTP status code is 200
-    And the API answers with "Healthy"
+Scenario Outline: De health-endpoint meldt gezond
+    When ik "GET" "<pad>" aanroep
+    Then is de HTTP-statuscode 200
+    And antwoordt de API met "Healthy"
 
 Examples:
-    | path          |
+    | pad           |
     | /health/live  |
     | /health/ready |

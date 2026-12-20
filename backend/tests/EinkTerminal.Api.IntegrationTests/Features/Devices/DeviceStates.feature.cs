@@ -132,10 +132,10 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.GivenAsync("a claimed device without a schedule", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 8
-    await testRunner.WhenAsync("the device fetches its screen through \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het scherm ophaalt via \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 9
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 10
     await testRunner.AndAsync("the device shows the nothing scheduled screen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -174,13 +174,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("a claimed device with a block from \"16:00\" to \"17:00\" later today", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 16
-    await testRunner.AndAsync("I am signed in as owner \"admin\" with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("ik ben ingelogd als eigenaar \"beheerder\" met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 17
-    await testRunner.WhenAsync("the device fetches its screen through \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het scherm ophaalt via \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 18
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 19
     await testRunner.AndAsync("the device shows the sleeping screen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -189,7 +189,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.WhenAsync("the owner asks what the device shows", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 21
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 22
     await testRunner.AndAsync("the device is reported as sleeping until \"2026-12-14T15:00:00Z\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -228,22 +228,22 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("a claimed device with a block from \"16:00\" to \"17:00\" later today", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 28
-    await testRunner.AndAsync("I am signed in as owner \"admin\" with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("ik ben ingelogd als eigenaar \"beheerder\" met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 29
     await testRunner.WhenAsync("the owner chooses the app view as the sleep screen", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 30
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 31
     await testRunner.WhenAsync("the planner runs", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 32
-    await testRunner.AndAsync("the device fetches its screen through \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("het device het scherm ophaalt via \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 33
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 34
     await testRunner.AndAsync("the device shows the render of the app view", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -282,7 +282,7 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("a claimed device with a block from \"16:00\" to \"17:00\" later today", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 40
-    await testRunner.AndAsync("I am signed in as owner \"admin\" with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("ik ben ingelogd als eigenaar \"beheerder\" met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 41
     await testRunner.AndAsync("the render worker is unavailable", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
@@ -297,10 +297,10 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
     await testRunner.AndAsync("the render worker is available again", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 45
-    await testRunner.AndAsync("the device fetches its screen through \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("het device het scherm ophaalt via \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 46
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 47
     await testRunner.AndAsync("the device shows the sleeping screen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");

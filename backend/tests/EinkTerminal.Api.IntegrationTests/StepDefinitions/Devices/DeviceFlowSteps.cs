@@ -17,14 +17,14 @@ public sealed class DeviceFlowSteps(
     EinkTerminalApi app,
     TestDatabase database)
 {
-    [Given("a new device with an unknown MAC address")]
-    public void GivenANewDeviceWithAnUnknownMacAddress() =>
+    [Given("een nieuw device met een onbekend MAC-adres")]
+    public void GivenEenNieuwDeviceMetEenOnbekendMacAdres() =>
         scenario.MacAddress = state.Faker.Internet.Mac().ToUpperInvariant();
 
-    [When("the device signs up through {string}")]
-    public async Task WhenTheDeviceSignsUpThrough(string path)
+    [When("het device zich meldt via {string}")]
+    public async Task WhenHetDeviceZichMeldtVia(string pad)
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        var request = new HttpRequestMessage(HttpMethod.Get, pad);
         request.Headers.Add("ID", scenario.MacAddress);
         request.Headers.Add("FW-Version", "1.6.0");
         request.Headers.Add("Model", "og");
@@ -32,8 +32,8 @@ public sealed class DeviceFlowSteps(
         state.Response = await api.Client.SendAsync(request);
     }
 
-    [Then("the device has received an api_key and a friendly_id")]
-    public async Task ThenTheDeviceHasReceivedAnApiKeyAndAFriendlyId()
+    [Then("heeft het device een api_key en een friendly_id gekregen")]
+    public async Task ThenHeeftHetDeviceEenApiKeyEnEenFriendlyIdGekregen()
     {
         using var json = await ReadJsonAsync();
         scenario.ApiKey = json.RootElement.GetProperty("api_key").GetString()!;
@@ -43,16 +43,16 @@ public sealed class DeviceFlowSteps(
         await Assert.That(scenario.FriendlyId).IsNotEmpty();
     }
 
-    [When("the device fetches its screen through {string}")]
-    public async Task WhenTheDeviceFetchesItsScreenThrough(string path) =>
-        await FetchDisplayAsync(path, "Access-Token");
+    [When("het device het scherm ophaalt via {string}")]
+    public async Task WhenHetDeviceHetSchermOphaaltVia(string pad) =>
+        await FetchDisplayAsync(pad, "Access-Token");
 
-    [When("the device fetches its screen through {string} with underscore headers")]
-    public async Task WhenTheDeviceFetchesItsScreenThroughWithUnderscoreHeaders(string path) =>
-        await FetchDisplayAsync(path, "Access_Token");
+    [When("het device het scherm ophaalt via {string} met underscore-headers")]
+    public async Task WhenHetDeviceHetSchermOphaaltViaMetUnderscoreHeaders(string pad) =>
+        await FetchDisplayAsync(pad, "Access_Token");
 
-    [Then("the device shows the waiting state")]
-    public async Task ThenTheDeviceShowsTheWaitingState()
+    [Then("toont het device de wacht-toestand")]
+    public async Task ThenToontHetDeviceDeWachtToestand()
     {
         using var json = await ReadJsonAsync();
         var filename = json.RootElement.GetProperty("filename").GetString();
@@ -63,20 +63,20 @@ public sealed class DeviceFlowSteps(
         await Assert.That(imageUrl).EndsWith($"/{filename}");
     }
 
-    [When("the owner claims the device as {string}")]
-    public async Task WhenTheOwnerClaimsTheDeviceAs(string name)
+    [When("de eigenaar het device claimt als {string}")]
+    public async Task WhenDeEigenaarHetDeviceClaimtAls(string naam)
     {
         var stored = await database.QueryAsync(context =>
             context.Devices.SingleAsync(candidate => candidate.MacAddress == scenario.MacAddress));
 
         await using var scope = app.Services.CreateAsyncScope();
-        var result = await scope.ServiceProvider.GetRequiredService<ManageDevices>().ClaimAsync(stored.Id.Value, name, CancellationToken.None);
+        var result = await scope.ServiceProvider.GetRequiredService<ManageDevices>().ClaimAsync(stored.Id.Value, naam, CancellationToken.None);
 
         await Assert.That(result.IsSuccess).IsTrue();
     }
 
-    [Then("the device has an empty planning")]
-    public async Task ThenTheDeviceHasAnEmptyPlanning()
+    [Then("heeft het device een leeg rooster")]
+    public async Task ThenHeeftHetDeviceEenLeegRooster()
     {
         var stored = await database.QueryAsync(context =>
             context.Devices.SingleAsync(candidate => candidate.MacAddress == scenario.MacAddress));
@@ -89,8 +89,8 @@ public sealed class DeviceFlowSteps(
         await Assert.That(stored.ScheduleId).IsEqualTo(result.Value.Id);
     }
 
-    [Then("the device shows its own screen")]
-    public async Task ThenTheDeviceShowsItsOwnScreen()
+    [Then("toont het device zijn eigen scherm")]
+    public async Task ThenToontHetDeviceZijnEigenScherm()
     {
         using var json = await ReadJsonAsync();
         var filename = json.RootElement.GetProperty("filename").GetString();
@@ -100,9 +100,9 @@ public sealed class DeviceFlowSteps(
         await Assert.That(refreshRate).IsEqualTo(FakeDeviceDisplayResolver.RefreshRateSeconds);
     }
 
-    private async Task FetchDisplayAsync(string path, string tokenHeader)
+    private async Task FetchDisplayAsync(string pad, string tokenHeader)
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        var request = new HttpRequestMessage(HttpMethod.Get, pad);
         request.Headers.Add("ID", scenario.MacAddress);
         request.Headers.Add(tokenHeader, scenario.ApiKey);
 

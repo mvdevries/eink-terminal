@@ -10,28 +10,28 @@ push=false
 save_to=""
 
 usage() {
-  echo "usage: scripts/build-images [--push] [--save <file.tar>]" >&2
-  echo "  EINK_IMAGE_REGISTRY  registry prefix, for example ghcr.io/<owner> (empty = local names)" >&2
-  echo "  EINK_IMAGE_PLATFORM  target platform (default linux/amd64)" >&2
-  echo "  EINK_VERSION         version of the images (default: the latest git tag)" >&2
+  echo "gebruik: scripts/build-images [--push] [--save <bestand.tar>]" >&2
+  echo "  EINK_IMAGE_REGISTRY  registry-prefix, bv. ghcr.io/<eigenaar> (leeg = lokale namen)" >&2
+  echo "  EINK_IMAGE_PLATFORM  doelplatform (standaard linux/amd64)" >&2
+  echo "  EINK_VERSION         versie van de images (standaard de laatste git-tag)" >&2
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --push) push=true; shift ;;
-    --save) save_to="${2:?--save needs a file name}"; shift 2 ;;
+    --save) save_to="${2:?--save vraagt een bestandsnaam}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 1 ;;
   esac
 done
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "build-images: no valid semver found: '$version' (set EINK_VERSION or create a tag)" >&2
+  echo "build-images: geen geldige semver gevonden: '$version' (zet EINK_VERSION of maak een tag)" >&2
   exit 1
 fi
 
 if [[ "$push" == true && -z "$registry" ]]; then
-  echo "build-images: --push needs EINK_IMAGE_REGISTRY" >&2
+  echo "build-images: --push vraagt EINK_IMAGE_REGISTRY" >&2
   exit 1
 fi
 
@@ -76,4 +76,4 @@ if [[ -n "$save_to" ]]; then
   docker save --output "$save_to" "${images[@]}"
 fi
 
-echo ">>> done: ${images[*]}"
+echo ">>> klaar: ${images[*]}"

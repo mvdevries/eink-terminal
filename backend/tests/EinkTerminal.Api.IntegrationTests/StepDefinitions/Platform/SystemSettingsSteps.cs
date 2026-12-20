@@ -8,23 +8,23 @@ namespace EinkTerminal.Api.IntegrationTests.StepDefinitions.Platform;
 [Binding]
 public sealed class SystemSettingsSteps(EinkTerminalApi api, TestDatabase database)
 {
-    [Given("the default settings are seeded twice")]
-    public async Task GivenTheDefaultSettingsAreSeededTwice()
+    [Given("de standaardinstellingen worden tweemaal geseed")]
+    public async Task GivenDeStandaardinstellingenWordenTweemaalGeseed()
     {
         await SeedOnceAsync();
         await SeedOnceAsync();
     }
 
-    [Then("there is exactly {int} settings row")]
-    public async Task ThenThereIsExactlyThisNumberOfSettingsRows(int count)
+    [Then("is er precies {int} instellingen-rij")]
+    public async Task ThenIsErPreciesInstellingenRij(int count)
     {
         var actual = await database.QueryAsync(context => context.SystemSettings.CountAsync());
 
         await Assert.That(actual).IsEqualTo(count);
     }
 
-    [Then("the settings have the default retention of {int} hour(s)")]
-    public async Task ThenTheSettingsHaveTheDefaultRetention(int retentionHours)
+    [Then("heeft de instelling de standaard bewaartermijn van {int} uur")]
+    public async Task ThenHeeftDeInstellingDeStandaardBewaartermijn(int retentionHours)
     {
         var settings = await database.QueryAsync(context => context.SystemSettings.SingleAsync());
 

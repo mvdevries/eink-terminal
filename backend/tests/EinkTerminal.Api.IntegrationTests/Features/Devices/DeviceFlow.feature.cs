@@ -17,15 +17,15 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Devices
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class PairingADeviceThroughTheBYOSProtocolFeature
+    public partial class DeviceKoppelenViaHetBYOS_ProtocolFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Devices", "Pairing a device through the BYOS protocol", "    As the owner I want a new device to sign up by itself so I can claim it,\n    " +
-                "and it gets its screen afterwards.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Devices", "Device koppelen via het BYOS-protocol", "    Als eigenaar wil ik dat een nieuw device zich vanzelf meldt en ik het kan cla" +
+                "imen,\n    zodat het daarna zijn scherm krijgt.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
 #line 1 "DeviceFlow.feature"
 #line hidden
@@ -107,13 +107,13 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Devices
         }
         
         [global::TUnit.Core.TestAttribute(line: 5)]
-        [global::TUnit.Core.DisplayNameAttribute("A new device signs up, is claimed and gets its screen")]
-        public async global::System.Threading.Tasks.Task ANewDeviceSignsUpIsClaimedAndGetsItsScreen()
+        [global::TUnit.Core.DisplayNameAttribute("Een nieuw device meldt zich, wordt geclaimd en krijgt zijn scherm")]
+        public async global::System.Threading.Tasks.Task EenNieuwDeviceMeldtZichWordtGeclaimdEnKrijgtZijnScherm()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("A new device signs up, is claimed and gets its screen", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Een nieuw device meldt zich, wordt geclaimd en krijgt zijn scherm", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 5
@@ -127,51 +127,50 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 6
-    await testRunner.GivenAsync("a new device with an unknown MAC address", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("een nieuw device met een onbekend MAC-adres", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 7
-    await testRunner.WhenAsync("the device signs up through \"/api/setup\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device zich meldt via \"/api/setup\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 8
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 9
-    await testRunner.AndAsync("the device has received an api_key and a friendly_id", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("heeft het device een api_key en een friendly_id gekregen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 10
-    await testRunner.WhenAsync("the device fetches its screen through \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device het scherm ophaalt via \"/api/display\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 11
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 12
-    await testRunner.AndAsync("the device shows the waiting state", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("toont het device de wacht-toestand", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 13
-    await testRunner.WhenAsync("the owner claims the device as \"Kitchen\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("de eigenaar het device claimt als \"Keuken\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 14
-    await testRunner.AndAsync("the device fetches its screen through \"/api/display/current\" with underscore head" +
-                        "ers", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("het device het scherm ophaalt via \"/api/display/current\" met underscore-headers", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 15
-    await testRunner.ThenAsync("the HTTP status code is 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("is de HTTP-statuscode 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 16
-    await testRunner.AndAsync("the device shows its own screen", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("toont het device zijn eigen scherm", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::TUnit.Core.TestAttribute(line: 18)]
-        [global::TUnit.Core.DisplayNameAttribute("A claimed device has an empty planning")]
-        public async global::System.Threading.Tasks.Task AClaimedDeviceHasAnEmptyPlanning()
+        [global::TUnit.Core.DisplayNameAttribute("Een geclaimd device heeft een leeg rooster")]
+        public async global::System.Threading.Tasks.Task EenGeclaimdDeviceHeeftEenLeegRooster()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("A claimed device has an empty planning", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Een geclaimd device heeft een leeg rooster", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 18
@@ -185,16 +184,16 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 19
-    await testRunner.GivenAsync("a new device with an unknown MAC address", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("een nieuw device met een onbekend MAC-adres", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 20
-    await testRunner.WhenAsync("the device signs up through \"/api/setup\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("het device zich meldt via \"/api/setup\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 21
-    await testRunner.AndAsync("the owner claims the device as \"Kitchen\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("de eigenaar het device claimt als \"Keuken\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
 #line 22
-    await testRunner.ThenAsync("the device has an empty planning", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("heeft het device een leeg rooster", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
