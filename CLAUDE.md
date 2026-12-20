@@ -12,7 +12,8 @@ Elke regel is een kort bestand in `.claude/rules/`. Volg ze in elke taak:
 
 - `orchestratie.md`: de lead bouwt en draait niets; bouwagents schrijven alleen; checker-subagents
   draaien de verify en controleren; iedere agent in een eigen worktree; nooit Fable.
-- `taal.md`: code in het Engels, docs/commits/PR's in het Nederlands.
+- `taal.md`: code en de publieke bestanden (README, CONTRIBUTING, SECURITY, LICENSE, `.github`-templates)
+  in het Engels; interne docs, commits en PR's in het Nederlands.
 - `comments.md`: nooit comments of docstrings in code.
 - `code-style.md`: kleine functies, moderne Angular + C#, respecteer de lagen, geen hardcoded
   teksten of kleuren.
