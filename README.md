@@ -13,7 +13,7 @@ A few of the mini-apps that come with every release:
 
 | | |
 |---|---|
-| ![Today: clock, weather and appointments](mini-apps/today/preview.png) | ![Agenda: the week ahead](mini-apps/agenda/preview.png) |
+| ![Agenda: the week ahead](mini-apps/agenda/preview.png) | ![Sun path: the path of the sun today](mini-apps/sun-path/preview.png) |
 | ![Weather: today and the coming week](mini-apps/weather/preview.png) | ![Travel time: route with alternatives](mini-apps/commute/preview.png) |
 | ![Indoor temperature per room](mini-apps/indoor-temperature/preview.png) | ![Advent of Code leaderboard](mini-apps/adventofcode/preview.png) |
 
@@ -128,7 +128,6 @@ the management UI under **Apps**. Then fill in their settings and secrets.
 
 | App | Shows | Needs |
 |---|---|---|
-| Today | Clock, weather, appointments and travel time | Location; optional iCal URLs and a TomTom API key |
 | Agenda | Your week, with work, private and birthdays | One or more iCal URLs |
 | Weather | Weather now and the coming week | Location (uses Open-Meteo, no key needed) |
 | Commute | Travel time with alternatives and traffic messages | Start and end address and a TomTom API key |
