@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Welk deel van de versie omhoog gaat
+        description: Which part of the version to raise
         type: choice
         options: [patch, minor, major]
         default: patch
@@ -23,7 +23,7 @@ env:
 
 jobs:
   version:
-    name: Versie bepalen
+    name: Determine version
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,7 +37,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Soort wijziging bepalen
+      - name: Determine kind of change
         id: bump
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,15 +46,15 @@ jobs:
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             bump="$INPUT_BUMP"
-            branch="handmatig"
+            branch="manual"
           else
             branch="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].head.ref // ""')"
             bump="$(scripts/next-version --bump-for-branch "$branch")"
           fi
           echo "bump=$bump" >> "$GITHUB_OUTPUT"
-          echo "branch=${branch:-onbekend}" >> "$GITHUB_OUTPUT"
+          echo "branch=${branch:-unknown}" >> "$GITHUB_OUTPUT"
 
-      - name: Volgende versie
+      - name: Next version
         id: next
         env:
           BUMP: ${{ steps.bump.outputs.bump }}
@@ -65,7 +65,7 @@ jobs:
           {
             echo "### Release v${version}"
             echo "- Branch: \`${BRANCH}\`"
-            echo "- Ophoging: \`${BUMP}\`"
+            echo "- Bump: \`${BUMP}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   images:
@@ -124,7 +124,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
   release:
-    name: GitHub-release
+    name: GitHub release
     needs: [version, images]
     runs-on: ubuntu-latest
     permissions:
@@ -143,7 +143,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           {
-            echo "## Docker-images"
+            echo "## Docker images"
             echo
             echo '```'
             echo "ghcr.io/${OWNER}/eink-terminal-api:${VERSION}"
@@ -152,7 +152,7 @@ jobs:
             echo
             echo "## Mini-apps"
             echo
-            echo "De zips hieronder installeer je in de beheer-UI onder Apps."
+            echo "Install the zips below in the management UI under Apps."
           } > release-notes.md
           gh release create "v${VERSION}" mini-apps/*.zip \
             --target "$GITHUB_SHA" \

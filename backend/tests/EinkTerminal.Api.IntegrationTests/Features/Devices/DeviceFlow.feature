@@ -1,22 +1,22 @@
-Feature: Device koppelen via het BYOS-protocol
-    Als eigenaar wil ik dat een nieuw device zich vanzelf meldt en ik het kan claimen,
-    zodat het daarna zijn scherm krijgt.
+Feature: Pairing a device through the BYOS protocol
+    As the owner I want a new device to sign up by itself so I can claim it,
+    and it gets its screen afterwards.
 
-Scenario: Een nieuw device meldt zich, wordt geclaimd en krijgt zijn scherm
-    Given een nieuw device met een onbekend MAC-adres
-    When het device zich meldt via "/api/setup"
-    Then is de HTTP-statuscode 200
-    And heeft het device een api_key en een friendly_id gekregen
-    When het device het scherm ophaalt via "/api/display"
-    Then is de HTTP-statuscode 200
-    And toont het device de wacht-toestand
-    When de eigenaar het device claimt als "Keuken"
-    And het device het scherm ophaalt via "/api/display/current" met underscore-headers
-    Then is de HTTP-statuscode 200
-    And toont het device zijn eigen scherm
+Scenario: A new device signs up, is claimed and gets its screen
+    Given a new device with an unknown MAC address
+    When the device signs up through "/api/setup"
+    Then the HTTP status code is 200
+    And the device has received an api_key and a friendly_id
+    When the device fetches its screen through "/api/display"
+    Then the HTTP status code is 200
+    And the device shows the waiting state
+    When the owner claims the device as "Kitchen"
+    And the device fetches its screen through "/api/display/current" with underscore headers
+    Then the HTTP status code is 200
+    And the device shows its own screen
 
-Scenario: Een geclaimd device heeft een leeg rooster
-    Given een nieuw device met een onbekend MAC-adres
-    When het device zich meldt via "/api/setup"
-    And de eigenaar het device claimt als "Keuken"
-    Then heeft het device een leeg rooster
+Scenario: A claimed device has an empty planning
+    Given a new device with an unknown MAC address
+    When the device signs up through "/api/setup"
+    And the owner claims the device as "Kitchen"
+    Then the device has an empty planning

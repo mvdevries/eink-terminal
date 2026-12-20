@@ -17,17 +17,17 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Auth
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class EersteInstallatieEnInloggenFeature
+    public partial class First_RunSetupAndSigningInFeature
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
         private static string[] featureTags = ((string[])(null));
         
-        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Auth", "Eerste installatie en inloggen", "    Als eigenaar wil ik bij de eerste start een account aanmaken en daarna inlogg" +
-                "en,\n    zodat alleen ik bij het beheer kan.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
+        private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features/Auth", "First-run setup and signing in", "    As the owner I want to create an account on the first start and sign in after" +
+                "wards,\n    so only I can reach the management.", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-#line 1 "SetupEnInloggen.feature"
+#line 1 "SetupAndSignIn.feature"
 #line hidden
         
         [global::TUnit.Core.BeforeAttribute(TUnit.Core.HookType.Class)]
@@ -103,17 +103,17 @@ namespace EinkTerminal.Api.IntegrationTests.Features.Auth
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Auth/SetupEnInloggen.feature.ndjson", 5);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/Auth/SetupAndSignIn.feature.ndjson", 5);
         }
         
         [global::TUnit.Core.TestAttribute(line: 5)]
-        [global::TUnit.Core.DisplayNameAttribute("Eerste installatie maakt de eigenaar aan en logt direct in")]
-        public async global::System.Threading.Tasks.Task EersteInstallatieMaaktDeEigenaarAanEnLogtDirectIn()
+        [global::TUnit.Core.DisplayNameAttribute("The first-run setup creates the owner and signs in right away")]
+        public async global::System.Threading.Tasks.Task TheFirst_RunSetupCreatesTheOwnerAndSignsInRightAway()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Eerste installatie maakt de eigenaar aan en logt direct in", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("The first-run setup creates the owner and signs in right away", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 5
@@ -127,30 +127,29 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 6
-    await testRunner.GivenAsync("er bestaat nog geen eigenaar", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("no owner exists yet", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 7
-    await testRunner.WhenAsync("ik de installatie voltooi met gebruikersnaam \"beheerder\" en wachtwoord \"correct-h" +
-                        "orse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I complete the setup with username \"admin\" and password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 8
-    await testRunner.ThenAsync("is de HTTP-statuscode 204", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 204", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 9
-    await testRunner.AndAsync("ben ik ingelogd als \"beheerder\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("I am signed in as \"admin\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::TUnit.Core.TestAttribute(line: 11)]
-        [global::TUnit.Core.DisplayNameAttribute("Inloggen met de juiste gegevens geeft een sessie")]
-        public async global::System.Threading.Tasks.Task InloggenMetDeJuisteGegevensGeeftEenSessie()
+        [global::TUnit.Core.DisplayNameAttribute("Signing in with the right credentials gives a session")]
+        public async global::System.Threading.Tasks.Task SigningInWithTheRightCredentialsGivesASession()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Inloggen met de juiste gegevens geeft een sessie", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Signing in with the right credentials gives a session", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 11
@@ -164,29 +163,29 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 12
-    await testRunner.GivenAsync("de eigenaar \"beheerder\" bestaat met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the owner \"admin\" exists with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 13
-    await testRunner.WhenAsync("ik inlog met gebruikersnaam \"beheerder\" en wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I sign in with username \"admin\" and password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 14
-    await testRunner.ThenAsync("is de HTTP-statuscode 204", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 204", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
 #line 15
-    await testRunner.AndAsync("ben ik ingelogd als \"beheerder\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
+    await testRunner.AndAsync("I am signed in as \"admin\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "And ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
         [global::TUnit.Core.TestAttribute(line: 17)]
-        [global::TUnit.Core.DisplayNameAttribute("Inloggen met een fout wachtwoord wordt geweigerd")]
-        public async global::System.Threading.Tasks.Task InloggenMetEenFoutWachtwoordWordtGeweigerd()
+        [global::TUnit.Core.DisplayNameAttribute("Signing in with a wrong password is refused")]
+        public async global::System.Threading.Tasks.Task SigningInWithAWrongPasswordIsRefused()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "2";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Inloggen met een fout wachtwoord wordt geweigerd", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Signing in with a wrong password is refused", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
 #line 17
@@ -200,13 +199,13 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             {
                 await this.ScenarioStartAsync();
 #line 18
-    await testRunner.GivenAsync("de eigenaar \"beheerder\" bestaat met wachtwoord \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
+    await testRunner.GivenAsync("the owner \"admin\" exists with password \"correct-horse\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
 #line 19
-    await testRunner.WhenAsync("ik inlog met gebruikersnaam \"beheerder\" en wachtwoord \"fout-wachtwoord\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
+    await testRunner.WhenAsync("I sign in with username \"admin\" and password \"wrong-password\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
 #line 20
-    await testRunner.ThenAsync("is de HTTP-statuscode 401", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
+    await testRunner.ThenAsync("the HTTP status code is 401", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();

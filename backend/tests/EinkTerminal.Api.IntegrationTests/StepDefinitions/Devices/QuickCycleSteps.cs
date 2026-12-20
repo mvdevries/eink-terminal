@@ -19,80 +19,80 @@ public sealed class QuickCycleSteps(
 {
     private const string FriendlyIdCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-    [Given("een geclaimd device met {int} schermen om uit te kiezen")]
-    public async Task GivenEenGeclaimdDeviceMetSchermenOmUitTeKiezen(int aantal)
+    [Given("a claimed device with {int} screens to choose from")]
+    public async Task GivenAClaimedDeviceWithScreensToChooseFrom(int count)
     {
         var claimed = ProvisionClaimedDevice();
-        var apps = Enumerable.Range(1, aantal).Select(NewApp).ToList();
+        var apps = Enumerable.Range(1, count).Select(NewApp).ToList();
         await database.PersistAsync([claimed, .. apps]);
 
         cycle.ViewIds.AddRange(apps.Select(candidate => candidate.Views[0].Id.Value));
         cycle.Slugs.AddRange(apps.Select(candidate => candidate.Slug));
     }
 
-    [Given("de cyclus van het device staat aan met een timeout van {int} seconden")]
-    public async Task GivenDeCyclusVanHetDeviceStaatAanMetEenTimeoutVan(int seconden)
+    [Given("the cycle of the device is on with a timeout of {int} seconds")]
+    public async Task GivenTheCycleOfTheDeviceIsOnWithATimeoutOf(int seconds)
     {
         var quickCycle = QuickCycle.Create(new DeviceId(device.DeviceId!.Value));
-        var configured = quickCycle.Configure(true, cycle.ViewIds.Select(id => new ViewId(id)).ToList(), seconden);
+        var configured = quickCycle.Configure(true, cycle.ViewIds.Select(id => new ViewId(id)).ToList(), seconds);
         await database.PersistAsync(quickCycle);
 
         await Assert.That(configured.IsSuccess).IsTrue();
     }
 
-    [When("de eigenaar op de knop van het device drukt")]
-    public async Task WhenDeEigenaarOpDeKnopVanHetDeviceDrukt() =>
+    [When("the owner presses the button of the device")]
+    public async Task WhenTheOwnerPressesTheButtonOfTheDevice() =>
         await FetchDisplayAsync("EXT1");
 
-    [When("het device op de timer wakker wordt")]
-    public async Task WhenHetDeviceOpDeTimerWakkerWordt() =>
+    [When("the device wakes up on its timer")]
+    public async Task WhenTheDeviceWakesUpOnItsTimer() =>
         await FetchDisplayAsync("timer");
 
-    [When("er {int} seconden verstrijken")]
-    public void WhenErSecondenVerstrijken(int seconden) =>
-        app.Clock.Advance(TimeSpan.FromSeconds(seconden));
+    [When("{int} seconds pass")]
+    public void WhenSecondsPass(int seconds) =>
+        app.Clock.Advance(TimeSpan.FromSeconds(seconds));
 
-    [Then("toont het device scherm {int} van de cyclus")]
-    public async Task ThenToontHetDeviceSchermVanDeCyclus(int nummer)
+    [Then("the device shows screen {int} of the cycle")]
+    public async Task ThenTheDeviceShowsScreenOfTheCycle(int number)
     {
         using var json = await ReadJsonAsync();
         var filename = json.RootElement.GetProperty("filename").GetString();
         var imageUrl = json.RootElement.GetProperty("image_url").GetString();
 
-        await Assert.That(filename).StartsWith($"{cycle.Slugs[nummer - 1]}-");
+        await Assert.That(filename).StartsWith($"{cycle.Slugs[number - 1]}-");
         await Assert.That(imageUrl).EndsWith($"/api/images/{filename}");
     }
 
-    [Then("vraagt het device na {int} seconden een nieuw scherm")]
-    public async Task ThenVraagtHetDeviceNaSecondenEenNieuwScherm(int seconden)
+    [Then("the device asks for a new screen after {int} seconds")]
+    public async Task ThenTheDeviceAsksForANewScreenAfter(int seconds)
     {
         using var json = await ReadJsonAsync();
 
-        await Assert.That(json.RootElement.GetProperty("refresh_rate").GetInt32()).IsEqualTo(seconden);
+        await Assert.That(json.RootElement.GetProperty("refresh_rate").GetInt32()).IsEqualTo(seconds);
     }
 
-    [When("ik de cyclus van het device instel op alle schermen met timeout {int}")]
-    public async Task WhenIkDeCyclusVanHetDeviceInstelOpAlleSchermenMetTimeout(int seconden) =>
+    [When("I set the cycle of the device to all screens with timeout {int}")]
+    public async Task WhenISetTheCycleOfTheDeviceToAllScreensWithTimeout(int seconds) =>
         state.Response = await api.Client.PutAsJsonAsync(QuickCyclePath(), new
         {
             enabled = true,
             viewIds = cycle.ViewIds,
-            timeoutSeconds = seconden,
+            timeoutSeconds = seconds,
         });
 
-    [When("ik de cyclus van het device opvraag")]
-    public async Task WhenIkDeCyclusVanHetDeviceOpvraag() =>
+    [When("I request the cycle of the device")]
+    public async Task WhenIRequestTheCycleOfTheDevice() =>
         state.Response = await api.Client.GetAsync(QuickCyclePath());
 
-    [Then("staat de cyclus aan met alle schermen en een timeout van {int} seconden")]
-    public async Task ThenStaatDeCyclusAanMetAlleSchermenEnEenTimeoutVan(int seconden)
+    [Then("the cycle is on with all screens and a timeout of {int} seconds")]
+    public async Task ThenTheCycleIsOnWithAllScreensAndATimeoutOf(int seconds)
     {
         using var json = await ReadJsonAsync();
         var viewIds = json.RootElement.GetProperty("viewIds").EnumerateArray().Select(value => value.GetGuid()).ToList();
 
         await Assert.That(json.RootElement.GetProperty("enabled").GetBoolean()).IsTrue();
         await Assert.That(viewIds.SequenceEqual(cycle.ViewIds)).IsTrue();
-        await Assert.That(json.RootElement.GetProperty("timeoutSeconds").GetInt32()).IsEqualTo(seconden);
+        await Assert.That(json.RootElement.GetProperty("timeoutSeconds").GetInt32()).IsEqualTo(seconds);
     }
 
     private Device ProvisionClaimedDevice()

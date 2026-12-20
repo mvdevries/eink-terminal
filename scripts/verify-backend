@@ -5,7 +5,7 @@ worktree="${1:-.}"
 backend="$worktree/backend"
 
 if [[ ! -f "$backend/EinkTerminal.slnx" ]]; then
-  echo "verify-backend: geen EinkTerminal.slnx gevonden in $backend" >&2
+  echo "verify-backend: no EinkTerminal.slnx found in $backend" >&2
   exit 1
 fi
 
@@ -20,4 +20,4 @@ dotnet format EinkTerminal.slnx --verify-no-changes
 echo ">>> dotnet test (Release)"
 dotnet test EinkTerminal.slnx -c Release
 
-echo ">>> verify-backend groen"
+echo ">>> verify-backend passed"

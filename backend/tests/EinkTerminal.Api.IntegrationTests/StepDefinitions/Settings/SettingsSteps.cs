@@ -11,27 +11,27 @@ namespace EinkTerminal.Api.IntegrationTests.StepDefinitions.Settings;
 [Binding]
 public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, ScenarioState state)
 {
-    [Given("de standaardinstellingen zijn geseed")]
-    public async Task GivenDeStandaardinstellingenZijnGeseed()
+    [Given("the default settings are seeded")]
+    public async Task GivenTheDefaultSettingsAreSeeded()
     {
         await using var scope = api.Services.CreateAsyncScope();
         var seeder = scope.ServiceProvider.GetRequiredService<SystemSettingsSeeder>();
         await seeder.SeedDefaultsAsync();
     }
 
-    [Given("ik ben ingelogd als eigenaar {string} met wachtwoord {string}")]
-    public async Task GivenIkBenIngelogdAlsEigenaar(string username, string password)
+    [Given("I am signed in as owner {string} with password {string}")]
+    public async Task GivenIAmSignedInAsOwner(string username, string password)
     {
         using var response = await client.Client.PostAsJsonAsync("/mgmt/auth/setup", new { username, password });
         await Assert.That((int)response.StatusCode).IsEqualTo(204);
     }
 
-    [When("ik de instellingen opvraag")]
-    public async Task WhenIkDeInstellingenOpvraag() =>
+    [When("I request the settings")]
+    public async Task WhenIRequestTheSettings() =>
         state.Response = await client.Client.GetAsync("/mgmt/settings");
 
-    [When("ik de instellingen bijwerk naar verversing {int} tot {int} en bewaartermijn {int} uur")]
-    public async Task WhenIkDeInstellingenBijwerk(int refreshMin, int refreshMax, int retentionHours) =>
+    [When("I update the settings to refresh {int} to {int} and retention {int} hour(s)")]
+    public async Task WhenIUpdateTheSettings(int refreshMin, int refreshMax, int retentionHours) =>
         state.Response = await client.Client.PutAsJsonAsync("/mgmt/settings", new
         {
             refreshMinSeconds = refreshMin,
@@ -41,16 +41,16 @@ public sealed class SettingsSteps(EinkTerminalApi api, ApiClient client, Scenari
             nothingScheduledScreenViewId = (Guid?)null,
         });
 
-    [Then("toont het antwoord de standaardinstellingen")]
-    public async Task ThenToontHetAntwoordDeStandaardinstellingen() =>
+    [Then("the response shows the default settings")]
+    public async Task ThenTheResponseShowsTheDefaultSettings() =>
         await AssertSettingsAsync(
             SystemSettings.DefaultRefreshMinSeconds,
             SystemSettings.DefaultRefreshMaxSeconds,
             SystemSettings.DefaultRetentionHours,
             EinkTerminalApi.ServerTimeZoneId);
 
-    [Then("toont het antwoord verversing {int} tot {int}, bewaartermijn {int} uur en de tijdzone van de server")]
-    public async Task ThenToontHetAntwoordDeInstellingen(int refreshMin, int refreshMax, int retentionHours) =>
+    [Then("the response shows refresh {int} to {int}, retention {int} hour(s) and the time zone of the server")]
+    public async Task ThenTheResponseShowsTheSettings(int refreshMin, int refreshMax, int retentionHours) =>
         await AssertSettingsAsync(refreshMin, refreshMax, retentionHours, EinkTerminalApi.ServerTimeZoneId);
 
     private async Task AssertSettingsAsync(int refreshMin, int refreshMax, int retentionHours, string timeZone)
