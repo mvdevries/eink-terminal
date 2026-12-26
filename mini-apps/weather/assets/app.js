@@ -35,6 +35,7 @@
   var COLUMN_WIDTH = 104;
   var HOUR_STEP = 18;
   var HOUR_BAR_WIDTH = 14;
+  var HOURLY_TEMPERATURE_MARGIN = 1;
   var DITHER = 'data-eink-dither';
 
   function crisp(value) {
@@ -122,8 +123,10 @@
     var rain = hourly.rain;
     var hmax = Math.max.apply(null, temps);
     var hmin = Math.min.apply(null, temps);
+    var scaleTop = hmax + HOURLY_TEMPERATURE_MARGIN;
+    var scaleBottom = hmin - HOURLY_TEMPERATURE_MARGIN;
     var hy = function (t) {
-      return 22 + (hmax - t) / Math.max(1, hmax - hmin) * 70;
+      return 22 + (scaleTop - t) / (scaleTop - scaleBottom) * 70;
     };
     var rmax = Math.max(1, Math.max.apply(null, rain));
     var clampX = function (x) {
