@@ -36,6 +36,8 @@
   var HOUR_STEP = 18;
   var HOUR_BAR_WIDTH = 14;
   var HOURLY_TEMPERATURE_MARGIN = 1;
+  var NOW_TEMPERATURE_SIZE = 92;
+  var NOW_TEMPERATURE_COMPACT_SIZE = 72;
   var TILE_ICON_SIZE = 20;
   var TILE_VALUE_SIZE = 32;
   var TILE_DETAIL_SIZE = 15;
@@ -59,11 +61,15 @@
     return 'position:absolute;' + css;
   }
 
+  function nowTemperatureSize(temperature) {
+    return String(temperature).length > 2 ? NOW_TEMPERATURE_COMPACT_SIZE : NOW_TEMPERATURE_SIZE;
+  }
+
   function nowBlock(now) {
     return h('div', { style: abs('left:12px;top:48px;width:250px;height:160px') }, [
       h('div', { style: 'display:flex;align-items:center;gap:6px' }, [
         window.weatherIcon(now.icon, 76),
-        h('div', { text: now.temp + '°', style: 'font-size:92px;font-weight:300;line-height:1;letter-spacing:-4px' })
+        h('div', { text: now.temp + '°', style: 'font-weight:300;letter-spacing:-4px;line-height:' + NOW_TEMPERATURE_SIZE + 'px;font-size:' + nowTemperatureSize(now.temp) + 'px' })
       ]),
       h('div', { text: now.condition, style: 'font-size:18px;font-weight:800;margin-top:10px;white-space:nowrap' }),
       h('div', { text: TEXT.feelsLike(now.feel, now.humidity), style: 'font-size:13px;font-weight:600;color:#555;margin-top:3px' })
@@ -216,7 +222,7 @@
     var hi = Math.max.apply(null, days.map(function (d) { return d.max; }));
     var lo = Math.min.apply(null, days.map(function (d) { return d.min; }));
     var ty = function (t) {
-      return 304 + (hi - t) / Math.max(1, hi - lo) * 56;
+      return 304 + (hi - t) / Math.max(1, hi - lo) * 54;
     };
     var windMax = Math.max(4, Math.max.apply(null, days.map(function (d) { return d.windBft; })));
     var wy = function (v) {
@@ -264,7 +270,7 @@
       ]));
       frag.appendChild(h('div', { style: abs('top:245px;width:104px;display:flex;justify-content:center;left:' + left + 'px') }, [window.weatherIcon(d.icon, 34)]));
       frag.appendChild(h('div', { text: d.max + '°', style: abs('width:60px;text-align:center;font-weight:800;font-size:' + WEEK_MAX_SIZE + 'px;left:' + (p.x - 30) + 'px;top:' + (p.ymax - 25) + 'px') }));
-      frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-weight:600;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + (p.x - 30) + 'px;top:' + (p.ymin + 4) + 'px') }));
+      frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-weight:600;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + (p.x - 30) + 'px;top:' + (p.ymin + 6) + 'px') }));
       frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-weight:800;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + (p.x - 40) + 'px;top:' + (p.yw - 24) + 'px') }, [
         d.windBft + ' ',
         h('span', { text: d.dir, style: 'font-weight:600' })
