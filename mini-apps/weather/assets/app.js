@@ -36,6 +36,14 @@
   var HOUR_STEP = 18;
   var HOUR_BAR_WIDTH = 14;
   var HOURLY_TEMPERATURE_MARGIN = 1;
+  var TILE_ICON_SIZE = 20;
+  var TILE_VALUE_SIZE = 32;
+  var TILE_DETAIL_SIZE = 15;
+  var HOURLY_VALUE_SIZE = 16;
+  var HOURLY_LABEL_MARGIN = 18;
+  var HOURLY_CHART_WIDTH = 226;
+  var WEEK_MAX_SIZE = 18;
+  var WEEK_VALUE_SIZE = 14;
   var DITHER = 'data-eink-dither';
 
   function crisp(value) {
@@ -64,8 +72,8 @@
 
   function tileIcon(children, extraStyle) {
     return s('svg', {
-      width: 24,
-      height: 24,
+      width: TILE_ICON_SIZE,
+      height: TILE_ICON_SIZE,
       viewBox: '0 0 24 24',
       fill: 'none',
       stroke: '#000',
@@ -78,16 +86,16 @@
   }
 
   function tile(icon, label, value, valueSuffix, unit, boxStyle) {
-    return h('div', { style: 'padding:8px 10px;display:flex;gap:8px;' + boxStyle }, [
-      icon,
-      h('div', {}, [
-        h('div', { text: label, style: 'font-size:11px;font-weight:700;color:#555' }),
-        h('div', { style: 'font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap' }, [
-          value,
-          valueSuffix ? h('span', { text: ' ' + valueSuffix, style: 'font-size:13px' }) : null
-        ]),
-        h('div', { text: unit, style: 'font-size:11px;font-weight:700' })
-      ])
+    return h('div', { style: 'padding:6px 0 0 10px;white-space:nowrap;' + boxStyle }, [
+      h('div', { style: 'display:flex;align-items:center;gap:6px;height:' + TILE_ICON_SIZE + 'px' }, [
+        icon,
+        h('span', { text: label, style: 'font-size:12px;font-weight:700;color:#555' })
+      ]),
+      h('div', { style: 'margin-top:2px;font-weight:800;line-height:1;font-size:' + TILE_VALUE_SIZE + 'px' }, [
+        value,
+        valueSuffix ? h('span', { text: ' ' + valueSuffix, style: 'font-size:' + TILE_DETAIL_SIZE + 'px' }) : null
+      ]),
+      h('div', { text: unit, style: 'font-weight:700;line-height:17px;font-size:' + TILE_DETAIL_SIZE + 'px' })
     ]);
   }
 
@@ -130,13 +138,13 @@
     };
     var rmax = Math.max(1, Math.max.apply(null, rain));
     var clampX = function (x) {
-      return Math.min(212, Math.max(14, x));
+      return Math.min(HOURLY_CHART_WIDTH - HOURLY_LABEL_MARGIN, Math.max(HOURLY_LABEL_MARGIN, x));
     };
     var hourX = function (i) {
       return i * HOUR_STEP + HOUR_BAR_WIDTH / 2;
     };
-    var svg = s('svg', { width: 226, height: 142, viewBox: '0 0 226 142', style: 'display:block;margin-top:4px', 'aria-hidden': 'true' });
-    svg.appendChild(s('line', { x1: 0, y1: 118, x2: 226, y2: 118, stroke: '#000', 'stroke-width': 2 }));
+    var svg = s('svg', { width: HOURLY_CHART_WIDTH, height: 142, viewBox: '0 0 ' + HOURLY_CHART_WIDTH + ' 142', style: 'display:block;margin-top:4px', 'aria-hidden': 'true' });
+    svg.appendChild(s('line', { x1: 0, y1: 118, x2: HOURLY_CHART_WIDTH, y2: 118, stroke: '#000', 'stroke-width': 2 }));
     for (var k = 0; k < 11; k++) {
       var gx = (k + 1) * HOUR_STEP - 1.5;
       svg.appendChild(s('line', { x1: gx, y1: 14, x2: gx, y2: 117, stroke: '#aaa', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
@@ -158,9 +166,9 @@
     var iMin = temps.lastIndexOf(hmin);
     [
       { x: clampX(hourX(iMax)), y: hy(hmax) - 8, t: hmax + '°' },
-      { x: clampX(hourX(iMin)), y: Math.min(112, hy(hmin) + 18), t: hmin + '°' }
+      { x: clampX(hourX(iMin)), y: Math.min(112, hy(hmin) + 20), t: hmin + '°' }
     ].forEach(function (mark) {
-      svg.appendChild(s('text', { x: Math.round(mark.x), y: Math.round(mark.y), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, 'font-family': 'Inter, sans-serif', text: mark.t }));
+      svg.appendChild(s('text', { x: Math.round(mark.x), y: Math.round(mark.y), 'text-anchor': 'middle', 'font-size': HOURLY_VALUE_SIZE, 'font-weight': 800, 'font-family': 'Inter, sans-serif', text: mark.t }));
     });
     [1, 4, 7, 10].forEach(function (i) {
       var x = crisp(hourX(i));
@@ -255,15 +263,15 @@
         h('span', { text: d.num, style: 'font-weight:500' })
       ]));
       frag.appendChild(h('div', { style: abs('top:245px;width:104px;display:flex;justify-content:center;left:' + left + 'px') }, [window.weatherIcon(d.icon, 34)]));
-      frag.appendChild(h('div', { text: d.max + '°', style: abs('width:60px;text-align:center;font-size:16px;font-weight:800;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymax - 23) + 'px') }));
-      frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-size:12px;font-weight:700;color:#555;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymin + 6) + 'px') }));
-      frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-size:12px;font-weight:800;left:' + (p.x - 40) + 'px;top:' + Math.round(p.yw - 22) + 'px') }, [
+      frag.appendChild(h('div', { text: d.max + '°', style: abs('width:60px;text-align:center;font-weight:800;font-size:' + WEEK_MAX_SIZE + 'px;left:' + (p.x - 30) + 'px;top:' + (p.ymax - 25) + 'px') }));
+      frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-weight:600;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + (p.x - 30) + 'px;top:' + (p.ymin + 4) + 'px') }));
+      frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-weight:800;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + (p.x - 40) + 'px;top:' + (p.yw - 24) + 'px') }, [
         d.windBft + ' ',
-        h('span', { text: d.dir, style: 'font-weight:700;color:#555' })
+        h('span', { text: d.dir, style: 'font-weight:600' })
       ]));
       var fill = Math.round(Math.min(d.rain, 10) / 10 * 49);
       frag.appendChild(h('div', {
-        style: abs('top:442px;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;line-height:14px;left:' + left + 'px')
+        style: abs('top:442px;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;line-height:16px;font-size:' + WEEK_VALUE_SIZE + 'px;left:' + left + 'px')
       }, [
         h('span', { text: d.rain === 0 ? '–' : fmt(d.rain) }),
         h('span', { style: 'position:relative;flex:none;width:52px;height:12px;box-sizing:border-box;border:2px solid #000;border-radius:2px;background:#fff;overflow:hidden' }, [
