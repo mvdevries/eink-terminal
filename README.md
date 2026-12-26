@@ -33,6 +33,7 @@ A few of the mini-apps that come with every release:
   at most 90 KB, exactly what the TRMNL OG needs. The device only downloads an image again when it changed.
 - **English and Dutch.** The management UI follows your browser or profile; the screens on the device,
   including the mini-apps, follow the display language you choose in the settings.
+- **Light and dark.** The management UI follows your system, or the theme you choose in the settings.
 - **Management UI** that works on phone, tablet and desktop, and can be installed as a web app.
 
 ## Requirements

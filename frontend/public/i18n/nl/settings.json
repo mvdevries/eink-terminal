@@ -57,6 +57,13 @@
     "save": "Naam opslaan",
     "saved": "Naam opgeslagen",
     "language": "Taal",
-    "languageHelp": "Wordt meteen toegepast en in deze browser onthouden"
+    "languageHelp": "Wordt meteen toegepast en in deze browser onthouden",
+    "theme": "Thema",
+    "themeHelp": "Wordt meteen toegepast en in deze browser opgeslagen",
+    "themes": {
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker"
+    }
   }
 }

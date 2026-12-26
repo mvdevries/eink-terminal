@@ -96,6 +96,10 @@ When(
   },
 );
 
+When('I choose the theme {string}', async ({ page }, theme: string) => {
+  await page.getByLabel('Theme', { exact: true }).selectOption({ label: theme });
+});
+
 When('I save the settings', async ({ page }) => {
   await page.getByRole('button', { name: 'Save changes' }).click();
 });
@@ -106,6 +110,10 @@ When('I reload the page', async ({ page }) => {
 
 Then('I see the settings confirmation {string}', async ({ page }, message: string) => {
   await expect(page.getByRole('status').filter({ hasText: message })).toBeVisible();
+});
+
+Then('the interface is shown in the dark theme', async ({ page }) => {
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
 });
 
 Then('the save button is disabled', async ({ page }) => {

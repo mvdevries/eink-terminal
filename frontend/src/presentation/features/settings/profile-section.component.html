@@ -27,6 +27,19 @@
             }
           </select>
         </eink-field>
+        <eink-field
+          controlId="profile-theme"
+          [label]="t('settings.profile.theme')"
+          [helpText]="t('settings.profile.themeHelp')"
+        >
+          <select id="profile-theme" (change)="chooseTheme($event)">
+            @for (theme of themes; track theme) {
+              <option [value]="theme" [selected]="theme === activeTheme()">
+                {{ t('settings.profile.themes.' + theme) }}
+              </option>
+            }
+          </select>
+        </eink-field>
         <div class="form-actions">
           <eink-button type="submit" variant="primary" [busy]="busy()" [disabled]="!changed()">
             {{ t('settings.profile.save') }}

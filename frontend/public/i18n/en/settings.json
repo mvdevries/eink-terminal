@@ -57,6 +57,13 @@
     "save": "Save name",
     "saved": "Name saved",
     "language": "Language",
-    "languageHelp": "Applied straight away and remembered in this browser"
+    "languageHelp": "Applied straight away and remembered in this browser",
+    "theme": "Theme",
+    "themeHelp": "Applied straight away and stored in this browser",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
   }
 }
