@@ -6,8 +6,18 @@ function readStoredTheme() {
   }
 }
 
+function applyTheme(theme) {
+  const page = globalThis.document;
+  page.documentElement.setAttribute('data-theme', theme);
+  for (const scheme of ['light', 'dark']) {
+    page
+      .querySelector(`meta[name="theme-color"][data-theme-color="${scheme}"]`)
+      ?.setAttribute('media', scheme === theme ? 'all' : 'not all');
+  }
+}
+
 const storedTheme = readStoredTheme();
 
 if (storedTheme === 'light' || storedTheme === 'dark') {
-  globalThis.document.documentElement.setAttribute('data-theme', storedTheme);
+  applyTheme(storedTheme);
 }

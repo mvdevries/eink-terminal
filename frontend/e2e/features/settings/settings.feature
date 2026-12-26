@@ -18,6 +18,9 @@ Feature: Settings
     Then the interface is shown in the dark theme
     When I reload the page
     Then the interface is shown in the dark theme
+    When I reload the page and the application does not start
+    Then the interface is shown in the dark theme
+    And the browser bar has the dark colour
 
   Scenario: Choosing an app view for the sleep screen is saved
     Given the server has stored settings
