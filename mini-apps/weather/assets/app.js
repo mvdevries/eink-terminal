@@ -12,7 +12,6 @@
       next12Hours: 'Next 12 hours',
       hourSuffix: 'h',
       temperature: 'temp',
-      gust: 'gust',
       updated: function (time) { return 'updated ' + time; },
       noData: 'no data',
       unavailable: 'Weather data not available'
@@ -26,7 +25,6 @@
       next12Hours: 'Komende 12 uur',
       hourSuffix: 'u',
       temperature: 'temp',
-      gust: 'vlaag',
       updated: function (time) { return 'bijgewerkt ' + time; },
       noData: 'geen gegevens',
       unavailable: 'Weergegevens niet beschikbaar'
@@ -193,8 +191,7 @@
           'wind ',
           h('span', { text: 'Bft', style: 'color:#555;font-weight:700' })
         ]),
-        legendLine([s('line', { x1: 0, y1: 2.5, x2: 16, y2: 2.5, stroke: '#000', 'stroke-width': 3 })], 'wind', 6),
-        legendLine([s('rect', { x: 0, y: 0, width: 16, height: 8, fill: '#aaa' })], TEXT.gust, 8)
+        legendLine([s('line', { x1: 0, y1: 2.5, x2: 16, y2: 2.5, stroke: '#000', 'stroke-width': 3 })], 'wind', 6)
       ]),
       h('div', { style: abs('left:12px;top:451px;width:56px;white-space:nowrap;font-size:11px;font-weight:800;line-height:14px') }, [
         data.rowLabel + ' ',
@@ -210,9 +207,9 @@
     var ty = function (t) {
       return 304 + (hi - t) / Math.max(1, hi - lo) * 56;
     };
-    var gmax = Math.max(4, Math.max.apply(null, days.map(function (d) { return d.gustBft; })));
+    var windMax = Math.max(4, Math.max.apply(null, days.map(function (d) { return d.windBft; })));
     var wy = function (v) {
-      return 440 - v / gmax * 40;
+      return 436 - v / windMax * 32;
     };
     var rmax = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.rain; })));
 
@@ -223,7 +220,7 @@
 
     var points = days.map(function (d, i) {
       var x = COLUMN_START + i * COLUMN_WIDTH + COLUMN_WIDTH / 2;
-      return { x: x, ymax: Math.round(ty(d.max)), ymin: Math.round(ty(d.min)), yw: Math.round(wy(d.windBft)), yg: Math.round(wy(d.gustBft)) };
+      return { x: x, ymax: Math.round(ty(d.max)), ymin: Math.round(ty(d.min)), yw: Math.round(wy(d.windBft)) };
     });
     var thickLine = function (key) {
       return points.map(function (p) { return (p.x + 0.5) + ',' + (p[key] + 0.5); }).join(' ');
@@ -231,13 +228,9 @@
     var line = function (key) {
       return points.map(function (p) { return p.x + ',' + p[key]; }).join(' ');
     };
-    var back = function (key) {
-      return points.slice().reverse().map(function (p) { return p.x + ',' + p[key]; }).join(' ');
-    };
     var chart = s('svg', { width: 796, height: 476, viewBox: '0 0 796 476', style: 'position:absolute;left:0;top:0', 'aria-hidden': 'true' });
     chart.appendChild(s('polyline', dithered({ points: thickLine('ymax'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' })));
     chart.appendChild(s('polyline', dithered({ points: line('ymin'), fill: 'none', stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round' })));
-    chart.appendChild(s('polygon', dithered({ points: line('yg') + ' ' + back('yw'), fill: '#aaa' })));
     chart.appendChild(s('polyline', dithered({ points: thickLine('yw'), fill: 'none', stroke: '#000', 'stroke-width': 3, 'stroke-linejoin': 'round' })));
     points.forEach(function (p) {
       chart.appendChild(s('circle', { cx: p.x + 0.5, cy: p.ymax + 0.5, r: 4.5, fill: '#000' }));
@@ -261,7 +254,7 @@
       frag.appendChild(h('div', { style: abs('top:245px;width:104px;display:flex;justify-content:center;left:' + left + 'px') }, [window.weatherIcon(d.icon, 34)]));
       frag.appendChild(h('div', { text: d.max + '°', style: abs('width:60px;text-align:center;font-size:16px;font-weight:800;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymax - 23) + 'px') }));
       frag.appendChild(h('div', { text: d.min + '°', style: abs('width:60px;text-align:center;font-size:12px;font-weight:700;color:#555;left:' + (p.x - 30) + 'px;top:' + Math.round(p.ymin + 6) + 'px') }));
-      frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-size:12px;font-weight:800;left:' + (p.x - 40) + 'px;top:' + Math.round(p.yg - 20) + 'px') }, [
+      frag.appendChild(h('div', { style: abs('width:80px;text-align:center;font-size:12px;font-weight:800;left:' + (p.x - 40) + 'px;top:' + Math.round(p.yw - 22) + 'px') }, [
         d.windBft + ' ',
         h('span', { text: d.dir, style: 'font-weight:700;color:#555' })
       ]));
