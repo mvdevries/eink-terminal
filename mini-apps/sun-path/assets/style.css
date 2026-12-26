@@ -14,7 +14,7 @@ body { width: 800px; height: 480px; overflow: hidden; font-family: "Inter", Helv
 #content { position: absolute; left: 0; top: 0; width: 796px; height: 476px; }
 
 .scene { position: absolute; left: 0; top: 0; }
-.panel { position: absolute; left: 556px; top: 46px; width: 230px; height: 424px; display: flex; flex-direction: column; background: #fff; }
+.panel { position: absolute; left: 534px; top: 46px; width: 252px; height: 424px; display: flex; flex-direction: column; background: #fff; }
 .now { border-bottom: 2px solid #000; padding-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
 .caption { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #555; }
 .altitude { font-size: 50px; font-weight: 300; line-height: 1; letter-spacing: -2px; margin-top: 1px; }
@@ -26,9 +26,9 @@ body { width: 800px; height: 480px; overflow: hidden; font-family: "Inter", Helv
 .times .muted { color: #555; }
 .highest { padding-top: 6px; }
 .bars { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
-.bar-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
 .bar-row.today { border: 2px solid #000; border-radius: 4px; padding: 1px 4px; margin: 0 -6px; }
-.bar-label { width: 50px; white-space: nowrap; }
+.bar-label { flex: none; width: 64px; white-space: nowrap; }
 .bar-track { position: relative; flex: 1; height: 14px; border: 2px solid #000; border-radius: 3px; background: #fff; }
 .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; }
-.bar-value { width: 32px; text-align: right; font-size: 13px; }
+.bar-value { flex: none; width: 36px; white-space: nowrap; text-align: right; font-size: 13px; }
