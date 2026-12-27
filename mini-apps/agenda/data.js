@@ -371,7 +371,6 @@ function buildColumns(occurrences, todayStart, startHour) {
 
 function fetchCalendars(calendars, ctx) {
   var all = [];
-  var configured = 0;
   calendars.forEach(function (calendar) {
     var url = calendar.url.replace(/^webcal:\/\//i, 'https://');
     if (!url) {
@@ -380,20 +379,27 @@ function fetchCalendars(calendars, ctx) {
     if (url.indexOf('https://') !== 0) {
       throw new Error('Calendar URL must use https: ' + calendar.name);
     }
-    configured++;
     parseCalendar(ctx.http.getText(url), calendar).forEach(function (event) {
       all.push(event);
     });
   });
-  if (configured === 0) {
-    throw new Error('No calendar configured');
-  }
   return all;
 }
 
+function isBlank(value) {
+  return value === undefined || value === null || String(value).trim() === '';
+}
+
+function isSetUp(calendars) {
+  return calendars.some(function (calendar) { return !isBlank(calendar.url); });
+}
+
 function data(ctx) {
-  useLanguage(ctx.settings);
   var calendars = configuredCalendars(ctx);
+  if (!isSetUp(calendars)) {
+    return { notSetUp: true };
+  }
+  useLanguage(ctx.settings);
   var events = fetchCalendars(calendars, ctx);
   var now = toWall(Date.now());
   var todayStart = now - (now % DAY);
