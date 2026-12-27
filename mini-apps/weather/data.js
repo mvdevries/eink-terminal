@@ -239,7 +239,6 @@ function buildDays(daily) {
       max: max,
       min: Math.round(daily.temperature_2m_min[i]),
       windBft: toBeaufort(daily.wind_speed_10m_max[i]),
-      gustBft: toBeaufort(gust),
       dir: compass(daily.wind_direction_10m_dominant[i]),
       rain: snow > 0 && daily.temperature_2m_max[i] <= 1 ? Math.round(snow) : round1(daily.precipitation_sum[i] || 0)
     });
