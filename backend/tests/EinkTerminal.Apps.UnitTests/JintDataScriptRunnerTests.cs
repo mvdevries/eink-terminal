@@ -284,9 +284,25 @@ public sealed class JintDataScriptRunnerTests
             "\"list\":[1,[2,{\"deep\":\"b\"}],null],\"at\":\"1970-01-01T00:00:00Z\"}");
     }
 
-    private static async Task AssertScriptFailsAsync(string body)
+    [Test]
+    [Timeout(5000)]
+    [DisplayName("given a script that reuses one value many times when run then the output is too large")]
+    [Arguments("var o = {}; for (var i = 0; i < 50; i++) { o = { a: o, b: o }; } return o;")]
+    [Arguments("var a = []; for (var i = 0; i < 50; i++) { a = [a, a]; } return a;")]
+    [Arguments("var a = []; a.length = 4000000000; return a;")]
+    public async Task GivenAScriptThatReusesOneValueManyTimesWhenRunThenTheOutputIsTooLarge(
+        string body,
+        CancellationToken cancellationToken) =>
+        await AssertScriptFailsAsync(body, "app.data_script.output_too_large", cancellationToken);
+
+    [Test]
+    [DisplayName("given output of exactly the allowed size when run then it is accepted")]
+    [Arguments("return { a: 'bc', d: [1, 2] };", 20)]
+    [Arguments("return [1, 2, 3];", 7)]
+    [Arguments("return 'abc';", 5)]
+    public async Task GivenOutputOfExactlyTheAllowedSizeWhenRunThenItIsAccepted(string body, int maxBytes)
     {
-        var runner = Runner(new AppsOptions());
+        var runner = Runner(new AppsOptions { DataScriptMaxOutputBytes = maxBytes });
 
         var result = await runner.RunAsync(
             $"function data(ctx){{ {body} }}",
@@ -295,8 +311,25 @@ public sealed class JintDataScriptRunnerTests
             NoHosts,
             CancellationToken.None);
 
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    private static async Task AssertScriptFailsAsync(
+        string body,
+        string errorCode = "app.data_script.failed",
+        CancellationToken cancellationToken = default)
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            $"function data(ctx){{ {body} }}",
+            Settings,
+            Secrets,
+            NoHosts,
+            cancellationToken);
+
         await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Error.Code).IsEqualTo("app.data_script.failed");
+        await Assert.That(result.Error.Code).IsEqualTo(errorCode);
     }
 
     private static JintDataScriptRunner Runner(AppsOptions options) =>

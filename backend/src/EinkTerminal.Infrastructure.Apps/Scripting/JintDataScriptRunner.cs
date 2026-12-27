@@ -38,6 +38,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptHeaderInvalid(ex.HeaderName));
         }
+        catch (DataScriptOutputTooLargeException)
+        {
+            return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptOutputTooLarge());
+        }
         catch (OperationCanceledException)
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptTimedOut());
@@ -92,7 +96,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
 
         var result = engine.Invoke(EntryFunction, engine.GetValue("__ctx"));
 
-        return Serialize(result);
+        return Serialize(result, cancellationToken);
     }
 
     private static string RequiredText(JsValue? value) => OptionalText(value) ?? string.Empty;
@@ -112,9 +116,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         return value.ToString();
     }
 
-    private Result<JsonDocument> Serialize(JsValue result)
+    private Result<JsonDocument> Serialize(JsValue result, CancellationToken cancellationToken)
     {
-        var json = JsonSerializer.Serialize(DataScriptOutput.ToClrValue(result));
+        var output = new DataScriptOutput(_options.DataScriptMaxOutputBytes, cancellationToken);
+        var json = JsonSerializer.Serialize(output.ToClrValue(result));
 
         if (Encoding.UTF8.GetByteCount(json) > _options.DataScriptMaxOutputBytes)
         {
