@@ -304,19 +304,23 @@ function warningsOf(route, stretches) {
   });
 }
 
+function isFiniteNumber(value) {
+  return typeof value === 'number' && isFinite(value);
+}
+
 function hasTimeAndDistance(route) {
-  return !!route.summary && isFinite(route.summary.travelTimeInSeconds) && isFinite(route.summary.lengthInMeters);
+  return !!route && !!route.summary
+    && isFiniteNumber(route.summary.travelTimeInSeconds)
+    && isFiniteNumber(route.summary.lengthInMeters);
 }
 
 function fetchRoutes(ctx, from, to, detailed) {
   var response = ctx.http.getJson(routeUrl(ctx, from, to, detailed));
-  if (!response.routes || response.routes.length === 0) {
+  var usableRoutes = (response.routes || []).filter(hasTimeAndDistance);
+  if (usableRoutes.length === 0) {
     throw new Error('route request failed');
   }
-  if (!response.routes.every(hasTimeAndDistance)) {
-    throw new Error('route response incomplete');
-  }
-  return response.routes.map(function (route) {
+  return usableRoutes.map(function (route) {
     var summary = route.summary;
     var stretches = stretchesOf(route);
     var traffic = summary.travelTimeInSeconds;

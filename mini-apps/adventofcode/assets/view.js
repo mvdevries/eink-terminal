@@ -223,12 +223,33 @@
     root.appendChild(board(data));
   }
 
+  function hasNumbers(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'number'; });
+  }
+
+  function hasTexts(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'string'; });
+  }
+
+  function isListOf(items, isUsableItem) {
+    return Array.isArray(items) && items.every(isUsableItem);
+  }
+
+  function isUsableTile(item) {
+    return hasNumbers(item, ['day', 'stars']) && hasTexts(item, ['state']);
+  }
+
+  function isUsablePlayer(player) {
+    return hasNumbers(player, ['rank', 'stars', 'points']) && hasTexts(player, ['name']);
+  }
+
   function isUsable(data) {
-    return !!data
-      && typeof data.year === 'number'
-      && Array.isArray(data.tiles)
-      && Array.isArray(data.board)
-      && !!data.box;
+    return hasNumbers(data, ['year', 'mine', 'available', 'total', 'playerCount', 'points', 'maxStars'])
+      && (data.rank === null || typeof data.rank === 'number')
+      && hasTexts(data, ['updatedLabel', 'boardTitle', 'footLeft', 'footRight'])
+      && isListOf(data.tiles, isUsableTile)
+      && isListOf(data.board, isUsablePlayer)
+      && hasTexts(data.box, ['label', 'text', 'big']);
   }
 
   function renderWithoutData(data, root) {

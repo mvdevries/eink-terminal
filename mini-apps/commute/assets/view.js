@@ -278,13 +278,42 @@
     root.appendChild(back(data));
   }
 
+  function hasNumbers(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'number'; });
+  }
+
+  function hasTexts(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'string'; });
+  }
+
+  function isListOf(items, isUsableItem) {
+    return Array.isArray(items) && items.every(isUsableItem);
+  }
+
+  function isUsableAlternative(alternative) {
+    return hasNumbers(alternative, ['minutes']) && hasTexts(alternative, ['road', 'difference', 'arrival']);
+  }
+
+  function isUsableMessage(message) {
+    return hasTexts(message, ['road', 'text']);
+  }
+
+  function isUsableSegment(segment) {
+    return hasNumbers(segment, ['minutes', 'startFraction', 'endFraction', 'delayMinutes'])
+      && (segment.road === null || typeof segment.road === 'string');
+  }
+
+  function isUsableBack(back) {
+    return hasNumbers(back, ['minutes', 'delay']) && hasTexts(back, ['delayLabel', 'via']);
+  }
+
   function isUsable(data) {
-    return !!data
-      && typeof data.total === 'number'
-      && Array.isArray(data.alternatives)
-      && Array.isArray(data.messages)
-      && !!data.back
-      && typeof data.back.minutes === 'number';
+    return hasNumbers(data, ['total', 'delay'])
+      && hasTexts(data, ['updatedLabel', 'delayLabel', 'via', 'depart', 'arrive'])
+      && isListOf(data.alternatives, isUsableAlternative)
+      && isListOf(data.messages, isUsableMessage)
+      && isListOf(data.segments, isUsableSegment)
+      && isUsableBack(data.back);
   }
 
   function renderWithoutData(data, root) {

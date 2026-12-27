@@ -62,6 +62,20 @@ public sealed class RepositoryMiniAppDataScriptsTests
     }
 
     [Test]
+    [DisplayName("given an incomplete alternative route when the commute data script runs then only the usable route is returned")]
+    public async Task GivenAnIncompleteAlternativeRouteWhenTheCommuteDataScriptRunsThenOnlyTheUsableRouteIsReturned()
+    {
+        var http = new FakeAppDataHttpClient(
+            """{"routes":[{"summary":{"travelTimeInSeconds":600,"lengthInMeters":9000}},{"summary":{"travelTimeInSeconds":null,"lengthInMeters":9500}}]}""");
+
+        var result = await RunAsync("commute", CommuteSettings, CommuteSecrets, http);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.RootElement.GetProperty("total").GetInt32()).IsEqualTo(10);
+        await Assert.That(result.Value.RootElement.GetProperty("alternatives").GetArrayLength()).IsEqualTo(0);
+    }
+
+    [Test]
     [DisplayName("given an empty leaderboard when the adventofcode data script runs then it returns the leaderboard data")]
     public async Task GivenAnEmptyLeaderboardWhenTheAdventofcodeDataScriptRunsThenItReturnsTheLeaderboardData()
     {
