@@ -24,6 +24,7 @@
       edgesNote: '↑ started earlier · ↓ continues',
       now: 'now',
       noData: 'no data',
+      notSetUp: 'Enter at least one calendar link',
       unavailable: 'Agenda not available'
     },
     nl: {
@@ -32,6 +33,7 @@
       edgesNote: '↑ eerder begonnen · ↓ loopt door',
       now: 'nu',
       noData: 'geen gegevens',
+      notSetUp: 'Vul minstens één agendalink in',
       unavailable: 'Agenda niet beschikbaar'
     }
   };
@@ -188,17 +190,58 @@
     });
   }
 
-  function renderOffline() {
+  function hasNumbers(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'number'; });
+  }
+
+  function hasTexts(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'string'; });
+  }
+
+  function hasKnownKind(item) {
+    return hasTexts(item, ['kind']) && Object.keys(KIND_STYLE).indexOf(item.kind) >= 0;
+  }
+
+  function isListOf(items, isUsableItem) {
+    return Array.isArray(items) && items.every(isUsableItem);
+  }
+
+  function isUsableColumn(column) {
+    return hasTexts(column, ['name']) && hasNumbers(column, ['num']);
+  }
+
+  function isUsableAllDayItem(item) {
+    return hasNumbers(item, ['col']) && hasTexts(item, ['title']) && hasKnownKind(item);
+  }
+
+  function isUsableEvent(event) {
+    return hasNumbers(event, ['col', 'st', 'en']) && hasTexts(event, ['title']) && hasKnownKind(event);
+  }
+
+  function isUsableCalendar(calendar) {
+    return hasTexts(calendar, ['name']) && hasKnownKind(calendar);
+  }
+
+  function isUsable(data) {
+    return hasNumbers(data, ['startHour', 'windowHours', 'nowHour'])
+      && hasTexts(data, ['sub', 'meta', 'nowLabel'])
+      && isListOf(data.columns, isUsableColumn)
+      && isListOf(data.allDay, isUsableAllDayItem)
+      && isListOf(data.events, isUsableEvent)
+      && isListOf(data.calendars, isUsableCalendar);
+  }
+
+  function renderWithoutData(data) {
     window.renderHeader(window.dom.byId('header'), { icon: 'agenda', heading: 'Agenda', sub: '', meta: '', badge: TEXT.noData });
     var content = window.dom.byId('content');
     window.dom.clear(content);
-    content.appendChild(h('div', { class: 'offline', text: TEXT.unavailable }));
+    content.appendChild(h('div', { class: 'offline', text: data && data.notSetUp === true ? TEXT.notSetUp : TEXT.unavailable }));
   }
 
   var data = window.data;
-  if (data && data.columns && data.events) {
+  if (isUsable(data)) {
     render(data);
   } else {
-    renderOffline();
+    renderWithoutData(data);
   }
 })();
