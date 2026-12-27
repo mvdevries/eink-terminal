@@ -314,6 +314,31 @@ public sealed class JintDataScriptRunnerTests
         await Assert.That(result.IsSuccess).IsTrue();
     }
 
+    [Test]
+    [DisplayName("given a data script when run then atomics and shadow realms are not available")]
+    public async Task GivenADataScriptWhenRunThenAtomicsAndShadowRealmsAreNotAvailable()
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            "function data(){ return { atomics: typeof Atomics, realm: typeof ShadowRealm }; }",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.RootElement.GetProperty("atomics").GetString()).IsEqualTo("undefined");
+        await Assert.That(result.Value.RootElement.GetProperty("realm").GetString()).IsEqualTo("undefined");
+    }
+
+    [Test]
+    [DisplayName("given a script that uses atomics or a shadow realm when run then it fails")]
+    [Arguments("return { v: Atomics.load(new Int32Array(1), 0) };")]
+    [Arguments("var realm = new ShadowRealm(); return { v: 1 };")]
+    public async Task GivenAScriptThatUsesAtomicsOrAShadowRealmWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
     private static async Task AssertScriptFailsAsync(
         string body,
         string errorCode = "app.data_script.failed",

@@ -186,6 +186,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
     }
 
     private const string ContextBootstrap =
+        "delete globalThis.Atomics; delete globalThis.ShadowRealm; " +
         "function __headersJson(o) { return (o && o.headers) ? JSON.stringify(o.headers) : '{}'; } " +
         "var __ctx = { settings: JSON.parse(__settingsJson), secrets: JSON.parse(__secretsJson), " +
         "http: { getText: function (u, o) { return __httpGetText(u, __headersJson(o)); }, " +
