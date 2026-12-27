@@ -13,6 +13,8 @@ body { width: 800px; height: 480px; position: relative; overflow: hidden; font-f
 .header-title { display: flex; align-items: center; gap: 10px; }
 .header-title h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
 .meta { font-size: 13px; font-weight: 600; color: #555; white-space: nowrap; }
+.badge { background: #000; color: #fff; font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.offline { position: absolute; left: 0; top: 120px; width: 796px; text-align: center; font-size: 22px; font-weight: 800; }
 .mine-panel { position: absolute; left: 12px; top: 50px; width: 352px; height: 418px; display: flex; flex-direction: column; }
 .mine-top { display: flex; align-items: flex-end; justify-content: space-between; }
 .label { font-size: 12px; font-weight: 700; color: #555; }

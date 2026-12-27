@@ -16,6 +16,7 @@ body { width: 800px; height: 480px; position: relative; overflow: hidden; font-f
 .header-meta { display: flex; align-items: center; gap: 8px; }
 .meta { font-size: 13px; font-weight: 600; color: #555; white-space: nowrap; }
 .badge { background: #000; color: #fff; font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.offline { position: absolute; left: 0; top: 120px; width: 796px; text-align: center; font-size: 22px; font-weight: 800; }
 .summary { position: absolute; left: 12px; top: 46px; width: 772px; height: 58px; display: flex; align-items: center; gap: 16px; }
 .total { display: flex; align-items: baseline; gap: 4px; }
 .total-value { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -2px; }

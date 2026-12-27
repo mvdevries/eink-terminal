@@ -161,7 +161,18 @@ function buildBox(texts, phase, now, stats, rank, count, days, offsetHours) {
   return { label: texts.lastOpen, text: texts.dayNotDone(days), big: stats.stars + '/' + days * 2, inverted: false };
 }
 
+function isBlank(value) {
+  return value === undefined || value === null || String(value).trim() === '';
+}
+
+function isSetUp(ctx) {
+  return !isBlank(ctx.settings.leaderboardId) && !isBlank(ctx.secrets.session);
+}
+
 function data(ctx) {
+  if (!isSetUp(ctx)) {
+    return { notSetUp: true };
+  }
   var texts = textsFor(ctx.settings);
   var days = toInt(ctx.settings.days, 12);
   var offsetHours = toInt(ctx.settings.utcOffsetHours, 0);

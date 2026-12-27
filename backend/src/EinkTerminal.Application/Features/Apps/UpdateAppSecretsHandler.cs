@@ -52,8 +52,18 @@ public sealed class UpdateAppSecretsHandler(DatabaseContext context, ISecretProt
             }
         }
 
+        await RemoveCachedDataAsync(appId, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
+    }
+
+    private async Task RemoveCachedDataAsync(AppId appId, CancellationToken cancellationToken)
+    {
+        var cachedData = await context.AppDataCaches
+            .Where(cache => cache.AppId == appId)
+            .ToListAsync(cancellationToken);
+
+        context.AppDataCaches.RemoveRange(cachedData);
     }
 }

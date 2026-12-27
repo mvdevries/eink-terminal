@@ -21,7 +21,10 @@
       messages: 'Messages on your routes',
       noMessages: 'No traffic jams or road works on your routes',
       back: 'Back home',
-      messageCount: function (count) { return count + (count === 1 ? ' message' : ' messages'); }
+      messageCount: function (count) { return count + (count === 1 ? ' message' : ' messages'); },
+      noData: 'no data',
+      notSetUp: 'Enter your addresses and TomTom key',
+      unavailable: 'Travel time not available'
     },
     nl: {
       title: 'Reistijd',
@@ -31,7 +34,10 @@
       messages: 'Meldingen op je routes',
       noMessages: 'Geen files of werkzaamheden op je routes',
       back: 'Terug naar huis',
-      messageCount: function (count) { return count + (count === 1 ? ' melding' : ' meldingen'); }
+      messageCount: function (count) { return count + (count === 1 ? ' melding' : ' meldingen'); },
+      noData: 'geen gegevens',
+      notSetUp: 'Vul je adressen en TomTom-sleutel in',
+      unavailable: 'Reistijd niet beschikbaar'
     }
   };
   var TEXT = window.settings && window.settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
@@ -62,13 +68,25 @@
     return node;
   }
 
-  function header(data) {
-    var bar = el('div', 'header');
+  function headerTitle(heading) {
     var title = el('div', 'header-title');
     var icon = svg('svg', { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: '#000', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
     icon.appendChild(svg('path', { d: CAR }));
     title.appendChild(icon);
-    title.appendChild(el('h1', null, TEXT.title));
+    title.appendChild(el('h1', null, heading));
+    return title;
+  }
+
+  function headerWithoutData() {
+    var bar = el('div', 'header');
+    bar.appendChild(headerTitle(TEXT.title));
+    bar.appendChild(el('span', 'badge', TEXT.noData));
+    return bar;
+  }
+
+  function header(data) {
+    var bar = el('div', 'header');
+    var title = headerTitle(TEXT.title);
     var sub = el('span', 'header-sub');
     sub.appendChild(el('span', null, data.originLabel));
     sub.appendChild(arrow());
@@ -260,5 +278,56 @@
     root.appendChild(back(data));
   }
 
-  render(window.data, document.getElementById('root'));
+  function hasNumbers(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'number'; });
+  }
+
+  function hasTexts(item, names) {
+    return !!item && names.every(function (name) { return typeof item[name] === 'string'; });
+  }
+
+  function isListOf(items, isUsableItem) {
+    return Array.isArray(items) && items.every(isUsableItem);
+  }
+
+  function isUsableAlternative(alternative) {
+    return hasNumbers(alternative, ['minutes']) && hasTexts(alternative, ['road', 'difference', 'arrival']);
+  }
+
+  function isUsableMessage(message) {
+    return hasTexts(message, ['road', 'text']);
+  }
+
+  function isUsableSegment(segment) {
+    return hasNumbers(segment, ['minutes', 'startFraction', 'endFraction', 'delayMinutes'])
+      && (segment.road === null || typeof segment.road === 'string');
+  }
+
+  function isUsableBack(back) {
+    return hasNumbers(back, ['minutes', 'delay']) && hasTexts(back, ['delayLabel', 'via']);
+  }
+
+  function isUsable(data) {
+    return hasNumbers(data, ['total', 'delay'])
+      && hasTexts(data, ['updatedLabel', 'delayLabel', 'via', 'depart', 'arrive'])
+      && isListOf(data.alternatives, isUsableAlternative)
+      && isListOf(data.messages, isUsableMessage)
+      && isListOf(data.segments, isUsableSegment)
+      && isUsableBack(data.back);
+  }
+
+  function renderWithoutData(data, root) {
+    root.appendChild(headerWithoutData());
+    root.appendChild(el('div', 'offline', data && data.notSetUp === true ? TEXT.notSetUp : TEXT.unavailable));
+  }
+
+  function start(data, root) {
+    if (isUsable(data)) {
+      render(data, root);
+    } else {
+      renderWithoutData(data, root);
+    }
+  }
+
+  start(window.data, document.getElementById('root'));
 })();
