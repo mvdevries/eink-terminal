@@ -239,6 +239,124 @@ public sealed class JintDataScriptRunnerTests
         await Assert.That(result.Error.Message.Contains("topsecret-value")).IsFalse();
     }
 
+    [Test]
+    [DisplayName("given a script that never stops recursing when run then it fails")]
+    [Arguments("function f(){ return f(); } return f();")]
+    [Arguments("var o = { toString: function(){ return '' + this; } }; return { v: '' + o };")]
+    [Arguments("var o = { valueOf: function(){ return +this; } }; return { v: +o };")]
+    [Arguments("var o = { [Symbol.iterator]: function(){ return [...this]; } }; return { v: [...o] };")]
+    [Arguments("var p = new Proxy({}, { get: function(t, k, r){ return r[k]; } }); return { v: p.x };")]
+    public async Task GivenAScriptThatNeverStopsRecursingWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
+    [Test]
+    [DisplayName("given a script that returns cyclic or deeply nested data when run then it fails")]
+    [Arguments("var o = {}; o.o = o; return o;")]
+    [Arguments("var a = []; a[0] = a; return a;")]
+    [Arguments("var o = {}; for (var i = 0; i < 20000; i++) { o = { o: o }; } return o;")]
+    [Arguments("var a = []; for (var i = 0; i < 20000; i++) { a = [a]; } return a;")]
+    public async Task GivenAScriptThatReturnsCyclicOrDeeplyNestedDataWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
+    [Test]
+    [DisplayName("given a script that passes deeply nested data as an address when run then it fails")]
+    public async Task GivenAScriptThatPassesDeeplyNestedDataAsAnAddressWhenRunThenItFails() =>
+        await AssertScriptFailsAsync(
+            "var a = []; for (var i = 0; i < 20000; i++) { a = [a]; } return { v: ctx.http.getText(a) };");
+
+    [Test]
+    [DisplayName("given a script that returns mixed values when run then every value keeps its json form")]
+    public async Task GivenAScriptThatReturnsMixedValuesWhenRunThenEveryValueKeepsItsJsonForm()
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            "function data(){ return { text: 'a', whole: 1, part: 1.5, yes: true, none: null, missing: undefined, " +
+            "list: [1, [2, { deep: 'b' }], undefined], at: new Date(0) }; }",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.RootElement.GetRawText()).IsEqualTo(
+            "{\"text\":\"a\",\"whole\":1,\"part\":1.5,\"yes\":true,\"none\":null,\"missing\":null," +
+            "\"list\":[1,[2,{\"deep\":\"b\"}],null],\"at\":\"1970-01-01T00:00:00Z\"}");
+    }
+
+    [Test]
+    [Timeout(5000)]
+    [DisplayName("given a script that reuses one value many times when run then the output is too large")]
+    [Arguments("var o = {}; for (var i = 0; i < 50; i++) { o = { a: o, b: o }; } return o;")]
+    [Arguments("var a = []; for (var i = 0; i < 50; i++) { a = [a, a]; } return a;")]
+    [Arguments("var a = []; a.length = 4000000000; return a;")]
+    public async Task GivenAScriptThatReusesOneValueManyTimesWhenRunThenTheOutputIsTooLarge(
+        string body,
+        CancellationToken cancellationToken) =>
+        await AssertScriptFailsAsync(body, "app.data_script.output_too_large", cancellationToken);
+
+    [Test]
+    [DisplayName("given output of exactly the allowed size when run then it is accepted")]
+    [Arguments("return { a: 'bc', d: [1, 2] };", 20)]
+    [Arguments("return [1, 2, 3];", 7)]
+    [Arguments("return 'abc';", 5)]
+    public async Task GivenOutputOfExactlyTheAllowedSizeWhenRunThenItIsAccepted(string body, int maxBytes)
+    {
+        var runner = Runner(new AppsOptions { DataScriptMaxOutputBytes = maxBytes });
+
+        var result = await runner.RunAsync(
+            $"function data(ctx){{ {body} }}",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+    }
+
+    [Test]
+    [DisplayName("given a data script when run then atomics and shadow realms are not available")]
+    public async Task GivenADataScriptWhenRunThenAtomicsAndShadowRealmsAreNotAvailable()
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            "function data(){ return { atomics: typeof Atomics, realm: typeof ShadowRealm }; }",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.RootElement.GetProperty("atomics").GetString()).IsEqualTo("undefined");
+        await Assert.That(result.Value.RootElement.GetProperty("realm").GetString()).IsEqualTo("undefined");
+    }
+
+    [Test]
+    [DisplayName("given a script that uses atomics or a shadow realm when run then it fails")]
+    [Arguments("return { v: Atomics.load(new Int32Array(1), 0) };")]
+    [Arguments("var realm = new ShadowRealm(); return { v: 1 };")]
+    public async Task GivenAScriptThatUsesAtomicsOrAShadowRealmWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
+    private static async Task AssertScriptFailsAsync(
+        string body,
+        string errorCode = "app.data_script.failed",
+        CancellationToken cancellationToken = default)
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            $"function data(ctx){{ {body} }}",
+            Settings,
+            Secrets,
+            NoHosts,
+            cancellationToken);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo(errorCode);
+    }
+
     private static JintDataScriptRunner Runner(AppsOptions options) =>
         new(Options.Create(options), new FakeAppDataHttpClient("{}"));
 

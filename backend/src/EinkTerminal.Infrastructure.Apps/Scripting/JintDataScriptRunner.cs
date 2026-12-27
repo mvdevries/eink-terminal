@@ -38,6 +38,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptHeaderInvalid(ex.HeaderName));
         }
+        catch (DataScriptOutputTooLargeException)
+        {
+            return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptOutputTooLarge());
+        }
         catch (OperationCanceledException)
         {
             return Task.FromResult<Result<JsonDocument>>(AppErrors.DataScriptTimedOut());
@@ -76,8 +80,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
             cancellationToken,
             _options.DataScriptMaxRequestBodyBytes);
 
-        engine.SetValue("__httpGetText", (Func<string, string, string>)bridge.GetText);
-        engine.SetValue("__httpRequest", (Func<string, string, string, string?, string>)bridge.Request);
+        engine.SetValue("__httpGetText", (Func<JsValue?, JsValue?, string>)((url, headers) =>
+            bridge.GetText(RequiredText(url), RequiredText(headers))));
+        engine.SetValue("__httpRequest", (Func<JsValue?, JsValue?, JsValue?, JsValue?, string>)((method, url, headers, body) =>
+            bridge.Request(RequiredText(method), RequiredText(url), RequiredText(headers), OptionalText(body))));
         engine.SetValue("__settingsJson", JsonSerializer.Serialize(settings));
         engine.SetValue("__secretsJson", JsonSerializer.Serialize(secrets));
         engine.Execute(ContextBootstrap);
@@ -90,12 +96,30 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
 
         var result = engine.Invoke(EntryFunction, engine.GetValue("__ctx"));
 
-        return Serialize(result);
+        return Serialize(result, cancellationToken);
     }
 
-    private Result<JsonDocument> Serialize(JsValue result)
+    private static string RequiredText(JsValue? value) => OptionalText(value) ?? string.Empty;
+
+    private static string? OptionalText(JsValue? value)
     {
-        var json = JsonSerializer.Serialize(result.ToObject());
+        if (value is null || value.IsNull() || value.IsUndefined())
+        {
+            return null;
+        }
+
+        if (value.IsObject())
+        {
+            throw new InvalidOperationException("The data script passed an object where text is expected.");
+        }
+
+        return value.ToString();
+    }
+
+    private Result<JsonDocument> Serialize(JsValue result, CancellationToken cancellationToken)
+    {
+        var output = new DataScriptOutput(_options.DataScriptMaxOutputBytes, cancellationToken);
+        var json = JsonSerializer.Serialize(output.ToClrValue(result));
 
         if (Encoding.UTF8.GetByteCount(json) > _options.DataScriptMaxOutputBytes)
         {
@@ -109,6 +133,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         new(engineOptions =>
         {
             engineOptions.LimitRecursion(64);
+            engineOptions.Constraints.StackOverflowGuard = true;
             engineOptions.MaxStatements(_options.DataScriptMaxStatements);
             engineOptions.LimitMemory(_options.DataScriptMemoryLimitBytes);
             engineOptions.TimeoutInterval(TimeSpan.FromSeconds(_options.DataScriptTimeoutSeconds));
@@ -161,6 +186,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
     }
 
     private const string ContextBootstrap =
+        "delete globalThis.Atomics; delete globalThis.ShadowRealm; " +
         "function __headersJson(o) { return (o && o.headers) ? JSON.stringify(o.headers) : '{}'; } " +
         "var __ctx = { settings: JSON.parse(__settingsJson), secrets: JSON.parse(__secretsJson), " +
         "http: { getText: function (u, o) { return __httpGetText(u, __headersJson(o)); }, " +
