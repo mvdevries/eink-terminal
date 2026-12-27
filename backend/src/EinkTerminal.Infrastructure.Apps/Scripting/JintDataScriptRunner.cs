@@ -76,8 +76,10 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
             cancellationToken,
             _options.DataScriptMaxRequestBodyBytes);
 
-        engine.SetValue("__httpGetText", (Func<string, string, string>)bridge.GetText);
-        engine.SetValue("__httpRequest", (Func<string, string, string, string?, string>)bridge.Request);
+        engine.SetValue("__httpGetText", (Func<JsValue?, JsValue?, string>)((url, headers) =>
+            bridge.GetText(RequiredText(url), RequiredText(headers))));
+        engine.SetValue("__httpRequest", (Func<JsValue?, JsValue?, JsValue?, JsValue?, string>)((method, url, headers, body) =>
+            bridge.Request(RequiredText(method), RequiredText(url), RequiredText(headers), OptionalText(body))));
         engine.SetValue("__settingsJson", JsonSerializer.Serialize(settings));
         engine.SetValue("__secretsJson", JsonSerializer.Serialize(secrets));
         engine.Execute(ContextBootstrap);
@@ -93,9 +95,26 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         return Serialize(result);
     }
 
+    private static string RequiredText(JsValue? value) => OptionalText(value) ?? string.Empty;
+
+    private static string? OptionalText(JsValue? value)
+    {
+        if (value is null || value.IsNull() || value.IsUndefined())
+        {
+            return null;
+        }
+
+        if (value.IsObject())
+        {
+            throw new InvalidOperationException("The data script passed an object where text is expected.");
+        }
+
+        return value.ToString();
+    }
+
     private Result<JsonDocument> Serialize(JsValue result)
     {
-        var json = JsonSerializer.Serialize(result.ToObject());
+        var json = JsonSerializer.Serialize(DataScriptOutput.ToClrValue(result));
 
         if (Encoding.UTF8.GetByteCount(json) > _options.DataScriptMaxOutputBytes)
         {
@@ -109,6 +128,7 @@ public sealed class JintDataScriptRunner(IOptions<AppsOptions> options, IAppData
         new(engineOptions =>
         {
             engineOptions.LimitRecursion(64);
+            engineOptions.Constraints.StackOverflowGuard = true;
             engineOptions.MaxStatements(_options.DataScriptMaxStatements);
             engineOptions.LimitMemory(_options.DataScriptMemoryLimitBytes);
             engineOptions.TimeoutInterval(TimeSpan.FromSeconds(_options.DataScriptTimeoutSeconds));

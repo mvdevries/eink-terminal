@@ -239,6 +239,66 @@ public sealed class JintDataScriptRunnerTests
         await Assert.That(result.Error.Message.Contains("topsecret-value")).IsFalse();
     }
 
+    [Test]
+    [DisplayName("given a script that never stops recursing when run then it fails")]
+    [Arguments("function f(){ return f(); } return f();")]
+    [Arguments("var o = { toString: function(){ return '' + this; } }; return { v: '' + o };")]
+    [Arguments("var o = { valueOf: function(){ return +this; } }; return { v: +o };")]
+    [Arguments("var o = { [Symbol.iterator]: function(){ return [...this]; } }; return { v: [...o] };")]
+    [Arguments("var p = new Proxy({}, { get: function(t, k, r){ return r[k]; } }); return { v: p.x };")]
+    public async Task GivenAScriptThatNeverStopsRecursingWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
+    [Test]
+    [DisplayName("given a script that returns cyclic or deeply nested data when run then it fails")]
+    [Arguments("var o = {}; o.o = o; return o;")]
+    [Arguments("var a = []; a[0] = a; return a;")]
+    [Arguments("var o = {}; for (var i = 0; i < 20000; i++) { o = { o: o }; } return o;")]
+    [Arguments("var a = []; for (var i = 0; i < 20000; i++) { a = [a]; } return a;")]
+    public async Task GivenAScriptThatReturnsCyclicOrDeeplyNestedDataWhenRunThenItFails(string body) =>
+        await AssertScriptFailsAsync(body);
+
+    [Test]
+    [DisplayName("given a script that passes deeply nested data as an address when run then it fails")]
+    public async Task GivenAScriptThatPassesDeeplyNestedDataAsAnAddressWhenRunThenItFails() =>
+        await AssertScriptFailsAsync(
+            "var a = []; for (var i = 0; i < 20000; i++) { a = [a]; } return { v: ctx.http.getText(a) };");
+
+    [Test]
+    [DisplayName("given a script that returns mixed values when run then every value keeps its json form")]
+    public async Task GivenAScriptThatReturnsMixedValuesWhenRunThenEveryValueKeepsItsJsonForm()
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            "function data(){ return { text: 'a', whole: 1, part: 1.5, yes: true, none: null, missing: undefined, " +
+            "list: [1, [2, { deep: 'b' }], undefined], at: new Date(0) }; }",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.RootElement.GetRawText()).IsEqualTo(
+            "{\"text\":\"a\",\"whole\":1,\"part\":1.5,\"yes\":true,\"none\":null,\"missing\":null," +
+            "\"list\":[1,[2,{\"deep\":\"b\"}],null],\"at\":\"1970-01-01T00:00:00Z\"}");
+    }
+
+    private static async Task AssertScriptFailsAsync(string body)
+    {
+        var runner = Runner(new AppsOptions());
+
+        var result = await runner.RunAsync(
+            $"function data(ctx){{ {body} }}",
+            Settings,
+            Secrets,
+            NoHosts,
+            CancellationToken.None);
+
+        await Assert.That(result.IsFailure).IsTrue();
+        await Assert.That(result.Error.Code).IsEqualTo("app.data_script.failed");
+    }
+
     private static JintDataScriptRunner Runner(AppsOptions options) =>
         new(Options.Create(options), new FakeAppDataHttpClient("{}"));
 
