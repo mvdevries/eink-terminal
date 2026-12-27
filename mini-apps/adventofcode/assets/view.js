@@ -14,7 +14,10 @@
       notStarted: 'not started yet',
       nothingOpen: 'nothing open',
       stars: 'stars',
-      pointsShort: 'pts'
+      pointsShort: 'pts',
+      noData: 'no data',
+      notSetUp: 'Enter your leaderboard and session cookie',
+      unavailable: 'Leaderboard not available'
     },
     nl: {
       yourStars: 'Jouw sterren',
@@ -25,7 +28,10 @@
       notStarted: 'nog niet begonnen',
       nothingOpen: 'niets open',
       stars: 'sterren',
-      pointsShort: 'pnt'
+      pointsShort: 'pnt',
+      noData: 'geen gegevens',
+      notSetUp: 'Vul je leaderboard en sessiecookie in',
+      unavailable: 'Leaderboard niet beschikbaar'
     }
   };
   var TEXT = window.settings && window.settings.locale === 'nl' ? TEXTS.nl : TEXTS.en;
@@ -53,13 +59,25 @@
     return total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0;
   }
 
-  function header(data) {
-    var bar = el('div', 'header');
+  function headerTitle(heading) {
     var title = el('div', 'header-title');
     var icon = svg('svg', { width: 26, height: 26, viewBox: '0 0 24 24', fill: '#000', stroke: '#000', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
     icon.appendChild(svg('path', { d: STAR_HEADER }));
     title.appendChild(icon);
-    title.appendChild(el('h1', null, 'Advent of Code ' + data.year));
+    title.appendChild(el('h1', null, heading));
+    return title;
+  }
+
+  function headerWithoutData() {
+    var bar = el('div', 'header');
+    bar.appendChild(headerTitle('Advent of Code'));
+    bar.appendChild(el('span', 'badge', TEXT.noData));
+    return bar;
+  }
+
+  function header(data) {
+    var bar = el('div', 'header');
+    var title = headerTitle('Advent of Code ' + data.year);
     bar.appendChild(title);
     bar.appendChild(el('span', 'meta', data.updatedLabel));
     return bar;
@@ -205,5 +223,26 @@
     root.appendChild(board(data));
   }
 
-  render(window.data, document.getElementById('root'));
+  function isUsable(data) {
+    return !!data
+      && typeof data.year === 'number'
+      && Array.isArray(data.tiles)
+      && Array.isArray(data.board)
+      && !!data.box;
+  }
+
+  function renderWithoutData(data, root) {
+    root.appendChild(headerWithoutData());
+    root.appendChild(el('div', 'offline', data && data.notSetUp === true ? TEXT.notSetUp : TEXT.unavailable));
+  }
+
+  function start(data, root) {
+    if (isUsable(data)) {
+      render(data, root);
+    } else {
+      renderWithoutData(data, root);
+    }
+  }
+
+  start(window.data, document.getElementById('root'));
 })();

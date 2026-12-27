@@ -304,10 +304,17 @@ function warningsOf(route, stretches) {
   });
 }
 
+function hasTimeAndDistance(route) {
+  return !!route.summary && isFinite(route.summary.travelTimeInSeconds) && isFinite(route.summary.lengthInMeters);
+}
+
 function fetchRoutes(ctx, from, to, detailed) {
   var response = ctx.http.getJson(routeUrl(ctx, from, to, detailed));
   if (!response.routes || response.routes.length === 0) {
     throw new Error('route request failed');
+  }
+  if (!response.routes.every(hasTimeAndDistance)) {
+    throw new Error('route response incomplete');
   }
   return response.routes.map(function (route) {
     var summary = route.summary;
@@ -366,7 +373,18 @@ function collectMessages(routes) {
   return messages;
 }
 
+function isBlank(value) {
+  return value === undefined || value === null || String(value).trim() === '';
+}
+
+function isSetUp(ctx) {
+  return !isBlank(ctx.settings.origin) && !isBlank(ctx.settings.destination) && !isBlank(ctx.secrets.apiKey);
+}
+
 function data(ctx) {
+  if (!isSetUp(ctx)) {
+    return { notSetUp: true };
+  }
   var settings = ctx.settings;
   useLanguage(settings);
   var offsetHours = toInt(settings.utcOffsetHours, 0);
