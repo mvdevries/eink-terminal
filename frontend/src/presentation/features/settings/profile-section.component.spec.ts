@@ -80,4 +80,15 @@ describe('ProfileSectionComponent', () => {
 
     expect(doubles.languageProvider.activeLanguage()).toBe('nl');
   });
+
+  it('given the system theme when shown then system, light and dark can be chosen', () => {
+    expect(component['themes']).toEqual(['system', 'light', 'dark']);
+    expect(component['activeTheme']()).toBe('system');
+  });
+
+  it('given dark when chosen then the dark theme is applied straight away', () => {
+    component['chooseTheme'](selectEvent('dark'));
+
+    expect(doubles.themeProvider.activeTheme()).toBe('dark');
+  });
 });

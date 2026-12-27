@@ -12,6 +12,7 @@ interface StoredSettings {
 }
 
 const APP_PATH = /^\/mgmt\/apps(\/([^/]+))?$/;
+const MAIN_BUNDLE = /\/main[^/]*\.js(\?.*)?$/;
 
 function aStoredSettings(): StoredSettings {
   return {
@@ -96,6 +97,10 @@ When(
   },
 );
 
+When('I choose the theme {string}', async ({ page }, theme: string) => {
+  await page.getByLabel('Theme', { exact: true }).selectOption({ label: theme });
+});
+
 When('I save the settings', async ({ page }) => {
   await page.getByRole('button', { name: 'Save changes' }).click();
 });
@@ -104,8 +109,24 @@ When('I reload the page', async ({ page }) => {
   await page.reload();
 });
 
+When('I reload the page and the application does not start', async ({ page }) => {
+  await page.route(MAIN_BUNDLE, (route) => route.abort());
+  const blockedBundle = page.waitForEvent('requestfailed', (request) => MAIN_BUNDLE.test(request.url()));
+  await page.reload();
+  await blockedBundle;
+});
+
 Then('I see the settings confirmation {string}', async ({ page }, message: string) => {
   await expect(page.getByRole('status').filter({ hasText: message })).toBeVisible();
+});
+
+Then('the interface is shown in the dark theme', async ({ page }) => {
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+});
+
+Then('the browser bar has the dark colour', async ({ page }) => {
+  await expect(page.locator('meta[data-theme-color="dark"]')).toHaveAttribute('media', 'all');
+  await expect(page.locator('meta[data-theme-color="light"]')).toHaveAttribute('media', 'not all');
 });
 
 Then('the save button is disabled', async ({ page }) => {

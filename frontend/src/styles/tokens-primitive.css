@@ -10,6 +10,19 @@
   --primitive-signal: #c2410c;
   --primitive-on-signal: #ffffff;
 
+  --primitive-dark-paper: #171410;
+  --primitive-dark-surface: #211d17;
+  --primitive-dark-sunken: #100e0a;
+  --primitive-dark-hover: #2c271f;
+  --primitive-dark-ink: #ece6d8;
+  --primitive-dark-muted: #b0a897;
+  --primitive-dark-line: #3d372c;
+  --primitive-dark-night: #2e2920;
+  --primitive-dark-grey: #5c5649;
+  --primitive-dark-shadow: #8f8776;
+  --primitive-dark-signal: #f28c52;
+  --primitive-dark-on-signal: #1c0f06;
+
   --primitive-device-0: #000000;
   --primitive-device-1: #555555;
   --primitive-device-2: #aaaaaa;

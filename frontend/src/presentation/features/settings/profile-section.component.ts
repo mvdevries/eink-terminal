@@ -7,6 +7,7 @@ import { PanelComponent } from '../../design-system/panel/panel.component';
 import { SectionComponent } from '../../design-system/section/section.component';
 import { LanguageSelection } from '../../i18n/language-selection';
 import { LocalizedText } from '../../i18n/localized-text.service';
+import { ThemeSelection } from '../../theme/theme-selection';
 import { LanguageOption } from '../../../application/interfaces/language-provider';
 
 @Component({
@@ -20,12 +21,15 @@ export class ProfileSectionComponent {
   private readonly auth = inject(AuthFeature);
   private readonly localized = inject(LocalizedText);
   private readonly languageSelection = inject(LanguageSelection);
+  private readonly themeSelection = inject(ThemeSelection);
 
   protected readonly name = signal('');
   protected readonly submitted = signal(false);
   protected readonly busy = this.auth.busy;
   protected readonly languages = signal<readonly LanguageOption[]>([]);
   protected readonly activeLanguage = this.languageSelection.activeLanguage;
+  protected readonly themes = this.themeSelection.choices;
+  protected readonly activeTheme = this.themeSelection.activeTheme;
 
   protected readonly storedName = computed(() => {
     const status = this.auth.status();
@@ -50,6 +54,12 @@ export class ProfileSectionComponent {
   protected chooseLanguage(event: Event): void {
     if (event.target instanceof HTMLSelectElement) {
       void this.languageSelection.choose(event.target.value);
+    }
+  }
+
+  protected chooseTheme(event: Event): void {
+    if (event.target instanceof HTMLSelectElement) {
+      this.themeSelection.choose(event.target.value);
     }
   }
 
