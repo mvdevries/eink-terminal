@@ -5,6 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
   </ItemGroup>
 </Project>
