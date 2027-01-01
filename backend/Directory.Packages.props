@@ -39,15 +39,15 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="3.6.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
-    <PackageVersion Include="Jint" Version="4.19.0" />
+    <PackageVersion Include="Jint" Version="4.20.0" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
 
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageVersion Include="Reqnroll.TUnit" Version="3.3.4" />
-    <PackageVersion Include="TUnit" Version="1.95.10" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
     <PackageVersion Include="Verify.Http" Version="9.0.0" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
+    <PackageVersion Include="Verify.TUnit" Version="33.10.0" />
   </ItemGroup>
 </Project>
